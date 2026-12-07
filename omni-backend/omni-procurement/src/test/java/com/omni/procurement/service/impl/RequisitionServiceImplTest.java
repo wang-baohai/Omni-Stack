@@ -79,7 +79,7 @@ class RequisitionServiceImplTest {
         service = new RequisitionServiceImpl(
                 tenantInitializer, requisitionMapper, lineMapper, materialMapper, categoryMapper,
                 new ProcRecordAccessGuard(), workflowStateService, workflowCoordinator,
-                workflowInternalClient);
+                workflowInternalClient, org.mockito.Mockito.mock(com.omni.common.service.internal.ProjectOrderAccess.class));
         ServiceIdentityContext.set(new ServiceRequestIdentity(7L, 41L, "buyer"));
     }
 

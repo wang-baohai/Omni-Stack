@@ -1,0 +1,83 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0007-warehouse-trace
+      author: omni
+      labels: adoption-upgrade
+      context: inventory
+      comment: "WP-302 多仓在途调拨、批次追溯与补货策略"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO inv_warehouse
+                  (tenant_id, warehouse_code, warehouse_name, legal_entity_code, status, create_time)
+              SELECT 1, 'WH-PILOT-02', '试点第二仓', 'LE-PILOT-01', 1, CURRENT_TIMESTAMP
+              WHERE NOT EXISTS (
+                  SELECT 1 FROM inv_warehouse existing
+                  WHERE existing.tenant_id = 1 AND existing.warehouse_code = 'WH-PILOT-02'
+              );
+
+              ALTER TABLE inv_transfer
+                  ADD COLUMN status varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'RECEIVED'
+                      AFTER source_action_id,
+                  ADD COLUMN received_quantity decimal(19,6) NOT NULL DEFAULT '0.000000'
+                      AFTER status;
+
+              ALTER TABLE inv_stock_movement
+                  ADD COLUMN batch_no varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL
+                      AFTER sku_code;
+
+              CREATE TABLE `inv_batch` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `warehouse_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `batch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `value` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `expiry_date` date DEFAULT NULL,
+                `quality_status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'AVAILABLE',
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_document_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_inv_batch_scope` (`tenant_id`,`warehouse_id`,`sku_code`,`batch_no`),
+                UNIQUE KEY `uk_inv_batch_source` (`tenant_id`,`source_action_id`),
+                KEY `idx_inv_batch_expiry` (`tenant_id`,`expiry_date`),
+                CONSTRAINT `chk_inv_batch_qty` CHECK ((`quantity` >= 0)),
+                CONSTRAINT `chk_inv_batch_quality` CHECK ((`quality_status` in ('AVAILABLE','QUARANTINED','EXPIRED'))),
+                CONSTRAINT `chk_inv_batch_status` CHECK ((`status` in ('ACTIVE','RELEASED','CONSUMED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='库存批次';
+
+              CREATE TABLE `inv_replenishment_policy` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `warehouse_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `reorder_point` decimal(19,6) NOT NULL,
+                `target_qty` decimal(19,6) NOT NULL,
+                `lead_days` int NOT NULL DEFAULT '0',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_inv_replenishment_scope` (`tenant_id`,`warehouse_id`,`sku_code`),
+                CONSTRAINT `chk_inv_replenishment_qty` CHECK ((`reorder_point` >= 0 and `target_qty` >= `reorder_point`)),
+                CONSTRAINT `chk_inv_replenishment_status` CHECK ((`status` in ('ACTIVE','INACTIVE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='补货策略';
+      rollback:
+        - sql:
+            sql: SELECT 1;

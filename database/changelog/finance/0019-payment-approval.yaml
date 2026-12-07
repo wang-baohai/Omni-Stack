@@ -1,0 +1,60 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0019-supplier-payment-approval-state
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: >-
+              ALTER TABLE fin_payment
+              ADD COLUMN applicant_user_id BIGINT NULL AFTER workflow_request_id,
+              ADD COLUMN cashier_user_id BIGINT NULL AFTER confirmed_time,
+              DROP CHECK chk_fin_payment_status,
+              ADD CONSTRAINT chk_fin_payment_status CHECK (status IN
+                ('APPLIED','PENDING_APPROVAL','START_FAILED','APPROVED','REJECTED','CONFIRMED','FAILED','CANCELLED'));
+  - changeSet:
+      id: finance-0019-payment-approval-snapshot
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_payment_approval (
+                id BIGINT NOT NULL AUTO_INCREMENT,
+                tenant_id BIGINT NOT NULL,
+                document_type VARCHAR(32) NOT NULL,
+                document_id BIGINT NOT NULL,
+                document_version INT NOT NULL,
+                action_id VARCHAR(128) NOT NULL,
+                request_id VARCHAR(64) NOT NULL,
+                model_version_id BIGINT NOT NULL,
+                applicant_user_id BIGINT NOT NULL,
+                applicant_name VARCHAR(100) NOT NULL,
+                legal_entity_id BIGINT NOT NULL,
+                legal_entity_code VARCHAR(64) NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                currency_code CHAR(3) NOT NULL,
+                amount DECIMAL(19,2) NOT NULL,
+                invoice_id BIGINT NULL,
+                supplier_id BIGINT NULL,
+                bank_account_code VARCHAR(32) NOT NULL,
+                snapshot_hash CHAR(64) NOT NULL,
+                process_instance_id VARCHAR(64) NULL,
+                result VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+                decision_event_id VARCHAR(36) NULL,
+                decision_user_id BIGINT NULL,
+                last_start_error_code INT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                create_by VARCHAR(64) NULL,
+                update_by VARCHAR(64) NULL,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_fin_approval_request (tenant_id, request_id),
+                UNIQUE KEY uk_fin_approval_action (tenant_id, document_type, document_id, action_id),
+                UNIQUE KEY uk_fin_approval_instance (tenant_id, process_instance_id),
+                UNIQUE KEY uk_fin_approval_event (tenant_id, decision_event_id),
+                CONSTRAINT chk_fin_approval_amount CHECK (amount > 0),
+                CONSTRAINT chk_fin_approval_result CHECK (result IN ('PENDING','APPROVED','REJECTED','CANCELLED'))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='付款审批冻结快照及回执';

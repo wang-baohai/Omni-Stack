@@ -344,7 +344,7 @@ This distinguishes repository YAML from formal Compose. [Deployment](docker-depl
 |---|---|
 | server.port / SERVER_PORT | Host entry points 8100–8107; application containers HTTP 8080; Frontend 3000 |
 | spring.application.name | omni-auth/base/gateway/workflow/crm/srm/procurement/asset, per service |
-| spring.datasource.* | Formal mysql:3306, omni_app, password from OMNI_DB_PASSWORD; no business datasource in Gateway |
+| spring.datasource.* | Formal mysql:3306, one `omni_<service>_app` account per service scoped to its own schema, password from OMNI_DB_PASSWORD; no business datasource in Gateway |
 | spring.data.redis.* | Formal redis:6379; service-specific database and serialization |
 | spring.cloud.nacos.discovery.server-addr | Formal nacos:8848; Auth/Base/Workflow and domain variable mappings follow their respective configuration |
 | spring.cloud.nacos.discovery.ip | Compose leaves it empty for container discovery, not a fixed host loopback |

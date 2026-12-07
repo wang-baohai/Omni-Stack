@@ -26,3 +26,136 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-master-create-database
+      author: omni-cli
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 主数据服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_master CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-inventory-create-database
+      author: omni-cli
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 库存服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_inventory CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-finance-create-database
+      author: omni-cli
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 财务服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_finance CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-sales-create-database
+      author: omni-cli
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 销售服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_sales CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-manufacturing-create-database
+      author: omni-cli
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 制造服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_manufacturing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-project-create-database
+      author: omni-cli
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 项目服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_project CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-hr-create-database
+      author: omni-cli
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 人事服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_hr CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;

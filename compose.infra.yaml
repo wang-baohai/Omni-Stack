@@ -17,6 +17,7 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
       - --init-connect=SET NAMES utf8mb4
+      - --max-connections=500
     healthcheck:
       test:
         - CMD-SHELL
@@ -207,6 +208,6 @@ volumes:
     # 默认卷名跟随 Compose 项目，标准环境为 omni-stack_omni-mysql-data。
     name: ${OMNI_MYSQL_VOLUME_NAME:-${COMPOSE_PROJECT_NAME:-omni-stack}_omni-mysql-data}
   omni-redis-data:
-    name: ${COMPOSE_PROJECT_NAME:-omni-stack}_omni-redis-data
+    name: ${OMNI_REDIS_VOLUME_NAME:-${COMPOSE_PROJECT_NAME:-omni-stack}_omni-redis-data}
   omni-rocketmq-data:
-    name: ${COMPOSE_PROJECT_NAME:-omni-stack}_omni-rocketmq-data
+    name: ${OMNI_ROCKETMQ_VOLUME_NAME:-${COMPOSE_PROJECT_NAME:-omni-stack}_omni-rocketmq-data}

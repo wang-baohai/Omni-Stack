@@ -40,4 +40,17 @@ public interface ProcGoodsReceiptMapper extends BaseMapper<ProcGoodsReceipt> {
             + "AND status = 'CONFIRMED' AND deleted = 0")
     LocalDateTime selectMaxConfirmedReceiveTime(
             @Param("tenantId") Long tenantId, @Param("poId") Long poId);
+
+    /** 查询已校验并锁定的订单是否有草稿收货或尚未质检的确认行。 */
+    @InterceptorIgnore(dataPermission = "true")
+    @Select("""
+            SELECT COUNT(*) FROM proc_goods_receipt receipt
+            WHERE receipt.tenant_id = #{tenantId} AND receipt.po_id = #{poId} AND receipt.deleted = 0
+              AND (receipt.status = 'DRAFT' OR (receipt.status = 'CONFIRMED' AND EXISTS (
+                SELECT 1 FROM proc_goods_receipt_line receipt_line
+                WHERE receipt_line.tenant_id = receipt.tenant_id AND receipt_line.goods_receipt_id = receipt.id
+                  AND receipt_line.deleted = 0 AND receipt_line.quality_status = 'PENDING'
+              )))
+            """)
+    long countUnfinishedForOrder(@Param("tenantId") Long tenantId, @Param("poId") Long poId);
 }

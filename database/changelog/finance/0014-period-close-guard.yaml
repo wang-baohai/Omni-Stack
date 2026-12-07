@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0014-period-closing-state
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "FIX-03 关账准入冻结会计期间"
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_period
+                DROP CHECK chk_fin_period_status,
+                ADD CONSTRAINT chk_fin_period_status_with_closing
+                  CHECK (status IN ('OPEN', 'CLOSING', 'CLOSED'));
+  - changeSet:
+      id: finance-0014-closing-request-sha
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "FIX-03 关账请求摘要，保留已有批次"
+      changes:
+        - addColumn:
+            tableName: fin_closing_batch
+            columns:
+              - column:
+                  name: request_sha256
+                  type: VARCHAR(64)

@@ -129,7 +129,7 @@ test('遮罩、Esc、关闭按钮与焦点归还齐备，窄屏不隐藏关键�
   const body = scriptBlock(drawer)
   assert.match(body, /if \(value === false\) closeDrawer\(\)/)
   // WP-05.S03 起同一个 watch 还要按当前身份载入共享偏好，关闭时清搜索词的语义原样保留。
-  assert.match(body, /if \(open\) workspaceStore\.loadPreferences\(\)\n\s*else keyword\.value = ''/)
+  assert.match(body, /if \(open\) workspaceStore\.loadPreferences\(\)\r?\n\s*else keyword\.value = ''/)
   assert.match(header, /const appsTriggerRef = ref<ComponentPublicInstance \| null>\(null\)/)
   assert.match(header, /ref="appsTriggerRef"/)
   assert.match(header, /watch\(appDrawerOpen, \(open\) => \{[\s\S]*?if \(open\) return[\s\S]*?appsTriggerRef\.value\?\.\$el/)

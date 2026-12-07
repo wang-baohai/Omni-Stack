@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0016-warehouse-receipt-retry
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE inv_inbox_event
+                DROP CHECK chk_inv_inbox_status,
+                ADD COLUMN receipt_payload LONGTEXT NULL COMMENT '待接续仓储质检的原始载荷',
+                ADD COLUMN next_retry_at DATETIME NULL COMMENT '下次检查待检收货的时间',
+                ADD KEY idx_inv_inbox_receipt_retry (consumer_name, status, next_retry_at, id),
+                ADD CONSTRAINT chk_inv_inbox_status CHECK (status IN ('PROCESSED','FAILED','IGNORED','WAITING_RECEIPT'));

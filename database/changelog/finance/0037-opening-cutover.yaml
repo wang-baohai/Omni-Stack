@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0037-opening-cutover
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_opening_cutover (
+                id bigint NOT NULL AUTO_INCREMENT,
+                tenant_id bigint NOT NULL,
+                ledger_id bigint NOT NULL,
+                cutover_key varchar(128) NOT NULL,
+                opening_date date NOT NULL,
+                freeze_ref varchar(180) NOT NULL,
+                status varchar(16) NOT NULL DEFAULT 'FROZEN',
+                manifest_sha256 char(64) DEFAULT NULL,
+                review_json json DEFAULT NULL,
+                activated_by varchar(64) DEFAULT NULL,
+                activated_at datetime DEFAULT NULL,
+                create_by varchar(64) NOT NULL,
+                create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_by varchar(64) NOT NULL,
+                update_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_fin_opening_cutover_ledger (tenant_id, ledger_id),
+                CONSTRAINT chk_fin_opening_cutover_status CHECK (
+                  (status = 'FROZEN' AND manifest_sha256 IS NULL AND activated_at IS NULL AND activated_by IS NULL)
+                  OR (status = 'ACTIVE' AND manifest_sha256 IS NOT NULL AND review_json IS NOT NULL
+                      AND activated_at IS NOT NULL AND activated_by IS NOT NULL))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='账簿期初切换及启用证据';

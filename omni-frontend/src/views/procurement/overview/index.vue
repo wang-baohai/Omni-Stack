@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import StockPostingResults from '@/components/StockPostingResults.vue'
 /** 采购概览页面，展示待处理数量、订单状态和按币种隔离的支出分析。 */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { usePermissionStore } from '@/stores/permission'
 import {
   getProcurementOverviewSummary,
   getProcurementSpendAnalysis,
@@ -9,6 +13,11 @@ import {
   type ProcurementSpendDimension,
   type ProcurementSpendItem,
 } from '@/api/procurement-overview'
+import {
+  createPurchaseReturn,
+  listPurchaseReturns,
+  type PurchaseReturnView,
+} from '@/api/procurement-return'
 
 const { t } = useI18n()
 const loading = ref(false)
@@ -70,10 +79,78 @@ function dimensionLabel(dimension: ProcurementSpendDimension) {
   return dimensionOptions.value.find((item) => item.value === dimension)?.label || dimension
 }
 
+const route = useRoute()
+const permissionStore = usePermissionStore()
+const canListReturns = computed(() => permissionStore.hasPermission('procurement:purchase-return:list'))
+const canCreateReturns = computed(() => permissionStore.hasPermission('procurement:purchase-return:create'))
+const canOpenOrder = computed(() => permissionStore.hasPermission('procurement:purchase-order:list'))
+const returnPoId = ref('')
+const returnRows = ref<PurchaseReturnView[]>([])
+const returnsLoading = ref(false)
+const returnSubmitting = ref(false)
+const returnDialog = ref(false)
+const returnForm = reactive({
+  requestId: '',
+  receiptLineId: '',
+  quantity: '',
+  reason: '',
+  returnType: 'CREDIT' as PurchaseReturnView['returnType'],
+})
+const documentId = /^[1-9]\d{0,18}$/
+const positiveQuantity = /^(?:0|[1-9]\d{0,12})(?:\.\d{1,6})?$/
+const canSubmitReturn = computed(() => documentId.test(returnForm.receiptLineId.trim())
+  && positiveQuantity.test(returnForm.quantity.trim()) && Number(returnForm.quantity) > 0
+  && !!returnForm.reason.trim())
+
+async function loadReturns() {
+  const id = returnPoId.value.trim()
+  if (!canListReturns.value || !documentId.test(id)) return
+  returnsLoading.value = true
+  try {
+    const response = await listPurchaseReturns(id)
+    if (returnPoId.value.trim() === id) returnRows.value = response.data.data
+  } finally {
+    returnsLoading.value = false
+  }
+}
+
+function openReturnDialog() {
+  const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
+  Object.assign(returnForm, { requestId: `UI-PRET-${requestId}`, receiptLineId: '', quantity: '', reason: '', returnType: 'CREDIT' })
+  returnDialog.value = true
+}
+
+async function submitReturn() {
+  if (!canSubmitReturn.value || returnSubmitting.value) return
+  returnSubmitting.value = true
+  try {
+    const response = await createPurchaseReturn({
+      ...returnForm,
+      receiptLineId: returnForm.receiptLineId.trim(),
+      quantity: returnForm.quantity.trim(),
+      reason: returnForm.reason.trim(),
+    })
+    returnPoId.value = String(response.data.data.poId)
+    ElMessage.success(t('procurementReturnPage.submitted'))
+    returnDialog.value = false
+    await loadReturns()
+  } finally {
+    returnSubmitting.value = false
+  }
+}
+
+watch([() => route.query.poId, canListReturns], ([id, allowed]) => {
+  if (allowed && typeof id === 'string' && documentId.test(id)) {
+    returnPoId.value = id
+    void loadReturns()
+  }
+}, { immediate: true })
+
 onMounted(refresh)
 </script>
 
 <template>
+  <!-- eslint-disable vue/first-attribute-linebreak, vue/multiline-html-element-content-newline -->
   <div v-loading="loading" class="procurement-overview-page">
     <div class="page-heading">
       <div>
@@ -188,6 +265,78 @@ onMounted(refresh)
         <el-table-column prop="amount" :label="t('procurementOverviewPage.committedAmount')" min-width="180" align="right" />
       </el-table>
     </el-card>
+
+    <el-card v-if="canListReturns || canCreateReturns" shadow="never" class="return-card">
+      <template #header>
+        <div class="card-header">
+          <span>{{ t('procurementReturnPage.title') }}</span>
+          <div class="return-toolbar">
+            <el-input v-if="canListReturns" v-model="returnPoId" inputmode="numeric" style="width: 180px"
+                      :placeholder="t('procurementReturnPage.poId')" />
+            <el-button v-if="canListReturns" :loading="returnsLoading" :disabled="!documentId.test(returnPoId.trim())" @click="loadReturns">
+              {{ t('procurementReturnPage.load') }}
+            </el-button>
+            <el-button v-permission="'procurement:purchase-return:create'"
+                       type="primary" @click="openReturnDialog">
+              {{ t('procurementReturnPage.create') }}
+            </el-button>
+          </div>
+        </div>
+      </template>
+      <el-table v-if="canListReturns" v-loading="returnsLoading" :data="returnRows" border>
+        <el-table-column prop="returnNo" :label="t('procurementReturnPage.returnNo')" width="180" />
+        <el-table-column prop="materialCode" :label="t('procurementReturnPage.material')" width="150" />
+        <el-table-column prop="projectId" :label="t('projectPage.project')" min-width="165" />
+        <el-table-column prop="quantity" :label="t('procurementReturnPage.quantity')" width="110" />
+        <el-table-column :label="t('procurementReturnPage.returnType')" width="130">
+          <template #default="{ row }">{{ t(`procurementReturnPage.types.${row.returnType}`) }}</template>
+        </el-table-column>
+        <el-table-column :label="t('procurementReturnPage.status')" width="140">
+          <template #default="{ row }">{{ t(`procurementReturnPage.statuses.${row.status}`) }}</template>
+        </el-table-column>
+        <el-table-column prop="reason" :label="t('procurementReturnPage.reason')" min-width="200" />
+        <el-table-column :label="t('procurementReturnPage.replacementOrder')" min-width="170">
+          <template #default="{ row }">
+            <router-link
+              v-if="row.replacementPoId && canOpenOrder"
+              :to="{ path: '/admin/procurement/purchase-order', query: { poId: row.replacementPoId } }"
+            >{{ row.replacementPoNo }}</router-link>
+            <span v-else>{{ row.replacementPoNo || '—' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('stockPosting.title')" min-width="220">
+          <template #default="{ row }">
+            <StockPostingResults :results="row.postingResults" />
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card>
+
+    <el-dialog v-model="returnDialog" :title="t('procurementReturnPage.create')" width="460px"
+               :close-on-click-modal="!returnSubmitting" :close-on-press-escape="!returnSubmitting" :show-close="!returnSubmitting">
+      <el-form :disabled="returnSubmitting" label-width="140px" @submit.prevent="submitReturn">
+        <el-form-item :label="t('procurementReturnPage.receiptLineId')">
+          <el-input v-model="returnForm.receiptLineId" inputmode="numeric" />
+        </el-form-item>
+        <el-form-item :label="t('procurementReturnPage.quantity')">
+          <el-input v-model="returnForm.quantity" />
+        </el-form-item>
+        <el-form-item :label="t('procurementReturnPage.returnType')">
+          <el-select v-model="returnForm.returnType">
+            <el-option :label="t('procurementReturnPage.types.CREDIT')" value="CREDIT" />
+            <el-option :label="t('procurementReturnPage.types.REPLACEMENT')" value="REPLACEMENT" />
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="t('procurementReturnPage.reason')">
+          <el-input v-model="returnForm.reason" :maxlength="500" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button :disabled="returnSubmitting" @click="returnDialog = false">{{ t('common.cancel') }}</el-button>
+        <el-button v-permission="'procurement:purchase-return:create'" type="primary" :loading="returnSubmitting"
+                   :disabled="!canSubmitReturn" @click="submitReturn">{{ t('common.confirm') }}</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -283,5 +432,14 @@ onMounted(refresh)
 
 .spend-table {
   margin-top: 16px;
+}
+
+.return-card {
+  margin-top: 16px;
+}
+
+.return-toolbar {
+  display: flex;
+  gap: 8px;
 }
 </style>

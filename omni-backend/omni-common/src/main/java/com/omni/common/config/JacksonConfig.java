@@ -2,6 +2,8 @@ package com.omni.common.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
@@ -75,8 +77,21 @@ public class JacksonConfig implements WebMvcConfigurer {
         ObjectMapper mapper = new ObjectMapper();
         jackson2Modules.orderedStream().forEach(mapper::registerModule);
         mapper.registerModule(javaTimeModule);
+        mapper.registerModule(longToStringModule());
         mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         return mapper;
+    }
+
+    /**
+     * Jackson 2 的 Long → String 模块，避免前端 JavaScript 丢失雪花 ID 精度。
+     *
+     * @return 序列化模块
+     */
+    private SimpleModule longToStringModule() {
+        SimpleModule module = new SimpleModule("LongToStringModule");
+        module.addSerializer(Long.class, ToStringSerializer.instance);
+        module.addSerializer(Long.TYPE, ToStringSerializer.instance);
+        return module;
     }
 
     /**
@@ -99,7 +114,20 @@ public class JacksonConfig implements WebMvcConfigurer {
 
         JsonMapper.Builder builder = JsonMapper.builder();
         jackson3Modules.orderedStream().forEach(builder::addModule);
-        return builder.addModule(module);
+        return builder.addModule(module).addModule(longToStringModule3());
+    }
+
+    /**
+     * Jackson 3 的 Long → String 模块，与 Jackson 2 行为一致。
+     *
+     * @return 序列化模块
+     */
+    private tools.jackson.databind.module.SimpleModule longToStringModule3() {
+        tools.jackson.databind.module.SimpleModule module =
+                new tools.jackson.databind.module.SimpleModule("LongToStringModule3");
+        module.addSerializer(Long.class, tools.jackson.databind.ser.std.ToStringSerializer.instance);
+        module.addSerializer(Long.TYPE, tools.jackson.databind.ser.std.ToStringSerializer.instance);
+        return module;
     }
 
     /**

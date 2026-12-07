@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0039-inventory-opening-permission
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/inventory-opening-permission.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

@@ -2,4 +2,10 @@ databaseChangeLog:
   - include:
       file: database/changelog/asset/0001-asset-schema.yaml
   - include:
+      file: database/changelog/asset/0003-stocktake.yaml
+  - include:
+      file: database/changelog/asset/0004-stocktake-voucher.yaml
+  - include:
+      file: database/changelog/asset/0005-asset-opening.yaml
+  - include:
       file: database/changelog/common/db.changelog-common-mq.yaml

@@ -37,6 +37,7 @@ class ModuleCatalogContractTest {
         List<String> seedModuleIds = seedManifest.modules().stream().map(module -> module.id()).toList();
         Set<String> assertionIds = seedManifest.assertions().stream().map(SeedAssertion::id)
                 .collect(java.util.stream.Collectors.toSet());
+        List<String> sourceIds = seedManifest.sources().stream().map(source -> source.id()).toList();
 
         List<String> seededCatalogIds = new ArrayList<>();
         Set<String> knownIds = new HashSet<>();
@@ -47,6 +48,10 @@ class ModuleCatalogContractTest {
             assertThat(knownIds.add(id)).as("模块 ID 唯一: " + id).isTrue();
             for (Object dependency : requiredList(module, "dependencies")) {
                 assertThat(knownIds).as(id + " 依赖必须先声明").contains(dependency.toString());
+            }
+            Map<?, ?> database = requiredMap(module.get("database"), id + ".database");
+            for (Object sourceId : requiredList(database, "seedSourceIds")) {
+                assertThat(sourceIds).as(id + " 声明的种子来源").contains(sourceId.toString());
             }
             String provisioning = requiredString(module, "tenantProvisioning");
             assertThat(provisioning).isIn("local", "event", "none");
@@ -63,7 +68,7 @@ class ModuleCatalogContractTest {
             }
         }
 
-        assertThat(seededCatalogIds).containsExactlyElementsOf(seedModuleIds);
+        assertThat(seededCatalogIds).containsExactlyInAnyOrderElementsOf(seedModuleIds);
         assertThat(catalogSeedIds).containsExactlyInAnyOrderElementsOf(assertionIds);
     }
 

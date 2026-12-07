@@ -25,7 +25,9 @@ const manifest = parse(fs.readFileSync(MANIFEST, 'utf8'));
 const drifted = [];
 for (const doc of manifest.documents) {
   const abs = path.join(ROOT, doc.source);
-  const sha = crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex');
+  // 文本摘要按 LF 归一化，与 translation-review.mjs 的 contentDigest 保持同一基准。
+  const sha = crypto.createHash('sha256')
+    .update(fs.readFileSync(abs, 'utf8').replace(/\r\n?/g, '\n')).digest('hex');
   if (sha !== doc.source_sha256) drifted.push({ id: doc.id, source: doc.source, from: doc.source_sha256, to: sha });
 }
 

@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: hr-0004-payroll-approved-net
+      author: omni-stack
+      context: hr
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE hr_payroll_batch
+                ADD COLUMN approved_net_amount DECIMAL(19,2) NULL,
+                ADD CONSTRAINT chk_hr_payroll_approved_net CHECK
+                  (approved_net_amount IS NULL OR (approved_net_amount >= 0 AND approved_net_amount <= total_amount));

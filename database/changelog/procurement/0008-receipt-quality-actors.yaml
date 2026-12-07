@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: procurement-0008-receipt-quality-actors
+      author: omni-stack
+      context: procurement
+      labels: adoption-upgrade
+      changes:
+        - addColumn:
+            tableName: proc_goods_receipt
+            columns:
+              - column:
+                  name: confirmed_by_user_id
+                  type: BIGINT
+                  remarks: 实际收货确认人
+        - addColumn:
+            tableName: proc_goods_receipt_line
+            columns:
+              - column:
+                  name: quality_user_id
+                  type: BIGINT
+                  remarks: 实际登记质检结果人

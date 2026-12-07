@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0009-movement-posting-identity
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      changes:
+        - addColumn:
+            tableName: inv_stock_movement
+            columns:
+              - column:
+                  name: legal_entity_id
+                  type: BIGINT
+                  remarks: 移动发生时在主数据服务确认的法人 ID
+              - column:
+                  name: warehouse_code
+                  type: VARCHAR(64)
+                  remarks: 移动发生时的库存仓库编码
+              - column:
+                  name: sku_id
+                  type: BIGINT
+                  remarks: 移动发生时在主数据服务确认的商品 ID
+              - column:
+                  name: currency_code
+                  type: CHAR(3)
+                  remarks: 移动价值实际使用的币种
+              - column:
+                  name: reversal_of_movement_id
+                  type: BIGINT
+                  remarks: 被冲回的同一租户库存移动 ID
+              - column:
+                  name: reversal_of_source_action_id
+                  type: VARCHAR(128)
+                  remarks: 被冲回动作的稳定业务键

@@ -76,13 +76,19 @@ class InternalWorkflowServiceImplTest {
     @Mock
     private Task task;
 
+    @Mock
+    private com.omni.workflow.service.PaymentApprovalPolicy paymentApprovalPolicy;
+    @Mock
+    private com.omni.workflow.service.StocktakeResolutionPolicy stocktakeResolutionPolicy;
+
     private InternalWorkflowServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new InternalWorkflowServiceImpl(
                 processInstanceService, processStartRequestService, taskService,
-                processInstanceExtMapper, processModelVersionMapper, approvalPreviewParser);
+                processInstanceExtMapper, processModelVersionMapper, approvalPreviewParser, paymentApprovalPolicy,
+                stocktakeResolutionPolicy);
     }
 
     @Test

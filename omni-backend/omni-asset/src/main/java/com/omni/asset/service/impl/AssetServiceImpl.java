@@ -3,8 +3,12 @@ package com.omni.asset.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omni.asset.client.AssetOpeningMasterClient;
 import com.omni.asset.domain.AssetStateMachine;
 import com.omni.asset.dto.AssetDomainEvent;
+import com.omni.asset.dto.AssetOpeningDtos;
 import com.omni.asset.dto.AssetRequests;
 import com.omni.asset.dto.AssetViewAssembler;
 import com.omni.asset.dto.AssetViews;
@@ -18,17 +22,23 @@ import com.omni.asset.service.AssetService;
 import com.omni.asset.service.support.AssetAuditSupport;
 import com.omni.asset.service.support.AssetIdentityGuard;
 import com.omni.asset.service.support.AssetRecordAccessGuard;
+import com.omni.common.core.finance.AssetOpeningContracts;
 import com.omni.common.core.mq.ReliableMessageRelay;
 import com.omni.common.core.result.BusinessException;
 import com.omni.common.core.result.PageResult;
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +64,8 @@ public class AssetServiceImpl implements AssetService {
     private final AssetRecordAccessGuard accessGuard;
     private final AssetIdentityGuard identityGuard;
     private final ReliableMessageRelay reliableMessageRelay;
+    private final AssetOpeningMasterClient openingMaster;
+    private final ObjectMapper json;
 
     /** {@inheritDoc} */
     @Override
@@ -121,32 +133,158 @@ public class AssetServiceImpl implements AssetService {
         accessGuard.requireOwnerWritable(request.getOwnerUserId(), request.getOwnerUnitId());
         identityGuard.requireActiveUserInUnit(
                 identity.tenantId(), request.getOwnerUserId(), request.getOwnerUnitId());
-        AstAsset asset = new AstAsset();
-        asset.setTenantId(identity.tenantId());
-        asset.setAssetNo("TMP-" + UUID.randomUUID().toString().replace("-", ""));
-        applyCreateFields(asset, request);
-        asset.setStatus(AssetStateMachine.IN_STOCK);
-        asset.setOwnerUserId(request.getOwnerUserId());
-        asset.setOwnerUnitId(request.getOwnerUnitId());
-        asset.setVersion(0);
-        asset.setDeleted(0);
-        AssetAuditSupport.created(asset);
+        AstAsset asset = newAsset(identity.tenantId(), request, AssetStateMachine.IN_STOCK);
         try {
-            assetMapper.insert(asset);
-            if (asset.getId() == null) {
-                throw new BusinessException(500, "资产主键生成失败");
-            }
-            String assetNo = generateAssetNo(asset.getId());
-            accessGuard.requireAffected(
-                    assetMapper.setAssetNoAfterInsert(asset.getTenantId(), asset.getId(), assetNo),
-                    "资产编号生成冲突");
-            asset.setAssetNo(assetNo);
+            insertAsset(asset);
         } catch (DuplicateKeyException exception) {
             throw new BusinessException(409, "资产编号已存在");
         }
         appendHistory(asset, null, AssetStateMachine.IN_STOCK,
                 mergeRemark("手工入库", request.getRemark()));
         return AssetViewAssembler.asset(asset);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
+    public AssetViews.AssetVO importOpening(AssetOpeningDtos.ImportCmd request) {
+        ServiceRequestIdentity identity = ServiceIdentityContext.require();
+        AssetRequests.CreateAssetRequest snapshot = request.asset();
+        accessGuard.requireOwnerWritable(snapshot.getOwnerUserId(), snapshot.getOwnerUnitId());
+        BigDecimal cost = normalizeAmount(snapshot.getPurchaseAmount());
+        if (cost == null || cost.signum() <= 0
+                || (snapshot.getPurchaseDate() != null && snapshot.getPurchaseDate().isAfter(request.openingDate()))) {
+            throw new BusinessException(409, "资产期初需要正数原值及切换日前的有效采购日期");
+        }
+        snapshot.setPurchaseAmount(cost);
+        snapshot.setCurrencyCode(normalizeCurrency(snapshot.getCurrencyCode()));
+        String entity = requireOpeningLegalEntity(identity, request.legalEntityId(), snapshot.getCurrencyCode());
+        String digest = openingDigest(request);
+        AstAsset existing = findOpeningCard(identity.tenantId(), entity, request);
+        if (existing != null) {
+            return openingReplay(existing, digest);
+        }
+        validateOpeningCustody(identity, request);
+        identityGuard.requireActiveUserInUnit(identity.tenantId(), snapshot.getOwnerUserId(), snapshot.getOwnerUnitId());
+        AstAsset asset = newAsset(identity.tenantId(), snapshot, request.status());
+        asset.setCurrentUserId(request.currentUserId());
+        asset.setCurrentUnitId(request.currentUnitId());
+        asset.setAllocatedTime(request.allocatedTime());
+        asset.setOpeningLegalEntityCode(entity);
+        asset.setOpeningDate(request.openingDate());
+        asset.setOpeningSourceSystem(request.sourceSystem());
+        asset.setOpeningSourceCardId(request.sourceCardId());
+        asset.setOpeningSourceCardNo(request.sourceCardNo().strip());
+        asset.setOpeningLegacyRef(request.legacyRef().strip());
+        asset.setOpeningSha256(digest);
+        try {
+            insertAsset(asset);
+        } catch (DuplicateKeyException exception) {
+            existing = findOpeningCard(identity.tenantId(), entity, request);
+            if (existing == null) {
+                throw new BusinessException(409, "期初资产原卡已登记或不在可见范围");
+            }
+            return openingReplay(existing, digest);
+        }
+        appendHistory(asset, null, asset.getStatus(), "旧资产期初登记 " + asset.getOpeningSourceCardNo());
+        return AssetViewAssembler.asset(asset);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(readOnly = true)
+    public AssetOpeningContracts.Card openingCard(Long tenantId, Long id) {
+        AstAsset asset = assetMapper.readActiveOpeningCard(tenantId, id);
+        if (asset == null) {
+            throw new BusinessException(404, "未找到有效的资产期初实物卡");
+        }
+        return new AssetOpeningContracts.Card(asset.getTenantId(), asset.getId(), asset.getAssetNo(),
+                asset.getName(), asset.getCategoryCode(), asset.getOpeningLegalEntityCode(), asset.getCurrencyCode(),
+                asset.getOpeningDate(), asset.getOpeningSourceSystem(), asset.getOpeningSourceCardId(),
+                asset.getOpeningSourceCardNo(), asset.getOpeningLegacyRef(), asset.getPurchaseAmount().toPlainString());
+    }
+
+    private AstAsset newAsset(Long tenantId, AssetRequests.CreateAssetRequest request, String status) {
+        AstAsset asset = new AstAsset();
+        asset.setTenantId(tenantId);
+        asset.setAssetNo("TMP-" + UUID.randomUUID().toString().replace("-", ""));
+        applyCreateFields(asset, request);
+        asset.setStatus(status);
+        asset.setOwnerUserId(request.getOwnerUserId());
+        asset.setOwnerUnitId(request.getOwnerUnitId());
+        asset.setVersion(0);
+        asset.setDeleted(0);
+        AssetAuditSupport.created(asset);
+        return asset;
+    }
+
+    private void insertAsset(AstAsset asset) {
+        assetMapper.insert(asset);
+        if (asset.getId() == null) {
+            throw new BusinessException(500, "资产主键生成失败");
+        }
+        String assetNo = generateAssetNo(asset.getId());
+        accessGuard.requireAffected(assetMapper.setAssetNoAfterInsert(asset.getTenantId(), asset.getId(), assetNo),
+                "资产编号生成冲突");
+        asset.setAssetNo(assetNo);
+    }
+
+    private void validateOpeningCustody(ServiceRequestIdentity identity, AssetOpeningDtos.ImportCmd request) {
+        if (AssetStateMachine.IN_USE.equals(request.status())) {
+            if (request.currentUserId() == null || request.currentUnitId() == null || request.allocatedTime() == null
+                    || request.allocatedTime().toLocalDate().isAfter(request.openingDate())) {
+                throw new BusinessException(409, "在用资产需要已核定的使用人、部门及分配日期");
+            }
+            accessGuard.requireUnitWritable(request.currentUnitId());
+            identityGuard.requireActiveUserInUnit(identity.tenantId(), request.currentUserId(), request.currentUnitId());
+        } else if (request.currentUserId() != null || request.currentUnitId() != null || request.allocatedTime() != null) {
+            throw new BusinessException(409, "在库资产不能包含当前使用人或分配日期");
+        }
+    }
+
+    private String requireOpeningLegalEntity(ServiceRequestIdentity actor, Long id, String currency) {
+        try {
+            var summary = openingMaster.summary(actor.tenantId(), actor.tenantId(), id);
+            var entity = summary.getData();
+            if (summary.getCode() != 200 || entity == null || !id.equals(entity.id())
+                    || !actor.tenantId().equals(entity.tenantId()) || !Integer.valueOf(1).equals(entity.status())
+                    || !currency.equals(entity.baseCurrency())) {
+                throw new BusinessException(409, "开账法人与本位币不一致或法人未启用");
+            }
+            var access = openingMaster.access(actor.tenantId(), actor.tenantId(), actor.userId(), id);
+            if (access.getCode() != 200 || !Boolean.TRUE.equals(access.getData())) {
+                throw new BusinessException(403, "当前用户无权办理该法人的资产开账");
+            }
+            return entity.entityCode();
+        } catch (FeignException.NotFound exception) {
+            throw new BusinessException(409, "开账法人不存在");
+        } catch (FeignException.Forbidden exception) {
+            throw new BusinessException(403, "当前用户无权办理该法人的资产开账");
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "暂时无法核对资产开账法人");
+        }
+    }
+
+    private AstAsset findOpeningCard(Long tenantId, String entity, AssetOpeningDtos.ImportCmd request) {
+        return assetMapper.selectOne(new LambdaQueryWrapper<AstAsset>()
+                .eq(AstAsset::getTenantId, tenantId).eq(AstAsset::getOpeningLegalEntityCode, entity)
+                .eq(AstAsset::getOpeningSourceSystem, request.sourceSystem())
+                .eq(AstAsset::getOpeningSourceCardId, request.sourceCardId()));
+    }
+
+    private AssetViews.AssetVO openingReplay(AstAsset card, String digest) {
+        if (!digest.equals(card.getOpeningSha256())) {
+            throw new BusinessException(409, "同一旧资产卡已绑定其他期初内容");
+        }
+        return AssetViewAssembler.asset(card);
+    }
+
+    private String openingDigest(AssetOpeningDtos.ImportCmd command) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(json.writeValueAsBytes(command)));
+        } catch (NoSuchAlgorithmException | JsonProcessingException exception) {
+            throw new IllegalStateException("无法计算资产期初摘要", exception);
+        }
     }
 
     /** {@inheritDoc} */
@@ -161,6 +299,11 @@ public class AssetServiceImpl implements AssetService {
         requireVersion(current, request.getVersion());
         requireMetadataMutable(current);
         BigDecimal purchaseAmount = normalizeAmount(request.getPurchaseAmount());
+        if (current.getOpeningDate() != null && (purchaseAmount == null
+                || current.getPurchaseAmount().compareTo(purchaseAmount) != 0
+                || !current.getCurrencyCode().equals(normalizeCurrency(request.getCurrencyCode())))) {
+            throw new BusinessException(409, "期初资产原值及币种须按财务更正流程处理");
+        }
         LocalDateTime now = LocalDateTime.now();
         LambdaUpdateWrapper<AstAsset> update = versioned(current, request.getVersion())
                 .isNull(AstAsset::getActiveOperationId)
@@ -200,6 +343,9 @@ public class AssetServiceImpl implements AssetService {
         }
         if (current.getSourceGrLineId() != null) {
             throw new BusinessException(409, "采购验收入库资产不能删除");
+        }
+        if (current.getOpeningDate() != null) {
+            throw new BusinessException(409, "已登记旧账来源的期初资产不能删除");
         }
         long historyCount = historyMapper.selectCount(new LambdaQueryWrapper<AstAssetHistory>()
                 .eq(AstAssetHistory::getTenantId, tenantId)

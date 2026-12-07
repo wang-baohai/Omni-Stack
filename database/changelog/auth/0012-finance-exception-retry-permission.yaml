@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-finance-exception-retry-permission
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-103-S02 过账异常重放权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-exception-retry-permission.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

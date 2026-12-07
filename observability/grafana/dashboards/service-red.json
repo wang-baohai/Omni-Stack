@@ -112,6 +112,372 @@
           "mode": "multi"
         }
       }
+    },
+    {
+      "id": 4,
+      "title": "采购收货质检",
+      "description": "质检行的已提交状态变更和职责校验拒绝次数。计数随进程重启归零。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (omni_procurement_receipt_quality_lines_total)",
+          "legendFormat": "{{status}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (result) (omni_procurement_receipt_quality_denials_total)",
+          "legendFormat": "{{result}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "库存归零出库尾差",
+      "description": "展示末次出库已提交的尾差吸收次数和估值超限拒绝次数。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_inventory_issue_rounding_total)",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "制造工单独立质检",
+      "description": "展示试点工单的已提交质检结论，以及操作人冲突和缺少来源证据的拒绝次数。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_manufacturing_quality_decisions_total)",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "采购退货分流",
+      "description": "已完成的退款退货、开放单换货和关单后补货。仅累计已提交的库存回执，每张退货单计一次。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (disposition) (omni_procurement_purchase_returns_total)",
+          "legendFormat": "{{disposition}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "供应商付款审批与执行",
+      "description": "按状态累计已提交的付款变更，覆盖待审批、启动失败、审批结果和出纳确认。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (state) (omni_finance_supplier_payment_transitions_total)",
+          "legendFormat": "{{state}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "项目借支与报销付款",
+      "description": "按原单类型和状态累计已提交的付款变更。借支和报销净额从固定审批到出纳确认分别可查。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (document_type, state) (omni_finance_project_payment_transitions_total)",
+          "legendFormat": "{{document_type}} · {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "休假分派与审批",
+      "description": "按已提交的状态和重放结果累计 HR 的休假流程处理。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_hr_leave_workflow_total)",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "盘点待处理笔数",
+      "description": "已过账且账面待处理金额大于零的盘盈与盘亏分别计数。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (direction) (omni_finance_stocktake_pending_items)",
+          "legendFormat": "{{direction}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "盘点待处理金额",
+      "description": "按币种和方向显示待处理金额。单笔余额、来源及凭证可在财务工作台查阅。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (currency, direction) (omni_finance_stocktake_pending_amount)",
+          "legendFormat": "{{currency}} · {{direction}}"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "盘点处置过账",
+      "description": "按已提交的次证及待恢复过账统计。原审批、首证与重分类结果可在财务工作台回查。",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 48
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "omni-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_finance_stocktake_resolutions_total)",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "制造工序成本",
+      "description": "按工序统计待计、已过账及过账失败结果。工单成本页可查看费率、凭证和异常。",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 48 },
+      "datasource": { "type": "prometheus", "uid": "omni-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_manufacturing_operation_cost_total)",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "工资付款结果",
+      "description": "审批结果和实际付款确认。原批次与凭证可在财务工作台查询。",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 56 },
+      "datasource": { "type": "prometheus", "uid": "omni-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_finance_payroll_payment_total)",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "银行对账与未达",
+      "description": "文件导入与对账处理次数，以及当前未达和待处理差异。",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 56 },
+      "datasource": { "type": "prometheus", "uid": "omni-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (operation, result) (omni_finance_bank_reconciliation_total)",
+          "legendFormat": "{{operation}} · {{result}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (status) (omni_finance_bank_reconciliation_pending)",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "工资输入批次",
+      "description": "HR 已封存工资输入，及摘要变化或原批次冲突。",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 64 },
+      "datasource": { "type": "prometheus", "uid": "omni-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_hr_payroll_input_batches_total)",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "外部税务配置和票据核对",
+      "description": "财务配置、票据核对、外部批次对账及采购与销售的税务快照结果。",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 64 },
+      "datasource": { "type": "prometheus", "uid": "omni-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_finance_tax_configuration_total)",
+          "legendFormat": "配置 {{result}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (result) (omni_finance_tax_receipt_total)",
+          "legendFormat": "回执 {{result}}"
+        },
+        {
+          "refId": "C",
+          "expr": "sum by (direction, result) (omni_erp_tax_snapshot_total)",
+          "legendFormat": "{{direction}} {{result}}"
+        },
+        {
+          "refId": "D",
+          "expr": "sum by (result) (omni_finance_tax_reconciliation_total)",
+          "legendFormat": "批次对账 {{result}}"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "外部票据过账",
+      "description": "核对通过的票据进入总账和往来后的成功、重放、拒绝及供应商已付款待追回登记次数。",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 72 },
+      "datasource": { "type": "prometheus", "uid": "omni-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_finance_tax_posting_total)",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "项目盈利归集",
+      "description": "已生效项目凭证读模型的查询、归属待核及来源暂不可用次数。",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 72 },
+      "datasource": { "type": "prometheus", "uid": "omni-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (omni_finance_project_profit_accounting_total)",
+          "legendFormat": "{{result}}"
+        }
+      ]
     }
   ],
   "refresh": "15s",
@@ -130,5 +496,5 @@
   "timezone": "browser",
   "title": "Service RED",
   "uid": "omni-red",
-  "version": 1
+  "version": 17
 }

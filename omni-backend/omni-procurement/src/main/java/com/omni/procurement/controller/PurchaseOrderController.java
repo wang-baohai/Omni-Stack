@@ -1,9 +1,11 @@
 package com.omni.procurement.controller;
 
+import com.omni.common.core.finance.TaxConfigurationContracts;
 import com.omni.common.core.operlog.OperLog;
 import com.omni.common.core.operlog.OperType;
 import com.omni.common.core.result.PageResult;
 import com.omni.common.core.result.R;
+import com.omni.common.service.erp.OrderOpeningDtos;
 import com.omni.procurement.dto.PurchaseOrderRequests;
 import com.omni.procurement.dto.PurchaseOrderViews;
 import com.omni.procurement.entity.ProcPurchaseOrder;
@@ -11,7 +13,10 @@ import com.omni.common.service.datascope.ServiceDataScope;
 import com.omni.procurement.service.PurchaseOrderService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -25,6 +30,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * 采购订单控制器。
  *
@@ -37,6 +44,31 @@ import org.springframework.web.bind.annotation.RestController;
 public class PurchaseOrderController {
 
     private final PurchaseOrderService purchaseOrderService;
+
+    /** 将已核准的采购未结量接入正常收货。 */
+    @PostMapping("/opening")
+    @PreAuthorize("hasAuthority('procurement:purchase-order:opening')")
+    @ServiceDataScope(permissionCode = "procurement:purchase-order:opening")
+    @OperLog(module = "未结采购导入", operType = OperType.IMPORT, recordParams = false)
+    public R<OrderOpeningDtos.Receipt> importOpening(@Valid @RequestBody OrderOpeningDtos.Batch batch) {
+        return R.ok(purchaseOrderService.importOpeningOrders(batch));
+    }
+
+    /** 查询已落地的采购切换回执。 */
+    @GetMapping("/opening")
+    @PreAuthorize("hasAuthority('procurement:purchase-order:opening')")
+    @ServiceDataScope(permissionCode = "procurement:purchase-order:opening")
+    public R<OrderOpeningDtos.Receipt> openingReceipt(@RequestParam @NotBlank @Size(max = 128) String batchKey) {
+        return R.ok(purchaseOrderService.openingReceipt(batchKey));
+    }
+
+    /** 查询采购草稿可以选择的已批准配置。 */
+    @GetMapping("/tax-configurations")
+    @PreAuthorize("hasAnyAuthority('procurement:purchase-order:create','procurement:purchase-order:update')")
+    public R<List<TaxConfigurationContracts.Version>> taxConfigurations(
+            @RequestParam @Pattern(regexp = "[A-Z]{3}") String currencyCode) {
+        return R.ok(purchaseOrderService.availableTaxConfigurations(currencyCode));
+    }
 
     /**
      * 分页查询采购订单。
@@ -103,6 +135,22 @@ public class PurchaseOrderController {
     }
 
     /**
+     * 直接创建采购订单。
+     *
+     * @param request 直接采购请求
+     * @return 新建或幂等重放的采购订单
+     */
+    @PostMapping("/direct")
+    @PreAuthorize("hasAuthority('procurement:purchase-order:create')")
+    @ServiceDataScope(permissionCode = "procurement:purchase-order:create")
+    @OperLog(module = "采购订单", operType = OperType.CREATE,
+            entityClass = ProcPurchaseOrder.class, idExpr = "#result.data.id")
+    public R<PurchaseOrderViews.Detail> createDirect(
+            @Valid @RequestBody PurchaseOrderRequests.DirectCreateRequest request) {
+        return R.ok(purchaseOrderService.createDirect(request));
+    }
+
+    /**
      * 发送采购订单。
      *
      * @param id 采购订单 ID
@@ -136,6 +184,38 @@ public class PurchaseOrderController {
             @PathVariable @Positive Long id,
             @Valid @RequestBody PurchaseOrderRequests.VersionCommand command) {
         return R.ok(purchaseOrderService.confirm(id, command.getVersion()));
+    }
+
+    /**
+     * 关闭采购订单。
+     *
+     * @param id 采购订单 ID
+     * @param request 关单请求
+     * @return 关单后详情
+     */
+    @PostMapping("/{id}/close")
+    @PreAuthorize("hasAuthority('procurement:purchase-order:close')")
+    @ServiceDataScope(permissionCode = "procurement:purchase-order:update")
+    @OperLog(module = "采购订单", operType = OperType.UPDATE,
+            entityClass = ProcPurchaseOrder.class, idExpr = "#id")
+    public R<PurchaseOrderViews.Detail> close(
+            @PathVariable @Positive Long id,
+            @Valid @RequestBody PurchaseOrderRequests.CloseRequest request) {
+        return R.ok(purchaseOrderService.close(id, request));
+    }
+
+    /**
+     * 查询按行可匹配数量。
+     *
+     * @param id 采购订单 ID
+     * @return 数量构成
+     */
+    @GetMapping("/{id}/quantities")
+    @PreAuthorize("hasAuthority('procurement:purchase-order:list')")
+    @ServiceDataScope(permissionCode = "procurement:purchase-order:list")
+    public R<com.omni.procurement.dto.PurchaseReturnViews.MatchContextVO> quantities(
+            @PathVariable @Positive Long id) {
+        return R.ok(purchaseOrderService.matchContext(id));
     }
 
     /**

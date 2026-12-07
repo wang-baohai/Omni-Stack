@@ -7,7 +7,7 @@ import java.util.List;
  */
 public final class MigrationTargetCatalog {
 
-    /** 按依赖顺序排列的九个目标数据库。 */
+    /** 按依赖顺序排列的目标数据库。 */
     private static final List<MigrationTarget> TARGETS = List.of(
             target("auth", "omni_auth", false),
             target("base", "omni_base", false),
@@ -16,6 +16,13 @@ public final class MigrationTargetCatalog {
             target("srm", "omni_srm", false),
             target("procurement", "omni_procurement", false),
             target("asset", "omni_asset", false),
+            target("master", "omni_master", false),
+            target("inventory", "omni_inventory", false),
+            target("finance", "omni_finance", false),
+            target("sales", "omni_sales", false),
+            target("manufacturing", "omni_manufacturing", false),
+            target("project", "omni_project", false),
+            target("hr", "omni_hr", false),
             target("nacos", "nacos_config", true),
             target("xxl-job", "xxl_job", true));
 
@@ -26,7 +33,7 @@ public final class MigrationTargetCatalog {
     /**
      * 返回不可变迁移目标列表。
      *
-     * @return 九个目标数据库
+     * @return 业务及厂商数据库目标
      */
     public static List<MigrationTarget> targets() {
         return TARGETS;

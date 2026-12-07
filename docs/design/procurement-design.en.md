@@ -333,6 +333,12 @@ Orders are created only by RFQ award. Confirmation is a management-permission an
 
 ### 5.5 Goods Receipt
 
+Pilot tenants with `OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID` enabled confirm pending-inspection receipts first. The confirmer writes `confirmed_by_user_id` on the server side, and quality registration requires the separate `procurement:goods-receipt:quality` permission plus the data scope of that goods receipt. A business rejection is returned when the receipt creator or the confirmer registers quality for the same receipt. Other tenants keep using the quality entry under the original receipt confirmation permission, and may also use the new quality permission once authorized.
+
+Quality conclusions submitted as pilot drafts are classified as pending inspection. Drafts saved before enablement return to pending inspection within the confirmation transaction, and available quantity is unlocked by the independent quality result after inventory confirms the receipt fact. Historical pending-inspection lines already confirmed must allow tracing the original receipt operator. Once the operation history is verified with proper authority, they are handled through the approved backfill approach.
+
+`GET /api/procurement/goods-receipt/quality-separation` returns the current tenant's policy. Quality is handled through the original `POST /api/procurement/goods-receipt/{id}/quality-result`. State transitions and the scopes of C-01/C-02/C-02b and asset candidate events keep their respective contracts. The new permission is seeded in Auth before formal enforcement, and position owners grant it according to actual responsibilities.
+
 ```mermaid
 sequenceDiagram
     participant R as Receiver
@@ -444,6 +450,7 @@ results are sorted first by currency, then by amount descending, and `limit` ran
 | Controller | Methods and paths |
 |---|---|
 | Internal asset candidates (InternalAssetCandidateController) | `GET /api/internal/procurement/goods-receipt/asset-candidates` |
+| Internal open supply (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`, computes the effective outstanding quantity by tenant and legal entity, see [planned supply contract](../plans/erp/contracts.md#9-wp-401-采购未交供给与计划物料) |
 | Internal invitations (InternalRfqInvitationController) | `GET /api/internal/procurement/rfq/invitations` · `GET /api/internal/procurement/rfq/{rfqId}/invitation` |
 
 ### 7.3 Endpoint to DataScope Permission Mapping

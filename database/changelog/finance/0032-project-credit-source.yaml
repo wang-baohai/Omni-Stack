@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0032-project-credit-source
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_credit_note
+                ADD COLUMN invoice_line_id BIGINT NULL COMMENT '已核对的原应收账单行',
+                ADD INDEX idx_fin_credit_note_invoice_line (tenant_id,ledger_id,invoice_id,invoice_line_id);

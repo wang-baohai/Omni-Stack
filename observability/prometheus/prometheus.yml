@@ -44,3 +44,10 @@ scrape_configs:
           - omni-srm:19905
           - omni-procurement:19906
           - omni-asset:19907
+          - omni-master:19908
+          - omni-inventory:19909
+          - omni-finance:19910
+          - omni-sales:19911
+          - omni-manufacturing:19912
+          - omni-project:19913
+          - omni-hr:19914

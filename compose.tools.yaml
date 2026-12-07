@@ -14,21 +14,35 @@ services:
     command: ["npm", "run", "dev", "--", "--help"]
   backend:
     image: eclipse-temurin:25-jdk
-    working_dir: /workspace/omni-backend
+    working_dir: /
     environment:
       JAVA_HOME: /opt/java/openjdk
+      OMNI_SOURCE_DIR: /source
+      OMNI_BUILD_ROOT: /build/workspace
+      OMNI_SOURCE_SUBDIR: omni-backend
+      OMNI_SOURCE_PATHS: "omni-backend database scaffold scripts/sql/seed"
     volumes:
-      - .:/workspace
+      - .:/source:ro
+      - backend-build:/build/workspace
       - maven-cache:/root/.m2
+      - ./docker/tools/isolate-workspace.sh:/opt/omni-tools/isolate-workspace.sh:ro
+    entrypoint: ["sh", "/opt/omni-tools/isolate-workspace.sh"]
     command: ["./mvnw", "clean", "install"]
     ports:
       - "127.0.0.1:5005:5005"
   frontend:
     image: node:22-bookworm
-    working_dir: /workspace/omni-frontend
+    working_dir: /
+    environment:
+      OMNI_SOURCE_DIR: /source
+      OMNI_BUILD_ROOT: /build/workspace
+      OMNI_SOURCE_SUBDIR: omni-frontend
     volumes:
-      - .:/workspace
-      - frontend-modules:/workspace/omni-frontend/node_modules
+      - .:/source:ro
+      - frontend-build:/build/workspace
+      - frontend-modules:/build/workspace/omni-frontend/node_modules
+      - ./docker/tools/isolate-workspace.sh:/opt/omni-tools/isolate-workspace.sh:ro
+    entrypoint: ["sh", "/opt/omni-tools/isolate-workspace.sh"]
     command: ["npm", "run", "build"]
   documentation:
     image: node:22-bookworm
@@ -40,5 +54,7 @@ services:
 volumes:
   cli-modules:
   frontend-modules:
+  backend-build:
+  frontend-build:
   maven-cache:
   docs-modules:

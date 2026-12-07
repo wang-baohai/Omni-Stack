@@ -15,7 +15,7 @@ import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.task.api.history.HistoricTaskInstanceQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.omni.workflow.client.AuthInternalClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -49,7 +49,7 @@ class ProcessInstanceReadTenantBoundaryTest {
     private HistoryService historyService;
     private RuntimeService runtimeService;
     private TaskService taskService;
-    private JdbcTemplate jdbcTemplate;
+    private AuthInternalClient authInternalClient;
     private MockMvc mvc;
 
     /** 模拟租户二的历史节点、任务与意见，保留未按租户过滤时的真实查询语义。 */
@@ -58,7 +58,7 @@ class ProcessInstanceReadTenantBoundaryTest {
         historyService = mock(HistoryService.class);
         runtimeService = mock(RuntimeService.class);
         taskService = mock(TaskService.class);
-        jdbcTemplate = mock(JdbcTemplate.class);
+        authInternalClient = mock(AuthInternalClient.class);
 
         HistoricProcessInstance instance = mock(HistoricProcessInstance.class);
         when(instance.getTenantId()).thenReturn("2");
@@ -96,7 +96,7 @@ class ProcessInstanceReadTenantBoundaryTest {
 
         ProcessInstanceServiceImpl service = new ProcessInstanceServiceImpl(
                 runtimeService, historyService, mock(RepositoryService.class), taskService,
-                null, null, null, null, jdbcTemplate, null);
+                null, null, null, null, authInternalClient, null);
         mvc = MockMvcBuilders.standaloneSetup(new ProcessInstanceController(service))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
     }
@@ -109,7 +109,7 @@ class ProcessInstanceReadTenantBoundaryTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(404))
                 .andExpect(content().string(not(containsString(PRIVATE_NODE))));
-        verifyNoInteractions(runtimeService, taskService, jdbcTemplate);
+        verifyNoInteractions(runtimeService, taskService, authInternalClient);
     }
 
     /** 租户一不能通过已知实例 ID 读取租户二的审批意见。 */
@@ -120,7 +120,7 @@ class ProcessInstanceReadTenantBoundaryTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(404))
                 .andExpect(content().string(not(containsString(PRIVATE_COMMENT))));
-        verifyNoInteractions(runtimeService, taskService, jdbcTemplate);
+        verifyNoInteractions(runtimeService, taskService, authInternalClient);
     }
 
     /** 同租户仍可获取原有节点结构。 */
@@ -151,7 +151,7 @@ class ProcessInstanceReadTenantBoundaryTest {
                         .header("X-Tenant-Id", "0"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(400));
-        verifyNoInteractions(historyService, runtimeService, taskService, jdbcTemplate);
+        verifyNoInteractions(historyService, runtimeService, taskService, authInternalClient);
     }
 
     /** 无效租户不能绕过审批意见读取边界。 */
@@ -161,6 +161,6 @@ class ProcessInstanceReadTenantBoundaryTest {
                         .header("X-Tenant-Id", "-1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(400));
-        verifyNoInteractions(historyService, runtimeService, taskService, jdbcTemplate);
+        verifyNoInteractions(historyService, runtimeService, taskService, authInternalClient);
     }
 }

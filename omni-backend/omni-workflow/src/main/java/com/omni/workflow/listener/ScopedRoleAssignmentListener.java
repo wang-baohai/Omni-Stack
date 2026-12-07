@@ -2,11 +2,16 @@ package com.omni.workflow.listener;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omni.common.core.result.BusinessException;
+import com.omni.common.core.workflow.HrLeaveApprovalIntent;
+import com.omni.common.core.workflow.PaymentApprovalIntent;
+import com.omni.common.core.workflow.StocktakeResolutionIntent;
 import com.omni.workflow.service.CandidateResolutionService;
+import com.omni.workflow.service.HrLeaveApprovalPolicy;
+import com.omni.workflow.service.PaymentApprovalPolicy;
+import com.omni.workflow.service.StocktakeResolutionPolicy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.BpmnModel;
-import org.flowable.bpmn.model.FlowNode;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.ExecutionListener;
 import org.flowable.engine.delegate.TaskListener;
@@ -39,6 +44,9 @@ public class ScopedRoleAssignmentListener implements TaskListener, ExecutionList
 
     private final CandidateResolutionService candidateResolutionService;
     private final ObjectMapper objectMapper;
+    private final PaymentApprovalPolicy paymentApprovalPolicy;
+    private final HrLeaveApprovalPolicy hrLeaveApprovalPolicy;
+    private final StocktakeResolutionPolicy stocktakeResolutionPolicy;
 
     /**
      * ExecutionListener 入口：在 UserTask 执行启动时触发（多实例解析之前）。
@@ -49,11 +57,17 @@ public class ScopedRoleAssignmentListener implements TaskListener, ExecutionList
     @Override
     public void notify(DelegateExecution delegateExecution) {
         try {
+            Object entityId = delegateExecution.getVariable(PaymentApprovalPolicy.ENTITY_ID_VARIABLE);
+            Object leaveOrganization = delegateExecution.getVariable(HrLeaveApprovalPolicy.ORGANIZATION_VARIABLE);
+            Object stocktakeEntity = delegateExecution.getVariable(StocktakeResolutionPolicy.ENTITY_ID);
             // 1. 从 BPMN 模型读取当前节点的 omni:assignment 配置
             String assignmentJson = candidateResolutionService.readAssignmentFromBpmnXml(
                     delegateExecution.getProcessDefinitionId(),
                     delegateExecution.getCurrentActivityId());
             if (assignmentJson == null || assignmentJson.isBlank()) {
+                if (entityId != null || leaveOrganization != null || stocktakeEntity != null) {
+                    throw new BusinessException(409, "专用审批流程缺少岗位配置");
+                }
                 log.debug("UserTask 未配置 omni:assignment，跳过动态解析: activityId={}",
                         delegateExecution.getCurrentActivityId());
                 return;
@@ -67,7 +81,8 @@ public class ScopedRoleAssignmentListener implements TaskListener, ExecutionList
             String fallbackStrategy = candidateResolutionService.getTextValue(config, "fallbackStrategy");
             String approvalMode = candidateResolutionService.getTextValue(config, "approvalMode");
 
-            if (roleCode == null || roleCode.isBlank()) {
+            if (entityId == null && leaveOrganization == null && stocktakeEntity == null
+                    && (roleCode == null || roleCode.isBlank())) {
                 log.warn("omni:assignment 缺少 roleCode: activityId={}",
                         delegateExecution.getCurrentActivityId());
                 return;
@@ -77,8 +92,46 @@ public class ScopedRoleAssignmentListener implements TaskListener, ExecutionList
             Long startUserId = candidateResolutionService.resolveStartUserId(delegateExecution);
 
             // 2. 解析候选人
-            List<Long> candidateUserIds = candidateResolutionService.doResolveCandidates(
-                    roleCode, anchorType, scopeMode, anchorParams, startUserId, tenantId);
+            List<Long> candidateUserIds;
+            if (entityId instanceof Long legalEntityId) {
+                if (!PaymentApprovalIntent.APPROVER_ROLE.equals(roleCode)
+                        || !"START_USER_PRIMARY_UNIT".equals(anchorType) || !"SAME_UNIT".equals(scopeMode)
+                        || !"ERROR".equals(fallbackStrategy) || !"ANY".equals(approvalMode)) {
+                    throw new BusinessException(409, "固定付款流程的候选人配置与岗位规则不一致");
+                }
+                candidateUserIds = paymentApprovalPolicy.eligibleApprovers(tenantId, startUserId, legalEntityId);
+                if (candidateUserIds.isEmpty()) {
+                    throw new BusinessException(409, "未找到具备法人授权的独立付款审批人");
+                }
+            } else if (leaveOrganization instanceof Long organizationId) {
+                if (!HrLeaveApprovalIntent.HR_ROLE.equals(roleCode) || !"ABSOLUTE_UNIT".equals(anchorType)
+                        || !"SAME_UNIT".equals(scopeMode) || !"ERROR".equals(fallbackStrategy)
+                        || !"ANY".equals(approvalMode) || anchorParams == null
+                        || !"HR_EMPLOYMENT".equals(anchorParams.path("source").asText())
+                        || !HrLeaveApprovalIntent.MANAGER_ROLE.equals(anchorParams.path("managerRole").asText())) {
+                    throw new BusinessException(409, "专用休假流程的候选配置与岗位规则不一致");
+                }
+                candidateUserIds = hrLeaveApprovalPolicy.eligibleApprovers(tenantId, startUserId, organizationId,
+                        (Long) delegateExecution.getVariable(HrLeaveApprovalPolicy.EMPLOYEE_VARIABLE),
+                        (Long) delegateExecution.getVariable(HrLeaveApprovalPolicy.MANAGER_VARIABLE));
+                if (candidateUserIds.isEmpty()) {
+                    throw new BusinessException(409, "当前组织没有可办理休假的主管或授权 HR");
+                }
+            } else if (stocktakeEntity instanceof Long legalEntityId) {
+                if (!StocktakeResolutionIntent.APPROVER_ROLE.equals(roleCode)
+                        || !"START_USER_PRIMARY_UNIT".equals(anchorType) || !"SAME_UNIT".equals(scopeMode)
+                        || !"ERROR".equals(fallbackStrategy) || !"ANY".equals(approvalMode)) {
+                    throw new BusinessException(409, "盘点处置的候选人配置与岗位规则不一致");
+                }
+                candidateUserIds = stocktakeResolutionPolicy.eligibleApprovers(tenantId, startUserId, legalEntityId,
+                        (Long) delegateExecution.getVariable(StocktakeResolutionPolicy.CONFIRMER));
+                if (candidateUserIds.isEmpty()) {
+                    throw new BusinessException(409, "未找到具备法人授权的独立盘点审批人");
+                }
+            } else {
+                candidateUserIds = candidateResolutionService.doResolveCandidates(
+                        roleCode, anchorType, scopeMode, anchorParams, startUserId, tenantId);
+            }
 
             if (candidateUserIds.isEmpty()) {
                 // 无候选人：按 fallback 策略处理。ESCALATE_PARENT 沿组织父链上溯重解（D1 批准语义），

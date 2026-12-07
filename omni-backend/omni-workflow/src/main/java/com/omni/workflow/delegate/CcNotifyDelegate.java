@@ -2,20 +2,22 @@ package com.omni.workflow.delegate;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omni.common.core.internal.InternalCandidateRequest;
+import com.omni.common.core.internal.InternalIdentityUserDTO;
+import com.omni.common.core.internal.InternalOrgDTO;
+import com.omni.workflow.client.AuthInternalClient;
 import com.omni.workflow.entity.WfCcRecord;
 import com.omni.workflow.mapper.WfCcRecordMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 抄送通知代理（ServiceTask 实现）。
@@ -32,7 +34,7 @@ import java.util.stream.Collectors;
 public class CcNotifyDelegate implements JavaDelegate {
 
     private final WfCcRecordMapper ccRecordMapper;
-    private final JdbcTemplate jdbcTemplate;
+    private final AuthInternalClient authInternalClient;
     private final ObjectMapper objectMapper;
 
     /** {@inheritDoc} */
@@ -175,88 +177,7 @@ public class CcNotifyDelegate implements JavaDelegate {
         }
 
         String scopeMode = config.has("scopeMode") ? config.get("scopeMode").asText() : "SAME_UNIT";
-
-        if ("UNIT_AND_BELOW".equals(scopeMode)) {
-            // 查询子树
-            try {
-                List<String> paths = jdbcTemplate.queryForList(
-                        "SELECT path FROM omni_auth.sys_org_unit WHERE id = ? AND tenant_id = ?",
-                        String.class, unitId, tenantId);
-                if (!paths.isEmpty() && paths.get(0) != null) {
-                    String path = paths.get(0);
-                    List<Long> descendantIds = jdbcTemplate.queryForList("""
-                            SELECT id FROM omni_auth.sys_org_unit
-                            WHERE tenant_id = ? AND (id = ? OR path LIKE ?)
-                            """, Long.class, tenantId, unitId, path + "%");
-
-                    if (!descendantIds.isEmpty()) {
-                        String placeholders = String.join(",",
-                                Collections.nCopies(descendantIds.size(), "?"));
-                        String sql = """
-                                SELECT DISTINCT urs.user_id
-                                FROM omni_auth.sys_user_role_scope urs
-                                JOIN omni_auth.sys_role r ON urs.role_id = r.id
-                                WHERE r.role_code = ? AND r.tenant_id = ? AND r.status = 1
-                                  AND urs.unit_id IN (%s) AND urs.status = 1
-                                """.formatted(placeholders);
-
-                        Object[] params = new Object[2 + descendantIds.size()];
-                        params[0] = roleCode;
-                        params[1] = tenantId;
-                        for (int i = 0; i < descendantIds.size(); i++) {
-                            params[2 + i] = descendantIds.get(i);
-                        }
-                        return jdbcTemplate.queryForList(sql, Long.class, params);
-                    }
-                }
-            } catch (Exception e) {
-                log.warn("查询 UNIT_AND_BELOW 抄送人失败: {}", e.getMessage());
-            }
-        } else if ("CHILDREN_ONLY".equals(scopeMode)) {
-            // 查询直属子组织
-            try {
-                List<Long> childIds = jdbcTemplate.queryForList("""
-                        SELECT id FROM omni_auth.sys_org_unit
-                        WHERE parent_id = ? AND tenant_id = ? AND status = 1
-                        """, Long.class, unitId, tenantId);
-                if (!childIds.isEmpty()) {
-                    String placeholders = String.join(",",
-                            Collections.nCopies(childIds.size(), "?"));
-                    String sql = """
-                            SELECT DISTINCT urs.user_id
-                            FROM omni_auth.sys_user_role_scope urs
-                            JOIN omni_auth.sys_role r ON urs.role_id = r.id
-                            WHERE r.role_code = ? AND r.tenant_id = ? AND r.status = 1
-                              AND urs.unit_id IN (%s) AND urs.status = 1
-                            """.formatted(placeholders);
-
-                    Object[] params = new Object[2 + childIds.size()];
-                    params[0] = roleCode;
-                    params[1] = tenantId;
-                    for (int i = 0; i < childIds.size(); i++) {
-                        params[2 + i] = childIds.get(i);
-                    }
-                    return jdbcTemplate.queryForList(sql, Long.class, params);
-                }
-            } catch (Exception e) {
-                log.warn("查询 CHILDREN_ONLY 抄送人失败: {}", e.getMessage());
-            }
-        } else {
-            // SAME_UNIT
-            try {
-                return jdbcTemplate.queryForList("""
-                        SELECT DISTINCT urs.user_id
-                        FROM omni_auth.sys_user_role_scope urs
-                        JOIN omni_auth.sys_role r ON urs.role_id = r.id
-                        WHERE r.role_code = ? AND r.tenant_id = ? AND r.status = 1
-                          AND urs.unit_id = ? AND urs.status = 1
-                        """, Long.class, roleCode, tenantId, unitId);
-            } catch (Exception e) {
-                log.warn("查询 SAME_UNIT 抄送人失败: {}", e.getMessage());
-            }
-        }
-
-        return Collections.emptyList();
+        return resolveCandidateIds(roleCode, scopeMode, unitId, null, tenantId);
     }
 
     /**
@@ -283,26 +204,32 @@ public class CcNotifyDelegate implements JavaDelegate {
                 }
             }
 
-            if (unitIds.isEmpty()) return Collections.emptyList();
-
-            String placeholders = unitIds.stream().map(id -> "?").collect(Collectors.joining(","));
-            String sql = """
-                    SELECT DISTINCT urs.user_id
-                    FROM omni_auth.sys_user_role_scope urs
-                    JOIN omni_auth.sys_role r ON urs.role_id = r.id
-                    WHERE r.role_code = ? AND r.tenant_id = ? AND r.status = 1
-                      AND urs.unit_id IN (%s) AND urs.status = 1
-                    """.formatted(placeholders);
-
-            Object[] params = new Object[2 + unitIds.size()];
-            params[0] = roleCode;
-            params[1] = tenantId;
-            for (int i = 0; i < unitIds.size(); i++) {
-                params[2 + i] = unitIds.get(i);
+            if (unitIds.isEmpty()) {
+                return Collections.emptyList();
             }
-            return jdbcTemplate.queryForList(sql, Long.class, params);
+            return resolveCandidateIds(roleCode, "ABSOLUTE_UNIT", null, unitIds, tenantId);
         } catch (Exception e) {
             log.warn("ABSOLUTE_UNIT 抄送收件人解析失败: {}", e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    private List<Long> resolveCandidateIds(String roleCode, String scopeMode, Long unitId,
+                                           List<Long> unitIds, Long tenantId) {
+        try {
+            InternalCandidateRequest request = new InternalCandidateRequest();
+            request.setTenantId(tenantId);
+            request.setRoleCode(roleCode);
+            request.setScopeMode(scopeMode);
+            request.setUnitId(unitId);
+            request.setUnitIds(unitIds);
+            List<InternalIdentityUserDTO> users = authInternalClient.candidates(request).getData();
+            if (users == null) {
+                return Collections.emptyList();
+            }
+            return users.stream().map(InternalIdentityUserDTO::getUserId).toList();
+        } catch (Exception e) {
+            log.warn("查询抄送人失败: scopeMode={}, error={}", scopeMode, e.getMessage());
             return Collections.emptyList();
         }
     }
@@ -369,11 +296,8 @@ public class CcNotifyDelegate implements JavaDelegate {
      */
     private Long getPrimaryUnitId(Long userId, Long tenantId) {
         try {
-            List<Long> unitIds = jdbcTemplate.queryForList("""
-                    SELECT unit_id FROM omni_auth.sys_user
-                    WHERE id = ? AND tenant_id = ? AND status = 1
-                    """, Long.class, userId, tenantId);
-            return unitIds.isEmpty() ? null : unitIds.get(0);
+            InternalOrgDTO org = authInternalClient.primaryOrg(userId, tenantId).getData();
+            return org == null ? null : org.getId();
         } catch (Exception e) {
             log.warn("查询用户主组织失败: userId={}, error={}", userId, e.getMessage());
             return null;
@@ -385,11 +309,8 @@ public class CcNotifyDelegate implements JavaDelegate {
      */
     private Long findParentId(Long unitId, Long tenantId) {
         try {
-            List<Long> results = jdbcTemplate.queryForList("""
-                    SELECT parent_id FROM omni_auth.sys_org_unit
-                    WHERE id = ? AND tenant_id = ?
-                    """, Long.class, unitId, tenantId);
-            return results.isEmpty() || results.get(0) == null ? null : results.get(0);
+            InternalOrgDTO org = authInternalClient.parentOrg(unitId, tenantId).getData();
+            return org == null ? null : org.getId();
         } catch (Exception e) {
             log.warn("查询父组织失败: unitId={}, error={}", unitId, e.getMessage());
             return null;

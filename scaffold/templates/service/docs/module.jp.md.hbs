@@ -1,4 +1,4 @@
-# {{displayName}} モジュールの保守
+# {{artifactId}} モジュールの保守
 
 <!-- @omni-stack/cli {{generatorVersion}} により生成。テンプレート {{templateVersion}}。 -->
 
@@ -14,15 +14,15 @@
 
 ## 生成する範囲
 
-安全なサービス骨格と接続宣言を生成します。業務エンティティ、状態遷移、Saga、承認の補償やサービス間の冪等性は実装しません。`ModuleInfoController` は初回の接続確認用です。実際の業務 API が完成した後に削除できます。
+安全なサービス骨格と接続宣言のみを提供します。偽のエンティティ、業務状態遷移、Saga、承認の補償やサービス間の冪等性は実装しません。`ModuleInfoController` は初回の接続確認用です。実際の業務 API が完成した後に削除できます。
 
 ## 接続手順
 
 1. `integration/` の親 POM、catalog、Gateway、Compose、権限とフロントエンドの断片を確認します。
 2. プロジェクトルートから `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate {{serviceId}} --source generated/{{serviceId}}` を実行します。計画を確認してから `--apply` を追加します。パッケージのパスは実際の生成先と一致させます。
 3. スキーマ変更には forward-only の Liquibase changeSet を追加します。SQL seed ディレクトリには正式な初期データを保存します。
-4. 業務の書き込み API を公開する前に、ドメイン規則、権限と DataScope を実装します。
-5. `compose.tools.yaml` の `backend` と `frontend` サービスで、ローカル Docker 内のビルドと lint を実行します。続いて Compose と 401/403/503 の動作を確認します。アプリケーションも Docker 内で起動します。
+4. 業務の書き込み API を公開する前に、ドメインモデル、権限と DataScope を実装します。
+5. `compose.tools.yaml` の `backend` と `frontend` サービスで、ローカル Docker 内のビルドと lint を実行します。続いて Compose と 401/403/503 の動作を確認します。ホストでアプリケーションを起動しないでください。
 
 ## 文書と受け入れの範囲
 
@@ -32,4 +32,4 @@
 
 ## 手書きのコード
 
-生成器はドメインの Entity、DTO、Mapper、Service 実装と業務 Controller を管理しません。登録済みの生成ファイルを変更すると、`omni service validate` がハッシュの差異を報告します。新しい生成計画の確認時にも手書きの変更を保持してください。
+生成器はドメインの Entity、DTO、Mapper、Service 実装と業務 Controller を管理しません。登録済みの生成ファイルを変更すると、`omni service validate` がハッシュの差異を報告します。生成器で手書きの変更を上書きしないでください。

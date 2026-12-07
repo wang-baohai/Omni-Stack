@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ProcurementPurchaseOrderDetail, ProcurementPurchaseOrderStatus } from '@/api/procurement-purchase-order'
+import TaxAmounts from '@/components/TaxAmounts.vue'
 
 const { t } = useI18n()
 
@@ -39,11 +40,22 @@ defineProps<{
           {{ statusInfo(orderDetail.status).label }}
         </el-tag>
       </el-descriptions-item>
-      <el-descriptions-item label="RFQ ID">{{ orderDetail.rfqId }}</el-descriptions-item>
+      <el-descriptions-item v-if="orderDetail.sourceType === 'RFQ'" label="RFQ ID">{{ orderDetail.rfqId }}</el-descriptions-item>
+      <el-descriptions-item v-if="orderDetail.replacementSource" :label="t('procurementReturnPage.originalReturn')">
+        {{ orderDetail.replacementSource.returnNo }}
+      </el-descriptions-item>
+      <el-descriptions-item v-if="orderDetail.replacementSource" :label="t('procurementReturnPage.originalOrder')">
+        <router-link
+          :to="{ path: '/admin/procurement/purchase-order', query: { poId: orderDetail.replacementSource.poId } }"
+        >
+          {{ orderDetail.replacementSource.poId }}
+        </router-link>
+        · {{ t('procurementReturnPage.orderLineId') }} {{ orderDetail.replacementSource.poLineId }}
+      </el-descriptions-item>
       <el-descriptions-item :label="t('procurementPurchaseOrderTracker.supplier')">
         {{ orderDetail.supplierNameSnapshot }}
       </el-descriptions-item>
-      <el-descriptions-item :label="t('procurementPurchaseOrderTracker.winningQuotation')">
+      <el-descriptions-item v-if="orderDetail.sourceType === 'RFQ'" :label="t('procurementPurchaseOrderTracker.winningQuotation')">
         #{{ orderDetail.quotationId }} / v{{ orderDetail.quotationVersion }}
       </el-descriptions-item>
       <el-descriptions-item :label="t('procurementPurchaseOrderTracker.orderAmount')">
@@ -67,6 +79,7 @@ defineProps<{
     <el-table :data="orderDetail.lines" border>
       <el-table-column prop="lineNo" :label="t('procurementPurchaseOrderTracker.lineNo')" width="70" />
       <el-table-column prop="materialCode" :label="t('procurementPurchaseOrderTracker.materialCode')" min-width="130" />
+      <el-table-column prop="projectId" :label="t('projectPage.project')" min-width="165" />
       <el-table-column prop="materialName" :label="t('procurementPurchaseOrderTracker.materialName')" min-width="180" />
       <el-table-column prop="quantity" :label="t('procurementPurchaseOrderTracker.orderQuantity')" min-width="110" align="right" />
       <el-table-column prop="receivedQuantity" :label="t('procurementPurchaseOrderTracker.receivedQuantity')" min-width="110" align="right" />
@@ -74,6 +87,9 @@ defineProps<{
       <el-table-column prop="unit" :label="t('procurementPurchaseOrderTracker.unit')" width="80" />
       <el-table-column prop="unitPrice" :label="t('procurementPurchaseOrderTracker.unitPrice')" min-width="120" align="right" />
       <el-table-column prop="totalPrice" :label="t('procurementPurchaseOrderTracker.amount')" min-width="130" align="right" />
+      <el-table-column v-if="orderDetail.lines.some(line => line.taxSnapshot)" :label="$t('financeTax.configuration')" min-width="170">
+        <template #default="{ row }"><TaxAmounts :snapshot="row.taxSnapshot" /></template>
+      </el-table-column>
       <el-table-column prop="expectedDeliveryDate" :label="t('procurementPurchaseOrderTracker.expectedDelivery')" min-width="120" />
     </el-table>
   </div>

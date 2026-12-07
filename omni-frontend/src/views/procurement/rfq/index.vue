@@ -539,6 +539,7 @@ onMounted(loadRows)
           <el-table :data="detail.lines" border>
             <el-table-column prop="lineNo" :label="t('procurementPurchaseOrderTracker.lineNo')" width="70" />
             <el-table-column prop="materialCode" :label="t('procurementRequisitionPage.materialCode')" min-width="140" />
+            <el-table-column prop="projectId" :label="t('projectPage.project')" min-width="165" />
             <el-table-column prop="materialName" :label="t('procurementRequisitionPage.materialName')" min-width="180" />
             <el-table-column prop="categoryCode" :label="t('procurementRequisitionPage.category')" min-width="120" />
             <el-table-column prop="quantity" :label="t('procurementRequisitionPage.quantity')" min-width="120" align="right" />

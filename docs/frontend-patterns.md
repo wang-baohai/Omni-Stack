@@ -102,7 +102,7 @@ Router 使用 `createWebHistory(import.meta.env.BASE_URL)`。静态只表示预�
 | `/callback`、`/device`、`/device/verify`、`/consent` | 公开路由；页面/协议仍有各自验证 |
 | `/supplier-portal` | 需要 token 与 portalAccess 策略 |
 | `/menu-load-error` | 需要 token；提供菜单重试 |
-| `/admin`、`/admin/dashboard` | 管理布局及默认子页；受管理身份策略约束 |
+| `/admin`、`/admin/dashboard` | 管理布局与平台技术基线子页；仅对具备 `system:*` 或 `monitor:*` 权限的账号开放，其余管理端业务账号自动重定向至 `/workspace` |
 | `/workspace`、`/workspace/overview` | 受保护；工作台根路径重定向到统一驾驶舱，旧审批/任务子页按 5.1 定位同页面板 |
 | `/admin/:pathMatch(.*)*`、`/:pathMatch(.*)*` | 分别渲染403/404页；前者受保护，后者公开 |
 
@@ -122,7 +122,7 @@ Router 使用 `createWebHistory(import.meta.env.BASE_URL)`。静态只表示预�
 
 首页“我的工作台”使用同源原生链接在新标签打开，带 `noopener noreferrer`；沿用既有会话，不在 URL 携带 token。工作台不提供首页/Wiki 返回入口。
 
-概览、待我审批、我的任务在 `/workspace/overview` 同页展示，复用原列表、表单和 API。旧 `/workspace/approvals`、`/workspace/jobs` 保留 query 并分别定位 `#approvals`、`#my-tasks`，不另维护三套页面。
+概览、应用目录、待我审批、我的任务在 `/workspace/overview` 通过 46px 吸顶二级导航（[WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue)）与 68%/32% 非对称 Bento 驾驶舱同页展示，复用原列表、表单和 API；应用目录通过 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) 按业务域（核心运营、财务核算、供应链与制造、人力与项目、系统与流程）聚合且自动裁剪空域。旧 `/workspace/approvals`、`/workspace/jobs` 保留 query 并分别定位 `#approvals`、`#my-tasks`，不另维护三套页面。
 
 工作台的“应用”抽屉与搜索覆盖全部已授权且有实际视图的菜单；目录和抽屉的业务入口打开新标签。业务布局不挂全局“应用”按钮或抽屉，侧栏聚焦当前模块，搜索按当前 `route.meta.appId` 的稳定根 ID 过滤可进入页面；选择时再次核对目标 appId，并在当前标签导航。无效 appId 返回空候选，不按 URL 前缀猜归属。
 
@@ -177,7 +177,7 @@ myJob.ts、systemJob.ts 等历史入口仍存在，命名约定不是已完成�
 
 [installElementPlus](../omni-frontend/src/plugins/element-plus.ts) 显式注册列出的组件、图标和 loading 指令，由 main 调用；不是把完整图标库全部注册。Globe 是 Connection 的别名。页面的 iconMap 与真实注册集合要配套维护。
 
-main 导入 Element Plus 基础/暗色变量 CSS；initTheme/setTheme 才应用 document.documentElement 的 dark 类。主题默认值与持久化归 appStore，CSS 导入本身不会自动切换主题。表单规则需要随语言更新时采用响应式规则和 t()；具体组件实现以对应页面为准。
+main 导入 Element Plus 基础/暗色变量 CSS；initTheme/setTheme 才应用 document.documentElement 的 dark 类。主题默认值与持久化归 appStore，CSS 导入本身不会自动切换主题。全局样式 [styles/index.scss](../omni-frontend/src/styles/index.scss) 采用 Omni Enterprise Cloud 四层表面体系（L0 `--omni-bg-canvas`、L1 `--omni-bg-surface`、L2 `--omni-bg-subtle`、L3 `--omni-bg-tile`）与通用工具类（`.omni-page-header`、`.omni-bento-card`、`.omni-bento-group`、`.omni-bento-tile`、`.omni-num`），共享顶栏 [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue) 采用 52px 三段式居中搜索布局。表单规则需要随语言更新时采用响应式规则和 t()；具体组件实现以对应页面为准。
 
 ---
 
@@ -207,7 +207,9 @@ XSS 配置页、API 与错误/租户约束见 [API 契约](api-contract.md)。�
 
 ## 13. 业务模块结构范式
 
-页面、API、可选 Store 与四语 locale 按领域组织，覆盖 CRM、SRM、Procurement、Asset 及平台功能。响应类型唯一归 src/types/api.ts，模块不得复制。
+页面、API、可选 Store 与四语 locale 按领域组织，覆盖 CRM、SRM、Procurement、Asset、Master、Inventory、Sales、Finance、Manufacturing、Project、HR 及平台功能。响应类型唯一归 src/types/api.ts，模块不得复制。
+
+各业务模块遵循「1 个真实 KPI 概览页（`overview/index.vue`，按权限并发聚合统计 + 快捷入口，不堆叠多业务 `el-tabs`）+ 每个核心领域/单据独立左侧菜单与独立路由（`views/<module>/<feature>/index.vue`）」的信息架构规范；财务模块额外采用「财务概览 + 3 个可折叠二级分组目录（`finance:gl`、`finance:ap-ar`、`finance:treasury-tax`）+ 11 个独立业务页」的三级侧栏树。
 
 router 的 iconMap、constants/menu.ts 的 menuI18nMap、后端 sys_permission/sys_role_permission、按钮指令与端点权限保持一致；种子修改同步 manifest 摘要与断言。接入步骤统一维护在[脚手架开发](guides/scaffold-development.md)，实例参考[字典页面](../omni-frontend/src/views/base/dict/index.vue)与[字典 API](../omni-frontend/src/api/dict.ts)。
 

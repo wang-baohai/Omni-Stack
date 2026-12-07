@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0015-reservation-remaining
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE inv_reservation
+                ADD COLUMN remaining_quantity decimal(19,6) NULL,
+                ADD CONSTRAINT chk_inv_reservation_remaining CHECK (
+                  remaining_quantity IS NULL OR (remaining_quantity >= 0 AND remaining_quantity <= quantity)
+                );
+  - changeSet:
+      id: inventory-0015-sales-movement-reservation
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: ALTER TABLE inv_stock_movement ADD COLUMN reservation_id bigint NULL;

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-manufacturing-execution-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-402-S01 工单执行与质检权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/manufacturing-execution-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: sales-0005-order-line-tax
+      author: omni-stack
+      context: sales
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE erp_tax_configuration_projection (
+                tenant_id BIGINT NOT NULL,
+                configuration_id BIGINT NOT NULL,
+                legal_entity_code VARCHAR(64) NOT NULL,
+                currency_code CHAR(3) NOT NULL,
+                effective_from DATE NOT NULL,
+                effective_through DATE NOT NULL,
+                payload_json JSON NOT NULL,
+                PRIMARY KEY (tenant_id, configuration_id),
+                KEY idx_sal_tax_configuration_active (tenant_id, legal_entity_code, currency_code, effective_from)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+              ALTER TABLE sal_quote_line ADD COLUMN tax_snapshot_json JSON NULL;
+              ALTER TABLE sal_order_line ADD COLUMN tax_snapshot_json JSON NULL;

@@ -1,0 +1,143 @@
+databaseChangeLog:
+  - changeSet:
+      id: master-0004-sku-partner-schema
+      author: omni-erp
+      labels: adoption-upgrade
+      runInTransaction: false
+      comment: SKU、单位换算、伙伴角色、来源映射与歧义复核结构
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `md_sku` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `sku_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `base_unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `category_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_sku_code` (`tenant_id`,`sku_code`),
+                UNIQUE KEY `uk_md_sku_id` (`tenant_id`,`id`),
+                KEY `idx_md_sku_status` (`tenant_id`,`status`),
+                CONSTRAINT `chk_md_sku_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='ERP SKU';
+              CREATE TABLE `md_unit_conversion` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `sku_id` bigint NOT NULL,
+                `from_unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `to_unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `factor` decimal(19,6) NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_unit_conversion` (`tenant_id`,`sku_id`,`from_unit`,`to_unit`),
+                CONSTRAINT `fk_md_unit_sku` FOREIGN KEY (`tenant_id`, `sku_id`) REFERENCES `md_sku` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_unit_factor` CHECK ((`factor` > 0)),
+                CONSTRAINT `chk_md_unit_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SKU 单位换算';
+              CREATE TABLE `md_partner` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `partner_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `normalized_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `partner_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'COMPANY',
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_partner_code` (`tenant_id`,`partner_code`),
+                UNIQUE KEY `uk_md_partner_id` (`tenant_id`,`id`),
+                KEY `idx_md_partner_name` (`tenant_id`,`normalized_name`,`status`),
+                CONSTRAINT `chk_md_partner_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='ERP 交易伙伴';
+              CREATE TABLE `md_partner_role` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `role_code` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_partner_role` (`tenant_id`,`partner_id`,`role_code`),
+                CONSTRAINT `fk_md_partner_role` FOREIGN KEY (`tenant_id`, `partner_id`) REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_partner_role_code` CHECK ((`role_code` in ('CUSTOMER','SUPPLIER'))),
+                CONSTRAINT `chk_md_partner_role_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='伙伴角色';
+              CREATE TABLE `md_source_mapping` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `source_domain` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `target_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `target_id` bigint NOT NULL,
+                `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_source_mapping` (`tenant_id`,`source_domain`,`source_type`,`source_id`),
+                KEY `idx_md_source_target` (`tenant_id`,`target_type`,`target_id`),
+                CONSTRAINT `chk_md_source_target_type` CHECK ((`target_type` in ('SKU','PARTNER'))),
+                CONSTRAINT `chk_md_source_status` CHECK ((`status` in ('ACTIVE','AMBIGUOUS')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='旧来源 ID 映射';
+              CREATE TABLE `md_match_review` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `source_domain` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `candidate_json` json NOT NULL,
+                `reason` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_match_review` (`tenant_id`,`source_domain`,`source_type`,`source_id`),
+                KEY `idx_md_match_review_status` (`tenant_id`,`status`),
+                CONSTRAINT `chk_md_match_review_status` CHECK ((`status` in ('PENDING','RESOLVED','IGNORED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='同名/冲突映射复核';
+  - changeSet:
+      id: master-0005-pilot-sku-partner
+      author: omni-erp
+      labels: adoption-upgrade
+      comment: 试点 SKU、单位换算、伙伴与来源映射
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/master-sku-partner.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

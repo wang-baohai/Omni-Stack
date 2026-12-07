@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: manufacturing-0006-material-allocation-results
+      author: omni-stack
+      context: manufacturing
+      labels: adoption-upgrade
+      comment: 保存工单动作的原请求单号及已确认库存分摊
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE manufacturing_material_action
+                ADD COLUMN source_document_id varchar(64) DEFAULT NULL,
+                ADD COLUMN source_business_date varchar(32) DEFAULT NULL,
+                ADD COLUMN batch_allocations json DEFAULT NULL;
+  - changeSet:
+      id: manufacturing-0006-batch-genealogy-trace
+      author: omni-stack
+      context: manufacturing
+      labels: adoption-upgrade
+      comment: 批次谱系可追溯原库存分摊和完工前的实际退料
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE manufacturing_batch_genealogy
+                DROP CHECK chk_mfg_genealogy_qty,
+                ADD CONSTRAINT chk_mfg_genealogy_nonnegative CHECK (consumed_qty >= 0),
+                ADD COLUMN component_batch_id bigint DEFAULT NULL,
+                ADD COLUMN issue_allocation_id bigint DEFAULT NULL,
+                ADD COLUMN issued_qty decimal(19,6) DEFAULT NULL,
+                ADD COLUMN return_sources json DEFAULT NULL;

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-finance-invoice-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-104-S01 供应商账单权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-invoice-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

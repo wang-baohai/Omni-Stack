@@ -2,12 +2,15 @@ package com.omni.workflow.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omni.common.core.internal.InternalCandidateRequest;
+import com.omni.common.core.internal.InternalIdentityUserDTO;
+import com.omni.common.core.internal.InternalOrgDTO;
+import com.omni.workflow.client.AuthInternalClient;
 import com.omni.workflow.engine.XmlSecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.delegate.DelegateExecution;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -16,8 +19,11 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 候选人解析公共服务，封装锚点解析、组织查询、候选人查询和 fallback 逻辑。
@@ -34,7 +40,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CandidateResolutionService {
 
-    private final JdbcTemplate jdbcTemplate;
+    private final AuthInternalClient authInternalClient;
     private final ObjectMapper objectMapper;
     private final RepositoryService repositoryService;
 
@@ -225,7 +231,7 @@ public class CandidateResolutionService {
                 throw new IllegalStateException(
                         "Fallback ASSIGN_ADMIN 失败: 未找到 SUPER_ADMIN 角色用户, tenantId=" + tenantId);
             }
-            List<String> ids = adminIds.stream().map(String::valueOf).collect(Collectors.toList());
+            List<String> ids = adminIds.stream().map(String::valueOf).toList();
             log.warn("Fallback ASSIGN_ADMIN: {}", ids);
             return ids;
         }
@@ -472,11 +478,8 @@ public class CandidateResolutionService {
 
     private Long getPrimaryUnitId(Long userId, Long tenantId) {
         try {
-            List<Long> results = jdbcTemplate.queryForList("""
-                    SELECT primary_unit_id FROM omni_auth.sys_user
-                    WHERE id = ? AND tenant_id = ? AND status = 1
-                    """, Long.class, userId, tenantId);
-            return results.isEmpty() ? null : results.get(0);
+            InternalOrgDTO org = authInternalClient.primaryOrg(userId, tenantId).getData();
+            return org == null ? null : org.getId();
         } catch (Exception e) {
             log.warn("查询用户主组织失败: userId={}, error={}", userId, e.getMessage());
             return null;
@@ -485,11 +488,8 @@ public class CandidateResolutionService {
 
     private Long findParentId(Long unitId, Long tenantId) {
         try {
-            List<Long> results = jdbcTemplate.queryForList("""
-                    SELECT parent_id FROM omni_auth.sys_org_unit
-                    WHERE id = ? AND tenant_id = ?
-                    """, Long.class, unitId, tenantId);
-            return results.isEmpty() || results.get(0) == null ? null : results.get(0);
+            InternalOrgDTO org = authInternalClient.parentOrg(unitId, tenantId).getData();
+            return org == null ? null : org.getId();
         } catch (Exception e) {
             log.warn("查询父组织失败: unitId={}, error={}", unitId, e.getMessage());
             return null;
@@ -497,23 +497,12 @@ public class CandidateResolutionService {
     }
 
     private Long findParentByType(Long unitId, String targetType, Long tenantId) {
-        if (targetType == null) return unitId;
+        if (targetType == null) {
+            return unitId;
+        }
         try {
-            Long currentId = unitId;
-            int maxDepth = 20;
-            while (currentId != null && maxDepth-- > 0) {
-                List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
-                        SELECT parent_id, type FROM omni_auth.sys_org_unit
-                        WHERE id = ? AND tenant_id = ?
-                        """, currentId, tenantId);
-                if (rows.isEmpty()) return null;
-                Map<String, Object> row = rows.get(0);
-                String type = (String) row.get("type");
-                if (targetType.equals(type)) return currentId;
-                Object parentId = row.get("parent_id");
-                currentId = parentId != null ? Long.valueOf(parentId.toString()) : null;
-            }
-            return null;
+            InternalOrgDTO org = authInternalClient.parentByType(unitId, targetType, tenantId).getData();
+            return org == null ? null : org.getId();
         } catch (Exception e) {
             log.warn("查找父组织失败: {}", e.getMessage());
             return null;
@@ -521,13 +510,12 @@ public class CandidateResolutionService {
     }
 
     private Long findChildByCode(Long parentUnitId, String childCode, Long tenantId) {
-        if (childCode == null) return null;
+        if (childCode == null) {
+            return null;
+        }
         try {
-            List<Long> results = jdbcTemplate.queryForList("""
-                    SELECT id FROM omni_auth.sys_org_unit
-                    WHERE parent_id = ? AND unit_code = ? AND tenant_id = ? AND status = 1
-                    """, Long.class, parentUnitId, childCode, tenantId);
-            return results.isEmpty() ? null : results.get(0);
+            InternalOrgDTO org = authInternalClient.childByCode(parentUnitId, childCode, tenantId).getData();
+            return org == null ? null : org.getId();
         } catch (Exception e) {
             log.warn("查找子组织失败: {}", e.getMessage());
             return null;
@@ -535,19 +523,12 @@ public class CandidateResolutionService {
     }
 
     private Long findSiblingByCode(Long unitId, String siblingCode, Long tenantId) {
-        if (siblingCode == null) return null;
+        if (siblingCode == null) {
+            return null;
+        }
         try {
-            List<Long> parentIds = jdbcTemplate.queryForList("""
-                    SELECT parent_id FROM omni_auth.sys_org_unit
-                    WHERE id = ? AND tenant_id = ?
-                    """, Long.class, unitId, tenantId);
-            if (parentIds.isEmpty() || parentIds.get(0) == null) return null;
-            Long parentId = parentIds.get(0);
-            List<Long> results = jdbcTemplate.queryForList("""
-                    SELECT id FROM omni_auth.sys_org_unit
-                    WHERE parent_id = ? AND unit_code = ? AND tenant_id = ? AND status = 1
-                    """, Long.class, parentId, siblingCode, tenantId);
-            return results.isEmpty() ? null : results.get(0);
+            InternalOrgDTO org = authInternalClient.siblingByCode(unitId, siblingCode, tenantId).getData();
+            return org == null ? null : org.getId();
         } catch (Exception e) {
             log.warn("查找兄弟组织失败: {}", e.getMessage());
             return null;
@@ -555,14 +536,12 @@ public class CandidateResolutionService {
     }
 
     private Long findDeptByCode(String deptCode, Long tenantId) {
-        if (deptCode == null) return null;
+        if (deptCode == null) {
+            return null;
+        }
         try {
-            List<Long> results = jdbcTemplate.queryForList("""
-                    SELECT id FROM omni_auth.sys_org_unit
-                    WHERE unit_code = ? AND tenant_id = ? AND status = 1
-                    LIMIT 1
-                    """, Long.class, deptCode, tenantId);
-            return results.isEmpty() ? null : results.get(0);
+            InternalOrgDTO org = authInternalClient.deptByCode(deptCode, tenantId).getData();
+            return org == null ? null : org.getId();
         } catch (Exception e) {
             log.warn("按编码查找部门失败: deptCode={}, error={}", deptCode, e.getMessage());
             return null;
@@ -592,104 +571,37 @@ public class CandidateResolutionService {
             log.warn("ABSOLUTE_UNIT: 未配置组织单元");
             return Collections.emptyList();
         }
-        try {
-            String placeholders = unitIds.stream().map(id -> "?").collect(Collectors.joining(","));
-            String sql = """
-                    SELECT DISTINCT urs.user_id
-                    FROM omni_auth.sys_user_role_scope urs
-                    JOIN omni_auth.sys_role r ON urs.role_id = r.id
-                    JOIN omni_auth.sys_user u ON urs.user_id = u.id
-                    WHERE r.role_code = ? AND r.tenant_id = ? AND r.status = 1
-                      AND urs.unit_id IN (%s) AND urs.status = 1 AND u.status = 1
-                    """.formatted(placeholders);
-            Object[] params = new Object[2 + unitIds.size()];
-            params[0] = roleCode;
-            params[1] = tenantId;
-            for (int i = 0; i < unitIds.size(); i++) {
-                params[2 + i] = unitIds.get(i);
-            }
-            return jdbcTemplate.queryForList(sql, Long.class, params);
-        } catch (Exception e) {
-            log.warn("ABSOLUTE_UNIT 候选人解析失败: {}", e.getMessage());
-            return Collections.emptyList();
-        }
+        return resolveCandidateIds(roleCode, "ABSOLUTE_UNIT", null, unitIds, tenantId);
     }
 
     private List<Long> resolveCandidatesInSameUnit(String roleCode, Long unitId, Long tenantId) {
-        try {
-            return jdbcTemplate.queryForList("""
-                    SELECT DISTINCT urs.user_id
-                    FROM omni_auth.sys_user_role_scope urs
-                    JOIN omni_auth.sys_role r ON urs.role_id = r.id
-                    JOIN omni_auth.sys_user u ON urs.user_id = u.id
-                    WHERE r.role_code = ? AND r.tenant_id = ? AND r.status = 1
-                      AND urs.unit_id = ? AND urs.status = 1 AND u.status = 1
-                    """, Long.class, roleCode, tenantId, unitId);
-        } catch (Exception e) {
-            log.warn("解析同单元候选人失败: {}", e.getMessage());
-            return Collections.emptyList();
-        }
+        return resolveCandidateIds(roleCode, "SAME_UNIT", unitId, null, tenantId);
     }
 
     private List<Long> resolveCandidatesInUnitAndBelow(String roleCode, Long unitId, Long tenantId) {
-        try {
-            List<String> paths = jdbcTemplate.queryForList("""
-                    SELECT path FROM omni_auth.sys_org_unit WHERE id = ? AND tenant_id = ?
-                    """, String.class, unitId, tenantId);
-            if (paths.isEmpty() || paths.get(0) == null) return Collections.emptyList();
-            String path = paths.get(0);
-            List<Long> descendantIds = jdbcTemplate.queryForList("""
-                    SELECT id FROM omni_auth.sys_org_unit
-                    WHERE tenant_id = ? AND (id = ? OR path LIKE ?)
-                    """, Long.class, tenantId, unitId, path + "%");
-            if (descendantIds.isEmpty()) return Collections.emptyList();
-            String placeholders = descendantIds.stream().map(id -> "?").collect(Collectors.joining(","));
-            String sql = """
-                    SELECT DISTINCT urs.user_id
-                    FROM omni_auth.sys_user_role_scope urs
-                    JOIN omni_auth.sys_role r ON urs.role_id = r.id
-                    JOIN omni_auth.sys_user u ON urs.user_id = u.id
-                    WHERE r.role_code = ? AND r.tenant_id = ? AND r.status = 1
-                      AND urs.unit_id IN (%s) AND urs.status = 1 AND u.status = 1
-                    """.formatted(placeholders);
-            Object[] params = new Object[2 + descendantIds.size()];
-            params[0] = roleCode;
-            params[1] = tenantId;
-            for (int i = 0; i < descendantIds.size(); i++) {
-                params[2 + i] = descendantIds.get(i);
-            }
-            return jdbcTemplate.queryForList(sql, Long.class, params);
-        } catch (Exception e) {
-            log.warn("解析单元及下属候选人失败: {}", e.getMessage());
-            return Collections.emptyList();
-        }
+        return resolveCandidateIds(roleCode, "UNIT_AND_BELOW", unitId, null, tenantId);
     }
 
     private List<Long> resolveCandidatesInChildrenOnly(String roleCode, Long unitId, Long tenantId) {
+        return resolveCandidateIds(roleCode, "CHILDREN_ONLY", unitId, null, tenantId);
+    }
+
+    private List<Long> resolveCandidateIds(String roleCode, String scopeMode, Long unitId,
+                                           List<Long> unitIds, Long tenantId) {
         try {
-            List<Long> childIds = jdbcTemplate.queryForList("""
-                    SELECT id FROM omni_auth.sys_org_unit
-                    WHERE parent_id = ? AND tenant_id = ? AND status = 1
-                    """, Long.class, unitId, tenantId);
-            if (childIds.isEmpty()) return Collections.emptyList();
-            String placeholders = childIds.stream().map(id -> "?").collect(Collectors.joining(","));
-            String sql = """
-                    SELECT DISTINCT urs.user_id
-                    FROM omni_auth.sys_user_role_scope urs
-                    JOIN omni_auth.sys_role r ON urs.role_id = r.id
-                    JOIN omni_auth.sys_user u ON urs.user_id = u.id
-                    WHERE r.role_code = ? AND r.tenant_id = ? AND r.status = 1
-                      AND urs.unit_id IN (%s) AND urs.status = 1 AND u.status = 1
-                    """.formatted(placeholders);
-            Object[] params = new Object[2 + childIds.size()];
-            params[0] = roleCode;
-            params[1] = tenantId;
-            for (int i = 0; i < childIds.size(); i++) {
-                params[2 + i] = childIds.get(i);
+            InternalCandidateRequest request = new InternalCandidateRequest();
+            request.setTenantId(tenantId);
+            request.setRoleCode(roleCode);
+            request.setScopeMode(scopeMode);
+            request.setUnitId(unitId);
+            request.setUnitIds(unitIds);
+            List<InternalIdentityUserDTO> users = authInternalClient.candidates(request).getData();
+            if (users == null) {
+                return Collections.emptyList();
             }
-            return jdbcTemplate.queryForList(sql, Long.class, params);
+            return users.stream().map(InternalIdentityUserDTO::getUserId).toList();
         } catch (Exception e) {
-            log.warn("解析直属子单元候选人失败: {}", e.getMessage());
+            log.warn("候选人解析失败: scopeMode={}, error={}", scopeMode, e.getMessage());
             return Collections.emptyList();
         }
     }

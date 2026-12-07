@@ -1,0 +1,115 @@
+databaseChangeLog:
+  - changeSet:
+      id: sales-0001-quote-order
+      author: omni
+      labels: adoption-upgrade
+      context: sales
+      comment: "WP-201-S01 销售报价、订单与来源快照"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `sal_quote` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `opportunity_id` bigint NOT NULL,
+                `opportunity_version` int NOT NULL,
+                `customer_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `quote_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `total_amount` decimal(19,2) NOT NULL,
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_sal_quote_request` (`tenant_id`,`request_id`),
+                UNIQUE KEY `uk_sal_quote_no` (`tenant_id`,`quote_no`),
+                KEY `idx_sal_quote_opportunity` (`tenant_id`,`opportunity_id`),
+                CONSTRAINT `chk_sal_quote_status` CHECK ((`status` in ('DRAFT','CONFIRMED','CANCELLED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='销售报价';
+
+              CREATE TABLE `sal_quote_line` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `quote_id` bigint NOT NULL,
+                `line_no` int NOT NULL,
+                `sku_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `sku_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `unit_price` decimal(19,6) NOT NULL,
+                `discount_rate` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `total_amount` decimal(19,2) NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_sal_quote_line` (`tenant_id`,`quote_id`,`line_no`),
+                CONSTRAINT `chk_sal_quote_line_qty` CHECK ((`quantity` > 0 AND `unit_price` >= 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='销售报价行';
+
+              CREATE TABLE `sal_order` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quote_id` bigint NOT NULL,
+                `opportunity_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `order_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CONFIRMED',
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `total_amount` decimal(19,2) NOT NULL,
+                `confirm_request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_sal_order_quote` (`tenant_id`,`quote_id`),
+                UNIQUE KEY `uk_sal_order_confirm` (`tenant_id`,`confirm_request_id`),
+                UNIQUE KEY `uk_sal_order_no` (`tenant_id`,`order_no`),
+                CONSTRAINT `chk_sal_order_status` CHECK ((`status` in ('CONFIRMED','CANCELLED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='销售订单';
+
+              CREATE TABLE `sal_order_line` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `order_id` bigint NOT NULL,
+                `line_no` int NOT NULL,
+                `sku_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `sku_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `unit_price` decimal(19,6) NOT NULL,
+                `discount_rate` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `total_amount` decimal(19,2) NOT NULL,
+                `fulfilled_qty` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `returned_qty` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_sal_order_line` (`tenant_id`,`order_id`,`line_no`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='销售订单行';
+      rollback:
+        - sql:
+            sql: SELECT 1;

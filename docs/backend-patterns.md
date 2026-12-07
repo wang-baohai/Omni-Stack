@@ -344,7 +344,7 @@ WebFlux Gateway 只用 `omni-common-redis-reactive`，Servlet 服务使用阻塞
 |---|---|
 | `server.port` / `SERVER_PORT` | 宿主入口 8100–8107；应用容器 HTTP 8080；Frontend 3000 |
 | `spring.application.name` | omni-auth/base/gateway/workflow/crm/srm/procurement/asset，按服务配置 |
-| `spring.datasource.*` | 正式容器 mysql:3306，用户 omni_app，密码来自 OMNI_DB_PASSWORD；Gateway 无业务数据源 |
+| `spring.datasource.*` | 正式容器 mysql:3306，每服务使用独立 `omni_<service>_app` 账号且仅拥有本 Schema 权限，密码来自 OMNI_DB_PASSWORD；Gateway 无业务数据源 |
 | `spring.data.redis.*` | 正式 redis:6379；DB 与序列化按服务设置 |
 | `spring.cloud.nacos.discovery.server-addr` | 正式 nacos:8848；Auth/Base/Workflow 与领域服务的变量接入方式按各自配置 |
 | `spring.cloud.nacos.discovery.ip` | Compose 留空用于容器发现，不固定为宿主回环地址 |

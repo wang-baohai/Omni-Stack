@@ -3,6 +3,7 @@ package com.omni.procurement.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.omni.common.core.mq.ReliableMessageRelay;
 import com.omni.common.core.result.BusinessException;
 import com.omni.common.core.result.PageResult;
 import com.omni.procurement.domain.MaterialDomainPolicy;
@@ -30,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -45,6 +47,7 @@ public class MaterialServiceImpl implements MaterialService {
     private final ProcTenantInitializer tenantInitializer;
     private final ProcMaterialCategoryMapper categoryMapper;
     private final ProcMaterialMapper materialMapper;
+    private final ReliableMessageRelay reliableMessageRelay;
 
     /** {@inheritDoc} */
     @Override
@@ -242,6 +245,7 @@ public class MaterialServiceImpl implements MaterialService {
         } catch (DuplicateKeyException exception) {
             throw new BusinessException(409, "物料编码已存在");
         }
+        publishMaterialUpsertedEvent(material, category);
         return ProcViewAssembler.material(material, category);
     }
 
@@ -274,7 +278,45 @@ public class MaterialServiceImpl implements MaterialService {
                 .set(ProcMaterial::getStatus, MaterialDomainPolicy.normalizeStatus(request.getStatus()));
         auditMaterial(update);
         requireUpdated(materialMapper.update(null, update), "物料已被其他请求修改");
-        return get(id);
+        ProcMaterial latest = requireMaterial(tenantId, id);
+        publishMaterialUpsertedEvent(latest, category);
+        return ProcViewAssembler.material(latest, category);
+    }
+
+    /** 事务内向 Outbox 发送采购物料同步事件，驱动 omni-master 自动收敛 SKU 与映射。 */
+    private void publishMaterialUpsertedEvent(ProcMaterial material, ProcMaterialCategory category) {
+        if (reliableMessageRelay == null) {
+            return;
+        }
+        String eventId = UUID.randomUUID().toString();
+        Map<String, Object> payload = new LinkedHashMap<>();
+        if (material.getId() != null) {
+            payload.put("materialId", material.getId());
+        }
+        if (material.getMaterialCode() != null) {
+            payload.put("materialCode", material.getMaterialCode());
+        }
+        if (material.getMaterialName() != null) {
+            payload.put("materialName", material.getMaterialName());
+        }
+        if (material.getUnit() != null) {
+            payload.put("unit", material.getUnit());
+        }
+        if (category != null && category.getCategoryCode() != null) {
+            payload.put("categoryCode", category.getCategoryCode());
+        }
+        Map<String, Object> envelope = new LinkedHashMap<>();
+        envelope.put("eventId", eventId);
+        envelope.put("eventType", "PROC_MATERIAL_UPSERTED");
+        envelope.put("occurredAt", LocalDateTime.now().toString());
+        envelope.put("tenantId", material.getTenantId());
+        envelope.put("producer", "omni-procurement");
+        envelope.put("aggregateType", "MATERIAL");
+        envelope.put("aggregateId", material.getId());
+        envelope.put("aggregateVersion", material.getVersion());
+        envelope.put("actorUserId", ServiceIdentityContext.require().userId());
+        envelope.put("payload", Map.copyOf(payload));
+        reliableMessageRelay.send("procurement-domain-out-0", envelope, material.getTenantId(), eventId);
     }
 
     /** {@inheritDoc} */

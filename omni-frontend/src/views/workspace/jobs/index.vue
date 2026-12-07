@@ -495,14 +495,16 @@ function getNextFireTime(cronExpression: string): string {
             {{ row.status === 1 ? getNextFireTime(row.cronExpression) : '-' }}
           </template>
         </el-table-column>
-        <el-table-column :label="t('common.actions')" width="300" fixed="right">
+        <el-table-column :label="t('common.actions')" width="330" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="openEditDialog(row)">{{ t('common.edit') }}</el-button>
-            <el-button size="small" type="primary" @click="handleTrigger(row)">
-              {{ t('userJob.triggerNow') }}
-            </el-button>
-            <el-button size="small" @click="openLogDialog(row)">{{ t('workspace.viewLogs') }}</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row)">{{ t('common.delete') }}</el-button>
+            <div class="ws-row-actions">
+              <el-button size="small" @click="openEditDialog(row)">{{ t('common.edit') }}</el-button>
+              <el-button size="small" type="primary" @click="handleTrigger(row)">
+                {{ t('userJob.triggerNow') }}
+              </el-button>
+              <el-button size="small" @click="openLogDialog(row)">{{ t('workspace.viewLogs') }}</el-button>
+              <el-button size="small" type="danger" @click="handleDelete(row)">{{ t('common.delete') }}</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -637,6 +639,17 @@ function getNextFireTime(cronExpression: string): string {
 }
 
 .jobs-page--embedded { padding: 0; max-width: none; }
+
+.ws-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+
+  :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+}
 
 .pagination {
   margin-top: 20px;

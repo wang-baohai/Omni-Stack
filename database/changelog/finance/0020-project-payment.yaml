@@ -1,0 +1,70 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0020-project-payment
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_project_payment (
+                id BIGINT NOT NULL AUTO_INCREMENT,
+                tenant_id BIGINT NOT NULL,
+                document_type VARCHAR(32) NOT NULL,
+                document_id BIGINT NOT NULL,
+                document_version INT NOT NULL,
+                project_id BIGINT NOT NULL,
+                business_approval_ref VARCHAR(128) NOT NULL,
+                accrual_voucher_id BIGINT NULL,
+                advance_id BIGINT NULL,
+                write_off_amount DECIMAL(19,2) NOT NULL DEFAULT 0,
+                legal_entity_code VARCHAR(64) NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                applicant_user_id BIGINT NOT NULL,
+                currency_code CHAR(3) NOT NULL,
+                amount DECIMAL(19,2) NOT NULL,
+                bank_account_code VARCHAR(32) NOT NULL,
+                workflow_request_id VARCHAR(64) NOT NULL,
+                status VARCHAR(16) NOT NULL,
+                execution_action_id VARCHAR(128) NULL,
+                cashier_user_id BIGINT NULL,
+                bank_outflow_id BIGINT NULL,
+                cash_voucher_id BIGINT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                create_by VARCHAR(64) NULL,
+                update_by VARCHAR(64) NULL,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_fin_project_payment_source (tenant_id, document_type, document_id),
+                UNIQUE KEY uk_fin_project_payment_request (tenant_id, workflow_request_id),
+                UNIQUE KEY uk_fin_project_payment_execution (tenant_id, execution_action_id),
+                KEY idx_fin_project_payment_project (tenant_id, project_id, id),
+                CONSTRAINT chk_fin_project_payment_source CHECK (
+                  (document_type='PROJECT_ADVANCE' AND accrual_voucher_id IS NULL AND advance_id IS NULL AND write_off_amount=0)
+                  OR (document_type='PROJECT_REIMBURSEMENT' AND accrual_voucher_id IS NOT NULL
+                    AND ((advance_id IS NULL AND write_off_amount=0) OR (advance_id IS NOT NULL AND write_off_amount>0)))
+                ),
+                CONSTRAINT chk_fin_project_payment_amount CHECK (amount>0 AND document_version>=0),
+                CONSTRAINT chk_fin_project_payment_status CHECK (status IN
+                  ('PENDING_APPROVAL','START_FAILED','APPROVED','REJECTED','CANCELLED','CONFIRMED')),
+                CONSTRAINT chk_fin_project_payment_execution CHECK (
+                  (status='CONFIRMED' AND execution_action_id IS NOT NULL AND cashier_user_id IS NOT NULL
+                    AND bank_outflow_id IS NOT NULL AND cash_voucher_id IS NOT NULL)
+                  OR (status<>'CONFIRMED' AND execution_action_id IS NULL AND cashier_user_id IS NULL
+                    AND bank_outflow_id IS NULL AND cash_voucher_id IS NULL)
+                )
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目出款及核准来源';
+  - changeSet:
+      id: finance-0020-bank-outflow-source
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: >-
+              ALTER TABLE fin_bank_outflow
+                ADD COLUMN payment_source VARCHAR(32) NOT NULL DEFAULT 'SUPPLIER_PAYMENT' AFTER payment_id,
+                MODIFY COLUMN reference_no VARCHAR(128) NOT NULL,
+                DROP INDEX uk_fin_bank_outflow_payment,
+                ADD UNIQUE KEY uk_fin_bank_outflow_payment (tenant_id, payment_source, payment_id),
+                ADD CONSTRAINT chk_fin_bank_outflow_source CHECK (payment_source IN ('SUPPLIER_PAYMENT','PROJECT_PAYMENT'));

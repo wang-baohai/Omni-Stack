@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0027-bank-statement-control
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_bank_statement_account (
+                id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                tenant_id BIGINT NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                account_code VARCHAR(32) NOT NULL,
+                account_reference VARCHAR(64) NOT NULL,
+                approval_reference VARCHAR(128) NOT NULL,
+                create_by VARCHAR(64) NOT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_by VARCHAR(64) NULL,
+                update_time DATETIME NULL,
+                UNIQUE KEY uk_fin_bank_statement_account (tenant_id, ledger_id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+              ALTER TABLE fin_bank_batch
+                ADD COLUMN statement_account_id BIGINT NULL,
+                ADD COLUMN payload_sha256 CHAR(64) NULL,
+                ADD COLUMN file_sha256 CHAR(64) NULL,
+                ADD COLUMN opening_balance DECIMAL(19,2) NULL,
+                ADD COLUMN closing_balance DECIMAL(19,2) NULL,
+                ADD COLUMN from_date DATE NULL,
+                ADD COLUMN through_date DATE NULL,
+                ADD COLUMN duplicate_count INT NOT NULL DEFAULT 0,
+                ADD COLUMN difference_reason VARCHAR(500) NULL,
+                ADD COLUMN resolution_reference VARCHAR(128) NULL,
+                ADD UNIQUE KEY uk_fin_bank_payload (tenant_id, ledger_id, payload_sha256);
+
+              ALTER TABLE fin_bank_line ADD COLUMN ledger_id BIGINT NULL;
+              UPDATE fin_bank_line row_data
+              JOIN fin_bank_batch batch ON batch.tenant_id=row_data.tenant_id AND batch.id=row_data.batch_id
+              SET row_data.ledger_id=batch.ledger_id;
+              ALTER TABLE fin_bank_line
+                MODIFY COLUMN ledger_id BIGINT NOT NULL,
+                DROP INDEX uk_fin_bank_external,
+                ADD UNIQUE KEY uk_fin_bank_external_in_ledger (tenant_id, ledger_id, account_code, external_key),
+                ADD KEY idx_fin_bank_cutoff (tenant_id, ledger_id, status, txn_date),
+                ADD KEY idx_fin_bank_cash_match (tenant_id, ledger_id, matched_type, matched_id);

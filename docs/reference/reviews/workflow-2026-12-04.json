@@ -1,0 +1,77 @@
+{
+  "schema": "omni-translation-review/1",
+  "review_type": "AI_REVIEW",
+  "reviewer": "WorkBuddy AI",
+  "document_id": "workflow",
+  "source": "docs/workflow.md",
+  "source_sha256": "e77e9f726da93151cf7d470733c69a24d15535e77d39848da9d9c4442cf1569a",
+  "authorization": "docs/adr/0004-authorized-workbuddy-translation-review.md",
+  "authorization_sha256": "9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018",
+  "reviewed_at": "2026-12-04 15:53:17",
+  "method": "逐篇对照中文事实源通读三语译文，按 ADR-0003 五项检查维度核对；发现问题先修正译文再记录结论。",
+  "translations": {
+    "en-US": {
+      "path": "docs/workflow.en.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "d6ee81b1d75f9635b7a3108c33e1c0c895bbd1bf53ee3224cf96a99bdbfec548",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对，补译的 6.1/6.2/6.3 三节在三种语言中覆盖付款、休假、盘点三个模型的分类、启动入口、候选解析、完成回执与工作包引用，无遗漏。",
+        "technical_literals": "erp-payment-approval、ERP_PAYMENT、ERP_SUPPLIER_PAYMENT、paymentApproval、sys_user_role_scope、omni:assignment、ABSOLUTE_UNIT、HR_EMPLOYMENT、ERP_LEAVE_MANAGER、ERP_STOCKTAKE_APPROVER、workflow.process.completed.v1 等标识符均逐字保留。",
+        "security_and_failure_semantics": "候选空缺启动失败、申请人排除、完成时重新核对授权、缺岗保留原申请、专用流程仅限 Finance 启动等失败与边界语义均按源保留，未被弱化。",
+        "language_and_terminology": "补译内容术语与既有译文一致（model/モデル/모델、snapshot/スナップショット/스냅숏、candidate/候補/후보、receipt/通知/회신），三语表达符合技术文档习惯。",
+        "images_and_links": "本节无图片；三处工作包链接保持 plans/erp/business/WP-B06.md 等中文路径，因该目录仅有中文版本，站点会转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源新增 6.1 ERP 固定付款模型、6.2 ERP 专用休假模型、6.3 ERP 盘点差异处置模型共三节，三种译文均未同步，译文缺失该部分全部内容。",
+          "resolution": "按中文源补译三节内容并插入三种译文对应位置，章节编号与结构与源一致。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ja-JP": {
+      "path": "docs/workflow.jp.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "5ff6649563f1e5986d8e0de0f9d65fb82f2c8ff38005f39c27fc50ee8051309c",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对，补译的 6.1/6.2/6.3 三节在三种语言中覆盖付款、休假、盘点三个模型的分类、启动入口、候选解析、完成回执与工作包引用，无遗漏。",
+        "technical_literals": "erp-payment-approval、ERP_PAYMENT、ERP_SUPPLIER_PAYMENT、paymentApproval、sys_user_role_scope、omni:assignment、ABSOLUTE_UNIT、HR_EMPLOYMENT、ERP_LEAVE_MANAGER、ERP_STOCKTAKE_APPROVER、workflow.process.completed.v1 等标识符均逐字保留。",
+        "security_and_failure_semantics": "候选空缺启动失败、申请人排除、完成时重新核对授权、缺岗保留原申请、专用流程仅限 Finance 启动等失败与边界语义均按源保留，未被弱化。",
+        "language_and_terminology": "补译内容术语与既有译文一致（model/モデル/모델、snapshot/スナップショット/스냅숏、candidate/候補/후보、receipt/通知/회신），三语表达符合技术文档习惯。",
+        "images_and_links": "本节无图片；三处工作包链接保持 plans/erp/business/WP-B06.md 等中文路径，因该目录仅有中文版本，站点会转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源新增 6.1 ERP 固定付款模型、6.2 ERP 专用休假模型、6.3 ERP 盘点差异处置模型共三节，三种译文均未同步，译文缺失该部分全部内容。",
+          "resolution": "按中文源补译三节内容并插入三种译文对应位置，章节编号与结构与源一致。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ko-KR": {
+      "path": "docs/workflow.kr.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "063e88180ae0746f386acb4189d1ac20335f02dd94f44de5aea707d28d80d757",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对，补译的 6.1/6.2/6.3 三节在三种语言中覆盖付款、休假、盘点三个模型的分类、启动入口、候选解析、完成回执与工作包引用，无遗漏。",
+        "technical_literals": "erp-payment-approval、ERP_PAYMENT、ERP_SUPPLIER_PAYMENT、paymentApproval、sys_user_role_scope、omni:assignment、ABSOLUTE_UNIT、HR_EMPLOYMENT、ERP_LEAVE_MANAGER、ERP_STOCKTAKE_APPROVER、workflow.process.completed.v1 等标识符均逐字保留。",
+        "security_and_failure_semantics": "候选空缺启动失败、申请人排除、完成时重新核对授权、缺岗保留原申请、专用流程仅限 Finance 启动等失败与边界语义均按源保留，未被弱化。",
+        "language_and_terminology": "补译内容术语与既有译文一致（model/モデル/모델、snapshot/スナップショット/스냅숏、candidate/候補/후보、receipt/通知/회신），三语表达符合技术文档习惯。",
+        "images_and_links": "本节无图片；三处工作包链接保持 plans/erp/business/WP-B06.md 等中文路径，因该目录仅有中文版本，站点会转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源新增 6.1 ERP 固定付款模型、6.2 ERP 专用休假模型、6.3 ERP 盘点差异处置模型共三节，三种译文均未同步，译文缺失该部分全部内容。",
+          "resolution": "按中文源补译三节内容并插入三种译文对应位置，章节编号与结构与源一致。",
+          "status": "resolved"
+        }
+      ]
+    }
+  }
+}

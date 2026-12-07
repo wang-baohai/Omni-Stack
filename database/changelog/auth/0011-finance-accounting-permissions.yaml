@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-finance-accounting-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-103-S01 凭证查询、冲销与过账异常权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-accounting-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

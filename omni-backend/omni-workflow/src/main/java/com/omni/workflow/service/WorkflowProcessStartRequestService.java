@@ -88,12 +88,19 @@ public interface WorkflowProcessStartRequestService {
      * @param businessKey 业务主键
      * @param modelVersionId 流程模型版本 ID
      * @param startUserId 发起人用户 ID
+     * @param intentHash 付款审批快照摘要
      */
     record StartReservationRequest(Long tenantId,
                                    String requestId,
                                    String businessType,
                                    String businessKey,
                                    Long modelVersionId,
-                                   Long startUserId) {
+                                   Long startUserId,
+                                   String intentHash) {
+        /** 保留现有流程的无快照预留入口。 */
+        public StartReservationRequest(Long tenantId, String requestId, String businessType,
+                                       String businessKey, Long modelVersionId, Long startUserId) {
+            this(tenantId, requestId, businessType, businessKey, modelVersionId, startUserId, null);
+        }
     }
 }

@@ -5,7 +5,7 @@
   "HUMAN_REVIEW": 0,
   "document_id": "tenancy-background",
   "source": "docs/wiki/tenancy-background.md",
-  "source_sha256": "c4c1a2ceed3763e2db7f76c4e4c5510a2feb605ccdd6a1c1a16eac24c9ebfea9",
+  "source_sha256": "65121c173cb1e6dc188580ca16ddde37cb8b61706b4daaa684e335cd8ca6939b",
   "authorization": "docs/adr/0003-authorized-ai-translation-review.md",
   "authorization_sha256": "5558acf3f514574b8cdb506b298f21f2d3f7bcd9c50b2be7b75410196b62eaed",
   "source_baseline": "dbb3e2156a2afe38829cdb2a779ab0914f6f8d2b",
@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "9212656fb0438e7a1874b95ed076a5808cb8a844b7e909b46a054840c3018165",
+      "translation_sha256": "1e205b5b72b7a32ddae0f1e8b00c5e34bd57ce3edccf7e96ff014c44be2dc1fd",
       "checks": {
         "coverage_and_meaning": "字典/XSS键、online和jti、ThreadLocal、Outbox/个人任务/Inbox、共享六行、接入七步及失败恢复六行完整。",
         "technical_literals": "三段DictDataServiceImpl/Relay/UserJobMessage原文，dict:type/xss/online等键及tenantId/jti/403/503、sys目录与ACT_*原值保留。",
@@ -32,7 +32,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "7860a9310a502e1954112604c4b5a168be5dd9e1376d6fbab5a8c3850a77643f",
+      "translation_sha256": "f4fef33b3800f7b6c85a76e9ca30007f54975ffa8fb4c54010fac11262c1c36d",
       "checks": {
         "coverage_and_meaning": "字典/XSS键、online和jti、ThreadLocal、Outbox/个人任务/Inbox、共享六行、接入七步及失败恢复六行完整。",
         "technical_literals": "三段DictDataServiceImpl/Relay/UserJobMessage原文，dict:type/xss/online等键及tenantId/jti/403/503、sys目录与ACT_*原值保留。",
@@ -54,7 +54,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "20e456b94fb01da05e09464478b42817389d98393a57c485ec105eb44ee2fd29",
+      "translation_sha256": "e850c2062c25ce4f71f06fb99bb5f3c88b6928735c2099db7ad492c502e24b09",
       "checks": {
         "coverage_and_meaning": "字典/XSS键、online和jti、ThreadLocal、Outbox/个人任务/Inbox、共享六行、接入七步及失败恢复六行完整。",
         "technical_literals": "三段DictDataServiceImpl/Relay/UserJobMessage原文，dict:type/xss/online等键及tenantId/jti/403/503、sys目录与ACT_*原值保留。",

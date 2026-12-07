@@ -375,4 +375,19 @@ public final class SrmViews {
         private Integer minScore;
         private Integer maxScore;
     }
+
+    /** 供应商履约摘要视图。 */
+    @Data
+    public static class SupplierPerformanceVO {
+        private Long supplierId;
+        private long purchaseOrderCount;
+        private String orderedAmount;
+        private String receivedQuantity;
+        private String rejectedQuantity;
+        private String returnedQuantity;
+        private long onTimeReceipts;
+        private long lateReceipts;
+        private String fromDate;
+        private String toDate;
+    }
 }

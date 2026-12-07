@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: sales-0003-stock-posting
+      author: omni-stack
+      context: sales
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE sal_stock_posting (
+                id BIGINT NOT NULL AUTO_INCREMENT,
+                tenant_id BIGINT NOT NULL,
+                source_kind VARCHAR(32) NOT NULL,
+                source_id BIGINT NOT NULL,
+                source_action_id VARCHAR(128) NOT NULL,
+                posting_type VARCHAR(32) NOT NULL,
+                movement_type VARCHAR(32) NULL,
+                movement_id BIGINT NULL,
+                finance_status VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+                voucher_id BIGINT NULL,
+                failure_code VARCHAR(500) NULL,
+                period_code CHAR(7) NULL,
+                result_time DATETIME(6) NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_sal_stock_posting_action (tenant_id, source_kind, source_action_id, posting_type),
+                KEY idx_sal_stock_posting_source (tenant_id, source_kind, source_id),
+                CONSTRAINT chk_sal_stock_finance_status CHECK (finance_status IN ('PENDING', 'POSTED', 'FAILED'))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='源单的库存与财务过账投影';
+  - changeSet:
+      id: sales-0003-stock-posting-inbox
+      author: omni-stack
+      context: sales
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE sal_stock_posting_inbox (
+                tenant_id BIGINT NOT NULL,
+                event_type VARCHAR(64) NOT NULL,
+                event_id VARCHAR(128) NOT NULL,
+                payload JSON NOT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (tenant_id, event_type, event_id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='销售库存及过账事件收件';

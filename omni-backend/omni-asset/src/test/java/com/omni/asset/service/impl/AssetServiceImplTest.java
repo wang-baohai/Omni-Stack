@@ -167,7 +167,8 @@ class AssetServiceImplTest {
 
     private AssetServiceImpl service() {
         return new AssetServiceImpl(assetMapper, historyMapper, accessGuard, identityGuard,
-                reliableMessageRelay);
+                reliableMessageRelay, org.mockito.Mockito.mock(com.omni.asset.client.AssetOpeningMasterClient.class),
+                new com.fasterxml.jackson.databind.ObjectMapper());
     }
 
     private AstAsset asset(String status, int version) {

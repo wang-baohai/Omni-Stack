@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0003-inbox
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-103-S02 财务入站 Inbox 与异常载荷"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_inbox_event` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `consumer_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `event_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `event_type` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_key` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `payload_sha256` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PROCESSED',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_inbox_event` (`consumer_name`,`event_id`),
+                KEY `idx_fin_inbox_source` (`tenant_id`,`source_key`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='财务入站事件 Inbox';
+              ALTER TABLE `fin_posting_exception`
+                ADD COLUMN `payload_json` longtext COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '待重放过账请求';
+      rollback:
+        - sql:
+            sql: SELECT 1;

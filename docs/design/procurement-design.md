@@ -333,6 +333,12 @@ stateDiagram-v2
 
 ### 5.5 收货确认（Goods Receipt）
 
+启用 `OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID` 的试点租户先确认待检收货。确认人在服务端写入 `confirmed_by_user_id`，质检登记需要独立的 `procurement:goods-receipt:quality` 及该收货单的数据范围。制单收货人或确认人对同单登记质检时返回业务拒绝。其他租户继续沿用原收货确认权限下的质检入口，也可使用已获授权的新质检权限。
+
+试点草稿提交的质检结论归为待检。启用前保存的草稿在确认事务中回到待检，库存接收确认事实后由独立质检结果解锁可用量。已确认的历史待检行需要能查证原收货操作人。后续有权查实操作历史后再按批准的补录方式处理。
+
+`GET /api/procurement/goods-receipt/quality-separation` 返回当前租户的策略。质检按原 `POST /api/procurement/goods-receipt/{id}/quality-result` 办理。状态迁移与 C-01/C-02/C-02b、资产候选事件的范围保持各自契约。新增权限在 Auth 执行正式前向种子，由岗位负责人按实际职责授权。
+
 ```mermaid
 sequenceDiagram
     participant R as 收货人
@@ -444,6 +450,7 @@ Overview 摘要固定返回审批中的请购数量、截止时间内仍有 `INV
 | Controller | 方法与路径 |
 |---|---|
 | 内部资产候选 (InternalAssetCandidateController) | `GET /api/internal/procurement/goods-receipt/asset-candidates` |
+| 内部采购在途 (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`，按租户及法人计算有效待交量，详见 [计划供给契约](../plans/erp/contracts.md#9-wp-401-采购未交供给与计划物料) |
 | 内部邀请 (InternalRfqInvitationController) | `GET /api/internal/procurement/rfq/invitations` · `GET /api/internal/procurement/rfq/{rfqId}/invitation` |
 
 ### 7.3 端点与 DataScope permission 映射

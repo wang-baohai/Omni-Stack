@@ -3,6 +3,7 @@ package com.omni.srm.client;
 import com.omni.common.core.result.R;
 import com.omni.common.service.config.ServiceIdentityProperties;
 import com.omni.common.service.internal.InternalFeignHeadersFactory;
+import com.omni.srm.dto.SrmViews;
 import com.omni.srm.dto.quotation.ProcurementRfqInvitationDetail;
 import com.omni.srm.dto.quotation.ProcurementRfqInvitationSummary;
 import feign.RequestInterceptor;
@@ -51,6 +52,24 @@ public interface ProcurementInternalClient {
             @RequestHeader("X-Tenant-Id") Long tenantId,
             @PathVariable("rfqId") Long rfqId,
             @RequestParam("supplierId") Long supplierId);
+
+    /**
+     * 查询供应商履约摘要。
+     *
+     * @param tenantId 租户 ID 请求头
+     * @param tenantParam 租户 ID 参数
+     * @param supplierId 供应商 ID
+     * @param from 起始日期
+     * @param to 截止日期
+     * @return 履约摘要
+     */
+    @GetMapping("/api/internal/procurement/suppliers/{supplierId}/performance")
+    R<SrmViews.SupplierPerformanceVO> performance(
+            @RequestHeader("X-Tenant-Id") Long tenantId,
+            @RequestParam("tenantId") Long tenantParam,
+            @PathVariable("supplierId") Long supplierId,
+            @RequestParam("from") String from,
+            @RequestParam("to") String to);
 
     /** Feign 内部认证配置。 */
     @Configuration

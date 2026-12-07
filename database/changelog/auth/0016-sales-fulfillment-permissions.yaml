@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-sales-fulfillment-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-201-S02 销售履约权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/sales-fulfillment-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

@@ -1,0 +1,111 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0011-fixed-asset
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-303 固定资产、折旧与处置"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO fin_account
+                  (tenant_id, ledger_id, account_code, account_name, account_type, status, version, deleted, create_by)
+              SELECT 1, ledger.id, codes.account_code, codes.account_name, codes.account_type, 1, 0, 0, 'system'
+              FROM fin_ledger ledger
+              JOIN (
+                  SELECT '1601' AS account_code, '固定资产' AS account_name, 'ASSET' AS account_type
+                  UNION ALL SELECT '1602', '累计折旧', 'ASSET'
+                  UNION ALL SELECT '1606', '固定资产清理', 'ASSET'
+                  UNION ALL SELECT '6602', '折旧费用', 'EXPENSE'
+              ) codes
+              WHERE ledger.tenant_id = 1 AND ledger.ledger_code = 'LEDGER-PILOT-01'
+                AND NOT EXISTS (
+                    SELECT 1 FROM fin_account existing
+                    WHERE existing.tenant_id = ledger.tenant_id
+                      AND existing.ledger_id = ledger.id
+                      AND existing.account_code = codes.account_code
+                );
+
+              CREATE TABLE `fin_fixed_asset` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `asset_ref_id` bigint DEFAULT NULL,
+                `asset_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `asset_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `category_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `original_cost` decimal(19,2) NOT NULL,
+                `residual_value` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `useful_life_months` int NOT NULL,
+                `start_date` date NOT NULL,
+                `accumulated_depreciation` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `net_value` decimal(19,2) NOT NULL,
+                `source_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `capitalized_date` date NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_asset_scope` (`tenant_id`,`ledger_id`,`asset_no`),
+                UNIQUE KEY `uk_fin_asset_source` (`tenant_id`,`source_action_id`),
+                CONSTRAINT `chk_fin_asset_cost` CHECK ((`original_cost` >= 0 and `residual_value` >= 0 and `net_value` >= 0)),
+                CONSTRAINT `chk_fin_asset_life` CHECK ((`useful_life_months` > 0)),
+                CONSTRAINT `chk_fin_asset_status` CHECK ((`status` in ('ACTIVE','DISPOSED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='固定资产子账';
+
+              CREATE TABLE `fin_depreciation_plan` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `fixed_asset_id` bigint NOT NULL,
+                `period_code` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PLANNED',
+                `voucher_id` bigint DEFAULT NULL,
+                `action_key` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_depreciation_scope` (`tenant_id`,`fixed_asset_id`,`period_code`),
+                UNIQUE KEY `uk_fin_depreciation_action` (`tenant_id`,`action_key`),
+                CONSTRAINT `chk_fin_depreciation_amount` CHECK ((`amount` >= 0)),
+                CONSTRAINT `chk_fin_depreciation_status` CHECK ((`status` in ('PLANNED','POSTED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='折旧计划';
+
+              CREATE TABLE `fin_asset_disposal` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `fixed_asset_id` bigint NOT NULL,
+                `disposal_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `proceeds` decimal(19,2) NOT NULL,
+                `net_book_value` decimal(19,2) NOT NULL,
+                `gain_loss` decimal(19,2) NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'POSTED',
+                `disposal_date` date NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_asset_disposal_action` (`tenant_id`,`disposal_action_id`),
+                CONSTRAINT `chk_fin_asset_disposal_proceeds` CHECK ((`proceeds` >= 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='资产处置';
+      rollback:
+        - sql:
+            sql: SELECT 1;

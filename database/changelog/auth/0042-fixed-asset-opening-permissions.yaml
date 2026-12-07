@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0042-asset-opening-permission
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/asset-opening-permission.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+  - changeSet:
+      id: auth-0042-finance-asset-opening-permission
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-asset-opening-permission.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

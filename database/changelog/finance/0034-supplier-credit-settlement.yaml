@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0034-supplier-credit-settlement
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_supplier_credit_settlement (
+                id BIGINT NOT NULL PRIMARY KEY,
+                tenant_id BIGINT NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                credit_id BIGINT NOT NULL,
+                action_id VARCHAR(96) COLLATE utf8mb4_unicode_ci NOT NULL,
+                method VARCHAR(16) NOT NULL,
+                amount DECIMAL(19,2) NOT NULL,
+                business_date DATE NOT NULL,
+                evidence_ref VARCHAR(128) NOT NULL,
+                bank_line_id BIGINT NULL,
+                offset_invoice_id BIGINT NULL,
+                offset_ap_balance_id BIGINT NULL,
+                voucher_id BIGINT NOT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NULL,
+                create_by VARCHAR(64) NOT NULL,
+                update_by VARCHAR(64) NULL,
+                UNIQUE KEY uk_fin_supplier_settlement_action (tenant_id, ledger_id, action_id),
+                UNIQUE KEY uk_fin_supplier_settlement_bank (tenant_id, ledger_id, bank_line_id),
+                UNIQUE KEY uk_fin_supplier_settlement_voucher (tenant_id, ledger_id, voucher_id),
+                KEY idx_fin_supplier_settlement_credit (tenant_id, ledger_id, credit_id, business_date),
+                KEY idx_fin_supplier_settlement_offset (tenant_id, ledger_id, offset_invoice_id),
+                CONSTRAINT chk_fin_supplier_settlement_source CHECK (amount > 0 AND (
+                  (method = 'REFUND' AND bank_line_id IS NOT NULL AND offset_invoice_id IS NULL AND offset_ap_balance_id IS NULL)
+                  OR (method = 'OFFSET' AND bank_line_id IS NULL AND offset_invoice_id IS NOT NULL AND offset_ap_balance_id IS NOT NULL)
+                ))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

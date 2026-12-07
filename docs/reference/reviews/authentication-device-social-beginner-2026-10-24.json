@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 18:05:27",
       "result": "approved",
-      "translation_sha256": "e20f216cf4950cdaa657145c0b49fb325cc6aa7dd3e16044201af4bf8d7da552",
+      "translation_sha256": "ab24f98ba76680b616944047fd77e3f1e7f885ca92f9b20e097148201a869518",
       "checks": {
         "coverage_and_meaning": "device_code/user_code与完整时序、五设备限制、三提供商编排/标识/前缀/绑定、state/错误表、注册与门户全过程完整。",
         "technical_literals": "五连续源码原文与提供商id/sub/gh_/go_/ge_、10分钟、唯一重试、端点字段保留；两时序标签逐项对应。",
@@ -45,7 +45,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:40:16",
       "result": "approved",
-      "translation_sha256": "765bdd1ebf531bc2799355d2d47200d11a0c91e6c7f6fc0dbace486d90ead521",
+      "translation_sha256": "8bca464c35f3d5e70552e47ef946e96a37d0568e4f5bd306ab2941d8a8aa5f13",
       "checks": {
         "coverage_and_meaning": "device_code/user_code与完整时序、五设备限制、三提供商编排/标识/前缀/绑定、state/错误表、注册与门户全过程完整。",
         "technical_literals": "五连续源码原文与提供商id/sub/gh_/go_/ge_、10分钟、唯一重试、端点字段保留；两时序标签逐项对应。",
@@ -73,7 +73,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:40:16",
       "result": "approved",
-      "translation_sha256": "bc02ba74be95bef70d9465fc5a18a0ea2a647fb7e7f1c73dee476a8621a1254f",
+      "translation_sha256": "ba6570b90de7c6a9f76cc6c36d243e70188b6d152cce9ac5522496c19f9bc5cf",
       "checks": {
         "coverage_and_meaning": "device_code/user_code与完整时序、五设备限制、三提供商编排/标识/前缀/绑定、state/错误表、注册与门户全过程完整。",
         "technical_literals": "五连续源码原文与提供商id/sub/gh_/go_/ge_、10分钟、唯一重试、端点字段保留；两时序标签逐项对应。",

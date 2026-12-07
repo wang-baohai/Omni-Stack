@@ -15,6 +15,18 @@ release_policy:
     approved_by: project-owner
     approved_at: 2026-10-13
     reviewer: Codex
+  # 并列授权：按译文登记的 reviewer 精确匹配，历史 Codex 记录保持原样有效（见 ADR-0004）。
+  ai_review_authorizations:
+    - reference: docs/adr/0003-authorized-ai-translation-review.md
+      reference_sha256: 5558acf3f514574b8cdb506b298f21f2d3f7bcd9c50b2be7b75410196b62eaed
+      approved_by: project-owner
+      approved_at: 2026-10-13
+      reviewer: Codex
+    - reference: docs/adr/0004-authorized-workbuddy-translation-review.md
+      reference_sha256: 9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018
+      approved_by: project-owner
+      approved_at: 2026-12-04
+      reviewer: WorkBuddy AI
 documents:
   - id: architecture
     type: system-truth
@@ -123,7 +135,7 @@ documents:
     module: backend
     owner: backend
     source: docs/backend-patterns.md
-    source_sha256: 809c62fe362c84115768d1f478d0eef23c728f0a24583d08a7109a1a221d7126
+    source_sha256: 4b7f82df1d6a73b6f53b200df4d2d5552fd153a89041c9cbdcf834386811b3a6
     dependencies:
       - starter
       - security
@@ -133,51 +145,51 @@ documents:
       en-US:
         path: docs/backend-patterns.en.md
         status: synchronized
-        reviewed_at: 2026-10-18 02:26:17
-        review_evidence: docs/reference/reviews/backend-patterns-config-literals-2026-10-18.json
-        review_evidence_sha256: eb66f40edd7890147232f5aae25732d028ee3c5cf727328e7277def54331165c
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/backend-patterns-2026-12-04.json
+        review_evidence_sha256: 096f54fee18e18fa166dc2d2ba03cc1ef9a34e535548ec5dedf1cb4bae476f28
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-17 13:52:35
-          source_sha256: 43939c5121f34cbefb2dde8b30ddd9fac78022f3694bb1baa3bc815464a1fdb7
-          translation_sha256: e7487a8684cdec794923e2e28210f9843d353a536cfce486e172efa2d830ed7d
+          source_sha256: 809c62fe362c84115768d1f478d0eef23c728f0a24583d08a7109a1a221d7126
+          translation_sha256: 203a154d7a09aaea18a54e168006d9a5b96f062c0ebca779ec245eab8b803cfa
           review_type: AI_REVIEW
-        reviewer: Codex
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 809c62fe362c84115768d1f478d0eef23c728f0a24583d08a7109a1a221d7126
-        translation_sha256: 203a154d7a09aaea18a54e168006d9a5b96f062c0ebca779ec245eab8b803cfa
+        reviewed_source_sha256: 4b7f82df1d6a73b6f53b200df4d2d5552fd153a89041c9cbdcf834386811b3a6
+        translation_sha256: 565a4139a91055a548c97fe5fcc603714b9ad6d5a1c9c01abaab925716603fb3
       ja-JP:
         path: docs/backend-patterns.jp.md
         status: synchronized
-        reviewed_at: 2026-10-18 02:26:17
-        review_evidence: docs/reference/reviews/backend-patterns-config-literals-2026-10-18.json
-        review_evidence_sha256: eb66f40edd7890147232f5aae25732d028ee3c5cf727328e7277def54331165c
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/backend-patterns-2026-12-04.json
+        review_evidence_sha256: 096f54fee18e18fa166dc2d2ba03cc1ef9a34e535548ec5dedf1cb4bae476f28
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-17 13:52:35
-          source_sha256: 43939c5121f34cbefb2dde8b30ddd9fac78022f3694bb1baa3bc815464a1fdb7
-          translation_sha256: 7d2cf3b946c01b47245f0292819a24d95c49a13e0fd3bb1541369dda6e6d4403
+          source_sha256: 809c62fe362c84115768d1f478d0eef23c728f0a24583d08a7109a1a221d7126
+          translation_sha256: 232a558fc230f0da56b35394c4fb2b3a032b5dbfb5aec58f8ad93653ae2747a6
           review_type: AI_REVIEW
-        reviewer: Codex
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 809c62fe362c84115768d1f478d0eef23c728f0a24583d08a7109a1a221d7126
-        translation_sha256: 232a558fc230f0da56b35394c4fb2b3a032b5dbfb5aec58f8ad93653ae2747a6
+        reviewed_source_sha256: 4b7f82df1d6a73b6f53b200df4d2d5552fd153a89041c9cbdcf834386811b3a6
+        translation_sha256: 03dc68ce6415a017d502719c1164c3175ab98fe402e571b4119982891479988c
       ko-KR:
         path: docs/backend-patterns.kr.md
         status: synchronized
-        reviewed_at: 2026-10-18 02:26:17
-        review_evidence: docs/reference/reviews/backend-patterns-config-literals-2026-10-18.json
-        review_evidence_sha256: eb66f40edd7890147232f5aae25732d028ee3c5cf727328e7277def54331165c
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/backend-patterns-2026-12-04.json
+        review_evidence_sha256: 096f54fee18e18fa166dc2d2ba03cc1ef9a34e535548ec5dedf1cb4bae476f28
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-17 13:52:35
-          source_sha256: 43939c5121f34cbefb2dde8b30ddd9fac78022f3694bb1baa3bc815464a1fdb7
-          translation_sha256: b47fdd3b47307cb74b00d33e9416f8536b6f7ffe677b6078b2e1315b8231e677
+          source_sha256: 809c62fe362c84115768d1f478d0eef23c728f0a24583d08a7109a1a221d7126
+          translation_sha256: 613aeeae55b020d6b2f0a295c0226fb5160ac14aa7bd3a23142f597ca928fc96
           review_type: AI_REVIEW
-        reviewer: Codex
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 809c62fe362c84115768d1f478d0eef23c728f0a24583d08a7109a1a221d7126
-        translation_sha256: 613aeeae55b020d6b2f0a295c0226fb5160ac14aa7bd3a23142f597ca928fc96
+        reviewed_source_sha256: 4b7f82df1d6a73b6f53b200df4d2d5552fd153a89041c9cbdcf834386811b3a6
+        translation_sha256: a62fb8fda9184af73729ab048574861e0ecfb8dc233139f94c1cd714ccc47844
   - id: frontend-patterns
     type: development-guide
     module: frontend
@@ -398,7 +410,7 @@ documents:
     module: workflow
     owner: workflow
     source: docs/workflow.md
-    source_sha256: 4cc1e13aff6906514f96b880480d41a0bb0d5d3d3ed2147353e110b7b8e0c389
+    source_sha256: e77e9f726da93151cf7d470733c69a24d15535e77d39848da9d9c4442cf1569a
     dependencies:
       - api
       - bpmn
@@ -408,33 +420,33 @@ documents:
       en-US:
         path: docs/workflow.en.md
         status: synchronized
-        reviewed_at: 2026-10-16 15:16:52
-        reviewer: Codex
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/workflow-2026-12-04.json
+        review_evidence_sha256: 7725408f27b2a23bd4ee6ef32a90b5c031fd06983f1984bf2ce26a6c17c350f6
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 4cc1e13aff6906514f96b880480d41a0bb0d5d3d3ed2147353e110b7b8e0c389
-        translation_sha256: e2c9a4f2e1c0419e0a6ba7a8206e034b467e291e53adc9546d69eb91e35d62a1
-        review_evidence: docs/reference/reviews/workflow.json
-        review_evidence_sha256: 8532080ee4cea7a0d9b88630475888697493a2fdb9172fcafb0479e8f3125c2f
+        reviewed_source_sha256: e77e9f726da93151cf7d470733c69a24d15535e77d39848da9d9c4442cf1569a
+        translation_sha256: d6ee81b1d75f9635b7a3108c33e1c0c895bbd1bf53ee3224cf96a99bdbfec548
       ja-JP:
         path: docs/workflow.jp.md
         status: synchronized
-        reviewed_at: 2026-10-16 15:16:52
-        reviewer: Codex
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/workflow-2026-12-04.json
+        review_evidence_sha256: 7725408f27b2a23bd4ee6ef32a90b5c031fd06983f1984bf2ce26a6c17c350f6
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 4cc1e13aff6906514f96b880480d41a0bb0d5d3d3ed2147353e110b7b8e0c389
-        translation_sha256: bf2a2db1e45360a2d8b6a108328c32fb2b19f59adec629cf62a8b856109a1b4a
-        review_evidence: docs/reference/reviews/workflow.json
-        review_evidence_sha256: 8532080ee4cea7a0d9b88630475888697493a2fdb9172fcafb0479e8f3125c2f
+        reviewed_source_sha256: e77e9f726da93151cf7d470733c69a24d15535e77d39848da9d9c4442cf1569a
+        translation_sha256: 5ff6649563f1e5986d8e0de0f9d65fb82f2c8ff38005f39c27fc50ee8051309c
       ko-KR:
         path: docs/workflow.kr.md
         status: synchronized
-        reviewed_at: 2026-10-16 15:16:52
-        reviewer: Codex
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/workflow-2026-12-04.json
+        review_evidence_sha256: 7725408f27b2a23bd4ee6ef32a90b5c031fd06983f1984bf2ce26a6c17c350f6
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 4cc1e13aff6906514f96b880480d41a0bb0d5d3d3ed2147353e110b7b8e0c389
-        translation_sha256: 4f92e5629571b9059154ffb2777a5ffb506b8ad93483d7fcf2e5595a58f19479
-        review_evidence: docs/reference/reviews/workflow.json
-        review_evidence_sha256: 8532080ee4cea7a0d9b88630475888697493a2fdb9172fcafb0479e8f3125c2f
+        reviewed_source_sha256: e77e9f726da93151cf7d470733c69a24d15535e77d39848da9d9c4442cf1569a
+        translation_sha256: 063e88180ae0746f386acb4189d1ac20335f02dd94f44de5aea707d28d80d757
   - id: crm
     type: module-guide
     module: crm
@@ -585,7 +597,7 @@ documents:
     module: deployment
     owner: operations
     source: docs/docker-deployment.md
-    source_sha256: eb486492162150ec60c6895a4cfa1e172407a427c7ad0b6402de3419b46a6fc8
+    source_sha256: f8dad6857f49b72149840812c1e68d9e4933c5eca70c2d387b598c3c8bd1bbdb
     dependencies:
       - compose
       - ports
@@ -595,39 +607,39 @@ documents:
       en-US:
         path: docs/docker-deployment.en.md
         status: synchronized
-        reviewed_at: 2026-10-17 13:52:35
-        reviewer: Codex
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/docker-deployment-2026-12-04.json
+        review_evidence_sha256: b59ed827bd26002c85352672e176d5e9757e41a21e6d15f1897030fe61dd78be
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: eb486492162150ec60c6895a4cfa1e172407a427c7ad0b6402de3419b46a6fc8
-        translation_sha256: 7c5359e442dc4acbb766f108e4e9573b4f0112346cefc223b0e94ed16e13c1e8
-        review_evidence: docs/reference/reviews/docker-deployment.json
-        review_evidence_sha256: 23d66344ee27e48fabbfdfc81838cdd541370cdfb3b4937d4480976cabcbdf03
+        reviewed_source_sha256: f8dad6857f49b72149840812c1e68d9e4933c5eca70c2d387b598c3c8bd1bbdb
+        translation_sha256: 0de0aa7d995179818d02d55626953f244fe2f04c7001d18cbb3bfdc53fb95352
       ja-JP:
         path: docs/docker-deployment.jp.md
         status: synchronized
-        reviewed_at: 2026-10-17 13:52:35
-        reviewer: Codex
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/docker-deployment-2026-12-04.json
+        review_evidence_sha256: b59ed827bd26002c85352672e176d5e9757e41a21e6d15f1897030fe61dd78be
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: eb486492162150ec60c6895a4cfa1e172407a427c7ad0b6402de3419b46a6fc8
-        translation_sha256: 0e29decc6a6f1774b8b777f07875d6f74bf34260b426825ee174c830b085152d
-        review_evidence: docs/reference/reviews/docker-deployment.json
-        review_evidence_sha256: 23d66344ee27e48fabbfdfc81838cdd541370cdfb3b4937d4480976cabcbdf03
+        reviewed_source_sha256: f8dad6857f49b72149840812c1e68d9e4933c5eca70c2d387b598c3c8bd1bbdb
+        translation_sha256: a2d7b2db673ecff353c748971293e5f4aeb2c6fa9b38302991bebc24d9c03119
       ko-KR:
         path: docs/docker-deployment.kr.md
         status: synchronized
-        reviewed_at: 2026-10-17 13:52:35
-        reviewer: Codex
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/docker-deployment-2026-12-04.json
+        review_evidence_sha256: b59ed827bd26002c85352672e176d5e9757e41a21e6d15f1897030fe61dd78be
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: eb486492162150ec60c6895a4cfa1e172407a427c7ad0b6402de3419b46a6fc8
-        translation_sha256: 13985e470a1d81b94c8b57c39e45c17fc61bfb72d028f9ed9e68c14dcd8f42a1
-        review_evidence: docs/reference/reviews/docker-deployment.json
-        review_evidence_sha256: 23d66344ee27e48fabbfdfc81838cdd541370cdfb3b4937d4480976cabcbdf03
+        reviewed_source_sha256: f8dad6857f49b72149840812c1e68d9e4933c5eca70c2d387b598c3c8bd1bbdb
+        translation_sha256: ad77624c6235860d5dccb5f6ec06ac497317add9bbb13dd7e67a6c5c7745afab
   - id: observability
     type: operations-guide
     module: platform
     owner: operations
     source: docs/observability.md
-    source_sha256: a75d50b24e5a09a8c3c3935f87dacbe89e8f4717cf80c23983babebf8ea40745
+    source_sha256: f0754c4ee85b92e7ce05f266320f284ec0e05515b56da7901c6590c7a2553c5d
     dependencies:
       - metrics
       - tracing
@@ -639,78 +651,51 @@ documents:
       en-US:
         path: docs/observability.en.md
         status: synchronized
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/observability-2026-12-04.json
+        review_evidence_sha256: 1b75e5a891f3ba72ca3df8ac3cab0a333e9245ae24950abc19a9e8cc00ffddf5
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-13 12:26:49
-          source_sha256: 998887df82dc25e9657591d65066da7dbaebd8580e2f6a3b82bef21a817de670
-          translation_sha256: 5b8b16f5e27f34b60a9fa0a821eddf4cf5b16a1bd8f8235f8f7e402ec80c39bd
+          source_sha256: a75d50b24e5a09a8c3c3935f87dacbe89e8f4717cf80c23983babebf8ea40745
+          translation_sha256: 376d16ed9c4347f79bdb80d22cf52a894888dc078d17fed2e55c8efa1de218fd
           review_type: AI_REVIEW
-        review_history:
-          - reviewer: Codex
-            reviewed_at: 2026-10-13 14:54:15
-            review_type: AI_REVIEW
-            reviewed_source_sha256: 798c160e3208af2f06a1159df25a2ef4cf42ab6006dcaa4ced3a761a5ff3b0d4
-            translation_sha256: 671ee3c3f4469630e57f6eeec3c946e65a23e4bbc00cbbc2eac6b1e88a5a3393
-            review_evidence: docs/reference/reviews/observability.json
-            review_evidence_sha256: acb59ba016afabefe31efc3689c7bfc6f28d717a6f0dfc87f75f6f50bc41f56c
-            invalidation_reason: 2026-10-25 actual monitoring tutorial images/text or exact source excerpt changed; full new AI review required
-        reviewer: Codex
-        reviewed_at: 2026-10-25 22:44:58
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: a75d50b24e5a09a8c3c3935f87dacbe89e8f4717cf80c23983babebf8ea40745
-        translation_sha256: 376d16ed9c4347f79bdb80d22cf52a894888dc078d17fed2e55c8efa1de218fd
-        review_evidence: docs/reference/reviews/observability-seven-amendments-2026-10-25.json
-        review_evidence_sha256: 044aa9407dce00877bf3deb11edb915747a7295eb5bec63ff1624768ec1a64d8
+        reviewed_source_sha256: f0754c4ee85b92e7ce05f266320f284ec0e05515b56da7901c6590c7a2553c5d
+        translation_sha256: 72fcf14ebac2618094bf56ab91e94df6a279b927d1290fd329588fac7db6ade9
       ja-JP:
         path: docs/observability.jp.md
         status: synchronized
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/observability-2026-12-04.json
+        review_evidence_sha256: 1b75e5a891f3ba72ca3df8ac3cab0a333e9245ae24950abc19a9e8cc00ffddf5
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-13 12:26:49
-          source_sha256: 998887df82dc25e9657591d65066da7dbaebd8580e2f6a3b82bef21a817de670
-          translation_sha256: f7e398a4f8662427af0afc4ad0ab66cc9fc122f7593c9784495b5a8bdefc6ebb
+          source_sha256: a75d50b24e5a09a8c3c3935f87dacbe89e8f4717cf80c23983babebf8ea40745
+          translation_sha256: 0711d0678ffbe9d56796c3732414a5dad3984d8427d6fa3437e522a430fbf73f
           review_type: AI_REVIEW
-        review_history:
-          - reviewer: Codex
-            reviewed_at: 2026-10-13 14:54:15
-            review_type: AI_REVIEW
-            reviewed_source_sha256: 798c160e3208af2f06a1159df25a2ef4cf42ab6006dcaa4ced3a761a5ff3b0d4
-            translation_sha256: be1adc0c214c02c9cfc106b410c7716e55001f624433eb9ffafcf0fcc53dbfc8
-            review_evidence: docs/reference/reviews/observability.json
-            review_evidence_sha256: acb59ba016afabefe31efc3689c7bfc6f28d717a6f0dfc87f75f6f50bc41f56c
-            invalidation_reason: 2026-10-25 actual monitoring tutorial images/text or exact source excerpt changed; full new AI review required
-        reviewer: Codex
-        reviewed_at: 2026-10-25 22:44:58
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: a75d50b24e5a09a8c3c3935f87dacbe89e8f4717cf80c23983babebf8ea40745
-        translation_sha256: 0711d0678ffbe9d56796c3732414a5dad3984d8427d6fa3437e522a430fbf73f
-        review_evidence: docs/reference/reviews/observability-seven-amendments-2026-10-25.json
-        review_evidence_sha256: 044aa9407dce00877bf3deb11edb915747a7295eb5bec63ff1624768ec1a64d8
+        reviewed_source_sha256: f0754c4ee85b92e7ce05f266320f284ec0e05515b56da7901c6590c7a2553c5d
+        translation_sha256: 6c9c475bf8cefdd64cd3be4447ab4c70b7f58a0f2b955dd9b24a54223fffe82b
       ko-KR:
         path: docs/observability.kr.md
         status: synchronized
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/observability-2026-12-04.json
+        review_evidence_sha256: 1b75e5a891f3ba72ca3df8ac3cab0a333e9245ae24950abc19a9e8cc00ffddf5
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-13 12:26:49
-          source_sha256: 998887df82dc25e9657591d65066da7dbaebd8580e2f6a3b82bef21a817de670
-          translation_sha256: 5e3861135a417174a64b3f479c4bfec5301747a72524d2574b9abc14c0ef4fa8
+          source_sha256: a75d50b24e5a09a8c3c3935f87dacbe89e8f4717cf80c23983babebf8ea40745
+          translation_sha256: 7c18dfd1eebeeb02933b355ad619159f9b1ffad346884db4aa180fe41a392065
           review_type: AI_REVIEW
-        review_history:
-          - reviewer: Codex
-            reviewed_at: 2026-10-13 14:54:15
-            review_type: AI_REVIEW
-            reviewed_source_sha256: 798c160e3208af2f06a1159df25a2ef4cf42ab6006dcaa4ced3a761a5ff3b0d4
-            translation_sha256: 56bb1d99839d43dca6a81500afc1ab77e7a4037dbe0c61e092c9f2e10b8e6eaa
-            review_evidence: docs/reference/reviews/observability.json
-            review_evidence_sha256: acb59ba016afabefe31efc3689c7bfc6f28d717a6f0dfc87f75f6f50bc41f56c
-            invalidation_reason: 2026-10-25 actual monitoring tutorial images/text or exact source excerpt changed; full new AI review required
-        reviewer: Codex
-        reviewed_at: 2026-10-25 22:44:58
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: a75d50b24e5a09a8c3c3935f87dacbe89e8f4717cf80c23983babebf8ea40745
-        translation_sha256: 7c18dfd1eebeeb02933b355ad619159f9b1ffad346884db4aa180fe41a392065
-        review_evidence: docs/reference/reviews/observability-seven-amendments-2026-10-25.json
-        review_evidence_sha256: 044aa9407dce00877bf3deb11edb915747a7295eb5bec63ff1624768ec1a64d8
+        reviewed_source_sha256: f0754c4ee85b92e7ce05f266320f284ec0e05515b56da7901c6590c7a2553c5d
+        translation_sha256: bcd99184f0817bce290486d119c7ad5fad4975b5273b49229599c4cb1bca5ad7
   - id: crm-design
     type: design
     module: crm
@@ -817,7 +802,7 @@ documents:
     module: procurement
     owner: procurement
     source: docs/design/procurement-design.md
-    source_sha256: 57521465bcd8e8779d9465ca36a6f9bb89db50800a62c2d3cbe8a05ef6041a49
+    source_sha256: 89f651c3ed5ba2bb7e01d70f1003e97f82029a78f2902794927ed23d343fe8d6
     dependencies:
       - schema
       - api
@@ -827,57 +812,57 @@ documents:
       en-US:
         path: docs/design/procurement-design.en.md
         status: synchronized
-        reviewed_at: 2026-10-18 02:13:05
-        review_evidence: docs/reference/reviews/procurement-design-rendering-2026-10-18.json
-        review_evidence_sha256: b490e9df14fdc9550b757df763342e30d64424e487497e0f080c904d9ec295e5
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/procurement-design-2026-12-04.json
+        review_evidence_sha256: 6e2f4d41cfcc5dfc9771d538bd28ddec17509296e707a96ee172f86641f02ca3
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-16 08:42:31
-          source_sha256: 06735bfc48c6082fb9e96e92d80c62c4a5be24f40659500acee7565233c47303
-          translation_sha256: 54a7800021fc41c6845735fdb24236d30ed03871993298c9a7088b6946f53574
+          source_sha256: 57521465bcd8e8779d9465ca36a6f9bb89db50800a62c2d3cbe8a05ef6041a49
+          translation_sha256: e4a755c6e1d46c9ed930ba57d241b82bb1be7ad5722875e56e328404ba662773
           review_type: AI_REVIEW
-        reviewer: Codex
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 57521465bcd8e8779d9465ca36a6f9bb89db50800a62c2d3cbe8a05ef6041a49
-        translation_sha256: e4a755c6e1d46c9ed930ba57d241b82bb1be7ad5722875e56e328404ba662773
+        reviewed_source_sha256: 89f651c3ed5ba2bb7e01d70f1003e97f82029a78f2902794927ed23d343fe8d6
+        translation_sha256: e2de20f7238c1adb69c4bd9fc227f1704aa247d135989c4f31086ebedb33fecf
       ja-JP:
         path: docs/design/procurement-design.jp.md
         status: synchronized
-        reviewed_at: 2026-10-18 02:13:05
-        review_evidence: docs/reference/reviews/procurement-design-rendering-2026-10-18.json
-        review_evidence_sha256: b490e9df14fdc9550b757df763342e30d64424e487497e0f080c904d9ec295e5
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/procurement-design-2026-12-04.json
+        review_evidence_sha256: 6e2f4d41cfcc5dfc9771d538bd28ddec17509296e707a96ee172f86641f02ca3
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-16 08:42:31
-          source_sha256: 06735bfc48c6082fb9e96e92d80c62c4a5be24f40659500acee7565233c47303
-          translation_sha256: 3090ee93a6939a5281c7302b3e1285589a5091021433ed48d7d037db0c78a427
+          source_sha256: 57521465bcd8e8779d9465ca36a6f9bb89db50800a62c2d3cbe8a05ef6041a49
+          translation_sha256: 218d72af5c9599813f59ffedb4509322fce149605455d9c84301a5343853bc5d
           review_type: AI_REVIEW
-        reviewer: Codex
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 57521465bcd8e8779d9465ca36a6f9bb89db50800a62c2d3cbe8a05ef6041a49
-        translation_sha256: 218d72af5c9599813f59ffedb4509322fce149605455d9c84301a5343853bc5d
+        reviewed_source_sha256: 89f651c3ed5ba2bb7e01d70f1003e97f82029a78f2902794927ed23d343fe8d6
+        translation_sha256: 9c368bdb676b4781905bb0955a893f81ccf16ed3e3b26348ec10771d57aa0509
       ko-KR:
         path: docs/design/procurement-design.kr.md
         status: synchronized
-        reviewed_at: 2026-10-18 02:13:05
-        review_evidence: docs/reference/reviews/procurement-design-rendering-2026-10-18.json
-        review_evidence_sha256: b490e9df14fdc9550b757df763342e30d64424e487497e0f080c904d9ec295e5
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/procurement-design-2026-12-04.json
+        review_evidence_sha256: 6e2f4d41cfcc5dfc9771d538bd28ddec17509296e707a96ee172f86641f02ca3
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-16 08:42:31
-          source_sha256: 06735bfc48c6082fb9e96e92d80c62c4a5be24f40659500acee7565233c47303
-          translation_sha256: d6118959cb44e49815d72db4404966d5541946cb96a07ae9b08e8fb5e98ac8d9
+          source_sha256: 57521465bcd8e8779d9465ca36a6f9bb89db50800a62c2d3cbe8a05ef6041a49
+          translation_sha256: 9e29a8cc31a0250cf47917a225fdb4c0073f547d63d8ce1e12d2d5aa3608ba47
           review_type: AI_REVIEW
-        reviewer: Codex
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 57521465bcd8e8779d9465ca36a6f9bb89db50800a62c2d3cbe8a05ef6041a49
-        translation_sha256: 9e29a8cc31a0250cf47917a225fdb4c0073f547d63d8ce1e12d2d5aa3608ba47
+        reviewed_source_sha256: 89f651c3ed5ba2bb7e01d70f1003e97f82029a78f2902794927ed23d343fe8d6
+        translation_sha256: 4126a821fcd9a760efe21f193a96c75090a5cce4ab7e0667ca52b8792daf143d
   - id: asset-design
     type: design
     module: asset
     owner: asset
     source: docs/design/asset-design.md
-    source_sha256: 65697478af3cd5b176e59f7776ffd956cf076d7d556c6b5e5eeadcba150de620
+    source_sha256: 06380cddadb25bb35ab95eed2dad3f78bf650a19505f60df8e11db57243c867a
     dependencies:
       - schema
       - api
@@ -888,33 +873,33 @@ documents:
       en-US:
         path: docs/design/asset-design.en.md
         status: synchronized
-        reviewed_at: 2026-10-18 08:04:41
-        reviewer: Codex
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/asset-design-2026-12-04.json
+        review_evidence_sha256: 41b351a8d5725b62ffdbed60e0576d91b855533e4be5b04f2dc3254a8239d5e9
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 65697478af3cd5b176e59f7776ffd956cf076d7d556c6b5e5eeadcba150de620
-        translation_sha256: 2cc59de91959244499a2b0e8d1b4f0cef04b41efa48b27dd0a41da7d0786f084
-        review_evidence: docs/reference/reviews/asset-design-mermaid-entities-2026-10-18.json
-        review_evidence_sha256: 6e4176698ac32976972c609ba3142519fe9ee6680484af308ec2ef200b8927e2
+        reviewed_source_sha256: 06380cddadb25bb35ab95eed2dad3f78bf650a19505f60df8e11db57243c867a
+        translation_sha256: 9aa0154f129d48cd9bcbd3bd92c62fbded95803fba38469bf466439a7dfded8f
       ja-JP:
         path: docs/design/asset-design.jp.md
         status: synchronized
-        reviewed_at: 2026-10-16 09:22:57
-        reviewer: Codex
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/asset-design-2026-12-04.json
+        review_evidence_sha256: 41b351a8d5725b62ffdbed60e0576d91b855533e4be5b04f2dc3254a8239d5e9
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 65697478af3cd5b176e59f7776ffd956cf076d7d556c6b5e5eeadcba150de620
-        translation_sha256: 01f477a00ac812938f37e7c1513c274976acb26d75f2a520f0bd3ffdf7c320e0
-        review_evidence: docs/reference/reviews/asset-design.json
-        review_evidence_sha256: fd2a0c33eec35009288a279eeb91c2c0a7649f7a221137ef3122406559c7d747
+        reviewed_source_sha256: 06380cddadb25bb35ab95eed2dad3f78bf650a19505f60df8e11db57243c867a
+        translation_sha256: 5a53769a5a58c4a2897f4a317c7cba1b1914184df6c0475259e2e3a4c850564a
       ko-KR:
         path: docs/design/asset-design.kr.md
         status: synchronized
-        reviewed_at: 2026-10-16 09:22:57
-        reviewer: Codex
+        reviewed_at: 2026-12-04 16:07:17
+        review_evidence: docs/reference/reviews/asset-design-2026-12-04.json
+        review_evidence_sha256: 41b351a8d5725b62ffdbed60e0576d91b855533e4be5b04f2dc3254a8239d5e9
+        reviewer: WorkBuddy AI
         review_type: AI_REVIEW
-        reviewed_source_sha256: 65697478af3cd5b176e59f7776ffd956cf076d7d556c6b5e5eeadcba150de620
-        translation_sha256: c0fcbf49b441379f3e76a324ed58606b0cb63841c2431cf99761cefb91b561f5
-        review_evidence: docs/reference/reviews/asset-design.json
-        review_evidence_sha256: fd2a0c33eec35009288a279eeb91c2c0a7649f7a221137ef3122406559c7d747
+        reviewed_source_sha256: 06380cddadb25bb35ab95eed2dad3f78bf650a19505f60df8e11db57243c867a
+        translation_sha256: b16ef33ec7e9fc691ac26709d2eea63e606243952999121a2b78aa930b6ef97e
   - id: preset-quick-selection
     type: user-guide
     module: scaffold
@@ -2929,7 +2914,7 @@ documents:
         reviewed_source_sha256: 2a592c9532154d5139a854b9486ca3b1c76bf16da8f252e96a1f52d7b521fbd1
         translation_sha256: 72d56161ce216f71eb9e78ff233c2dc67841afb56d5c947dda3ed525be63e8de
         review_evidence: docs/reference/reviews/usage-crm.json
-        review_evidence_sha256: 9fde2a1816ad58e90928e0d1e236e80cc7df9394d81a4326d0059bf5e46b5e96
+        review_evidence_sha256: 65d8dc6492b3ef291a537064395c61899262e59c388180c420f13cadf29897cf
       ja-JP:
         path: docs/wiki/usage-crm.jp.md
         status: synchronized
@@ -2939,7 +2924,7 @@ documents:
         reviewed_source_sha256: 2a592c9532154d5139a854b9486ca3b1c76bf16da8f252e96a1f52d7b521fbd1
         translation_sha256: e1b9c0293395fd9bab14eedf7726c164d779ae3429c6f98d50e1d0685d0fc36c
         review_evidence: docs/reference/reviews/usage-crm.json
-        review_evidence_sha256: 9fde2a1816ad58e90928e0d1e236e80cc7df9394d81a4326d0059bf5e46b5e96
+        review_evidence_sha256: 65d8dc6492b3ef291a537064395c61899262e59c388180c420f13cadf29897cf
       ko-KR:
         path: docs/wiki/usage-crm.kr.md
         status: synchronized
@@ -2949,7 +2934,7 @@ documents:
         reviewed_source_sha256: 2a592c9532154d5139a854b9486ca3b1c76bf16da8f252e96a1f52d7b521fbd1
         translation_sha256: 144f2ebe885b0ee53bd8cc1347db30ccf913321dcb2e0779db8d12c67e36de7f
         review_evidence: docs/reference/reviews/usage-crm.json
-        review_evidence_sha256: 9fde2a1816ad58e90928e0d1e236e80cc7df9394d81a4326d0059bf5e46b5e96
+        review_evidence_sha256: 65d8dc6492b3ef291a537064395c61899262e59c388180c420f13cadf29897cf
   - id: usage-srm
     type: user-guide
     module: srm
@@ -3292,9 +3277,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: b9c15a56d4ea5539cc3b12e27209e56b1993d45ddcb01c04e2b4e1cfb705ce66
-        translation_sha256: 1a6b6dd7ab94148fc3f147be8a77ac4dce2f2dc842beeff0f093e2cc339b36f6
+        translation_sha256: 36acdcf0928889f90c26152c69d078f996c92026e48a914a5538bd0cec305713
         review_evidence: docs/reference/reviews/authentication-principles-beginner-2026-10-24.json
-        review_evidence_sha256: db2f6ee9c810dc7f292d1d7c59843a8429bdc7680f98168239f451653b9dda45
+        review_evidence_sha256: 77b54b048c01838647750bcf7caaadb996e51c1c41e5b9d76af50f9e5bd7afbc
       ja-JP:
         path: docs/wiki/authentication-principles.jp.md
         status: synchronized
@@ -3302,9 +3287,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: b9c15a56d4ea5539cc3b12e27209e56b1993d45ddcb01c04e2b4e1cfb705ce66
-        translation_sha256: 29cfdee8e010cfd6043762789e5764a47035a5b44bc3a79859ef96371bb54c7b
+        translation_sha256: 8e466b1037630f24dee2130a2c8d9266397572680ed2eb78dc66309c97cd8d75
         review_evidence: docs/reference/reviews/authentication-principles-beginner-2026-10-24.json
-        review_evidence_sha256: db2f6ee9c810dc7f292d1d7c59843a8429bdc7680f98168239f451653b9dda45
+        review_evidence_sha256: 77b54b048c01838647750bcf7caaadb996e51c1c41e5b9d76af50f9e5bd7afbc
       ko-KR:
         path: docs/wiki/authentication-principles.kr.md
         status: synchronized
@@ -3312,9 +3297,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: b9c15a56d4ea5539cc3b12e27209e56b1993d45ddcb01c04e2b4e1cfb705ce66
-        translation_sha256: bfa99917200747fb1fef9f96c8977b0b3c024679785a45ca510d4a51cffe3d4d
+        translation_sha256: bfb377a561b482358c386c514c07a70d2466943e8cf1b29eade2fd85f32037bf
         review_evidence: docs/reference/reviews/authentication-principles-beginner-2026-10-24.json
-        review_evidence_sha256: db2f6ee9c810dc7f292d1d7c59843a8429bdc7680f98168239f451653b9dda45
+        review_evidence_sha256: 77b54b048c01838647750bcf7caaadb996e51c1c41e5b9d76af50f9e5bd7afbc
   - id: authentication-design
     type: wiki-guide
     module: platform
@@ -3335,9 +3320,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: 90102bdf5adae485b3e5ff701310977ab75d5d2ff3c44ccc41c1b34e357215d5
-        translation_sha256: 1f254c5949c0b14db790838e8453723897285434aa9ec8bb02c979c21a23c1fb
+        translation_sha256: 98856bbb9b0150f9f7a51c21c37319d3467e36c773229cc77c1b7335a39c3dc7
         review_evidence: docs/reference/reviews/authentication-design-beginner-2026-10-24.json
-        review_evidence_sha256: e029b31585461ea22e1684076a7b7abfb89f76b5dcbddb455d3853b06df1a0c9
+        review_evidence_sha256: 7b293698e5c12539c352ddaa31c3a2317db14b0d009b1e294899b86622cc764c
       ja-JP:
         path: docs/wiki/authentication-design.jp.md
         status: synchronized
@@ -3345,9 +3330,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: 90102bdf5adae485b3e5ff701310977ab75d5d2ff3c44ccc41c1b34e357215d5
-        translation_sha256: 0f13cfc0a05506cd6802e964246e4f1079bb4e2c285257f9cfb4b8c895566768
+        translation_sha256: f2a9b97f24737695c0511d870085d4149fb1a629163a1c8fabc5d4e3f017706c
         review_evidence: docs/reference/reviews/authentication-design-beginner-2026-10-24.json
-        review_evidence_sha256: e029b31585461ea22e1684076a7b7abfb89f76b5dcbddb455d3853b06df1a0c9
+        review_evidence_sha256: 7b293698e5c12539c352ddaa31c3a2317db14b0d009b1e294899b86622cc764c
       ko-KR:
         path: docs/wiki/authentication-design.kr.md
         status: synchronized
@@ -3355,9 +3340,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: 90102bdf5adae485b3e5ff701310977ab75d5d2ff3c44ccc41c1b34e357215d5
-        translation_sha256: b1742778a8274e9bb4ca4f3b1021fa6b43ce883085c231cf7e9908b0b2e20896
+        translation_sha256: 1115d9dc78b071f0e5c02d8ab55ecaaa31e0ff68b63f0ce9482f634c175be74c
         review_evidence: docs/reference/reviews/authentication-design-beginner-2026-10-24.json
-        review_evidence_sha256: e029b31585461ea22e1684076a7b7abfb89f76b5dcbddb455d3853b06df1a0c9
+        review_evidence_sha256: 7b293698e5c12539c352ddaa31c3a2317db14b0d009b1e294899b86622cc764c
   - id: authentication-framework
     type: wiki-guide
     module: platform
@@ -3378,9 +3363,9 @@ documents:
         reviewed_at: 2026-10-24 17:12:40
         review_type: AI_REVIEW
         reviewed_source_sha256: 0570e5526e6645c32b4b3e45c23a6a464f1293c7ed677d12845205910f00f0cb
-        translation_sha256: b070127b9663cbb01f974549bc3cc1638dbb48b4b13735999c2d76d1a625b3f9
+        translation_sha256: df38f0e5be57aba9df5937c31bb21ebb31b1ab3eea8ec56a665340c7dc61b2a0
         review_evidence: docs/reference/reviews/authentication-framework-beginner-2026-10-24.json
-        review_evidence_sha256: 650c09a5a103838be2ec3f8c06aa41a4ae8c28c985d507046bfc35cd720714a9
+        review_evidence_sha256: 564cd3d2735c42d7a0150f83e96a5f3ae901d238aa47ced44c5c08608745163b
       ja-JP:
         path: docs/wiki/authentication-framework.jp.md
         status: synchronized
@@ -3388,9 +3373,9 @@ documents:
         reviewed_at: 2026-10-24 17:12:40
         review_type: AI_REVIEW
         reviewed_source_sha256: 0570e5526e6645c32b4b3e45c23a6a464f1293c7ed677d12845205910f00f0cb
-        translation_sha256: 514273ad4151af640d26f87c1bfa11b468bae35370f5426a0c4c6ea729973e7c
+        translation_sha256: 42327962e8951dccf4a8f48f423d9daeae7f2d8a8ebaf1bc2a228e16ba1e1cb4
         review_evidence: docs/reference/reviews/authentication-framework-beginner-2026-10-24.json
-        review_evidence_sha256: 650c09a5a103838be2ec3f8c06aa41a4ae8c28c985d507046bfc35cd720714a9
+        review_evidence_sha256: 564cd3d2735c42d7a0150f83e96a5f3ae901d238aa47ced44c5c08608745163b
       ko-KR:
         path: docs/wiki/authentication-framework.kr.md
         status: synchronized
@@ -3398,9 +3383,9 @@ documents:
         reviewed_at: 2026-10-24 17:12:40
         review_type: AI_REVIEW
         reviewed_source_sha256: 0570e5526e6645c32b4b3e45c23a6a464f1293c7ed677d12845205910f00f0cb
-        translation_sha256: ad907f2e84f2350b29026464b93b2902bc3ad7b99b542cef04a1bff132f7b064
+        translation_sha256: f22814cce4a1a19d29f363b68d4d96436b587802953b88a3324e258bc7812981
         review_evidence: docs/reference/reviews/authentication-framework-beginner-2026-10-24.json
-        review_evidence_sha256: 650c09a5a103838be2ec3f8c06aa41a4ae8c28c985d507046bfc35cd720714a9
+        review_evidence_sha256: 564cd3d2735c42d7a0150f83e96a5f3ae901d238aa47ced44c5c08608745163b
   - id: authentication-password
     type: wiki-guide
     module: platform
@@ -3421,9 +3406,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: 6a72fb28bfeeaad25a5e11603b0415e6af0a04e7d56015b3fe54a153b24b4efa
-        translation_sha256: ab115ecc9b0f8093b3d099ac676853d347ab7c5cfc3191cfa9023146a3fb4a01
+        translation_sha256: 433ebd4902a9840a907872c95bb49fe2b84d3537c89a4bc66860fa0e59849c80
         review_evidence: docs/reference/reviews/authentication-password-beginner-2026-10-24.json
-        review_evidence_sha256: 78b0bb3cd3298c3140525a91ae6c1e896025f7369438fee290ac4313cf4ddb3e
+        review_evidence_sha256: 4969eae8fb7eeb28c3a2660b793d9afe40d287f3241fe960b84a75d9ff00beb5
       ja-JP:
         path: docs/wiki/authentication-password.jp.md
         status: synchronized
@@ -3431,9 +3416,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: 6a72fb28bfeeaad25a5e11603b0415e6af0a04e7d56015b3fe54a153b24b4efa
-        translation_sha256: fafbe8fad61c389defb23a7d6d99d0cd2d54fc2ad7e593da606424f5d69642db
+        translation_sha256: 703881708005c3b452d3d5488408733c6e7db4ad3869d231c402ed4061b9dbe5
         review_evidence: docs/reference/reviews/authentication-password-beginner-2026-10-24.json
-        review_evidence_sha256: 78b0bb3cd3298c3140525a91ae6c1e896025f7369438fee290ac4313cf4ddb3e
+        review_evidence_sha256: 4969eae8fb7eeb28c3a2660b793d9afe40d287f3241fe960b84a75d9ff00beb5
       ko-KR:
         path: docs/wiki/authentication-password.kr.md
         status: synchronized
@@ -3441,9 +3426,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: 6a72fb28bfeeaad25a5e11603b0415e6af0a04e7d56015b3fe54a153b24b4efa
-        translation_sha256: 6f86b682aea3095db87e58b2040093ff4106e7f13310454a6e82a38f072e112c
+        translation_sha256: 53aaa90dfe54745e46331d3e2f0a798c27183f1b547b39c16819b63d76f5450b
         review_evidence: docs/reference/reviews/authentication-password-beginner-2026-10-24.json
-        review_evidence_sha256: 78b0bb3cd3298c3140525a91ae6c1e896025f7369438fee290ac4313cf4ddb3e
+        review_evidence_sha256: 4969eae8fb7eeb28c3a2660b793d9afe40d287f3241fe960b84a75d9ff00beb5
   - id: authentication-oauth2
     type: wiki-guide
     module: platform
@@ -3464,9 +3449,9 @@ documents:
         reviewed_at: 2026-10-24 12:40:16
         review_type: AI_REVIEW
         reviewed_source_sha256: f3845d29829a98fc8af9981944610a3400a177b6275985ed5a263ab93e5be07d
-        translation_sha256: 03c668ad08eb5634aec6dd9ef9bacae1f68a9806b059bfdca5c43dfa0b4b542e
+        translation_sha256: c094b3e2e11fb67ffd756bf42725806ac99e349b4cd0610bb23162432010a34c
         review_evidence: docs/reference/reviews/authentication-oauth2-beginner-2026-10-24.json
-        review_evidence_sha256: c4f340493890719bd48ab99b64f82f79e87a2a6b4fbc5f8d517aecdba0dc4e8c
+        review_evidence_sha256: e7551de550e10bca4e229f4ea79e47f3366a8fc281b8ed338c4a0c16bad5a01a
       ja-JP:
         path: docs/wiki/authentication-oauth2.jp.md
         status: synchronized
@@ -3474,9 +3459,9 @@ documents:
         reviewed_at: 2026-10-24 12:40:16
         review_type: AI_REVIEW
         reviewed_source_sha256: f3845d29829a98fc8af9981944610a3400a177b6275985ed5a263ab93e5be07d
-        translation_sha256: 2d009c6eb60f2942a429eb38d9486586b6b056807dab38ca93af594281b1214e
+        translation_sha256: 3b7fae730e79200d370242bbfeae7c211dcbb5a375ef4931fb0522cf32af2f61
         review_evidence: docs/reference/reviews/authentication-oauth2-beginner-2026-10-24.json
-        review_evidence_sha256: c4f340493890719bd48ab99b64f82f79e87a2a6b4fbc5f8d517aecdba0dc4e8c
+        review_evidence_sha256: e7551de550e10bca4e229f4ea79e47f3366a8fc281b8ed338c4a0c16bad5a01a
       ko-KR:
         path: docs/wiki/authentication-oauth2.kr.md
         status: synchronized
@@ -3484,9 +3469,9 @@ documents:
         reviewed_at: 2026-10-24 12:40:16
         review_type: AI_REVIEW
         reviewed_source_sha256: f3845d29829a98fc8af9981944610a3400a177b6275985ed5a263ab93e5be07d
-        translation_sha256: 0bec6798718b6458972c3a0f8b1b78845f39cfcece3bee06e2996dbae592f4bc
+        translation_sha256: 2bcbf30fcc5a9bb803cc55bf76a14650ca758b7ff338e41baae4284b7388e1bf
         review_evidence: docs/reference/reviews/authentication-oauth2-beginner-2026-10-24.json
-        review_evidence_sha256: c4f340493890719bd48ab99b64f82f79e87a2a6b4fbc5f8d517aecdba0dc4e8c
+        review_evidence_sha256: e7551de550e10bca4e229f4ea79e47f3366a8fc281b8ed338c4a0c16bad5a01a
   - id: authentication-device-social
     type: wiki-guide
     module: platform
@@ -3507,9 +3492,9 @@ documents:
         reviewed_at: 2026-10-24 18:05:27
         review_type: AI_REVIEW
         reviewed_source_sha256: 56c414170ab9c669a1b754b3d2e8a73bca6d798303187cbbd421acf0cc66b32d
-        translation_sha256: e20f216cf4950cdaa657145c0b49fb325cc6aa7dd3e16044201af4bf8d7da552
+        translation_sha256: ab24f98ba76680b616944047fd77e3f1e7f885ca92f9b20e097148201a869518
         review_evidence: docs/reference/reviews/authentication-device-social-beginner-2026-10-24.json
-        review_evidence_sha256: 4c3e59c1d98f42a6340a875a88d34260d1e87031f422b6d5602799cf58ec4c27
+        review_evidence_sha256: 4643c7aaca4dad3216434ed7aa1279b82cb0cf1517f5c7f58c8c13f5a28d8550
       ja-JP:
         path: docs/wiki/authentication-device-social.jp.md
         status: synchronized
@@ -3517,9 +3502,9 @@ documents:
         reviewed_at: 2026-10-24 12:40:16
         review_type: AI_REVIEW
         reviewed_source_sha256: 56c414170ab9c669a1b754b3d2e8a73bca6d798303187cbbd421acf0cc66b32d
-        translation_sha256: 765bdd1ebf531bc2799355d2d47200d11a0c91e6c7f6fc0dbace486d90ead521
+        translation_sha256: 8bca464c35f3d5e70552e47ef946e96a37d0568e4f5bd306ab2941d8a8aa5f13
         review_evidence: docs/reference/reviews/authentication-device-social-beginner-2026-10-24.json
-        review_evidence_sha256: 4c3e59c1d98f42a6340a875a88d34260d1e87031f422b6d5602799cf58ec4c27
+        review_evidence_sha256: 4643c7aaca4dad3216434ed7aa1279b82cb0cf1517f5c7f58c8c13f5a28d8550
       ko-KR:
         path: docs/wiki/authentication-device-social.kr.md
         status: synchronized
@@ -3527,9 +3512,9 @@ documents:
         reviewed_at: 2026-10-24 12:40:16
         review_type: AI_REVIEW
         reviewed_source_sha256: 56c414170ab9c669a1b754b3d2e8a73bca6d798303187cbbd421acf0cc66b32d
-        translation_sha256: bc02ba74be95bef70d9465fc5a18a0ea2a647fb7e7f1c73dee476a8621a1254f
+        translation_sha256: ba6570b90de7c6a9f76cc6c36d243e70188b6d152cce9ac5522496c19f9bc5cf
         review_evidence: docs/reference/reviews/authentication-device-social-beginner-2026-10-24.json
-        review_evidence_sha256: 4c3e59c1d98f42a6340a875a88d34260d1e87031f422b6d5602799cf58ec4c27
+        review_evidence_sha256: 4643c7aaca4dad3216434ed7aa1279b82cb0cf1517f5c7f58c8c13f5a28d8550
   - id: authentication-security
     type: wiki-guide
     module: platform
@@ -3550,9 +3535,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: 8a34e268a2e2a493ecc8721f4ce22b7664ba2d3bed3ded1bd3fa38909b953a64
-        translation_sha256: 8385157606c700ededf3e73d0c96da39ef4576118f2a9ec0237c9e70cb81d57e
+        translation_sha256: ac3f2baa2dda97dc63794afea2b976e7f9b4316f64a8fc8b8b82bb9d5de2ddc9
         review_evidence: docs/reference/reviews/authentication-security-beginner-2026-10-24.json
-        review_evidence_sha256: 1370b74eb55085a467df25cba4db2c39ef41cc0a7c29e42ea5dcc4761f3d971e
+        review_evidence_sha256: ba58da139ee8ae938ca140c3bbb2bc42bc3cf5ced2b4bdf3366a3e44a29b5980
       ja-JP:
         path: docs/wiki/authentication-security.jp.md
         status: synchronized
@@ -3560,9 +3545,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: 8a34e268a2e2a493ecc8721f4ce22b7664ba2d3bed3ded1bd3fa38909b953a64
-        translation_sha256: c9b1fe86ae772186a7fb2579657da51612fb6f49d2c5c1d6c01f5cb0cc687499
+        translation_sha256: 39297fb9e579fb5a7c22ec149dd0fc52be831a092b4c29e17a0cef8fc0c2255e
         review_evidence: docs/reference/reviews/authentication-security-beginner-2026-10-24.json
-        review_evidence_sha256: 1370b74eb55085a467df25cba4db2c39ef41cc0a7c29e42ea5dcc4761f3d971e
+        review_evidence_sha256: ba58da139ee8ae938ca140c3bbb2bc42bc3cf5ced2b4bdf3366a3e44a29b5980
       ko-KR:
         path: docs/wiki/authentication-security.kr.md
         status: synchronized
@@ -3570,9 +3555,9 @@ documents:
         reviewed_at: 2026-10-24 12:36:37
         review_type: AI_REVIEW
         reviewed_source_sha256: 8a34e268a2e2a493ecc8721f4ce22b7664ba2d3bed3ded1bd3fa38909b953a64
-        translation_sha256: 0db06254ac8a66b9dcc0c0d7424ef2754d6f2a9cae8593db1b39b2a0672c74bf
+        translation_sha256: 11661e12097e988e64b27fc5ab18972e98283d09242a8364a09bd8fb66590a82
         review_evidence: docs/reference/reviews/authentication-security-beginner-2026-10-24.json
-        review_evidence_sha256: 1370b74eb55085a467df25cba4db2c39ef41cc0a7c29e42ea5dcc4761f3d971e
+        review_evidence_sha256: ba58da139ee8ae938ca140c3bbb2bc42bc3cf5ced2b4bdf3366a3e44a29b5980
   - id: tenancy-principles
     type: wiki-guide
     module: platform
@@ -3580,7 +3565,7 @@ documents:
     wiki_section: WIKI-06
     wiki_order: 1
     source: docs/wiki/tenancy-principles.md
-    source_sha256: ed8ad4f4172a3dd5858444eacc4576e05b93af49dd538684aa0cc56f2bad1693
+    source_sha256: b3f3fc10108594e805e2db3810e1ec1d186fc7448154167f01ea6d9453791ef5
     dependencies:
       - tenant
       - permissions
@@ -3592,30 +3577,30 @@ documents:
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: ed8ad4f4172a3dd5858444eacc4576e05b93af49dd538684aa0cc56f2bad1693
-        translation_sha256: e6caf286a9096f123a77039980d9b3abc2e8746647009e622901c5a5293c2dff
+        reviewed_source_sha256: b3f3fc10108594e805e2db3810e1ec1d186fc7448154167f01ea6d9453791ef5
+        translation_sha256: aaf666e1442c9712718538048afaed127860b1047f01a497f9f88184c426c073
         review_evidence: docs/reference/reviews/tenancy-principles-beginner-2026-10-24.json
-        review_evidence_sha256: c1309e90255b2218a103bf7131cdd959346c859f04e29c04af0b1a0d2129b5fe
+        review_evidence_sha256: 4e6b99edba397647579b0dc006bbb88ba9b9d3c56d881376622d830e846429c6
       ja-JP:
         path: docs/wiki/tenancy-principles.jp.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: ed8ad4f4172a3dd5858444eacc4576e05b93af49dd538684aa0cc56f2bad1693
-        translation_sha256: efac3321c9be85f8549ad55acb4bbc23cda8af303f11a39b7f131ae0c3b2ceca
+        reviewed_source_sha256: b3f3fc10108594e805e2db3810e1ec1d186fc7448154167f01ea6d9453791ef5
+        translation_sha256: d3688d6888f3f9f2ff4a88fd0fab0b024137fd586b19e0254475c10c6652887a
         review_evidence: docs/reference/reviews/tenancy-principles-beginner-2026-10-24.json
-        review_evidence_sha256: c1309e90255b2218a103bf7131cdd959346c859f04e29c04af0b1a0d2129b5fe
+        review_evidence_sha256: 4e6b99edba397647579b0dc006bbb88ba9b9d3c56d881376622d830e846429c6
       ko-KR:
         path: docs/wiki/tenancy-principles.kr.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: ed8ad4f4172a3dd5858444eacc4576e05b93af49dd538684aa0cc56f2bad1693
-        translation_sha256: ca3413a1253136a31032f5edbccc9e8649944e609e20a12ef4feca99cdc8648a
+        reviewed_source_sha256: b3f3fc10108594e805e2db3810e1ec1d186fc7448154167f01ea6d9453791ef5
+        translation_sha256: cfc7c1f61724c0e785eaa5e9c20383c5e2ef3c48b60d789ae1b949511c2eaddb
         review_evidence: docs/reference/reviews/tenancy-principles-beginner-2026-10-24.json
-        review_evidence_sha256: c1309e90255b2218a103bf7131cdd959346c859f04e29c04af0b1a0d2129b5fe
+        review_evidence_sha256: 4e6b99edba397647579b0dc006bbb88ba9b9d3c56d881376622d830e846429c6
   - id: tenancy-design
     type: wiki-guide
     module: platform
@@ -3623,7 +3608,7 @@ documents:
     wiki_section: WIKI-06
     wiki_order: 2
     source: docs/wiki/tenancy-design.md
-    source_sha256: cd7f3ac3f1e27b5f6ff351946cdef1ec40c9f000daf442298cb94c099d19121c
+    source_sha256: 0062edb5a0e00f6da2b7bef19f4f4a974f23e61e9a88d73c31d1cb199a15d391
     dependencies:
       - tenant
       - permissions
@@ -3635,30 +3620,30 @@ documents:
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: cd7f3ac3f1e27b5f6ff351946cdef1ec40c9f000daf442298cb94c099d19121c
-        translation_sha256: 765d4ad52a3bedb47fa116585ea6069483f2d6797f4d6e377e32cd00fb1bc24d
+        reviewed_source_sha256: 0062edb5a0e00f6da2b7bef19f4f4a974f23e61e9a88d73c31d1cb199a15d391
+        translation_sha256: eeeffe2d12eec820f612e68c439680fe84fdc1f21b67fd0497f07c44a15eca8a
         review_evidence: docs/reference/reviews/tenancy-design-beginner-2026-10-24.json
-        review_evidence_sha256: e3caf6dcc0fabeee67e52ffbe98d5439aa587a5d248bb26d5c31bacba210a7e8
+        review_evidence_sha256: f594cbbce46d249aa9882669c7318a04996ed1946cba4dc71730978735f5de64
       ja-JP:
         path: docs/wiki/tenancy-design.jp.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: cd7f3ac3f1e27b5f6ff351946cdef1ec40c9f000daf442298cb94c099d19121c
-        translation_sha256: 68b690b01c427f512079d729805f82d64b4419362a6de76cddb87faaa0bbc453
+        reviewed_source_sha256: 0062edb5a0e00f6da2b7bef19f4f4a974f23e61e9a88d73c31d1cb199a15d391
+        translation_sha256: 942e3b0ad02bec1b41e7fe3a19d5e7c9c4cb693461b0c232eb345edb9b96ddbb
         review_evidence: docs/reference/reviews/tenancy-design-beginner-2026-10-24.json
-        review_evidence_sha256: e3caf6dcc0fabeee67e52ffbe98d5439aa587a5d248bb26d5c31bacba210a7e8
+        review_evidence_sha256: f594cbbce46d249aa9882669c7318a04996ed1946cba4dc71730978735f5de64
       ko-KR:
         path: docs/wiki/tenancy-design.kr.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: cd7f3ac3f1e27b5f6ff351946cdef1ec40c9f000daf442298cb94c099d19121c
-        translation_sha256: dd726410ce1160667b5ebfcf1ce460e5e7912c53b01adde60c9f2a924c22d43c
+        reviewed_source_sha256: 0062edb5a0e00f6da2b7bef19f4f4a974f23e61e9a88d73c31d1cb199a15d391
+        translation_sha256: 07e518dc62b2214516d5c85d710ce16945814e735d739c278c7d4dcc2d8a667b
         review_evidence: docs/reference/reviews/tenancy-design-beginner-2026-10-24.json
-        review_evidence_sha256: e3caf6dcc0fabeee67e52ffbe98d5439aa587a5d248bb26d5c31bacba210a7e8
+        review_evidence_sha256: f594cbbce46d249aa9882669c7318a04996ed1946cba4dc71730978735f5de64
   - id: tenancy-framework
     type: wiki-guide
     module: platform
@@ -3666,7 +3651,7 @@ documents:
     wiki_section: WIKI-06
     wiki_order: 3
     source: docs/wiki/tenancy-framework.md
-    source_sha256: 25d35bcced4b10f6bcec651c758d73d1504f00863992ff0430603bec26437f98
+    source_sha256: cd46333e64d41df743ee15cd9ef0576573472ab29fc325ffd629d00bea610cd9
     dependencies:
       - tenant
       - permissions
@@ -3678,30 +3663,30 @@ documents:
         reviewer: Codex
         reviewed_at: 2026-10-24 17:12:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: 25d35bcced4b10f6bcec651c758d73d1504f00863992ff0430603bec26437f98
-        translation_sha256: 94545bafdeaf4576ce1a5f1fa8e3152ee9fb227917616c29159b4c85bc264998
+        reviewed_source_sha256: cd46333e64d41df743ee15cd9ef0576573472ab29fc325ffd629d00bea610cd9
+        translation_sha256: a80781dd6e00673f193bba2eca9b133e3808967c49e59ef06aa3962642edaa01
         review_evidence: docs/reference/reviews/tenancy-framework-beginner-2026-10-24.json
-        review_evidence_sha256: 36a2eb28f06406e3adcdf35ae67d36d7ba65278c2e3cdfd2c38089c83215bc17
+        review_evidence_sha256: fa4d413dad48fa5c315dfca35aef5b3dd523d0b5c475c94bc0b2c0bbe189a3c1
       ja-JP:
         path: docs/wiki/tenancy-framework.jp.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 17:12:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: 25d35bcced4b10f6bcec651c758d73d1504f00863992ff0430603bec26437f98
-        translation_sha256: d355f8caf4a80cbf4c61fad22e5b3ea50dcbb6a0a12cd0fb6e8e556cd0a3c89b
+        reviewed_source_sha256: cd46333e64d41df743ee15cd9ef0576573472ab29fc325ffd629d00bea610cd9
+        translation_sha256: bc0676c32b27b6502651e0961cec4e7ff3bfdc09022686378cf5c6e17c086752
         review_evidence: docs/reference/reviews/tenancy-framework-beginner-2026-10-24.json
-        review_evidence_sha256: 36a2eb28f06406e3adcdf35ae67d36d7ba65278c2e3cdfd2c38089c83215bc17
+        review_evidence_sha256: fa4d413dad48fa5c315dfca35aef5b3dd523d0b5c475c94bc0b2c0bbe189a3c1
       ko-KR:
         path: docs/wiki/tenancy-framework.kr.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 17:12:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: 25d35bcced4b10f6bcec651c758d73d1504f00863992ff0430603bec26437f98
-        translation_sha256: f222f66d20dd83ee40f3736a04282a29fbccaef00d6b1e4eaabab528adfaf0a6
+        reviewed_source_sha256: cd46333e64d41df743ee15cd9ef0576573472ab29fc325ffd629d00bea610cd9
+        translation_sha256: 3f7552af284a8d4358169f57f9ee970b4a80b29de93e967a58770b2ce89a0e05
         review_evidence: docs/reference/reviews/tenancy-framework-beginner-2026-10-24.json
-        review_evidence_sha256: 36a2eb28f06406e3adcdf35ae67d36d7ba65278c2e3cdfd2c38089c83215bc17
+        review_evidence_sha256: fa4d413dad48fa5c315dfca35aef5b3dd523d0b5c475c94bc0b2c0bbe189a3c1
   - id: tenancy-request
     type: wiki-guide
     module: platform
@@ -3709,7 +3694,7 @@ documents:
     wiki_section: WIKI-06
     wiki_order: 4
     source: docs/wiki/tenancy-request.md
-    source_sha256: 029ccbb8aec694c0d1348868ea1a9cf14dc1aa3742b07bcff51233c95bb8003a
+    source_sha256: 1bc645ecfe52a1f22ac4e5acb77fc0343bbb8683b627aee9d27a68bf6bd8eb3d
     dependencies:
       - tenant
       - permissions
@@ -3721,30 +3706,30 @@ documents:
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: 029ccbb8aec694c0d1348868ea1a9cf14dc1aa3742b07bcff51233c95bb8003a
-        translation_sha256: 76121bbfb17278725406ddaf2c81d0c235bb6d491c5b430c510f128e2a334d08
+        reviewed_source_sha256: 1bc645ecfe52a1f22ac4e5acb77fc0343bbb8683b627aee9d27a68bf6bd8eb3d
+        translation_sha256: ab0c22042342387b7734f46b2789ea5ce7a41ca7cb9bb469c152f679380cad07
         review_evidence: docs/reference/reviews/tenancy-request-beginner-2026-10-24.json
-        review_evidence_sha256: 2b9a8f8e20a07c1a8bb7ad42db0d81595e071d39ddd243c6ba4c855077872cf5
+        review_evidence_sha256: 2b8c71a5d436fcf9bc6a0846847e2ce907c1529b619fe243bab01ea04dbb4143
       ja-JP:
         path: docs/wiki/tenancy-request.jp.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: 029ccbb8aec694c0d1348868ea1a9cf14dc1aa3742b07bcff51233c95bb8003a
-        translation_sha256: 2a08ee4183e7110921ca0c96253c415c8b875c24d7bada60f6322fd13e901eee
+        reviewed_source_sha256: 1bc645ecfe52a1f22ac4e5acb77fc0343bbb8683b627aee9d27a68bf6bd8eb3d
+        translation_sha256: b799c7a575a7de42a65f4d2a257e6b51b246ca2b22bd582d499fecb606f768f0
         review_evidence: docs/reference/reviews/tenancy-request-beginner-2026-10-24.json
-        review_evidence_sha256: 2b9a8f8e20a07c1a8bb7ad42db0d81595e071d39ddd243c6ba4c855077872cf5
+        review_evidence_sha256: 2b8c71a5d436fcf9bc6a0846847e2ce907c1529b619fe243bab01ea04dbb4143
       ko-KR:
         path: docs/wiki/tenancy-request.kr.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: 029ccbb8aec694c0d1348868ea1a9cf14dc1aa3742b07bcff51233c95bb8003a
-        translation_sha256: 898ea97eb136416160fd6d7a86df63a42c42f4a56d9fec720d37a49d6e87ff29
+        reviewed_source_sha256: 1bc645ecfe52a1f22ac4e5acb77fc0343bbb8683b627aee9d27a68bf6bd8eb3d
+        translation_sha256: c10b8edfe9dbcf2b2355d92aaa1c0af06fdfa992685ca4791d3e0eabf8bce5e3
         review_evidence: docs/reference/reviews/tenancy-request-beginner-2026-10-24.json
-        review_evidence_sha256: 2b9a8f8e20a07c1a8bb7ad42db0d81595e071d39ddd243c6ba4c855077872cf5
+        review_evidence_sha256: 2b8c71a5d436fcf9bc6a0846847e2ce907c1529b619fe243bab01ea04dbb4143
   - id: tenancy-permissions
     type: wiki-guide
     module: platform
@@ -3752,7 +3737,7 @@ documents:
     wiki_section: WIKI-06
     wiki_order: 5
     source: docs/wiki/tenancy-permissions.md
-    source_sha256: 2efff5c2448fbb5cd0a096ad795533636bf93e9b78df4e3a0d87f974e740c4e1
+    source_sha256: f80c1cfa909a57f5650317191488cdb1b7086a81745dff4909be03916db52b2d
     dependencies:
       - tenant
       - permissions
@@ -3764,30 +3749,30 @@ documents:
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: 2efff5c2448fbb5cd0a096ad795533636bf93e9b78df4e3a0d87f974e740c4e1
-        translation_sha256: 5d5eadc2d99662967131882ebaae38d3d9c7dffb9507bd0e67a07d5cb359e777
+        reviewed_source_sha256: f80c1cfa909a57f5650317191488cdb1b7086a81745dff4909be03916db52b2d
+        translation_sha256: 139fec1ed1de688368b9489424158d8f35c71e237e1328100ee532da859c4d95
         review_evidence: docs/reference/reviews/tenancy-permissions-beginner-2026-10-24.json
-        review_evidence_sha256: 6fdb4c69b49e379c0f21106210b88e4fce674c64d938f17667bb876d0c63f9c7
+        review_evidence_sha256: 3f886a6a95daf78b9c899d4d24da87215fc44d7343c2336c1030be18698259f8
       ja-JP:
         path: docs/wiki/tenancy-permissions.jp.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: 2efff5c2448fbb5cd0a096ad795533636bf93e9b78df4e3a0d87f974e740c4e1
-        translation_sha256: 4cbe68497b30c9444323c813f6425f935d93a28a021b72ad31902c0b698f06fa
+        reviewed_source_sha256: f80c1cfa909a57f5650317191488cdb1b7086a81745dff4909be03916db52b2d
+        translation_sha256: 005887a7d40bdcf659098b0d337f2c5194f6c466d0c6ece3d80a8439fbd8e37b
         review_evidence: docs/reference/reviews/tenancy-permissions-beginner-2026-10-24.json
-        review_evidence_sha256: 6fdb4c69b49e379c0f21106210b88e4fce674c64d938f17667bb876d0c63f9c7
+        review_evidence_sha256: 3f886a6a95daf78b9c899d4d24da87215fc44d7343c2336c1030be18698259f8
       ko-KR:
         path: docs/wiki/tenancy-permissions.kr.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: 2efff5c2448fbb5cd0a096ad795533636bf93e9b78df4e3a0d87f974e740c4e1
-        translation_sha256: dc71fd5519f8688f0af0d21d11117ba92c29d44883c08277f97ec0492c508464
+        reviewed_source_sha256: f80c1cfa909a57f5650317191488cdb1b7086a81745dff4909be03916db52b2d
+        translation_sha256: cbb29f1e910912830d71ffa4edb7e75bde960361465247dde294cac83b2ab1b7
         review_evidence: docs/reference/reviews/tenancy-permissions-beginner-2026-10-24.json
-        review_evidence_sha256: 6fdb4c69b49e379c0f21106210b88e4fce674c64d938f17667bb876d0c63f9c7
+        review_evidence_sha256: 3f886a6a95daf78b9c899d4d24da87215fc44d7343c2336c1030be18698259f8
   - id: tenancy-background
     type: wiki-guide
     module: platform
@@ -3795,7 +3780,7 @@ documents:
     wiki_section: WIKI-06
     wiki_order: 6
     source: docs/wiki/tenancy-background.md
-    source_sha256: c4c1a2ceed3763e2db7f76c4e4c5510a2feb605ccdd6a1c1a16eac24c9ebfea9
+    source_sha256: 65121c173cb1e6dc188580ca16ddde37cb8b61706b4daaa684e335cd8ca6939b
     dependencies:
       - tenant
       - permissions
@@ -3807,30 +3792,30 @@ documents:
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: c4c1a2ceed3763e2db7f76c4e4c5510a2feb605ccdd6a1c1a16eac24c9ebfea9
-        translation_sha256: 9212656fb0438e7a1874b95ed076a5808cb8a844b7e909b46a054840c3018165
+        reviewed_source_sha256: 65121c173cb1e6dc188580ca16ddde37cb8b61706b4daaa684e335cd8ca6939b
+        translation_sha256: 1e205b5b72b7a32ddae0f1e8b00c5e34bd57ce3edccf7e96ff014c44be2dc1fd
         review_evidence: docs/reference/reviews/tenancy-background-beginner-2026-10-24.json
-        review_evidence_sha256: b01579394dc39865168cf56ef6447b98e90614da7193cdb387cc91bf85bff230
+        review_evidence_sha256: 4a9341db37ab6163cd97b52941ae2dbd3582d442b0e4070e5048c55330a7414f
       ja-JP:
         path: docs/wiki/tenancy-background.jp.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: c4c1a2ceed3763e2db7f76c4e4c5510a2feb605ccdd6a1c1a16eac24c9ebfea9
-        translation_sha256: 7860a9310a502e1954112604c4b5a168be5dd9e1376d6fbab5a8c3850a77643f
+        reviewed_source_sha256: 65121c173cb1e6dc188580ca16ddde37cb8b61706b4daaa684e335cd8ca6939b
+        translation_sha256: f4fef33b3800f7b6c85a76e9ca30007f54975ffa8fb4c54010fac11262c1c36d
         review_evidence: docs/reference/reviews/tenancy-background-beginner-2026-10-24.json
-        review_evidence_sha256: b01579394dc39865168cf56ef6447b98e90614da7193cdb387cc91bf85bff230
+        review_evidence_sha256: 4a9341db37ab6163cd97b52941ae2dbd3582d442b0e4070e5048c55330a7414f
       ko-KR:
         path: docs/wiki/tenancy-background.kr.md
         status: synchronized
         reviewer: Codex
         reviewed_at: 2026-10-24 13:29:40
         review_type: AI_REVIEW
-        reviewed_source_sha256: c4c1a2ceed3763e2db7f76c4e4c5510a2feb605ccdd6a1c1a16eac24c9ebfea9
-        translation_sha256: 20e456b94fb01da05e09464478b42817389d98393a57c485ec105eb44ee2fd29
+        reviewed_source_sha256: 65121c173cb1e6dc188580ca16ddde37cb8b61706b4daaa684e335cd8ca6939b
+        translation_sha256: e850c2062c25ce4f71f06fb99bb5f3c88b6928735c2099db7ad492c502e24b09
         review_evidence: docs/reference/reviews/tenancy-background-beginner-2026-10-24.json
-        review_evidence_sha256: b01579394dc39865168cf56ef6447b98e90614da7193cdb387cc91bf85bff230
+        review_evidence_sha256: 4a9341db37ab6163cd97b52941ae2dbd3582d442b0e4070e5048c55330a7414f
   - id: workflow-principles
     type: wiki-guide
     module: workflow
@@ -3853,7 +3838,7 @@ documents:
         reviewed_source_sha256: f9fff9b99b56211d1c7e3c2e9992dee91f8c7efcb37e1554b0b13631fb78893f
         translation_sha256: b26f474d55a9a89f217998d56123bf33d554f6d8b02441e2e76a734cc4f2733d
         review_evidence: docs/reference/reviews/workflow-principles-beginner-2026-10-24.json
-        review_evidence_sha256: 89d48c2c1a44405a783e4d1ae5c519b11f888b21c2090310025591876e6b73d8
+        review_evidence_sha256: 1068b32b01e72e1792656b663bc8e23303428db0f319fdfb206aea5514aff8e4
       ja-JP:
         path: docs/wiki/workflow-principles.jp.md
         status: synchronized
@@ -3863,7 +3848,7 @@ documents:
         reviewed_source_sha256: f9fff9b99b56211d1c7e3c2e9992dee91f8c7efcb37e1554b0b13631fb78893f
         translation_sha256: 88b7a3d7d61f26b11b9859cdff31bb265a60acdc668f0c7a8a8358521a204eb6
         review_evidence: docs/reference/reviews/workflow-principles-beginner-2026-10-24.json
-        review_evidence_sha256: 89d48c2c1a44405a783e4d1ae5c519b11f888b21c2090310025591876e6b73d8
+        review_evidence_sha256: 1068b32b01e72e1792656b663bc8e23303428db0f319fdfb206aea5514aff8e4
       ko-KR:
         path: docs/wiki/workflow-principles.kr.md
         status: synchronized
@@ -3873,7 +3858,7 @@ documents:
         reviewed_source_sha256: f9fff9b99b56211d1c7e3c2e9992dee91f8c7efcb37e1554b0b13631fb78893f
         translation_sha256: b2633b4c32f0410dff0018ecd87b1aa2b002eebe0c9a92d0a5809bef54dfc8d2
         review_evidence: docs/reference/reviews/workflow-principles-beginner-2026-10-24.json
-        review_evidence_sha256: 89d48c2c1a44405a783e4d1ae5c519b11f888b21c2090310025591876e6b73d8
+        review_evidence_sha256: 1068b32b01e72e1792656b663bc8e23303428db0f319fdfb206aea5514aff8e4
   - id: workflow-design
     type: wiki-guide
     module: workflow
@@ -3896,7 +3881,7 @@ documents:
         reviewed_source_sha256: cfc3d74c9aaac7baa9543cf3f85b6bfbcf92c7b63a282c26ca1f8b735886af0d
         translation_sha256: 00f7c8733206a75e3d5ba566cebb3f0e95d7ef09b07ef81e57bd24c60d7f3953
         review_evidence: docs/reference/reviews/workflow-design-beginner-2026-10-24.json
-        review_evidence_sha256: 7c756901e4f38a7bd0da37b414979d02cf1266a0007fec0ce5389ec6b240af04
+        review_evidence_sha256: 83382ffb9046d1ee77bfc3c5b917d52613767b21983c44c1440177e96329c2e0
       ja-JP:
         path: docs/wiki/workflow-design.jp.md
         status: synchronized
@@ -3906,7 +3891,7 @@ documents:
         reviewed_source_sha256: cfc3d74c9aaac7baa9543cf3f85b6bfbcf92c7b63a282c26ca1f8b735886af0d
         translation_sha256: 5f0793da8fe7bb70b4ad372e878e9807cdfac408b8fecc98c44ad39659150d0c
         review_evidence: docs/reference/reviews/workflow-design-beginner-2026-10-24.json
-        review_evidence_sha256: 7c756901e4f38a7bd0da37b414979d02cf1266a0007fec0ce5389ec6b240af04
+        review_evidence_sha256: 83382ffb9046d1ee77bfc3c5b917d52613767b21983c44c1440177e96329c2e0
       ko-KR:
         path: docs/wiki/workflow-design.kr.md
         status: synchronized
@@ -3916,7 +3901,7 @@ documents:
         reviewed_source_sha256: cfc3d74c9aaac7baa9543cf3f85b6bfbcf92c7b63a282c26ca1f8b735886af0d
         translation_sha256: 208a4891d7a8f4854e1cc5dc05081c7ff7bfe7046ad2e404a3167b8c58c97dc5
         review_evidence: docs/reference/reviews/workflow-design-beginner-2026-10-24.json
-        review_evidence_sha256: 7c756901e4f38a7bd0da37b414979d02cf1266a0007fec0ce5389ec6b240af04
+        review_evidence_sha256: 83382ffb9046d1ee77bfc3c5b917d52613767b21983c44c1440177e96329c2e0
   - id: workflow-framework
     type: wiki-guide
     module: workflow
@@ -3939,7 +3924,7 @@ documents:
         reviewed_source_sha256: 86d0413ebdcc47a130dab096a278af9b01518203a6cc70b68e72c7417f48c10b
         translation_sha256: 77922ce8df381cb4ac52ac9ae6e49d87570d52f4cd92b839d66cb738ecc483f6
         review_evidence: docs/reference/reviews/workflow-framework-beginner-2026-10-24.json
-        review_evidence_sha256: 34b5f136637919f71734f71e884ea9b0886586069c0c2612823f417b7f42a085
+        review_evidence_sha256: e90c960c8360438797d3c09c0d1deb21778d85f052d076b1cb74cd71b7b750e4
       ja-JP:
         path: docs/wiki/workflow-framework.jp.md
         status: synchronized
@@ -3949,7 +3934,7 @@ documents:
         reviewed_source_sha256: 86d0413ebdcc47a130dab096a278af9b01518203a6cc70b68e72c7417f48c10b
         translation_sha256: 146dfa918c5f1576e8308d0b6fa0a3d94231babd8fba65bc82a7eebc87d301d4
         review_evidence: docs/reference/reviews/workflow-framework-beginner-2026-10-24.json
-        review_evidence_sha256: 34b5f136637919f71734f71e884ea9b0886586069c0c2612823f417b7f42a085
+        review_evidence_sha256: e90c960c8360438797d3c09c0d1deb21778d85f052d076b1cb74cd71b7b750e4
       ko-KR:
         path: docs/wiki/workflow-framework.kr.md
         status: synchronized
@@ -3959,7 +3944,7 @@ documents:
         reviewed_source_sha256: 86d0413ebdcc47a130dab096a278af9b01518203a6cc70b68e72c7417f48c10b
         translation_sha256: c240461b28e503f9911263a01db2385a77b3bcdb66da8f88efe72042dc6f2f97
         review_evidence: docs/reference/reviews/workflow-framework-beginner-2026-10-24.json
-        review_evidence_sha256: 34b5f136637919f71734f71e884ea9b0886586069c0c2612823f417b7f42a085
+        review_evidence_sha256: e90c960c8360438797d3c09c0d1deb21778d85f052d076b1cb74cd71b7b750e4
   - id: workflow-models
     type: wiki-guide
     module: workflow
@@ -3982,7 +3967,7 @@ documents:
         reviewed_source_sha256: 9db64d09d78cc27716bbffcaeac2d3e3e8fa323e26bcecff11fd861f09d8b739
         translation_sha256: 9060596a9d277cc9c7956cd55c1ae6a92764e8e66f038358127eba1353f63b35
         review_evidence: docs/reference/reviews/workflow-models-beginner-2026-10-24.json
-        review_evidence_sha256: 40739d64c05c87b4424d64fa19e62dfa328273c10ebb89f8f40258a74db37285
+        review_evidence_sha256: efe8e61b64c03d6236a96f7a425ca5a62ca5029f350320259dd232bb1d06d86c
       ja-JP:
         path: docs/wiki/workflow-models.jp.md
         status: synchronized
@@ -3992,7 +3977,7 @@ documents:
         reviewed_source_sha256: 9db64d09d78cc27716bbffcaeac2d3e3e8fa323e26bcecff11fd861f09d8b739
         translation_sha256: c0600919f5fbeb03fba8da98c5a01d097d8cb1cafe34a2886430fcf8d451cf67
         review_evidence: docs/reference/reviews/workflow-models-beginner-2026-10-24.json
-        review_evidence_sha256: 40739d64c05c87b4424d64fa19e62dfa328273c10ebb89f8f40258a74db37285
+        review_evidence_sha256: efe8e61b64c03d6236a96f7a425ca5a62ca5029f350320259dd232bb1d06d86c
       ko-KR:
         path: docs/wiki/workflow-models.kr.md
         status: synchronized
@@ -4002,7 +3987,7 @@ documents:
         reviewed_source_sha256: 9db64d09d78cc27716bbffcaeac2d3e3e8fa323e26bcecff11fd861f09d8b739
         translation_sha256: 5b16a68786d28f62d2c4df62a591109ba78589f8392f1f0dac77dc9dd22ab895
         review_evidence: docs/reference/reviews/workflow-models-beginner-2026-10-24.json
-        review_evidence_sha256: 40739d64c05c87b4424d64fa19e62dfa328273c10ebb89f8f40258a74db37285
+        review_evidence_sha256: efe8e61b64c03d6236a96f7a425ca5a62ca5029f350320259dd232bb1d06d86c
   - id: workflow-assignment
     type: wiki-guide
     module: workflow
@@ -4025,7 +4010,7 @@ documents:
         reviewed_source_sha256: 307ee80c8ddeb1d01841b9eab947bb40aa9163d1f2917104fc7ab7b04ccb4577
         translation_sha256: 1f67febfdcc8056fbbf2699f127287cbc07326fe530f8f2b9fabaec6a5d65fc9
         review_evidence: docs/reference/reviews/workflow-assignment-beginner-2026-10-24.json
-        review_evidence_sha256: 2ff1e6e25dab83f272d706508fb8d15bb37053e03d8c45f4fd88bae36dab5fc3
+        review_evidence_sha256: fc5f949c7b775ccf5166980043a3f2e00c020c0d2040ea663e7c55ecf5a4b9f9
       ja-JP:
         path: docs/wiki/workflow-assignment.jp.md
         status: synchronized
@@ -4035,7 +4020,7 @@ documents:
         reviewed_source_sha256: 307ee80c8ddeb1d01841b9eab947bb40aa9163d1f2917104fc7ab7b04ccb4577
         translation_sha256: 89ee33e665d47a78fa96ac3b55747c393f0148cc7805a248f85fea1b6eaae037
         review_evidence: docs/reference/reviews/workflow-assignment-beginner-2026-10-24.json
-        review_evidence_sha256: 2ff1e6e25dab83f272d706508fb8d15bb37053e03d8c45f4fd88bae36dab5fc3
+        review_evidence_sha256: fc5f949c7b775ccf5166980043a3f2e00c020c0d2040ea663e7c55ecf5a4b9f9
       ko-KR:
         path: docs/wiki/workflow-assignment.kr.md
         status: synchronized
@@ -4045,7 +4030,7 @@ documents:
         reviewed_source_sha256: 307ee80c8ddeb1d01841b9eab947bb40aa9163d1f2917104fc7ab7b04ccb4577
         translation_sha256: 212b137576f406da6ae914af4ccec371e59096e07f94a23b205a3605103b124d
         review_evidence: docs/reference/reviews/workflow-assignment-beginner-2026-10-24.json
-        review_evidence_sha256: 2ff1e6e25dab83f272d706508fb8d15bb37053e03d8c45f4fd88bae36dab5fc3
+        review_evidence_sha256: fc5f949c7b775ccf5166980043a3f2e00c020c0d2040ea663e7c55ecf5a4b9f9
   - id: workflow-tasks
     type: wiki-guide
     module: workflow
@@ -4068,7 +4053,7 @@ documents:
         reviewed_source_sha256: 895230430871e8f86617af3a7cacdf310a1d2f831fc8066aae5a74313d73d510
         translation_sha256: 83a73f108bd0ca2c8d868a1dab2c86029a02c04fec71878d36d3a3101e9ff858
         review_evidence: docs/reference/reviews/workflow-tasks-beginner-2026-10-24.json
-        review_evidence_sha256: 8471166af9be2c93bc7cad1ad21e82b875e4fe081aa9ca535740b09efb0ce413
+        review_evidence_sha256: ee494790b8ec0f5f9fd55c37b5ba9311928a33168357ca656cd9ccd4b8b4c9f5
       ja-JP:
         path: docs/wiki/workflow-tasks.jp.md
         status: synchronized
@@ -4078,7 +4063,7 @@ documents:
         reviewed_source_sha256: 895230430871e8f86617af3a7cacdf310a1d2f831fc8066aae5a74313d73d510
         translation_sha256: 29806f5667410a44995f26c9b7034ec2e346304f8d1400480981d6888bd7ce05
         review_evidence: docs/reference/reviews/workflow-tasks-beginner-2026-10-24.json
-        review_evidence_sha256: 8471166af9be2c93bc7cad1ad21e82b875e4fe081aa9ca535740b09efb0ce413
+        review_evidence_sha256: ee494790b8ec0f5f9fd55c37b5ba9311928a33168357ca656cd9ccd4b8b4c9f5
       ko-KR:
         path: docs/wiki/workflow-tasks.kr.md
         status: synchronized
@@ -4088,7 +4073,7 @@ documents:
         reviewed_source_sha256: 895230430871e8f86617af3a7cacdf310a1d2f831fc8066aae5a74313d73d510
         translation_sha256: 3f20d422bd9e9fcee65c7a9b685b8914a96868b5aae80ba93d7081760213efce
         review_evidence: docs/reference/reviews/workflow-tasks-beginner-2026-10-24.json
-        review_evidence_sha256: 8471166af9be2c93bc7cad1ad21e82b875e4fe081aa9ca535740b09efb0ce413
+        review_evidence_sha256: ee494790b8ec0f5f9fd55c37b5ba9311928a33168357ca656cd9ccd4b8b4c9f5
   - id: workflow-events
     type: wiki-guide
     module: workflow
@@ -4111,7 +4096,7 @@ documents:
         reviewed_source_sha256: a7171f7913b133ce09c0f098de9aa1e149dcb7a8208f022d000d5530a4d1d137
         translation_sha256: ef4203cda0dd4b1a5f1053f8c715dbea323e7e95e2140430cc720cb5e631cf3a
         review_evidence: docs/reference/reviews/workflow-events-beginner-2026-10-24.json
-        review_evidence_sha256: fc695bcde55093b0bd2a8cc2e7423f00a131a279b92cef0fd69f9daa1ce0ae62
+        review_evidence_sha256: 8817c7f87ca02ebfbbde67cc216aa994fec4938f6b35592d010bf61cae237f8f
       ja-JP:
         path: docs/wiki/workflow-events.jp.md
         status: synchronized
@@ -4121,7 +4106,7 @@ documents:
         reviewed_source_sha256: a7171f7913b133ce09c0f098de9aa1e149dcb7a8208f022d000d5530a4d1d137
         translation_sha256: 7c4858a736ffe919aa3198eac0a694024e8734e13e1de887de10a02cb5a7a452
         review_evidence: docs/reference/reviews/workflow-events-beginner-2026-10-24.json
-        review_evidence_sha256: fc695bcde55093b0bd2a8cc2e7423f00a131a279b92cef0fd69f9daa1ce0ae62
+        review_evidence_sha256: 8817c7f87ca02ebfbbde67cc216aa994fec4938f6b35592d010bf61cae237f8f
       ko-KR:
         path: docs/wiki/workflow-events.kr.md
         status: synchronized
@@ -4131,7 +4116,7 @@ documents:
         reviewed_source_sha256: a7171f7913b133ce09c0f098de9aa1e149dcb7a8208f022d000d5530a4d1d137
         translation_sha256: db2e91ed9fe884d486ab57d153b8385a621cec2a9f647a10f95883d9142de20b
         review_evidence: docs/reference/reviews/workflow-events-beginner-2026-10-24.json
-        review_evidence_sha256: fc695bcde55093b0bd2a8cc2e7423f00a131a279b92cef0fd69f9daa1ce0ae62
+        review_evidence_sha256: 8817c7f87ca02ebfbbde67cc216aa994fec4938f6b35592d010bf61cae237f8f
   - id: common-core
     type: wiki-guide
     module: platform
@@ -4758,7 +4743,7 @@ documents:
         reviewed_source_sha256: 8c54f3a7f90e3ea202fa6edb3eaa3a314528df03ddb2baa1899266730bd485a2
         translation_sha256: 6aa89c8fe877371073aa73c2c08954634245b5ab6fead02f1958819f8e0696f8
         review_evidence: docs/reference/reviews/observability-design-beginner-2026-10-24.json
-        review_evidence_sha256: 2afe287bd77c2c10ad378b9b8a01e2b2cc902f816dba25de198ed7b038bce214
+        review_evidence_sha256: 801cc4ab8d13a2bc97bc914c24c5388091b8a6a90d58b04cd8cf64bc0e99428a
       ja-JP:
         path: docs/wiki/observability-design.jp.md
         status: synchronized
@@ -4768,7 +4753,7 @@ documents:
         reviewed_source_sha256: 8c54f3a7f90e3ea202fa6edb3eaa3a314528df03ddb2baa1899266730bd485a2
         translation_sha256: 49ab7fb57691e353f3fb07b58898adc8afc2288d2d25005a45ff6e58da3a60e5
         review_evidence: docs/reference/reviews/observability-design-beginner-2026-10-24.json
-        review_evidence_sha256: 2afe287bd77c2c10ad378b9b8a01e2b2cc902f816dba25de198ed7b038bce214
+        review_evidence_sha256: 801cc4ab8d13a2bc97bc914c24c5388091b8a6a90d58b04cd8cf64bc0e99428a
       ko-KR:
         path: docs/wiki/observability-design.kr.md
         status: synchronized
@@ -4778,7 +4763,7 @@ documents:
         reviewed_source_sha256: 8c54f3a7f90e3ea202fa6edb3eaa3a314528df03ddb2baa1899266730bd485a2
         translation_sha256: 9f299d7fbd0369d4762ce0ac8a878f29a7376b191b742013705cdcb77f5d0832
         review_evidence: docs/reference/reviews/observability-design-beginner-2026-10-24.json
-        review_evidence_sha256: 2afe287bd77c2c10ad378b9b8a01e2b2cc902f816dba25de198ed7b038bce214
+        review_evidence_sha256: 801cc4ab8d13a2bc97bc914c24c5388091b8a6a90d58b04cd8cf64bc0e99428a
   - id: observability-metrics
     type: wiki-guide
     module: platform
@@ -5071,7 +5056,7 @@ documents:
         reviewed_source_sha256: 91f194305b60e4fd21ab1b1d2314f3b68f337aa2058047c29ddd901a0aedefe1
         translation_sha256: 43fd3c8c4b5612542ff8b0ab79e02a59cab9c93c82cf7c367644ef2f38e9827c
         review_evidence: docs/reference/reviews/logging-principles-beginner-2026-10-24.json
-        review_evidence_sha256: eee50d6424cda7c3afc9c1bc9012f0246e5626175609117de0505ca7749b5ca0
+        review_evidence_sha256: 691b4eae424cedd951c91acfc1b780f1e97f157ef4f75d0ace4592f3db3b5d26
       ja-JP:
         path: docs/wiki/logging-principles.jp.md
         status: synchronized
@@ -5081,7 +5066,7 @@ documents:
         reviewed_source_sha256: 91f194305b60e4fd21ab1b1d2314f3b68f337aa2058047c29ddd901a0aedefe1
         translation_sha256: b45edd787bbe364655bfdc4b266b4d98384d1456ddbb9a762c64519bdd1bf573
         review_evidence: docs/reference/reviews/logging-principles-beginner-2026-10-24.json
-        review_evidence_sha256: eee50d6424cda7c3afc9c1bc9012f0246e5626175609117de0505ca7749b5ca0
+        review_evidence_sha256: 691b4eae424cedd951c91acfc1b780f1e97f157ef4f75d0ace4592f3db3b5d26
       ko-KR:
         path: docs/wiki/logging-principles.kr.md
         status: synchronized
@@ -5091,7 +5076,7 @@ documents:
         reviewed_source_sha256: 91f194305b60e4fd21ab1b1d2314f3b68f337aa2058047c29ddd901a0aedefe1
         translation_sha256: f377d336ef9982b10cd474d7a0d90824b300694f38849252af6b49a00150a69e
         review_evidence: docs/reference/reviews/logging-principles-beginner-2026-10-24.json
-        review_evidence_sha256: eee50d6424cda7c3afc9c1bc9012f0246e5626175609117de0505ca7749b5ca0
+        review_evidence_sha256: 691b4eae424cedd951c91acfc1b780f1e97f157ef4f75d0ace4592f3db3b5d26
   - id: logging-design
     type: wiki-guide
     module: platform
@@ -5112,7 +5097,7 @@ documents:
         reviewed_source_sha256: 871b5de0b1c54ed4d252ba9aa6890ed5fde26068d0ed705e738b548418d0273e
         translation_sha256: c88a768963608d867ebcf5a8cb80638291a138b5dc2b499862cd63a22e8ccf30
         review_evidence: docs/reference/reviews/logging-design-beginner-2026-10-24.json
-        review_evidence_sha256: ab2a2ba2c0771e3ef81dba8cb48b68133505a99766adab6eecc54f91efef37ec
+        review_evidence_sha256: 480c33dac0c4cd8930c46dd3a734d57010034a4567a5956950f7eebd23464fcf
       ja-JP:
         path: docs/wiki/logging-design.jp.md
         status: synchronized
@@ -5122,7 +5107,7 @@ documents:
         reviewed_source_sha256: 871b5de0b1c54ed4d252ba9aa6890ed5fde26068d0ed705e738b548418d0273e
         translation_sha256: 313cc1db90c414d2352471336672c10314cce40f99fc35a691fad647bbb2b22b
         review_evidence: docs/reference/reviews/logging-design-beginner-2026-10-24.json
-        review_evidence_sha256: ab2a2ba2c0771e3ef81dba8cb48b68133505a99766adab6eecc54f91efef37ec
+        review_evidence_sha256: 480c33dac0c4cd8930c46dd3a734d57010034a4567a5956950f7eebd23464fcf
       ko-KR:
         path: docs/wiki/logging-design.kr.md
         status: synchronized
@@ -5132,7 +5117,7 @@ documents:
         reviewed_source_sha256: 871b5de0b1c54ed4d252ba9aa6890ed5fde26068d0ed705e738b548418d0273e
         translation_sha256: 9ff5e6247dfbf5aec1a5f1e093f6f67b33798fdba6a19fd63901925d9e4a3645
         review_evidence: docs/reference/reviews/logging-design-beginner-2026-10-24.json
-        review_evidence_sha256: ab2a2ba2c0771e3ef81dba8cb48b68133505a99766adab6eecc54f91efef37ec
+        review_evidence_sha256: 480c33dac0c4cd8930c46dd3a734d57010034a4567a5956950f7eebd23464fcf
   - id: logging-pipeline
     type: wiki-guide
     module: platform
@@ -5153,7 +5138,7 @@ documents:
         reviewed_source_sha256: 1ca43ab1ea4478322cad956eb09e621ed57c5bc8272a19a2a7069838a177695e
         translation_sha256: 94140dabc63b519da9e1c9a9aa99cafae3ee3547d0996d36736fa57f8508a5d0
         review_evidence: docs/reference/reviews/logging-pipeline-beginner-2026-10-24.json
-        review_evidence_sha256: 82d31c09f37ba9ae35aeb321cf1c55b38476754fbd5d8a4b4cb9fcce1ae94ca2
+        review_evidence_sha256: 8dd829aeed6560120e26cc2396080be9f1ee4ba85746e3abb69ccd2b6dc63222
       ja-JP:
         path: docs/wiki/logging-pipeline.jp.md
         status: synchronized
@@ -5163,7 +5148,7 @@ documents:
         reviewed_source_sha256: 1ca43ab1ea4478322cad956eb09e621ed57c5bc8272a19a2a7069838a177695e
         translation_sha256: b074ea47576336327e3169e42b9870a799d53bea9df61d8ab9b3f21f53980283
         review_evidence: docs/reference/reviews/logging-pipeline-beginner-2026-10-24.json
-        review_evidence_sha256: 82d31c09f37ba9ae35aeb321cf1c55b38476754fbd5d8a4b4cb9fcce1ae94ca2
+        review_evidence_sha256: 8dd829aeed6560120e26cc2396080be9f1ee4ba85746e3abb69ccd2b6dc63222
       ko-KR:
         path: docs/wiki/logging-pipeline.kr.md
         status: synchronized
@@ -5173,7 +5158,7 @@ documents:
         reviewed_source_sha256: 1ca43ab1ea4478322cad956eb09e621ed57c5bc8272a19a2a7069838a177695e
         translation_sha256: 63ac5724de1accc7a3db6cbe0742151e31aae4a1ef5fc23e2c113ff1528cd553
         review_evidence: docs/reference/reviews/logging-pipeline-beginner-2026-10-24.json
-        review_evidence_sha256: 82d31c09f37ba9ae35aeb321cf1c55b38476754fbd5d8a4b4cb9fcce1ae94ca2
+        review_evidence_sha256: 8dd829aeed6560120e26cc2396080be9f1ee4ba85746e3abb69ccd2b6dc63222
   - id: logging-audit
     type: wiki-guide
     module: platform
@@ -5194,7 +5179,7 @@ documents:
         reviewed_source_sha256: b7a95cc55818fc1411c4195eaa72802431ccaf932eec6783d97bbfb0ecdaf2fe
         translation_sha256: e6b7e15691a81e687879d07967ddc837f2a80012b01d99c1cc349bc6012ba24e
         review_evidence: docs/reference/reviews/logging-audit-beginner-2026-10-24.json
-        review_evidence_sha256: d6edb58fdab3776d29d5ff7b01e946e2ea33808dbbca6b8b26e2f7a4755b65e1
+        review_evidence_sha256: f7a7073315036a158bcb065ce83f4511d4e502d15347963644ff2ddf6e0a1603
       ja-JP:
         path: docs/wiki/logging-audit.jp.md
         status: synchronized
@@ -5204,7 +5189,7 @@ documents:
         reviewed_source_sha256: b7a95cc55818fc1411c4195eaa72802431ccaf932eec6783d97bbfb0ecdaf2fe
         translation_sha256: 7ea5192767b122fde4188e4371f5953ee53fc37b5ee9d118036c65a2877b8d94
         review_evidence: docs/reference/reviews/logging-audit-beginner-2026-10-24.json
-        review_evidence_sha256: d6edb58fdab3776d29d5ff7b01e946e2ea33808dbbca6b8b26e2f7a4755b65e1
+        review_evidence_sha256: f7a7073315036a158bcb065ce83f4511d4e502d15347963644ff2ddf6e0a1603
       ko-KR:
         path: docs/wiki/logging-audit.kr.md
         status: synchronized
@@ -5214,7 +5199,7 @@ documents:
         reviewed_source_sha256: b7a95cc55818fc1411c4195eaa72802431ccaf932eec6783d97bbfb0ecdaf2fe
         translation_sha256: e73a188cb0472eb470ee84f8ac9a125598e54525100d8d33d2186d9b918b699a
         review_evidence: docs/reference/reviews/logging-audit-beginner-2026-10-24.json
-        review_evidence_sha256: d6edb58fdab3776d29d5ff7b01e946e2ea33808dbbca6b8b26e2f7a4755b65e1
+        review_evidence_sha256: f7a7073315036a158bcb065ce83f4511d4e502d15347963644ff2ddf6e0a1603
   - id: logging-practice
     type: wiki-guide
     module: platform
@@ -5235,7 +5220,7 @@ documents:
         reviewed_source_sha256: 45b92097818e38b189b2999a6f964e4fdc7fff12035351afd01a7c422f2b9cb9
         translation_sha256: 3ae3d09fe3697f2d275854cfe51c6fd1aa3bdce28284e707410e0009dc32e7fe
         review_evidence: docs/reference/reviews/logging-practice-beginner-2026-10-24.json
-        review_evidence_sha256: 391c1ec856acebf32df1da06f2d117d5f209b6211bdb12bba7f28d87ddc0b063
+        review_evidence_sha256: 5c07325931c8460be2e6412121bde41fda5ae729fe1cf25a3e55a66353518375
       ja-JP:
         path: docs/wiki/logging-practice.jp.md
         status: synchronized
@@ -5245,7 +5230,7 @@ documents:
         reviewed_source_sha256: 45b92097818e38b189b2999a6f964e4fdc7fff12035351afd01a7c422f2b9cb9
         translation_sha256: d28feb10c68942cab22f4806317e8b821ae038ecbfca74d5c3b8dfb332a18e43
         review_evidence: docs/reference/reviews/logging-practice-beginner-2026-10-24.json
-        review_evidence_sha256: 391c1ec856acebf32df1da06f2d117d5f209b6211bdb12bba7f28d87ddc0b063
+        review_evidence_sha256: 5c07325931c8460be2e6412121bde41fda5ae729fe1cf25a3e55a66353518375
       ko-KR:
         path: docs/wiki/logging-practice.kr.md
         status: synchronized
@@ -5255,7 +5240,7 @@ documents:
         reviewed_source_sha256: 45b92097818e38b189b2999a6f964e4fdc7fff12035351afd01a7c422f2b9cb9
         translation_sha256: 4362f9d1eca10784aeb0cee794f8f402fd91b08b13d370d4b0938971d33040bb
         review_evidence: docs/reference/reviews/logging-practice-beginner-2026-10-24.json
-        review_evidence_sha256: 391c1ec856acebf32df1da06f2d117d5f209b6211bdb12bba7f28d87ddc0b063
+        review_evidence_sha256: 5c07325931c8460be2e6412121bde41fda5ae729fe1cf25a3e55a66353518375
   - id: logging-extension
     type: wiki-guide
     module: platform
@@ -5276,7 +5261,7 @@ documents:
         reviewed_source_sha256: 4944308acba25124e411aa3de6f95176cb25010bbe46306712db858422ac4cd4
         translation_sha256: 19e187802fd047e58536439de492b500dbd690682e42e892eeb4fbc0f40d2f83
         review_evidence: docs/reference/reviews/logging-extension-beginner-2026-10-24.json
-        review_evidence_sha256: b77a03743736fab3911d8d1a8e37b38fab71d2e21fee09b6dea75edd60e41b7b
+        review_evidence_sha256: 48ae2377e3e18a9d7be435b2c9162fa4373b60c4c5e0f2c628cc4c3617791780
       ja-JP:
         path: docs/wiki/logging-extension.jp.md
         status: synchronized
@@ -5286,7 +5271,7 @@ documents:
         reviewed_source_sha256: 4944308acba25124e411aa3de6f95176cb25010bbe46306712db858422ac4cd4
         translation_sha256: 60f9e705119ea4fc462849a055ab26648db2fd96fa3ea7f7e19a74a7b038b4ce
         review_evidence: docs/reference/reviews/logging-extension-beginner-2026-10-24.json
-        review_evidence_sha256: b77a03743736fab3911d8d1a8e37b38fab71d2e21fee09b6dea75edd60e41b7b
+        review_evidence_sha256: 48ae2377e3e18a9d7be435b2c9162fa4373b60c4c5e0f2c628cc4c3617791780
       ko-KR:
         path: docs/wiki/logging-extension.kr.md
         status: synchronized
@@ -5296,7 +5281,7 @@ documents:
         reviewed_source_sha256: 4944308acba25124e411aa3de6f95176cb25010bbe46306712db858422ac4cd4
         translation_sha256: 201cb30034ccd309a6840bfda2d2c41195dfbf412f40a2b66d902ac1f684c389
         review_evidence: docs/reference/reviews/logging-extension-beginner-2026-10-24.json
-        review_evidence_sha256: b77a03743736fab3911d8d1a8e37b38fab71d2e21fee09b6dea75edd60e41b7b
+        review_evidence_sha256: 48ae2377e3e18a9d7be435b2c9162fa4373b60c4c5e0f2c628cc4c3617791780
   - id: mq-principles
     type: wiki-guide
     module: platform
@@ -5317,7 +5302,7 @@ documents:
         reviewed_source_sha256: e97a3669e4e4a856440f22f353e6d2ca958f6b03e764865b9073a58745885664
         translation_sha256: ce2d1447ada3b7d75670c207a1e15518657896f18efc8857e05472917e29698e
         review_evidence: docs/reference/reviews/mq-principles-beginner-2026-10-24.json
-        review_evidence_sha256: b6bfcb2fe7aee093bede8993ed6ddce4062a87d514a43b21afcd272d49e8049d
+        review_evidence_sha256: 8f438eea3e6fee7ff35026aa9c8f9d03ca406f1283526f000ce94b92b0b88f00
       ja-JP:
         path: docs/wiki/mq-principles.jp.md
         status: synchronized
@@ -5327,7 +5312,7 @@ documents:
         reviewed_source_sha256: e97a3669e4e4a856440f22f353e6d2ca958f6b03e764865b9073a58745885664
         translation_sha256: cc1f24af34a4fa6fa828a7ef08203a4431b314cdf63672ba031e47ec26e8b509
         review_evidence: docs/reference/reviews/mq-principles-beginner-2026-10-24.json
-        review_evidence_sha256: b6bfcb2fe7aee093bede8993ed6ddce4062a87d514a43b21afcd272d49e8049d
+        review_evidence_sha256: 8f438eea3e6fee7ff35026aa9c8f9d03ca406f1283526f000ce94b92b0b88f00
       ko-KR:
         path: docs/wiki/mq-principles.kr.md
         status: synchronized
@@ -5337,7 +5322,7 @@ documents:
         reviewed_source_sha256: e97a3669e4e4a856440f22f353e6d2ca958f6b03e764865b9073a58745885664
         translation_sha256: 77443edd3a8cb0ddf258b5f8d6f13e1040dd6575ffefc7bd021217071395e0e4
         review_evidence: docs/reference/reviews/mq-principles-beginner-2026-10-24.json
-        review_evidence_sha256: b6bfcb2fe7aee093bede8993ed6ddce4062a87d514a43b21afcd272d49e8049d
+        review_evidence_sha256: 8f438eea3e6fee7ff35026aa9c8f9d03ca406f1283526f000ce94b92b0b88f00
   - id: mq-design
     type: wiki-guide
     module: platform
@@ -5358,7 +5343,7 @@ documents:
         reviewed_source_sha256: 38f1f971713335cd549a43b0d0e9923457e94bcc390716b1182fcb6564c69da6
         translation_sha256: 0c3fe51f98b911ce672dc5f7ac8f7efddd051a9589aacd7a291f057fddbefaf7
         review_evidence: docs/reference/reviews/mq-design-beginner-2026-10-24.json
-        review_evidence_sha256: 50ab42f251b91ca21f2535c3a55b3ec14352e4672f6823c28371bf32eda73c7d
+        review_evidence_sha256: e1588e7fa8e9a3f2cdb034587f7efcd8da9179fe7a0c4b0ad902cdf085b7debb
       ja-JP:
         path: docs/wiki/mq-design.jp.md
         status: synchronized
@@ -5368,7 +5353,7 @@ documents:
         reviewed_source_sha256: 38f1f971713335cd549a43b0d0e9923457e94bcc390716b1182fcb6564c69da6
         translation_sha256: afb589189805ee2ef38cee66192d3d78e1eacb906d35fd65245afd16ba597b93
         review_evidence: docs/reference/reviews/mq-design-beginner-2026-10-24.json
-        review_evidence_sha256: 50ab42f251b91ca21f2535c3a55b3ec14352e4672f6823c28371bf32eda73c7d
+        review_evidence_sha256: e1588e7fa8e9a3f2cdb034587f7efcd8da9179fe7a0c4b0ad902cdf085b7debb
       ko-KR:
         path: docs/wiki/mq-design.kr.md
         status: synchronized
@@ -5378,7 +5363,7 @@ documents:
         reviewed_source_sha256: 38f1f971713335cd549a43b0d0e9923457e94bcc390716b1182fcb6564c69da6
         translation_sha256: 9206e15198d5c44c211aab120041250d7d7c7ebf962a87975f9ea48f654352a8
         review_evidence: docs/reference/reviews/mq-design-beginner-2026-10-24.json
-        review_evidence_sha256: 50ab42f251b91ca21f2535c3a55b3ec14352e4672f6823c28371bf32eda73c7d
+        review_evidence_sha256: e1588e7fa8e9a3f2cdb034587f7efcd8da9179fe7a0c4b0ad902cdf085b7debb
   - id: mq-outbox
     type: wiki-guide
     module: platform
@@ -5399,7 +5384,7 @@ documents:
         reviewed_source_sha256: af57a88d53ec919b76078e6f8bfaba8769a275cbbf71907d958b4a359af76a90
         translation_sha256: 106ba2ffff2d99efc802c576928f43043194e2ba22a1e323561c949e6edf1617
         review_evidence: docs/reference/reviews/mq-outbox-beginner-2026-10-24.json
-        review_evidence_sha256: 0a8adea2ea6c76385c06fefdbfc8ebb0f25767ae8c54afabe00ac13655ba0d12
+        review_evidence_sha256: 4d80875f6ce8a99c58bde81d70a2a00411badae5706974c76b4975cc88b34d82
       ja-JP:
         path: docs/wiki/mq-outbox.jp.md
         status: synchronized
@@ -5409,7 +5394,7 @@ documents:
         reviewed_source_sha256: af57a88d53ec919b76078e6f8bfaba8769a275cbbf71907d958b4a359af76a90
         translation_sha256: 7ceca1aed8638734a76c4356a31f38d5e3e2b2d68499c53132bb0e61e95bf000
         review_evidence: docs/reference/reviews/mq-outbox-beginner-2026-10-24.json
-        review_evidence_sha256: 0a8adea2ea6c76385c06fefdbfc8ebb0f25767ae8c54afabe00ac13655ba0d12
+        review_evidence_sha256: 4d80875f6ce8a99c58bde81d70a2a00411badae5706974c76b4975cc88b34d82
       ko-KR:
         path: docs/wiki/mq-outbox.kr.md
         status: synchronized
@@ -5419,7 +5404,7 @@ documents:
         reviewed_source_sha256: af57a88d53ec919b76078e6f8bfaba8769a275cbbf71907d958b4a359af76a90
         translation_sha256: 48beba45110833fa7a99da274e427720dccec89b41bb8e8e760a867e8d2650d6
         review_evidence: docs/reference/reviews/mq-outbox-beginner-2026-10-24.json
-        review_evidence_sha256: 0a8adea2ea6c76385c06fefdbfc8ebb0f25767ae8c54afabe00ac13655ba0d12
+        review_evidence_sha256: 4d80875f6ce8a99c58bde81d70a2a00411badae5706974c76b4975cc88b34d82
   - id: mq-relay
     type: wiki-guide
     module: platform
@@ -5440,7 +5425,7 @@ documents:
         reviewed_source_sha256: 7e2e3707ba56a9ec12281b922882c3958f4bebfde3039151ccc89452f1ca30f8
         translation_sha256: 93bfd4c3b2715feeda03b40b3baed1aff8b74a2f50478f03e0e39d45003d86a2
         review_evidence: docs/reference/reviews/mq-relay-beginner-2026-10-24.json
-        review_evidence_sha256: ca3e2d30140d75f654cda906fbf29830faf40cebf5c8b4488361b99f1b76d0f8
+        review_evidence_sha256: a46370c0a6fdc476c9bf1687189fc896dd75abeb73b848a3ccbf1c6ea9830b25
       ja-JP:
         path: docs/wiki/mq-relay.jp.md
         status: synchronized
@@ -5450,7 +5435,7 @@ documents:
         reviewed_source_sha256: 7e2e3707ba56a9ec12281b922882c3958f4bebfde3039151ccc89452f1ca30f8
         translation_sha256: 167e027825f9aed438e8a83ccd3d2e7636639becfc68a0bcc004b2fbb98c04bc
         review_evidence: docs/reference/reviews/mq-relay-beginner-2026-10-24.json
-        review_evidence_sha256: ca3e2d30140d75f654cda906fbf29830faf40cebf5c8b4488361b99f1b76d0f8
+        review_evidence_sha256: a46370c0a6fdc476c9bf1687189fc896dd75abeb73b848a3ccbf1c6ea9830b25
       ko-KR:
         path: docs/wiki/mq-relay.kr.md
         status: synchronized
@@ -5460,7 +5445,7 @@ documents:
         reviewed_source_sha256: 7e2e3707ba56a9ec12281b922882c3958f4bebfde3039151ccc89452f1ca30f8
         translation_sha256: bbc2bc1ac143a3270b6830b48a8d0d34fb91fd03d090740b7418ed1c831da214
         review_evidence: docs/reference/reviews/mq-relay-beginner-2026-10-24.json
-        review_evidence_sha256: ca3e2d30140d75f654cda906fbf29830faf40cebf5c8b4488361b99f1b76d0f8
+        review_evidence_sha256: a46370c0a6fdc476c9bf1687189fc896dd75abeb73b848a3ccbf1c6ea9830b25
   - id: mq-practice
     type: wiki-guide
     module: platform
@@ -5481,7 +5466,7 @@ documents:
         reviewed_source_sha256: d4cb680a99ad1a27b98b91def4093a116ca0a3d139eda15162e2f2237e6e93d9
         translation_sha256: 150e483e876213f489e2e8033f8ed45b72798786c353e1eba4e73dcda39dd083
         review_evidence: docs/reference/reviews/mq-practice-beginner-2026-10-24.json
-        review_evidence_sha256: 2fd232ffbeddb990641b455153e3bfc04db82b2917e9d0cd6e7f4c4d5925fb99
+        review_evidence_sha256: 0b085aa46b6298d8bfabfe232776aebd953af00031d3d3677906abaa683c7733
       ja-JP:
         path: docs/wiki/mq-practice.jp.md
         status: synchronized
@@ -5491,7 +5476,7 @@ documents:
         reviewed_source_sha256: d4cb680a99ad1a27b98b91def4093a116ca0a3d139eda15162e2f2237e6e93d9
         translation_sha256: 946008b98f4326a4e48479495963d85be264ddcc1a8e8af5e8a5196bb5787b6c
         review_evidence: docs/reference/reviews/mq-practice-beginner-2026-10-24.json
-        review_evidence_sha256: 2fd232ffbeddb990641b455153e3bfc04db82b2917e9d0cd6e7f4c4d5925fb99
+        review_evidence_sha256: 0b085aa46b6298d8bfabfe232776aebd953af00031d3d3677906abaa683c7733
       ko-KR:
         path: docs/wiki/mq-practice.kr.md
         status: synchronized
@@ -5501,7 +5486,7 @@ documents:
         reviewed_source_sha256: d4cb680a99ad1a27b98b91def4093a116ca0a3d139eda15162e2f2237e6e93d9
         translation_sha256: a4f27305660446b20ac5b3761bcd4c1808a81238a01d4553f64b30009f95ec58
         review_evidence: docs/reference/reviews/mq-practice-beginner-2026-10-24.json
-        review_evidence_sha256: 2fd232ffbeddb990641b455153e3bfc04db82b2917e9d0cd6e7f4c4d5925fb99
+        review_evidence_sha256: 0b085aa46b6298d8bfabfe232776aebd953af00031d3d3677906abaa683c7733
   - id: mq-extension
     type: wiki-guide
     module: platform
@@ -5522,7 +5507,7 @@ documents:
         reviewed_source_sha256: a87a2447e1bc8f2c88e6312cf341643ac1052f732136d11460c32938070e2d7c
         translation_sha256: 74bedc1474430ef20afa04dbc7944c8d069c1e52a5804709d6abb162e474666e
         review_evidence: docs/reference/reviews/mq-extension-beginner-2026-10-24.json
-        review_evidence_sha256: eaf796f99eefab707608a2184e03c0a08af00a4c21cb985c732d01622ba3b1f1
+        review_evidence_sha256: 9e4d92ad51df84b1b2a2cbcf08b8cdff611ae972994e2a5c490487b3c23502d6
       ja-JP:
         path: docs/wiki/mq-extension.jp.md
         status: synchronized
@@ -5532,7 +5517,7 @@ documents:
         reviewed_source_sha256: a87a2447e1bc8f2c88e6312cf341643ac1052f732136d11460c32938070e2d7c
         translation_sha256: a94369668c23fea60c55394bec3374073579aa9a3b7e16e0afc30aefa5bf99b6
         review_evidence: docs/reference/reviews/mq-extension-beginner-2026-10-24.json
-        review_evidence_sha256: eaf796f99eefab707608a2184e03c0a08af00a4c21cb985c732d01622ba3b1f1
+        review_evidence_sha256: 9e4d92ad51df84b1b2a2cbcf08b8cdff611ae972994e2a5c490487b3c23502d6
       ko-KR:
         path: docs/wiki/mq-extension.kr.md
         status: synchronized
@@ -5542,7 +5527,7 @@ documents:
         reviewed_source_sha256: a87a2447e1bc8f2c88e6312cf341643ac1052f732136d11460c32938070e2d7c
         translation_sha256: e326ba0edcb20176e3994fe92eb4d1fbd5865d2a251590a5efef2ea57fc61e83
         review_evidence: docs/reference/reviews/mq-extension-beginner-2026-10-24.json
-        review_evidence_sha256: eaf796f99eefab707608a2184e03c0a08af00a4c21cb985c732d01622ba3b1f1
+        review_evidence_sha256: 9e4d92ad51df84b1b2a2cbcf08b8cdff611ae972994e2a5c490487b3c23502d6
   - id: distributed-jobs-principles
     type: wiki-guide
     module: platform
@@ -5832,6 +5817,170 @@ documents:
         translation_sha256: 9cf7ae2ba5751f81965a8185400b0cbae4c0b249656d281b936c016773649ad4
         review_evidence: docs/reference/reviews/distributed-jobs-recovery-beginner-2026-10-25.json
         review_evidence_sha256: ae1579ead27c0d6a11cb216637f4eed2b9e418a4da0064cfcfbae7d943168439
+  - id: service-master
+    type: module-guide
+    module: master
+    owner: master
+    source: docs/master.md
+    source_sha256: 42143a1f944b8068fbbfc1154eac2f3f502bae450214b67a51bd0bdfdef68dd3
+    dependencies:
+      - module-structure
+      - security
+      - testing
+    translations:
+      en-US:
+        path: docs/master.en.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-master-2026-12-04.json
+        review_evidence_sha256: 5574c66fd1c0e5f8326ffd527ad0b01fedc94d81696207791cddc15aa04534c3
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 42143a1f944b8068fbbfc1154eac2f3f502bae450214b67a51bd0bdfdef68dd3
+        translation_sha256: 96d0d14d9b431139922d559fa1a667156d332d231c4c24ca1447bdfebd7ecaf9
+      ja-JP:
+        path: docs/master.jp.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-master-2026-12-04.json
+        review_evidence_sha256: 5574c66fd1c0e5f8326ffd527ad0b01fedc94d81696207791cddc15aa04534c3
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 42143a1f944b8068fbbfc1154eac2f3f502bae450214b67a51bd0bdfdef68dd3
+        translation_sha256: c45f68d3629f663c758b97183983870b77aad12c0a00a61510a195a249255db9
+      ko-KR:
+        path: docs/master.kr.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-master-2026-12-04.json
+        review_evidence_sha256: 5574c66fd1c0e5f8326ffd527ad0b01fedc94d81696207791cddc15aa04534c3
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 42143a1f944b8068fbbfc1154eac2f3f502bae450214b67a51bd0bdfdef68dd3
+        translation_sha256: 3a7e0cc8fda65bbc97b8160992b4177bf18c858fd9d7310f3e38b446b1422ebd
+  - id: service-inventory
+    type: module-guide
+    module: inventory
+    owner: inventory
+    source: docs/inventory.md
+    source_sha256: a87dbec3614541e88a5685c3f980879f2f6b207c37c6229638cfc8aa608f2be8
+    dependencies:
+      - module-structure
+      - security
+      - testing
+    translations:
+      en-US:
+        path: docs/inventory.en.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-inventory-2026-12-04.json
+        review_evidence_sha256: 6d46034ecef92cf151c9653c240670171eff80aa7eaf7d0f1c52ad34946f8f03
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: a87dbec3614541e88a5685c3f980879f2f6b207c37c6229638cfc8aa608f2be8
+        translation_sha256: 9f80870a0f0169f1acc3b7a1a8c2c9c55517c1bb7735fac992cecf945780e929
+      ja-JP:
+        path: docs/inventory.jp.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-inventory-2026-12-04.json
+        review_evidence_sha256: 6d46034ecef92cf151c9653c240670171eff80aa7eaf7d0f1c52ad34946f8f03
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: a87dbec3614541e88a5685c3f980879f2f6b207c37c6229638cfc8aa608f2be8
+        translation_sha256: d3e29f71558214e456068cc94cb514dafa544f3948c8dfdc9bbbdb7aa760b80a
+      ko-KR:
+        path: docs/inventory.kr.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-inventory-2026-12-04.json
+        review_evidence_sha256: 6d46034ecef92cf151c9653c240670171eff80aa7eaf7d0f1c52ad34946f8f03
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: a87dbec3614541e88a5685c3f980879f2f6b207c37c6229638cfc8aa608f2be8
+        translation_sha256: 7f9b1f76ffea13d280a4bfc734d40c4ec98514109cd8373fe7c197073fad2070
+  - id: service-finance
+    type: module-guide
+    module: finance
+    owner: finance
+    source: docs/finance.md
+    source_sha256: 90a42311933b5d7785d6f2069e1702127299df2320fa773855ec860139bb4afa
+    dependencies:
+      - module-structure
+      - security
+      - testing
+    translations:
+      en-US:
+        path: docs/finance.en.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-finance-2026-12-04.json
+        review_evidence_sha256: 3ef9324fb50f8c02a8651c20fbce5adb9702dece5bc90ade778cc53fd954d1db
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 90a42311933b5d7785d6f2069e1702127299df2320fa773855ec860139bb4afa
+        translation_sha256: 209d1419a9d16435ec88d458ae6752ff36046170e8501b9443accebc67590e8b
+      ja-JP:
+        path: docs/finance.jp.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-finance-2026-12-04.json
+        review_evidence_sha256: 3ef9324fb50f8c02a8651c20fbce5adb9702dece5bc90ade778cc53fd954d1db
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 90a42311933b5d7785d6f2069e1702127299df2320fa773855ec860139bb4afa
+        translation_sha256: 713e3a2094f3884ca6597040e130ee13417772416b9006a377c40ef5c124f342
+      ko-KR:
+        path: docs/finance.kr.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-finance-2026-12-04.json
+        review_evidence_sha256: 3ef9324fb50f8c02a8651c20fbce5adb9702dece5bc90ade778cc53fd954d1db
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 90a42311933b5d7785d6f2069e1702127299df2320fa773855ec860139bb4afa
+        translation_sha256: 7bf7a718e240809eee472702bc04e78bb0fcdc4c688ab2fcc5198fa5e4dda42a
+  - id: service-sales
+    type: module-guide
+    module: sales
+    owner: sales
+    source: docs/sales.md
+    source_sha256: 3f2a499878de95b696782f5027d253f19da96640095d88dfd1f2f7ad12c200fd
+    dependencies:
+      - module-structure
+      - security
+      - testing
+    translations:
+      en-US:
+        path: docs/sales.en.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-sales-2026-12-04.json
+        review_evidence_sha256: 413478bd882a3b5efa5f5194eb89b0d04a689ebcfbbce75dcfec43091ba36971
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 3f2a499878de95b696782f5027d253f19da96640095d88dfd1f2f7ad12c200fd
+        translation_sha256: 9f82544e48f8504d8163708bdb3a794fe585e39022cc2ba6825fba21a3d95430
+      ja-JP:
+        path: docs/sales.jp.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-sales-2026-12-04.json
+        review_evidence_sha256: 413478bd882a3b5efa5f5194eb89b0d04a689ebcfbbce75dcfec43091ba36971
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 3f2a499878de95b696782f5027d253f19da96640095d88dfd1f2f7ad12c200fd
+        translation_sha256: 4d312c089916b6a32535cb635659e9ed11570b96b86daf99f8ce5f1d62dc6507
+      ko-KR:
+        path: docs/sales.kr.md
+        status: synchronized
+        reviewed_at: 2026-12-04 15:53:17
+        review_evidence: docs/reference/reviews/service-sales-2026-12-04.json
+        review_evidence_sha256: 413478bd882a3b5efa5f5194eb89b0d04a689ebcfbbce75dcfec43091ba36971
+        reviewer: WorkBuddy AI
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 3f2a499878de95b696782f5027d253f19da96640095d88dfd1f2f7ad12c200fd
+        translation_sha256: 9c7668a41ccaa061a2be7d8867697bc0996b318a82c8825160cae1074a2b7c1d
 source_only:
   - path: docs/adr/0001-scaffold-upgrade-foundations.md
     reason: 内部架构决策记录，正式发布前重新评估翻译范围

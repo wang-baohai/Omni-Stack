@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: procurement-0012-order-opening
+      author: omni-stack
+      context: procurement
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_purchase_order
+                ADD COLUMN opening_source_key varchar(97) COLLATE utf8mb4_bin NULL,
+                ADD COLUMN opening_date date NULL,
+                ADD UNIQUE KEY uk_proc_po_opening_source (tenant_id, legal_entity_code, opening_source_key),
+                DROP CHECK chk_proc_po_source,
+                ADD CONSTRAINT chk_proc_po_opening_source CHECK (
+                  (source_type IN ('RFQ','DIRECT') AND replacement_return_id IS NULL
+                    AND opening_source_key IS NULL AND opening_date IS NULL)
+                  OR (source_type = 'REPLACEMENT' AND replacement_return_id IS NOT NULL
+                    AND opening_source_key IS NULL AND opening_date IS NULL)
+                  OR (source_type = 'OPENING' AND rfq_id IS NULL AND quotation_id IS NULL AND replacement_return_id IS NULL
+                    AND opening_source_key IS NOT NULL AND opening_date IS NOT NULL)
+                );

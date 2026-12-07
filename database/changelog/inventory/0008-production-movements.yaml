@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0008-production-movements
+      author: omni
+      labels: adoption-upgrade
+      context: inventory
+      comment: "WP-402 C-04 生产领料/退料/完工入库流水类型"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `inv_stock_movement` DROP CHECK `chk_inv_movement_type`;
+              ALTER TABLE `inv_stock_movement` ADD CONSTRAINT `chk_inv_movement_type`
+                CHECK ((`movement_type` in ('RECEIPT_PENDING','RECEIPT_AVAILABLE','RECEIPT_REJECTED','RELEASE','REJECT','REVERSAL','ISSUE','TRANSFER_OUT','TRANSFER_IN','ADJUST','RETURN_OUT','RETURN_IN','PROD_ISSUE','PROD_RETURN','FG_RECEIPT')));
+      rollback:
+        - sql:
+            sql: SELECT 1;

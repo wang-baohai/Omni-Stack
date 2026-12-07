@@ -22,4 +22,18 @@ public interface WorkflowCompletionEventService {
      */
     boolean publishCompletionEvent(Long tenantId, String processInstanceId,
                                    WorkflowCompletionResult result, LocalDateTime completedTime);
+
+    /**
+     * 发布固定付款流程的可信完成回执。
+     *
+     * @param tenantId 租户
+     * @param processInstanceId 流程实例 ID
+     * @param result 审批结果
+     * @param completedTime 完成时间
+     * @param actorUserId 实际认证的处理人
+     * @return 是否写入新完成事件
+     */
+    boolean publishCompletionEvent(Long tenantId, String processInstanceId,
+                                   WorkflowCompletionResult result, LocalDateTime completedTime,
+                                   Long actorUserId);
 }

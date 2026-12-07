@@ -17,7 +17,7 @@ flowchart LR
   R --> C[业务事件消费者]
 ```
 
-`application.yml` 使用 `omni_workflow` 数据库、Redis DB `0`，配置 `history-level: audit`、异步执行器以及 `database-schema-update: false`。正式结构由迁移器管理，不能依赖引擎运行时建表。候选人、身份数据及昵称查询包含对 `omni_auth` 的直接 JDBC 读取，部署时必须满足相应数据库访问条件；它们并非全部通过 Auth HTTP 接口取得。
+`application.yml` 使用 `omni_workflow` 数据库、Redis DB `0`，配置 `history-level: audit`、异步执行器以及 `database-schema-update: false`。正式结构由迁移器管理。候选人、用户和组织身份、流程昵称及抄送收件人通过 `AuthInternalClient` 调用 Auth 的受控身份接口，按流程或任务的可信租户查询。工作流运行账号访问 `omni_workflow`。模型发布的 JDBC 行锁位于本服务数据库。
 
 Workflow 的领域结构见 `database/changelog/workflow/0001-workflow-schema.yaml`：
 
@@ -141,6 +141,29 @@ Workflow 的领域结构见 `database/changelog/workflow/0001-workflow-schema.ya
 完成事件类型为 `workflow.process.completed.v1`，经 `workflow-domain-out-0` 写入公共 Outbox。当前调用点是审批服务观察到运行实例已结束，以及显式终止；结果分别为请求的 APPROVED/REJECTED 或 CANCELLED。扩展中的 completion_event_id 条件更新作为一次写入门闩，和事件入 Outbox 同事务；有门闩时返回 false，不再写入。它不是 Broker 送达确认。
 
 当前没有通用引擎结束监听器覆盖所有结束方式。启动后立即结束、其他管理操作结束或缺业务扩展，不能推断已经生成完成事件。消息中继采用至少一次交付，业务消费者必须幂等；APPROVED/REJECTED 对应扩展状态 `2`，CANCELLED 对应 `0`，业务领域最终状态仍由消费者处理。可靠性规则见 [MQ 可靠性](mq-reliability.md)。
+
+
+### 6.1. ERP 固定付款模型
+
+`erp-payment-approval` 属于 `ERP_PAYMENT` 分类，由正式模型发布服务校验并部署。供应商付款使用 `ERP_SUPPLIER_PAYMENT`，项目借支与报销出款使用 `ERP_PROJECT_PAYMENT`，薪资出款使用 `ERP_PAYROLL_PAYMENT`。企业应用通过现有内部启动入口传入明确的模型版本和 `paymentApproval`，由共享类型校验源单、动作、版本、法人、账簿、币种和金额。相同业务键必须使用原请求 ID 和相同快照接续。独立的 Workflow 页面启动请求不能发起付款模型。
+
+审批候选使用 `ERP_PAYMENT_APPROVER` 和发起人的主组织。上线岗位确认同时登记功能授权和 `sys_user_role_scope` 组织绑定。发起、分派和完成动作依据 Master 的已启用财务法人与有效授权。申请人从候选名单排除，完成时重新核对授权。候选空缺时流程启动失败，岗位管理员补齐授权后可按原申请重新提交。撤回由原申请人办理，审批、撤回和状态回执均有真实处理人。
+
+付款完成事件沿用 `workflow.process.completed.v1`，其中 `paymentApproval` 返回请求、模型版本、发起人、实际处理人和原快照摘要。Workflow 在原完成事件事务中写入一次回执。项目已有费用审批准入依旧使用原有业务类型。详细业务接入和部分验收状态见 [付款工作包](plans/erp/business/WP-B06.md)。
+
+### 6.2. ERP 专用休假模型
+
+`erp-hr-leave-approval` 使用分类 `ERP_HR_LEAVE`，由正式启动初始化器校验并发布。新休假使用业务类型 `HR_LEAVE`。HR 通过内部启动请求提交已发布版本和 `leaveApproval` 快照，包含雇佣组织、员工账号、有效直属主管账号和法人编码。Workflow 在启动记录中保存归属摘要与原请求身份，通过专用模型生成审批任务。
+
+BPMN 的 `omni:assignment` 以 `ABSOLUTE_UNIT` 的 `HR_EMPLOYMENT` 参数读取快照组织。有效直属主管须具备 `ERP_LEAVE_MANAGER` 和同组织的启用候选绑定。主管缺位、本人申请、代提交引起回避或主管已无有效岗位时，按 `ERP_LEAVE_HR` 的同组织授权分派，并排除提交人与休假员工。审批时重查当前启用账号、主组织、角色和绑定。缺岗时，HR 保留原待分派申请；岗位补齐后由原提交人重试。
+
+专用审批写入的 `leaveApproval` 回执包含原请求、模型版本、可信发起人、处理人和快照摘要。老实例继续发送现有完成事件，HR 按已经保存的实例引用处理。试点以授权记录维护角色与候选范围，生产启用时由组织负责人确认同一套岗位和汇报关系。 [休假工作包](plans/erp/business/WP-B10.md)
+
+### 6.3. ERP 盘点差异处置模型
+
+`erp-stocktake-resolution` 使用分类与业务类型 `ERP_STOCKTAKE_RESOLUTION`。Finance 从待处理子账生成 `stocktakeResolution` 快照，版本发布与内部幂等启动沿用 Workflow。审批工作台显示源单、首证、金额、原因分类、责任说明、证据引用、批准科目和拟过账日。快照摘要随原请求持久化。
+
+候选人来自申请人主组织的 `ERP_STOCKTAKE_APPROVER` 岗位及有效法人授权。排除申请人和盘点确认人，完成时复核岗位和法人范围。专用流程只能从 Finance 启动，审批人使用冻结的申请内容，原申请人可以撤回。完成回执沿用 `workflow.process.completed.v1`，其中 `stocktakeResolution` 带请求、模型版本、认证处理人和原快照摘要。Finance 对照原申请后决定次证及待处理余额。[盘点工作包](plans/erp/business/WP-B05.md)
 
 ## 7. 源码入口与验证范围
 

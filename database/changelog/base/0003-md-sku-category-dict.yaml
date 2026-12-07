@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: base-0003-md-sku-category-dict
+      author: omni-stack
+      context: base
+      labels: adoption-upgrade
+      comment: 新增标准物料品类字典 md_sku_category，供主数据 SKU 表单受控下拉选择
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              INSERT IGNORE INTO sys_dict_type (tenant_id, type_code, type_name, remark, sort, status, create_by)
+              VALUES (1, 'md_sku_category', '标准SKU品类', '主数据标准SKU品类编码枚举', 32, 1, 'system');
+
+              INSERT INTO sys_dict_data (tenant_id, type_code, dict_value, dict_label, tag_type, sort, status, create_by)
+              SELECT 1, d.type_code, d.dict_value, d.dict_label, d.tag_type, d.sort, 1, 'system'
+              FROM (
+                  SELECT 'md_sku_category' type_code, 'RAW_MATERIAL' dict_value, '原材料' dict_label, 'primary' tag_type, 1 sort
+                  UNION ALL SELECT 'md_sku_category', 'COMPONENT', '零部件', 'primary', 2
+                  UNION ALL SELECT 'md_sku_category', 'FINISHED_GOOD', '成品', 'success', 3
+                  UNION ALL SELECT 'md_sku_category', 'CONSUMABLE', '耗材', 'info', 4
+                  UNION ALL SELECT 'md_sku_category', 'IT_HARDWARE', 'IT硬件', 'warning', 5
+                  UNION ALL SELECT 'md_sku_category', 'OFFICE_SUPPLY', '办公用品', 'info', 6
+              ) d
+              WHERE NOT EXISTS (
+                  SELECT 1 FROM sys_dict_data existing
+                  WHERE existing.tenant_id = 1
+                    AND existing.type_code = d.type_code
+                    AND existing.dict_value = d.dict_value
+              );
+      rollback:
+        - sql:
+            sql: SELECT 1;

@@ -333,6 +333,12 @@ PO는 RFQ 선정으로만 생성합니다. 확인은 관리 권한/행 범위 �
 
 ### 5.5 입고 확인(Goods Receipt)
 
+`OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID`를 활성화한 시범 테넌트는 먼저 검사 대기 입고를 확인합니다. 확인자는 서버 측에서 `confirmed_by_user_id`를 기록하고, 품질 등록에는 독립된 `procurement:goods-receipt:quality`와 해당 입고전표의 데이터 범위가 필요합니다. 전표 작성자 또는 확인자가 동일 전표에 품질을 등록하면 업무 거부를 반환합니다. 다른 테넌트는 기존 입고 확인 권한 아래의 품질 진입로를 계속 사용하며, 인가받은 새 품질 권한도 사용할 수 있습니다.
+
+시범 초안으로 제출된 품질 결론은 검사 대기로 분류됩니다. 활성화 전에 저장된 초안은 확인 트랜잭션에서 검사 대기로 돌아가고, 재고가 입고 사실을 확인한 뒤 독립 품질 결과가 가용 수량을 해제합니다. 이미 확인된 과거 검사 대기 행은 원 입고 작업자를 추적할 수 있어야 합니다. 작업 이력을 권한을 가지고 확인한 후 승인된 보정 방식으로 처리합니다.
+
+`GET /api/procurement/goods-receipt/quality-separation`은 현재 테넌트의 정책을 반환합니다. 품질은 기존 `POST /api/procurement/goods-receipt/{id}/quality-result`로 처리합니다. 상태 전이와 C-01/C-02/C-02b, 자산 후보 이벤트의 범위는 각 계약을 유지합니다. 새 권한은 Auth에서 정식 적용 전에 시드되며, 직위 책임자가 실제 직책에 따라 인가합니다.
+
 ```mermaid
 sequenceDiagram
     participant R as 수령인
@@ -444,6 +450,7 @@ Overview 요약은 다음을 고정 반환한다: 승인 중 구매요청 수, �
 | Controller | 메서드와 경로 |
 |---|---|
 | 내부 자산 후보 (InternalAssetCandidateController) | `GET /api/internal/procurement/goods-receipt/asset-candidates` |
+| 내부 구매 진행 중 (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`, 테넌트 및 법인별로 유효 미납 수량을 계산, 자세한 내용은 [계획 공급 계약](../plans/erp/contracts.md#9-wp-401-采购未交供给与计划物料) |
 | 내부 초대 (InternalRfqInvitationController) | `GET /api/internal/procurement/rfq/invitations` · `GET /api/internal/procurement/rfq/{rfqId}/invitation` |
 
 ### 7.3 엔드포인트와 DataScope permission 매핑

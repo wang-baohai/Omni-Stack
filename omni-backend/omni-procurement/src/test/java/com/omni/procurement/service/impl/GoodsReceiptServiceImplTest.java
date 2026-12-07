@@ -19,6 +19,7 @@ import com.omni.procurement.mapper.ProcGoodsReceiptMapper;
 import com.omni.procurement.mapper.ProcMaterialMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderLineMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderMapper;
+import com.omni.procurement.mapper.ProcPurchaseReturnMapper;
 import com.omni.common.service.datascope.ServiceDataScopeContext;
 import com.omni.common.service.identity.ServiceIdentityContext;
 import com.omni.common.service.identity.ServiceRequestIdentity;
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -56,6 +58,7 @@ class GoodsReceiptServiceImplTest {
     @Mock private ProcPurchaseOrderMapper orderMapper;
     @Mock private ProcPurchaseOrderLineMapper orderLineMapper;
     @Mock private ProcMaterialMapper materialMapper;
+    @Mock private ProcPurchaseReturnMapper purchaseReturnMapper;
     @Mock private ReliableMessageRelay reliableMessageRelay;
 
     private GoodsReceiptServiceImpl service;
@@ -74,7 +77,7 @@ class GoodsReceiptServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new GoodsReceiptServiceImpl(receiptMapper, lineMapper, orderMapper,
-                orderLineMapper, materialMapper, reliableMessageRelay,
+                orderLineMapper, materialMapper, purchaseReturnMapper, reliableMessageRelay,
                 new ProcRecordAccessGuard());
         ServiceIdentityContext.set(new ServiceRequestIdentity(7L, 41L, "receiver"));
         ServiceDataScopeContext.set(new ServiceDataScopeContext.ScopeInfo(
@@ -91,7 +94,7 @@ class GoodsReceiptServiceImplTest {
     /** 创建草稿只复制快照，不占用订单数量且不发送事件。 */
     @Test
     void shouldCreateDraftWithoutUpdatingOrderOrPublishingEvent() {
-        when(orderMapper.selectOne(any())).thenReturn(order(PurchaseOrderStateMachine.CONFIRMED, 0));
+        when(orderMapper.selectForUpdate(41L, 801L)).thenReturn(order(PurchaseOrderStateMachine.CONFIRMED, 0));
         when(orderLineMapper.selectList(any())).thenReturn(List.of(orderLine()));
         when(lineMapper.selectConfirmedTotals(41L, 801L)).thenReturn(List.of());
         when(materialMapper.selectList(any())).thenReturn(List.of(assetMaterial()));
@@ -147,7 +150,7 @@ class GoodsReceiptServiceImplTest {
 
         assertThat(result.getStatus()).isEqualTo(GoodsReceiptStateMachine.CONFIRMED);
         ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(reliableMessageRelay).send(any(), eventCaptor.capture(), any(), any());
+        verify(reliableMessageRelay, times(2)).send(any(), eventCaptor.capture(), any(), any());
         GoodsReceiptContracts.DomainEvent event =
                 (GoodsReceiptContracts.DomainEvent) eventCaptor.getValue();
         assertThat(event.getEventType()).isEqualTo(
@@ -158,6 +161,38 @@ class GoodsReceiptServiceImplTest {
         assertThat(event.getPayload()).containsEntry("ownerUnitId", 12L);
         verify(orderMapper).selectForUpdate(41L, 801L);
         verify(receiptMapper).selectMaxConfirmedReceiveTime(41L, 801L);
+    }
+
+    /** 试点启用前的草稿结果在确认时应归为待检，仅发布普通收货事实。 */
+    @Test
+    void shouldConfirmPilotDraftAsPendingEvenWhenItPreviouslyPassed() {
+        ReflectionTestUtils.setField(service, "independentQualityTenantId", 41L);
+        ProcGoodsReceipt draft = receipt(GoodsReceiptStateMachine.DRAFT, 0);
+        ProcGoodsReceipt confirmed = receipt(GoodsReceiptStateMachine.CONFIRMED, 1);
+        ProcGoodsReceiptLine line = receiptLine("PASS", "2.000000", true);
+        when(receiptMapper.selectForUpdate(41L, 901L)).thenReturn(draft);
+        when(orderMapper.selectForUpdate(41L, 801L))
+                .thenReturn(order(PurchaseOrderStateMachine.CONFIRMED, 0));
+        when(lineMapper.selectForUpdateByReceipt(41L, 901L)).thenReturn(List.of(line));
+        when(orderLineMapper.selectList(any())).thenReturn(List.of(orderLine()));
+        when(lineMapper.selectConfirmedTotals(41L, 801L)).thenReturn(List.of());
+        when(lineMapper.update(any(), any())).thenReturn(1);
+        when(receiptMapper.update(any(), any())).thenReturn(1);
+        when(receiptMapper.selectMaxConfirmedReceiveTime(41L, 801L)).thenReturn(draft.getReceiveTime());
+        when(orderMapper.update(any(), any())).thenReturn(1);
+        when(receiptMapper.selectOne(any())).thenReturn(confirmed);
+        when(orderMapper.selectOne(any())).thenReturn(order(PurchaseOrderStateMachine.RECEIVED, 1));
+        when(lineMapper.selectList(any())).thenReturn(List.of(line));
+
+        GoodsReceiptViews.Detail result = service.confirm(901L, 0);
+
+        assertThat(result.getLines()).singleElement()
+                .extracting(GoodsReceiptViews.Line::getQualityStatus)
+                .isEqualTo(GoodsReceiptStateMachine.PENDING);
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(reliableMessageRelay).send(any(), captor.capture(), any(), any());
+        assertThat(((GoodsReceiptContracts.DomainEvent) captor.getValue()).getEventType())
+                .isEqualTo("procurement.warehouse-receipt.confirmed.v1");
     }
 
     /** 多张草稿分别合法但累计超收时，确认阶段必须基于全部已确认数量拒绝。 */
@@ -205,7 +240,7 @@ class GoodsReceiptServiceImplTest {
         service.confirm(901L, 0);
 
         ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(reliableMessageRelay).send(any(), eventCaptor.capture(), any(), any());
+        verify(reliableMessageRelay, times(2)).send(any(), eventCaptor.capture(), any(), any());
         GoodsReceiptContracts.DomainEvent event =
                 (GoodsReceiptContracts.DomainEvent) eventCaptor.getValue();
         assertThat((List<?>) event.getPayload().get("lines")).isEmpty();
@@ -215,7 +250,12 @@ class GoodsReceiptServiceImplTest {
     /** PENDING 后续转 PASS 时只发布本次新通过且可资产化的行。 */
     @Test
     void shouldPublishOnlyNewlyPassedAssetLine() {
+        ReflectionTestUtils.setField(service, "independentQualityTenantId", 41L);
+        ServiceIdentityContext.set(new ServiceRequestIdentity(8L, 41L, "inspector"));
+        ServiceDataScopeContext.set(new ServiceDataScopeContext.ScopeInfo(
+                8L, 41L, "procurement:goods-receipt:quality", 12L, "DEPT", Set.of(12L), null));
         ProcGoodsReceipt confirmed = receipt(GoodsReceiptStateMachine.CONFIRMED, 1);
+        confirmed.setConfirmedByUserId(7L);
         ProcGoodsReceipt updated = receipt(GoodsReceiptStateMachine.CONFIRMED, 2);
         ProcGoodsReceiptLine pending = receiptLine("PENDING", "1.000000", true);
         when(receiptMapper.selectForUpdate(41L, 901L)).thenReturn(confirmed);
@@ -233,12 +273,43 @@ class GoodsReceiptServiceImplTest {
 
         assertThat(result.getVersion()).isEqualTo(2);
         ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(reliableMessageRelay).send(any(), eventCaptor.capture(), any(), any());
+        verify(reliableMessageRelay, times(2)).send(any(), eventCaptor.capture(), any(), any());
         GoodsReceiptContracts.DomainEvent event =
                 (GoodsReceiptContracts.DomainEvent) eventCaptor.getValue();
         assertThat(event.getEventType()).isEqualTo(
                 "procurement.goods-receipt.quality-passed.v1");
         assertThat((List<?>) event.getPayload().get("lines")).singleElement();
+    }
+
+    /** 收货人或确认人有质检权限时也不能判定同一收货单。 */
+    @Test
+    void shouldRejectReceivingOperatorsBeforeWritingQualityResult() {
+        ReflectionTestUtils.setField(service, "independentQualityTenantId", 41L);
+        ProcGoodsReceipt confirmed = receipt(GoodsReceiptStateMachine.CONFIRMED, 1);
+        confirmed.setConfirmedByUserId(8L);
+        when(receiptMapper.selectForUpdate(41L, 901L)).thenReturn(confirmed);
+
+        for (long operator : List.of(7L, 8L)) {
+            ServiceIdentityContext.set(new ServiceRequestIdentity(operator, 41L, "operator"));
+            ServiceDataScopeContext.set(new ServiceDataScopeContext.ScopeInfo(
+                    operator, 41L, "procurement:goods-receipt:quality", 12L, "DEPT", Set.of(12L), null));
+            assertThatThrownBy(() -> service.updateQualityResult(901L, qualityCommand(1, "PASS")))
+                    .isInstanceOf(BusinessException.class)
+                    .hasMessage("收货操作人不能登记同一单据的质检结果");
+        }
+
+        verify(lineMapper, never()).update(any(), any());
+        verify(reliableMessageRelay, never()).send(any(), any(), any(), any());
+    }
+
+    /** 试点确认权限不能走原质检入口。 */
+    @Test
+    void shouldRejectLegacyQualityEntryForPilotTenant() {
+        ReflectionTestUtils.setField(service, "independentQualityTenantId", 41L);
+        assertThatThrownBy(() -> service.updateLegacyQualityResult(901L, qualityCommand(1, "PASS")))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("试点收货须由授权质检人登记结果");
+        verify(receiptMapper, never()).selectForUpdate(any(), any());
     }
 
     /** 同一批多个新通过行必须共用一个事件，且排除非资产行。 */
@@ -273,7 +344,7 @@ class GoodsReceiptServiceImplTest {
         service.updateQualityResult(901L, command);
 
         ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(reliableMessageRelay, times(1))
+        verify(reliableMessageRelay, times(2))
                 .send(any(), eventCaptor.capture(), any(), any());
         GoodsReceiptContracts.DomainEvent event =
                 (GoodsReceiptContracts.DomainEvent) eventCaptor.getValue();

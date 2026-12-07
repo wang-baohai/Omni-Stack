@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 17:12:40",
       "result": "approved",
-      "translation_sha256": "b070127b9663cbb01f974549bc3cc1638dbb48b4b13735999c2d76d1a625b3f9",
+      "translation_sha256": "df38f0e5be57aba9df5937c31bb21ebb31b1ab3eea8ec56a665340c7dc61b2a0",
       "checks": {
         "coverage_and_meaning": "三种选型的责任比较、请求解析/PKCE/正常授权码消费三段逐段解释、框架/工程分工及七端点索引完整。",
         "technical_literals": "实际7.0.5三段上游连续原文/193–201、151–170、294–299及版本许可保留；四篇项目链接各自语言。",
@@ -45,7 +45,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 17:12:40",
       "result": "approved",
-      "translation_sha256": "514273ad4151af640d26f87c1bfa11b468bae35370f5426a0c4c6ea729973e7c",
+      "translation_sha256": "42327962e8951dccf4a8f48f423d9daeae7f2d8a8ebaf1bc2a228e16ba1e1cb4",
       "checks": {
         "coverage_and_meaning": "三种选型的责任比较、请求解析/PKCE/正常授权码消费三段逐段解释、框架/工程分工及七端点索引完整。",
         "technical_literals": "实际7.0.5三段上游连续原文/193–201、151–170、294–299及版本许可保留；四篇项目链接各自语言。",
@@ -79,7 +79,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 17:12:40",
       "result": "approved",
-      "translation_sha256": "ad907f2e84f2350b29026464b93b2902bc3ad7b99b542cef04a1bff132f7b064",
+      "translation_sha256": "f22814cce4a1a19d29f363b68d4d96436b587802953b88a3324e258bc7812981",
       "checks": {
         "coverage_and_meaning": "三种选型的责任比较、请求解析/PKCE/正常授权码消费三段逐段解释、框架/工程分工及七端点索引完整。",
         "technical_literals": "实际7.0.5三段上游连续原文/193–201、151–170、294–299及版本许可保留；四篇项目链接各自语言。",

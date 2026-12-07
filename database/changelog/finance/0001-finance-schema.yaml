@@ -1,0 +1,178 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0001-accounting-schema
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-103-S01 账簿、科目、期间、规则版本、凭证与过账异常"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_ledger` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `ledger_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `base_currency` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_ledger_code` (`tenant_id`,`ledger_code`),
+                CONSTRAINT `chk_fin_ledger_currency` CHECK (regexp_like(`base_currency`,_utf8mb4'^[A-Z]{3}$')),
+                CONSTRAINT `chk_fin_ledger_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='财务账簿';
+
+              CREATE TABLE `fin_account` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `account_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `account_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `account_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_account_code` (`tenant_id`,`ledger_id`,`account_code`),
+                CONSTRAINT `chk_fin_account_type` CHECK ((`account_type` in ('ASSET','LIABILITY','EQUITY','REVENUE','EXPENSE'))),
+                CONSTRAINT `chk_fin_account_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='财务科目';
+
+              CREATE TABLE `fin_period` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `period_code` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `start_date` date NOT NULL,
+                `end_date` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_period_code` (`tenant_id`,`ledger_id`,`period_code`),
+                CONSTRAINT `chk_fin_period_status` CHECK ((`status` in ('OPEN','CLOSED'))),
+                CONSTRAINT `chk_fin_period_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='财务期间';
+
+              CREATE TABLE `fin_rule_version` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `rule_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version_no` int NOT NULL,
+                `effective_from` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_rule_version` (`tenant_id`,`ledger_id`,`rule_code`,`version_no`),
+                CONSTRAINT `chk_fin_rule_version_no` CHECK ((`version_no` > 0)),
+                CONSTRAINT `chk_fin_rule_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='财务规则版本';
+
+              CREATE TABLE `fin_voucher` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `period_id` bigint NOT NULL,
+                `period_code` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `voucher_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `voucher_date` date NOT NULL,
+                `business_date` date NOT NULL,
+                `source_domain` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `posting_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `rule_version` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `total_debit` decimal(19,2) NOT NULL,
+                `total_credit` decimal(19,2) NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'POSTED',
+                `reversal_of` bigint DEFAULT NULL,
+                `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_voucher_no` (`tenant_id`,`ledger_id`,`voucher_no`),
+                UNIQUE KEY `uk_fin_voucher_source` (`tenant_id`,`ledger_id`,`source_domain`,`source_action_id`,`posting_type`),
+                KEY `idx_fin_voucher_period` (`tenant_id`,`ledger_id`,`period_code`,`status`),
+                CONSTRAINT `chk_fin_voucher_status` CHECK ((`status` in ('POSTED','REVERSED'))),
+                CONSTRAINT `chk_fin_voucher_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='财务凭证';
+
+              CREATE TABLE `fin_voucher_line` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `voucher_id` bigint NOT NULL,
+                `line_no` int NOT NULL,
+                `account_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `account_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `debit_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `credit_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `source_document_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `source_line_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_voucher_line` (`tenant_id`,`voucher_id`,`line_no`),
+                CONSTRAINT `chk_fin_voucher_line_amount` CHECK ((`debit_amount` >= 0 AND `credit_amount` >= 0 AND ((`debit_amount` > 0 AND `credit_amount` = 0) OR (`credit_amount` > 0 AND `debit_amount` = 0)))),
+                CONSTRAINT `chk_fin_voucher_line_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='财务凭证分录';
+
+              CREATE TABLE `fin_posting_exception` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `source_domain` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `posting_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING',
+                `failure_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `failure_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `payload_sha256` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `retry_count` int NOT NULL DEFAULT '0',
+                `resolved_voucher_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_exception_source` (`tenant_id`,`ledger_id`,`source_domain`,`source_action_id`,`posting_type`),
+                KEY `idx_fin_exception_status` (`tenant_id`,`status`),
+                CONSTRAINT `chk_fin_exception_status` CHECK ((`status` in ('PENDING','FAILED','RESOLVED'))),
+                CONSTRAINT `chk_fin_exception_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='财务过账异常';
+      rollback:
+        - sql:
+            sql: SELECT 1;

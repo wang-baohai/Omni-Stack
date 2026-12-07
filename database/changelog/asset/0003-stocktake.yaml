@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: asset-0003-stocktake
+      author: omni
+      labels: adoption-upgrade
+      context: asset
+      comment: "WP-303 资产盘点差异与审批"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `ast_stocktake` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `stocktake_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `asset_id` bigint NOT NULL,
+                `expected_status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `actual_found` tinyint NOT NULL,
+                `approval_status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING',
+                `approved_by` bigint DEFAULT NULL,
+                `approved_time` datetime DEFAULT NULL,
+                `confirmed_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `confirmed_time` datetime DEFAULT NULL,
+                `note` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_ast_stocktake_no` (`tenant_id`,`stocktake_no`),
+                UNIQUE KEY `uk_ast_stocktake_confirm` (`tenant_id`,`confirmed_action_id`),
+                KEY `idx_ast_stocktake_asset` (`tenant_id`,`asset_id`,`status`),
+                CONSTRAINT `chk_ast_stocktake_found` CHECK ((`actual_found` in (0,1))),
+                CONSTRAINT `chk_ast_stocktake_approval` CHECK ((`approval_status` in ('PENDING','APPROVED','REJECTED'))),
+                CONSTRAINT `chk_ast_stocktake_status` CHECK ((`status` in ('PENDING','CONFIRMED','CANCELLED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='资产盘点';
+      rollback:
+        - sql:
+            sql: SELECT 1;

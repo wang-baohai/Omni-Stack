@@ -367,6 +367,7 @@ onUnmounted(() => {
           <el-table :data="detail.lines" class="detail-lines" border>
             <el-table-column prop="lineNo" label="#" width="55" />
             <el-table-column prop="materialCode" :label="t('procurementRequisitionPage.materialCode')" min-width="130" />
+            <el-table-column prop="projectId" :label="t('projectPage.project')" min-width="165" />
             <el-table-column prop="materialName" :label="t('procurementRequisitionPage.materialName')" min-width="160" />
             <el-table-column prop="quantity" :label="t('procurementRequisitionPage.quantity')" min-width="120" align="right" />
             <el-table-column prop="unit" :label="t('procurementRequisitionPage.unit')" width="75" />

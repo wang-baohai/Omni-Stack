@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:36:37",
       "result": "approved",
-      "translation_sha256": "1a6b6dd7ab94148fc3f147be8a77ac4dce2f2dc842beeff0f093e2cc339b36f6",
+      "translation_sha256": "36acdcf0928889f90c26152c69d078f996c92026e48a914a5538bd0cec305713",
       "checks": {
         "coverage_and_meaning": "零基础故事、认证/授权/数据范围三问、会话与JWT分工、七篇阅读顺序完整对应。",
         "technical_literals": "无代码片段；六个相邻篇链接保持各自语言，术语先解释后使用。",
@@ -39,7 +39,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:36:37",
       "result": "approved",
-      "translation_sha256": "29cfdee8e010cfd6043762789e5764a47035a5b44bc3a79859ef96371bb54c7b",
+      "translation_sha256": "8e466b1037630f24dee2130a2c8d9266397572680ed2eb78dc66309c97cd8d75",
       "checks": {
         "coverage_and_meaning": "零基础故事、认证/授权/数据范围三问、会话与JWT分工、七篇阅读顺序完整对应。",
         "technical_literals": "无代码片段；六个相邻篇链接保持各自语言，术语先解释后使用。",
@@ -67,7 +67,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:36:37",
       "result": "approved",
-      "translation_sha256": "bfa99917200747fb1fef9f96c8977b0b3c024679785a45ca510d4a51cffe3d4d",
+      "translation_sha256": "bfb377a561b482358c386c514c07a70d2466943e8cf1b29eade2fd85f32037bf",
       "checks": {
         "coverage_and_meaning": "零基础故事、认证/授权/数据范围三问、会话与JWT分工、七篇阅读顺序完整对应。",
         "technical_literals": "无代码片段；六个相邻篇链接保持各自语言，术语先解释后使用。",

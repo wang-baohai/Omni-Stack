@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-generated-finance-permissions
+      author: omni-cli
+      labels: adoption-upgrade
+      context: auth
+      comment: "按自然键登记财务服务菜单、接口权限和默认管理员授权"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

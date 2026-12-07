@@ -128,6 +128,7 @@ public final class ProcViewAssembler {
         result.setId(line.getId());
         result.setLineNo(line.getLineNo());
         result.setMaterialId(line.getMaterialId());
+        result.setProjectId(line.getProjectId());
         result.setMaterialCode(line.getMaterialCode());
         result.setMaterialName(line.getMaterialName());
         result.setCategoryCode(line.getCategoryCode());
@@ -150,6 +151,7 @@ public final class ProcViewAssembler {
         result.setPrimaryCategoryCode(requisition.getPrimaryCategoryCode());
         result.setTotalAmount(requisition.getTotalAmount());
         result.setCurrencyCode(requisition.getCurrencyCode());
+        result.setLegalEntityCode(requisition.getLegalEntityCode());
         result.setStatus(requisition.getStatus());
         result.setWorkflowStartStatus(requisition.getWorkflowStartStatus());
         result.setApprovalAttempt(requisition.getApprovalAttempt());

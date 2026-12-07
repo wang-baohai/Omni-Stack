@@ -28,9 +28,12 @@ import {
   type AssetSupplierOption,
 } from '@/api/asset-asset'
 import { usePermissionStore } from '@/stores/permission'
+import { useDictOptions } from '@/composables/useDictOptions'
+import StocktakeDialog from './StocktakeDialog.vue'
 
 const permissionStore = usePermissionStore()
 const { t } = useI18n()
+const { options: categoryOptions } = useDictOptions('asset_category')
 const canViewLedger = computed(() => permissionStore.hasPermission('asset:asset:list'))
 const canViewSelf = computed(() => permissionStore.hasPermission('asset:asset:self'))
 const loading = ref(false)
@@ -83,10 +86,37 @@ const myAssetStatuses = new Set<MyAssetStatus>([
 const visibleStatusOptions = computed(() => activeTab.value === 'ledger'
   ? statusOptions.value
   : statusOptions.value.filter((item) => myAssetStatuses.has(item.value as MyAssetStatus)))
+const stocktakeVisible = ref(false)
+const stocktakeAsset = ref<AssetSummary | null>(null)
+
+function openStocktake(asset: AssetSummary) {
+  stocktakeAsset.value = asset
+  stocktakeVisible.value = true
+}
+
+async function refreshAfterStocktake() {
+  await loadRows()
+  stocktakeAsset.value = rows.value.find(row => row.id === stocktakeAsset.value?.id) ?? stocktakeAsset.value
+}
 
 function statusInfo(status: AssetStatus) {
   return statusMap.value[status]
 }
+
+/** 根据资产品类编码返回字典展示名，未知历史值安全回退原编码。 */
+function categoryLabel(code?: string) {
+  if (!code) return '—'
+  return categoryOptions.value.find((item) => item.value === code)?.label ?? code
+}
+
+/** 弹窗品类下拉选项：兼容历史非标编码回显，避免编辑时丢值。 */
+const formCategoryOptions = computed(() => {
+  const current = form.categoryCode.trim()
+  if (!current || categoryOptions.value.some((item) => item.value === current)) {
+    return categoryOptions.value
+  }
+  return [...categoryOptions.value, { value: current, label: current }]
+})
 
 async function loadRows() {
   loading.value = true
@@ -395,7 +425,9 @@ onMounted(loadRows)
           </el-select>
         </el-form-item>
         <el-form-item :label="t('assetLedger.category')">
-          <el-input v-model="query.categoryCode" clearable maxlength="50" :placeholder="t('assetLedger.categoryCode')" />
+          <el-select v-model="query.categoryCode" filterable clearable :placeholder="t('assetLedger.categoryCode')" style="width: 180px">
+            <el-option v-for="option in categoryOptions" :key="option.value" :label="option.label" :value="option.value" />
+          </el-select>
         </el-form-item>
         <el-form-item v-if="activeTab === 'ledger'" :label="t('assetLedger.managerUnit')">
           <el-input-number
@@ -417,7 +449,7 @@ onMounted(loadRows)
       <el-table v-loading="loading" :data="rows" stripe>
         <el-table-column prop="assetNo" :label="t('assetDisposal.assetNo')" min-width="170" />
         <el-table-column prop="name" :label="t('assetDisposal.assetName')" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="categoryCode" :label="t('assetLedger.category')" min-width="130" />
+        <el-table-column prop="categoryCode" :label="t('assetLedger.category')" min-width="130"><template #default="{ row }">{{ categoryLabel(row.categoryCode) }}</template></el-table-column>
         <el-table-column prop="brand" :label="t('assetLedger.brand')" min-width="110"><template #default="{ row }">{{ row.brand || '—' }}</template></el-table-column>
         <el-table-column prop="locationCode" :label="t('assetLedger.location')" min-width="120"><template #default="{ row }">{{ row.locationCode || '—' }}</template></el-table-column>
         <el-table-column :label="t('assetLedger.originalValue')" min-width="140" align="right"><template #default="{ row }">{{ row.purchaseAmount ? `${row.purchaseAmount} ${row.currencyCode}` : '—' }}</template></el-table-column>
@@ -425,6 +457,7 @@ onMounted(loadRows)
         <el-table-column :label="t('common.actions')" min-width="320" fixed="right" class-name="fixed-actions-col">
           <template #default="{ row }">
             <el-button v-if="activeTab === 'ledger'" link type="primary" @click="openDetail(row)">{{ t('assetDisposal.details') }}</el-button>
+            <el-button v-if="activeTab === 'ledger'" v-permission="'asset:asset:list'" link type="primary" @click="openStocktake(row)">{{ t('assetStocktakePage.title') }}</el-button>
             <el-button v-if="activeTab === 'ledger' && row.status === 'IN_STOCK'" v-permission="'asset:asset:update'" link type="primary" @click="openEdit(row)">{{ t('common.edit') }}</el-button>
             <el-button v-if="activeTab === 'ledger' && row.status === 'IN_STOCK'" v-permission="'asset:asset:allocate'" link type="success" @click="openAllocate(row)">{{ t('assetLedger.allocate') }}</el-button>
             <el-button v-if="activeTab === 'my' && row.status === 'ALLOCATED'" v-permission="'asset:asset:accept'" link type="success" @click="executeCommand(row, 'accept')">{{ t('assetLedger.accept') }}</el-button>
@@ -439,11 +472,19 @@ onMounted(loadRows)
       <el-pagination v-model:current-page="currentPage" v-model:page-size="pageSize" class="pagination" background layout="total, sizes, prev, pager, next, jumper" :total="total" :page-sizes="[5, 10, 20, 50, 100]" @current-change="loadRows" @size-change="search" />
     </el-card>
 
+    <StocktakeDialog v-model="stocktakeVisible" :asset="stocktakeAsset" :status-labels="statusMap" @confirmed="refreshAfterStocktake" />
+
     <el-dialog v-model="saveVisible" :title="editingId ? t('assetLedger.editAsset') : t('assetLedger.manualStock')" width="760px">
       <el-form ref="saveRef" :model="form" :rules="saveRules" label-position="top">
         <el-row :gutter="16">
           <el-col :span="12"><el-form-item :label="t('assetDisposal.assetName')" prop="name"><el-input v-model="form.name" maxlength="200" /></el-form-item></el-col>
-          <el-col :span="12"><el-form-item :label="t('assetLedger.categoryCode')" prop="categoryCode"><el-input v-model="form.categoryCode" maxlength="64" /></el-form-item></el-col>
+          <el-col :span="12">
+            <el-form-item :label="t('assetLedger.categoryCode')" prop="categoryCode">
+              <el-select v-model="form.categoryCode" filterable clearable style="width: 100%">
+                <el-option v-for="option in formCategoryOptions" :key="option.value" :label="option.label" :value="option.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="8"><el-form-item :label="t('assetLedger.brand')"><el-input v-model="form.brand" maxlength="100" /></el-form-item></el-col>
           <el-col :span="8"><el-form-item :label="t('assetLedger.model')"><el-input v-model="form.model" maxlength="100" /></el-form-item></el-col>
           <el-col v-if="!editingId" :span="8"><el-form-item :label="t('assetLedger.location')"><el-input v-model="form.locationCode" maxlength="100" /></el-form-item></el-col>

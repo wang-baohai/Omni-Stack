@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: hr-0005-payroll-input-batches
+      author: omni-stack
+      context: hr
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hr_payroll_input_batch (
+                id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                tenant_id BIGINT NOT NULL,
+                legal_entity_code VARCHAR(64) NOT NULL,
+                period_code CHAR(7) NOT NULL,
+                batch_key VARCHAR(64) NOT NULL,
+                source_sha256 CHAR(64) NOT NULL,
+                approval_ref VARCHAR(128) NOT NULL,
+                reviewed_by BIGINT NOT NULL,
+                summary_json JSON NOT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NULL,
+                create_by VARCHAR(64) NOT NULL,
+                update_by VARCHAR(64) NULL,
+                UNIQUE KEY uk_hr_payroll_input_batch (tenant_id, batch_key),
+                KEY idx_hr_payroll_input_period (tenant_id, legal_entity_code, period_code, id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+              ALTER TABLE hr_payroll_batch
+                ADD COLUMN input_batch_key VARCHAR(64) NULL,
+                ADD COLUMN input_source_sha256 CHAR(64) NULL,
+                ADD CONSTRAINT chk_hr_payroll_input_pair
+                  CHECK ((input_batch_key IS NULL) = (input_source_sha256 IS NULL));

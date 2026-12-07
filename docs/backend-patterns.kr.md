@@ -344,7 +344,7 @@ WebFlux Gateway는 omni-common-redis-reactive만, Servlet은 블로킹 모듈을
 |---|---|
 | server.port / SERVER_PORT | 호스트 진입점 8100–8107, 앱 컨테이너 HTTP 8080, Frontend 3000 |
 | spring.application.name | omni-auth/base/gateway/workflow/crm/srm/procurement/asset, 서비스별 구성 |
-| spring.datasource.* | 공식 mysql:3306, omni_app, 비밀번호 OMNI_DB_PASSWORD, Gateway 업무 데이터소스 없음 |
+| spring.datasource.* | 공식 mysql:3306, 서비스별 `omni_<service>_app`(자체 Schema 전용), 비밀번호 OMNI_DB_PASSWORD, Gateway 업무 데이터소스 없음 |
 | spring.data.redis.* | 공식 redis:6379, DB와 직렬화는 서비스별 |
 | spring.cloud.nacos.discovery.server-addr | 공식 nacos:8848, Auth/Base/Workflow와 도메인 변수 매핑은 각 구성 참조 |
 | spring.cloud.nacos.discovery.ip | Compose는 컨테이너 발견용 빈 값, 호스트 loopback으로 고정하지 않음 |

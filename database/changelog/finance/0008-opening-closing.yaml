@@ -1,0 +1,71 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0008-opening-closing
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-203 开账批次、关账批次与 2026-12 试点期间"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_opening_batch` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `batch_key` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `payload_sha256` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'IMPORTED',
+                `total_debit` decimal(19,2) NOT NULL,
+                `total_credit` decimal(19,2) NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_opening_batch` (`tenant_id`,`ledger_id`,`batch_key`),
+                CONSTRAINT `chk_fin_opening_status` CHECK ((`status` in ('IMPORTED','DIFFERENCE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='期初导入批次';
+
+              CREATE TABLE `fin_closing_batch` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `period_id` bigint NOT NULL,
+                `period_code` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `batch_key` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CHECKING',
+                `check_result` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `watermark` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `closed_time` datetime DEFAULT NULL,
+                `closing_voucher_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_closing_batch` (`tenant_id`,`ledger_id`,`batch_key`),
+                CONSTRAINT `chk_fin_closing_status` CHECK ((`status` in ('CHECKING','CLOSED','BLOCKED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='关账批次';
+
+              INSERT INTO fin_period
+                  (tenant_id, ledger_id, period_code, start_date, end_date, status, version, deleted, create_by)
+              SELECT 1, ledger.id, '2026-12', '2026-12-01', '2026-12-31', 'OPEN', 0, 0, 'system'
+              FROM fin_ledger ledger
+              WHERE ledger.tenant_id = 1 AND ledger.ledger_code = 'LEDGER-PILOT-01'
+                AND NOT EXISTS (
+                    SELECT 1 FROM fin_period existing
+                    WHERE existing.tenant_id = ledger.tenant_id
+                      AND existing.ledger_id = ledger.id
+                      AND existing.period_code = '2026-12'
+                );
+      rollback:
+        - sql:
+            sql: SELECT 1;

@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-generated-master-permissions
+      author: omni-cli
+      labels: adoption-upgrade
+      context: auth
+      comment: "按自然键登记主数据服务菜单、接口权限和默认管理员授权"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/master-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;
+  - changeSet:
+      id: auth-generated-master-sku-partner-permissions
+      author: omni-erp
+      labels: adoption-upgrade
+      context: auth
+      comment: "登记 SKU、伙伴与来源映射接口权限及默认管理员授权"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/master-sku-partner-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

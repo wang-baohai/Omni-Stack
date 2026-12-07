@@ -4,6 +4,7 @@
  */
 import request from './request'
 import type { ApiResponse, PageResult } from '@/types/api'
+import type { StockPostingResult } from '@/types/stock-posting'
 
 export type ProcurementGoodsReceiptStatus = 'DRAFT' | 'CONFIRMED'
 export type ProcurementGoodsReceiptQualityStatus = 'PASS' | 'FAIL' | 'PENDING'
@@ -26,6 +27,7 @@ export interface ProcurementGoodsReceiptSummary {
 }
 
 export interface ProcurementGoodsReceiptLine {
+  projectId?: string | null
   id: number
   lineNo: number
   poLineId: number
@@ -39,6 +41,7 @@ export interface ProcurementGoodsReceiptLine {
   receivedQuantity: string
   qualityStatus: ProcurementGoodsReceiptQualityStatus
   qualityResultTime: string | null
+  postingResults?: StockPostingResult[] | null
   remark: string | null
   version: number
 }
@@ -100,6 +103,11 @@ export function createProcurementGoodsReceipt(data: CreateProcurementGoodsReceip
     '/procurement/goods-receipt',
     data,
   )
+}
+
+/** 查询当前租户是否采用独立质检。 */
+export function getProcurementReceiptQualitySeparation() {
+  return request.get<ApiResponse<boolean>>('/procurement/goods-receipt/quality-separation')
 }
 
 export function confirmProcurementGoodsReceipt(id: number, version: number) {

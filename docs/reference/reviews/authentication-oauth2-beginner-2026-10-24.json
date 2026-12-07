@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:40:16",
       "result": "approved",
-      "translation_sha256": "03c668ad08eb5634aec6dd9ef9bacae1f68a9806b059bfdca5c43dfa0b4b542e",
+      "translation_sha256": "c094b3e2e11fb67ffd756bf42725806ac99e349b4cd0610bb23162432010a34c",
       "checks": {
         "coverage_and_meaning": "会话与JWT区别、完整SSO阶段、NONE/PKCE/openid/profile、三段工程代码、scope定制和四失败恢复全部对应。",
         "technical_literals": "三段权限claim/pkce函数/session配置原文保持；64字符、S256、state/verifier、fetch与R<T>边界不变。",
@@ -39,7 +39,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:40:16",
       "result": "approved",
-      "translation_sha256": "2d009c6eb60f2942a429eb38d9486586b6b056807dab38ca93af594281b1214e",
+      "translation_sha256": "3b7fae730e79200d370242bbfeae7c211dcbb5a375ef4931fb0522cf32af2f61",
       "checks": {
         "coverage_and_meaning": "会话与JWT区别、完整SSO阶段、NONE/PKCE/openid/profile、三段工程代码、scope定制和四失败恢复全部对应。",
         "technical_literals": "三段权限claim/pkce函数/session配置原文保持；64字符、S256、state/verifier、fetch与R<T>边界不变。",
@@ -67,7 +67,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:40:16",
       "result": "approved",
-      "translation_sha256": "0bec6798718b6458972c3a0f8b1b78845f39cfcece3bee06e2996dbae592f4bc",
+      "translation_sha256": "2bcbf30fcc5a9bb803cc55bf76a14650ca758b7ff338e41baae4284b7388e1bf",
       "checks": {
         "coverage_and_meaning": "会话与JWT区别、完整SSO阶段、NONE/PKCE/openid/profile、三段工程代码、scope定制和四失败恢复全部对应。",
         "technical_literals": "三段权限claim/pkce函数/session配置原文保持；64字符、S256、state/verifier、fetch与R<T>边界不变。",

@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: hr-0003-leave-approval
+      author: omni-stack
+      context: hr
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: >-
+              ALTER TABLE hr_leave_request
+                ADD COLUMN approval_model_version_id BIGINT NULL,
+                ADD COLUMN approval_applicant_user_id BIGINT NULL,
+                ADD COLUMN approval_organization_id BIGINT NULL,
+                ADD COLUMN approval_employee_user_id BIGINT NULL,
+                ADD COLUMN approval_manager_user_id BIGINT NULL,
+                ADD COLUMN approval_legal_entity_code VARCHAR(64) NULL,
+                ADD COLUMN approval_start_error_code INT NULL,
+                ADD COLUMN approval_decision_user_id BIGINT NULL,
+                ADD COLUMN approval_decision_event_id VARCHAR(64) NULL,
+                ADD CONSTRAINT chk_hr_leave_approval_intent CHECK (
+                  approval_model_version_id IS NULL OR
+                  (approval_applicant_user_id IS NOT NULL AND approval_organization_id IS NOT NULL
+                    AND approval_legal_entity_code IS NOT NULL));

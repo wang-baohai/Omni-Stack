@@ -21,7 +21,7 @@ services:
       SERVER_PORT: "8080"
       MANAGEMENT_SERVER_PORT: "19900"
       MANAGEMENT_PORT: "19900"
-      SERVER_MAX_HTTP_HEADER_SIZE: "32768"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
       SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       SPRING_CLOUD_NACOS_DISCOVERY_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       SPRING_CLOUD_NACOS_CONFIG_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
@@ -29,7 +29,7 @@ services:
       SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_IP: ""
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/omni_auth?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&connectTimeout=5000&socketTimeout=15000
-      SPRING_DATASOURCE_USERNAME: omni_app
+      SPRING_DATASOURCE_USERNAME: omni_auth_app
       SPRING_DATASOURCE_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
@@ -104,6 +104,7 @@ services:
       SERVER_PORT: "8080"
       MANAGEMENT_SERVER_PORT: "19901"
       MANAGEMENT_PORT: "19901"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
       SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       SPRING_CLOUD_NACOS_DISCOVERY_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       SPRING_CLOUD_NACOS_CONFIG_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
@@ -111,7 +112,7 @@ services:
       SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_IP: ""
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/omni_base?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-      SPRING_DATASOURCE_USERNAME: omni_app
+      SPRING_DATASOURCE_USERNAME: omni_base_app
       SPRING_DATASOURCE_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
@@ -167,6 +168,7 @@ services:
       SERVER_PORT: "8080"
       MANAGEMENT_SERVER_PORT: "19903"
       MANAGEMENT_PORT: "19903"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
       SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       SPRING_CLOUD_NACOS_DISCOVERY_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       SPRING_CLOUD_NACOS_CONFIG_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
@@ -174,7 +176,7 @@ services:
       SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_IP: ""
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/omni_workflow?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-      SPRING_DATASOURCE_USERNAME: omni_app
+      SPRING_DATASOURCE_USERNAME: omni_workflow_app
       SPRING_DATASOURCE_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
       FLOWABLE_DATABASE_SCHEMA_UPDATE: "false"
       SPRING_DATA_REDIS_HOST: redis
@@ -230,12 +232,13 @@ services:
       SERVER_PORT: "8080"
       MANAGEMENT_SERVER_PORT: "19904"
       MANAGEMENT_PORT: "19904"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
       SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       SPRING_CLOUD_NACOS_DISCOVERY_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       SPRING_CLOUD_NACOS_CONFIG_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       NACOS_SERVER_ADDR: nacos:8848
       MYSQL_URL: jdbc:mysql://mysql:3306/omni_crm?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-      MYSQL_USERNAME: omni_app
+      MYSQL_USERNAME: omni_crm_app
       MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
@@ -339,12 +342,13 @@ services:
       SERVER_PORT: "8080"
       MANAGEMENT_SERVER_PORT: "19905"
       MANAGEMENT_PORT: "19905"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
       SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       SPRING_CLOUD_NACOS_DISCOVERY_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       SPRING_CLOUD_NACOS_CONFIG_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       NACOS_SERVER_ADDR: nacos:8848
       MYSQL_URL: jdbc:mysql://mysql:3306/omni_srm?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-      MYSQL_USERNAME: omni_app
+      MYSQL_USERNAME: omni_srm_app
       MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
@@ -402,12 +406,14 @@ services:
       SERVER_PORT: "8080"
       MANAGEMENT_SERVER_PORT: "19906"
       MANAGEMENT_PORT: "19906"
+      OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID: ${OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID:-0}
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
       SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       SPRING_CLOUD_NACOS_DISCOVERY_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       SPRING_CLOUD_NACOS_CONFIG_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       NACOS_SERVER_ADDR: nacos:8848
       MYSQL_URL: jdbc:mysql://mysql:3306/omni_procurement?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-      MYSQL_USERNAME: omni_app
+      MYSQL_USERNAME: omni_procurement_app
       MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
@@ -429,7 +435,7 @@ services:
       OMNI_MQLOG_RELAY_AUTO_REGISTER: ${OMNI_MQ_RELAY_ENABLED:-true}
       OMNI_MQLOG_RELAY_ENABLED: ${OMNI_MQ_RELAY_ENABLED:-true}
       SPRING_CLOUD_STREAM_FUNCTION_AUTODETECT: ${OMNI_MQ_AUTODETECT:-true}
-      SPRING_CLOUD_FUNCTION_DEFINITION: ${OMNI_PROCUREMENT_FUNCTION_DEFINITION-workflowCompletionFunction;quotationSubmittedFunction;tenantProvisionRequestedFunction}
+      SPRING_CLOUD_FUNCTION_DEFINITION: ${OMNI_PROCUREMENT_FUNCTION_DEFINITION-workflowCompletionFunction;quotationSubmittedFunction;tenantProvisionRequestedFunction;inventorySupplierReturnFunction;procurementStockMovementFunction;procurementPostingResultFunction;procurementTaxConfigurationFunction}
     depends_on:
       redis:
         condition: service_healthy
@@ -467,12 +473,13 @@ services:
       SERVER_PORT: "8080"
       MANAGEMENT_SERVER_PORT: "19907"
       MANAGEMENT_PORT: "19907"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
       SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       SPRING_CLOUD_NACOS_DISCOVERY_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       SPRING_CLOUD_NACOS_CONFIG_ENABLED: ${NACOS_CLIENT_ENABLED:-true}
       NACOS_SERVER_ADDR: nacos:8848
       MYSQL_URL: jdbc:mysql://mysql:3306/omni_asset?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-      MYSQL_USERNAME: omni_app
+      MYSQL_USERNAME: omni_asset_app
       MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
@@ -529,3 +536,398 @@ services:
       - crm
       - supply-chain
       - full
+  omni-master:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-master
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-master:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_MASTER_HOST_PORT:-8108}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19908"
+      MANAGEMENT_PORT: "19908"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: default
+      NACOS_SERVER_ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      SPRING_CLOUD_NACOS_CONFIG_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_CONFIG_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_master?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_master_app
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+      ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+      rocketmq-broker:
+        condition: service_healthy
+    profiles:
+      - full
+      - core
+      - supply-chain
+      - master
+  omni-inventory:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-inventory
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-inventory:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_INVENTORY_HOST_PORT:-8109}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19909"
+      MANAGEMENT_PORT: "19909"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: default
+      NACOS_SERVER_ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      SPRING_CLOUD_NACOS_CONFIG_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_CONFIG_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_inventory?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_inventory_app
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+      ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
+      XXL_JOB_ADMIN_ADDRESSES: http://xxl-job-admin:8080/xxl-job-admin
+      XXL_JOB_ADMIN_USERNAME: ${XXL_JOB_ADMIN_USERNAME:?请在 .env 中配置 XXL_JOB_ADMIN_USERNAME}
+      XXL_JOB_ADMIN_PASSWORD: ${XXL_JOB_ADMIN_PASSWORD:?请在 .env 中配置 XXL_JOB_ADMIN_PASSWORD}
+      XXL_JOB_EXECUTOR_ADDRESS: http://omni-inventory:9909/
+      XXL_JOB_EXECUTOR_IP: omni-inventory
+      XXL_JOB_EXECUTOR_PORT: "9909"
+      XXL_JOB_ACCESS_TOKEN: ${XXL_JOB_ACCESS_TOKEN:?请在 .env 中配置 XXL_JOB_ACCESS_TOKEN}
+      XXL_JOB_EXECUTOR_ENABLED: ${XXL_JOB_ENABLED:-true}
+      OMNI_MQLOG_RELAY_AUTO_REGISTER: ${OMNI_MQ_RELAY_ENABLED:-true}
+      OMNI_MQLOG_RELAY_ENABLED: ${OMNI_MQ_RELAY_ENABLED:-true}
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+      omni-master:
+        condition: service_healthy
+      rocketmq-broker:
+        condition: service_healthy
+    profiles:
+      - full
+      - inventory
+  omni-finance:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-finance
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-finance:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_FINANCE_HOST_PORT:-8110}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19910"
+      MANAGEMENT_PORT: "19910"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: default
+      NACOS_SERVER_ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      SPRING_CLOUD_NACOS_CONFIG_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_CONFIG_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_finance?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_finance_app
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+      ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
+      XXL_JOB_ADMIN_ADDRESSES: http://xxl-job-admin:8080/xxl-job-admin
+      XXL_JOB_ADMIN_USERNAME: ${XXL_JOB_ADMIN_USERNAME:?请在 .env 中配置 XXL_JOB_ADMIN_USERNAME}
+      XXL_JOB_ADMIN_PASSWORD: ${XXL_JOB_ADMIN_PASSWORD:?请在 .env 中配置 XXL_JOB_ADMIN_PASSWORD}
+      XXL_JOB_EXECUTOR_ADDRESS: http://omni-finance:9910/
+      XXL_JOB_EXECUTOR_IP: omni-finance
+      XXL_JOB_EXECUTOR_PORT: "9910"
+      XXL_JOB_ACCESS_TOKEN: ${XXL_JOB_ACCESS_TOKEN:?请在 .env 中配置 XXL_JOB_ACCESS_TOKEN}
+      XXL_JOB_EXECUTOR_ENABLED: ${XXL_JOB_ENABLED:-true}
+      OMNI_MQLOG_RELAY_AUTO_REGISTER: ${OMNI_MQ_RELAY_ENABLED:-true}
+      OMNI_MQLOG_RELAY_ENABLED: ${OMNI_MQ_RELAY_ENABLED:-true}
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+      omni-master:
+        condition: service_healthy
+      rocketmq-broker:
+        condition: service_healthy
+      xxl-job-admin:
+        condition: service_healthy
+    profiles:
+      - full
+      - finance
+  omni-sales:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-sales
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-sales:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_SALES_HOST_PORT:-8111}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19911"
+      MANAGEMENT_PORT: "19911"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: default
+      NACOS_SERVER_ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      SPRING_CLOUD_NACOS_CONFIG_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_CONFIG_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_sales?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_sales_app
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+      ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
+      XXL_JOB_ADMIN_ADDRESSES: http://xxl-job-admin:8080/xxl-job-admin
+      XXL_JOB_ADMIN_USERNAME: ${XXL_JOB_ADMIN_USERNAME:?请在 .env 中配置 XXL_JOB_ADMIN_USERNAME}
+      XXL_JOB_ADMIN_PASSWORD: ${XXL_JOB_ADMIN_PASSWORD:?请在 .env 中配置 XXL_JOB_ADMIN_PASSWORD}
+      XXL_JOB_EXECUTOR_ADDRESS: http://omni-sales:9911/
+      SPRING_CLOUD_FUNCTION_DEFINITION: ${OMNI_SALES_FUNCTION_DEFINITION-salesStockMovementFunction;salesPostingResultFunction;salesTaxConfigurationFunction}
+      XXL_JOB_EXECUTOR_IP: omni-sales
+      XXL_JOB_EXECUTOR_PORT: "9911"
+      XXL_JOB_ACCESS_TOKEN: ${XXL_JOB_ACCESS_TOKEN:?请在 .env 中配置 XXL_JOB_ACCESS_TOKEN}
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+      rocketmq-broker:
+        condition: service_healthy
+      xxl-job-admin:
+        condition: service_healthy
+    profiles:
+      - full
+      - sales
+
+  omni-manufacturing:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-manufacturing
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-manufacturing:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_MANUFACTURING_HOST_PORT:-8112}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19912"
+      MANAGEMENT_PORT: "19912"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: default
+      NACOS_SERVER_ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      SPRING_CLOUD_NACOS_CONFIG_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_CONFIG_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_manufacturing?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_manufacturing_app
+      OMNI_INDEPENDENT_MANUFACTURING_QUALITY_TENANT_ID: ${OMNI_INDEPENDENT_MANUFACTURING_QUALITY_TENANT_ID:-0}
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+      omni-master:
+        condition: service_healthy
+    profiles:
+      - full
+      - manufacturing
+
+  omni-project:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-project
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-project:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_PROJECT_HOST_PORT:-8113}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19913"
+      MANAGEMENT_PORT: "19913"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: default
+      NACOS_SERVER_ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      SPRING_CLOUD_NACOS_CONFIG_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_CONFIG_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_project?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_project_app
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+    profiles:
+      - full
+      - project
+
+  omni-hr:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-hr
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-hr:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_HR_HOST_PORT:-8114}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19914"
+      MANAGEMENT_PORT: "19914"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: default
+      NACOS_SERVER_ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      SPRING_CLOUD_NACOS_CONFIG_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      SPRING_CLOUD_NACOS_CONFIG_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_hr?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_hr_app
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      rocketmq-namesrv:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+    profiles:
+      - full
+      - hr

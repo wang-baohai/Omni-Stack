@@ -225,6 +225,8 @@ public class RfqServiceImpl implements RfqService {
         rfq.setTenantId(tenantId);
         rfq.setRfqNo("TMP-" + UUID.randomUUID());
         rfq.setRequisitionId(requisition.getId());
+        rfq.setRequisitionVersion(requisition.getVersion());
+        rfq.setLegalEntityCode(requisition.getLegalEntityCode());
         rfq.setTitle(requiredText(request.getTitle(), "询价标题", 200));
         rfq.setQuotationDeadline(request.getQuotationDeadline());
         rfq.setCurrencyCode(requiredText(requisition.getCurrencyCode(), "请购币种", 16));
@@ -703,6 +705,8 @@ public class RfqServiceImpl implements RfqService {
             ProcRfqLine line = new ProcRfqLine();
             line.setTenantId(tenantId);
             line.setRfqId(rfqId);
+            line.setRequisitionLineId(source.getId());
+            line.setProjectId(source.getProjectId());
             line.setLineNo(source.getLineNo());
             line.setMaterialId(source.getMaterialId());
             line.setMaterialCode(source.getMaterialCode());
@@ -910,6 +914,7 @@ public class RfqServiceImpl implements RfqService {
         target.setId(source.getId());
         target.setRfqNo(source.getRfqNo());
         target.setRequisitionId(source.getRequisitionId());
+        target.setRequisitionVersion(source.getRequisitionVersion());
         target.setTitle(source.getTitle());
         target.setQuotationDeadline(source.getQuotationDeadline());
         target.setCurrencyCode(source.getCurrencyCode());
@@ -931,6 +936,8 @@ public class RfqServiceImpl implements RfqService {
         view.setId(source.getId());
         view.setLineNo(source.getLineNo());
         view.setMaterialId(source.getMaterialId());
+        view.setRequisitionLineId(source.getRequisitionLineId());
+        view.setProjectId(source.getProjectId());
         view.setMaterialCode(source.getMaterialCode());
         view.setMaterialName(source.getMaterialName());
         view.setCategoryCode(source.getCategoryCode());

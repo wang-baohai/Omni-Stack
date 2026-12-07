@@ -59,6 +59,8 @@ MVP는 다음에 답할 수 있어야 한다: 회사에 자산이 얼마나 있�
 | `omni-auth` | 신원, 조직, 권한, 데이터 범위, XSS | 내부 사용자 후보, 사용자/조직 참조 검증 및 공유 보안. ID와 원래 Workflow 기안자 이름 스냅샷 저장 |
 | `omni-srm` | 공급업체 | 현재 클라이언트는 같은 테넌트의 `APPROVED` 후보 검색; 장부는 로컬 이름 스냅샷 표시 |
 | `omni-procurement` | PO, 입고, 자산 후보 | 입고 이벤트 소비. 내부 후보 API는 제어된 보상용이며 현재 실시간 출처 상세 조회가 아님 |
+| `omni-master` | 법인, 기준 통화 및 법인 접근 범위 | ERP 실물 기초 등록 시 권위 법인과 처리 범위를 대조 |
+| `omni-finance` | 고정자산 보조 원장, 계속 상각 및 전기 | Finance는 내부 읽기 전용 API로 실물 기초 출처를 조회합니다. 실물 카드, 원카드 추적 및 사용 상태는 Asset이 관리합니다. [고정자산 기초 계약](../plans/erp/contracts.md#20-wp-203-s01-固定资产期初及接续折旧) |
 | `omni-base` | 사전, 작업 로그 | 사전의 공식 관리와 로그 집계. Asset 자체 초기화기에는 테넌트 기본 업무 데이터가 없음 |
 | `omni-workflow` | BPMN, 인스턴스, 작업, Flowable | 업무 분류로 게시 버전 선택, 멱등 시작, 작업 할당 검증, 완료 이벤트 수신 |
 | `omni-asset` | 자산, 이력, 이전, 처분, 소비 Inbox | 이 서비스의 자산 업무 데이터 유일 쓰기 주체 |
@@ -347,6 +349,7 @@ API 권한:
 | 엔드포인트/권한 | 범위 열 | 규칙 |
 |---|---|---|
 | `/api/asset/asset/list`, 상세, 관리 이력; `asset:asset:list` | `owner_user_id/owner_unit_id` | 자산 관리 담당 대상, 관리 귀속으로 필터 |
+| `/api/asset/stocktake` 목록, 등록, 승인 및 확인 | `asset_id`를 통해 동일 테넌트 자산의 `owner_user_id/owner_unit_id` 상속 | 자산 장부의 실사 작업은 기존 자산 조회, 갱신, 처분 승인 권한을 사용 |
 | `/api/asset/asset/my`; `asset:asset:self` | `current_user_id` | 고정하여 현재 사용자와 같으며, 다른 역할의 더 넓은 dataScope로 확장하지 않음 |
 | accept/return; 해당 명령 권한 | `current_user_id` | RecordAccessGuard가 대상 자산의 현재 할당 대상이 currentUserId임을 강제 |
 | Transfer/Disposal list/detail | 연관 Asset의 관리 차원 | 자식 테이블은 동일 테넌트의 asset_id로 상속하며, 존재하지 않는 owner 열을 직접 연결하지 않음 |

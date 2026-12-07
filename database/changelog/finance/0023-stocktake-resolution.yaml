@@ -1,0 +1,67 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0023-stocktake-resolution
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_stocktake_pending
+                ADD COLUMN active_resolution_id BIGINT NULL,
+                ADD COLUMN resolution_date DATE NULL,
+                ADD COLUMN resolution_voucher_id BIGINT NULL,
+                ADD UNIQUE KEY uk_fin_stocktake_resolution_voucher (tenant_id, resolution_voucher_id),
+                ADD KEY idx_fin_stocktake_cutoff (tenant_id, ledger_id, business_date, resolution_date);
+              CREATE TABLE fin_stocktake_resolution_rule (
+                rule_version_id BIGINT NOT NULL,
+                direction VARCHAR(8) NOT NULL,
+                reason_code VARCHAR(32) NOT NULL,
+                reason_name VARCHAR(100) NOT NULL,
+                offset_account_code VARCHAR(64) NOT NULL,
+                approval_ref VARCHAR(128) NOT NULL,
+                PRIMARY KEY (rule_version_id, direction, reason_code),
+                CONSTRAINT chk_fin_stocktake_resolution_direction CHECK (direction IN ('GAIN','LOSS'))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='盘点处置的版本化原因与科目';
+              CREATE TABLE fin_stocktake_resolution (
+                id BIGINT NOT NULL AUTO_INCREMENT,
+                tenant_id BIGINT NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                pending_id BIGINT NOT NULL,
+                action_id VARCHAR(64) NOT NULL,
+                request_id VARCHAR(64) NOT NULL,
+                business_key VARCHAR(255) NOT NULL,
+                model_version_id BIGINT NOT NULL,
+                process_instance_id VARCHAR(64) NULL,
+                applicant_user_id BIGINT NOT NULL,
+                applicant_name VARCHAR(128) NOT NULL,
+                intent_json JSON NOT NULL,
+                intent_hash CHAR(64) NOT NULL,
+                status VARCHAR(24) NOT NULL,
+                decision_result VARCHAR(16) NULL,
+                decision_user_id BIGINT NULL,
+                decision_time DATETIME NULL,
+                event_id VARCHAR(128) NULL,
+                voucher_id BIGINT NULL,
+                failure_message VARCHAR(500) NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_fin_stocktake_resolution_action (tenant_id, pending_id, action_id),
+                UNIQUE KEY uk_fin_stocktake_resolution_request (tenant_id, request_id),
+                UNIQUE KEY uk_fin_stocktake_resolution_event (tenant_id, event_id),
+                KEY idx_fin_stocktake_resolution_pending (tenant_id, pending_id, id),
+                CONSTRAINT chk_fin_stocktake_resolution_state CHECK (status IN
+                  ('STARTING','START_FAILED','IN_REVIEW','APPROVED','REJECTED','CANCELLED','POSTING_FAILED','POSTED'))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='盘点处置审批与次证追踪';
+  - changeSet:
+      id: finance-0023-stocktake-resolution-seed
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/stocktake-resolution-accounting.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

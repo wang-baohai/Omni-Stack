@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: hr-0002-payroll-handoff-snapshot
+      author: omni-stack
+      context: hr
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE hr_payroll_handoff
+                ADD COLUMN request_sha256 CHAR(64) NULL COMMENT '交接时已批准批次及动作的快照摘要';

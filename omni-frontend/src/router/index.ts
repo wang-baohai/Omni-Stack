@@ -11,7 +11,12 @@ import { usePermissionStore } from '@/stores/permission'
 import { useWorkspaceStore } from '@/stores/workspace'
 import type { MenuNode } from '@/api/menu'
 import { menuI18nMap } from '@/constants/menu'
-import { hasManagementAccess, hasSupplierPortalAccess, isAssetSelfServiceUser } from '@/utils/access'
+import {
+  hasManagementAccess,
+  hasPlatformDashboardAccess,
+  hasSupplierPortalAccess,
+  isAssetSelfServiceUser,
+} from '@/utils/access'
 import { getRolesFromToken } from '@/utils/jwt'
 import i18n from '@/i18n'
 import { APP_LANDINGS, resolveAppLanding, resolveMenuReloadTarget, safeAppRedirect } from '@/utils/navigation'
@@ -137,6 +142,58 @@ export const iconMap: Record<string, string> = {
   'workflow:model': 'EditPen',
   'workflow:instance': 'List',
   'workflow:stats': 'DataAnalysis',
+  'master': 'Collection',
+  'master:overview': 'DataAnalysis',
+  'master:legal-entity': 'OfficeBuilding',
+  'master:sku': 'Box',
+  'master:partner': 'User',
+  'master:source-mapping': 'Connection',
+  'inventory': 'TakeawayBox',
+  'inventory:overview': 'DataAnalysis',
+  'inventory:balance': 'Goods',
+  'inventory:stocktake': 'Finished',
+  'inventory:receipt-status': 'Tickets',
+  'inventory:warehouse': 'OfficeBuilding',
+  'finance': 'Wallet',
+  'finance:overview': 'DataAnalysis',
+  'finance:gl': 'Notebook',
+  'finance:voucher': 'Document',
+  'finance:exception': 'Warning',
+  'finance:closing': 'Checked',
+  'finance:stocktake': 'Finished',
+  'finance:account': 'List',
+  'finance:ap-ar': 'CreditCard',
+  'finance:invoice-match': 'Tickets',
+  'finance:supplier-payment': 'Money',
+  'finance:ar': 'Coin',
+  'finance:payroll-payment': 'Wallet',
+  'finance:project-finance': 'FolderChecked',
+  'finance:treasury-tax': 'Stamp',
+  'finance:bank-statement': 'DocumentCopy',
+  'finance:tax-receipt': 'DocumentChecked',
+  'finance:exchange-rate': 'Money',
+  'finance:tax-config': 'Setting',
+  'sales': 'Sell',
+  'sales:overview': 'DataAnalysis',
+  'sales:quote': 'DocumentAdd',
+  'sales:order': 'ShoppingBag',
+  'manufacturing': 'SetUp',
+  'manufacturing:overview': 'DataAnalysis',
+  'manufacturing:plan': 'Calendar',
+  'manufacturing:work-order': 'List',
+  'manufacturing:cost': 'TrendCharts',
+  'manufacturing:rate': 'Setting',
+  'project': 'Folder',
+  'project:overview': 'DataAnalysis',
+  'project:list': 'FolderOpened',
+  'project:timesheet': 'Timer',
+  'project:profit': 'Histogram',
+  'hr': 'UserFilled',
+  'hr:overview': 'DataAnalysis',
+  'hr:employee': 'Avatar',
+  'hr:attendance': 'Clock',
+  'hr:leave': 'Calendar',
+  'hr:payroll': 'Money',
 }
 
 /**
@@ -492,6 +549,9 @@ router.beforeEach(async (to) => {
       }
       if (to.path === '/admin/dashboard' && assetSelfServiceOnly) {
         return APP_LANDINGS.assetSelf
+      }
+      if (to.path === '/admin/dashboard' && !hasPlatformDashboardAccess(permissionStore.permissions)) {
+        return APP_LANDINGS.console
       }
       return true
     }

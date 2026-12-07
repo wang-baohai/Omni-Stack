@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0025-payroll-approved-net
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_payroll_handoff
+                ADD COLUMN approved_net_amount DECIMAL(19,2) NULL,
+                ADD COLUMN payroll_approval_ref VARCHAR(128) NULL,
+                ADD COLUMN payroll_content_sha256 CHAR(64) NULL,
+                ADD CONSTRAINT chk_fin_payroll_approved_net CHECK
+                  ((approved_net_amount IS NULL AND payroll_approval_ref IS NULL AND payroll_content_sha256 IS NULL)
+                   OR (approved_net_amount IS NOT NULL AND payroll_approval_ref IS NOT NULL AND payroll_content_sha256 IS NOT NULL
+                       AND approved_net_amount >= 0 AND approved_net_amount <= total_amount));

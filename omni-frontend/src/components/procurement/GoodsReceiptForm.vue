@@ -6,6 +6,7 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import {
   createProcurementGoodsReceipt,
+  getProcurementReceiptQualitySeparation,
   type ProcurementGoodsReceiptQualityStatus,
 } from '@/api/procurement-goods-receipt'
 import {
@@ -30,6 +31,7 @@ const dialogVisible = computed({
 })
 
 const { t } = useI18n()
+const independentQualityRequired = ref(true)
 
 const qualityStatusOptions = computed<Array<{
   value: ProcurementGoodsReceiptQualityStatus
@@ -71,6 +73,7 @@ async function loadOrderOptions(keyword?: string) {
 interface EditableReceiptLine {
   selected: boolean
   poLineId: number
+  projectId?: string | null
   materialCode: string
   materialName: string
   unit: string
@@ -101,11 +104,14 @@ function nowText() {
 
 watch(
   () => props.modelValue,
-  (visible) => {
+  async (visible) => {
     if (!visible) return
+    independentQualityRequired.value = true
     selectedOrder.value = undefined
     Object.assign(createForm, { poId: undefined, receiveTime: nowText(), remark: '', lines: [] })
-    loadOrderOptions()
+    const response = await getProcurementReceiptQualitySeparation()
+    independentQualityRequired.value = response.data.data
+    await loadOrderOptions()
   },
 )
 
@@ -132,15 +138,16 @@ async function onOrderChanged() {
   selectedOrder.value = response.data.data
   createForm.lines = response.data.data.lines
     .filter((line: { remainingQuantity: string }) => compareDecimal(line.remainingQuantity, '0') > 0)
-    .map((line: { id: number; materialCode: string; materialName: string; unit: string; remainingQuantity: string }) => ({
+    .map((line): EditableReceiptLine => ({
       selected: true,
       poLineId: line.id,
+      projectId: line.projectId,
       materialCode: line.materialCode,
       materialName: line.materialName,
       unit: line.unit,
       remainingQuantity: line.remainingQuantity,
       receivedQuantity: line.remainingQuantity,
-      qualityStatus: 'PASS' as const,
+      qualityStatus: independentQualityRequired.value ? 'PENDING' : 'PASS',
       remark: '',
     }))
 }
@@ -227,6 +234,7 @@ async function createDraft() {
           <template #default="{ row }"><el-checkbox v-model="row.selected" /></template>
         </el-table-column>
         <el-table-column prop="materialCode" :label="t('procurementGoodsReceiptForm.materialCode')" min-width="125" />
+        <el-table-column prop="projectId" :label="t('projectPage.project')" min-width="165" />
         <el-table-column prop="materialName" :label="t('procurementGoodsReceiptForm.materialName')" min-width="160" />
         <el-table-column prop="remainingQuantity" :label="t('procurementGoodsReceiptForm.remainingQuantity')" min-width="105" align="right" />
         <el-table-column prop="unit" :label="t('procurementGoodsReceiptForm.unit')" width="70" />
@@ -237,7 +245,7 @@ async function createDraft() {
         </el-table-column>
         <el-table-column :label="t('procurementGoodsReceiptForm.qualityStatus')" min-width="130">
           <template #default="{ row }">
-            <el-select v-model="row.qualityStatus" :disabled="!row.selected">
+            <el-select v-model="row.qualityStatus" :disabled="!row.selected || independentQualityRequired">
               <el-option
                 v-for="option in qualityStatusOptions"
                 :key="option.value"

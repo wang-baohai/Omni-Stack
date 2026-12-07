@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: master-0003-crm-customer-id-mapping
+      author: omni
+      labels: adoption-upgrade
+      context: master
+      comment: "WP-201-S01 以 CRM 客户 ID 建立伙伴来源映射"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO md_source_mapping
+                  (tenant_id, source_domain, source_type, source_id, target_type, target_id, status, create_by)
+              SELECT 1, 'CRM', 'CUSTOMER', source.source_id, 'PARTNER', source.target_id, 'ACTIVE', 'system'
+              FROM (
+                  SELECT '1' AS source_id, 2 AS target_id
+                  UNION ALL SELECT '2', 1
+                  UNION ALL SELECT '3', 3
+              ) source
+              WHERE NOT EXISTS (
+                  SELECT 1 FROM md_source_mapping existing
+                  WHERE existing.tenant_id = 1
+                    AND existing.source_domain = 'CRM'
+                    AND existing.source_type = 'CUSTOMER'
+                    AND existing.source_id = source.source_id
+              );
+      rollback:
+        - sql:
+            sql: SELECT 1;

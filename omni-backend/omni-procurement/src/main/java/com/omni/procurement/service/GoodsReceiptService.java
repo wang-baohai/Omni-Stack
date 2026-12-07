@@ -45,6 +45,13 @@ public interface GoodsReceiptService {
     GoodsReceiptViews.Detail confirm(Long id, Integer version);
 
     /**
+     * 判断当前租户是否执行独立质检。
+     *
+     * @return 是否先确认待检收货，再由独立授权人登记结果
+     */
+    boolean requiresIndependentQuality();
+
+    /**
      * 登记已确认收货单的后续质检结果。
      *
      * @param id 收货单 ID
@@ -52,5 +59,15 @@ public interface GoodsReceiptService {
      * @return 收货单详情
      */
     GoodsReceiptViews.Detail updateQualityResult(
+            Long id, GoodsReceiptRequests.QualityResultCommand command);
+
+    /**
+     * 在沿用原权限的租户登记后续质检结果。
+     *
+     * @param id 收货单 ID
+     * @param command 质检结果命令
+     * @return 收货单详情
+     */
+    GoodsReceiptViews.Detail updateLegacyQualityResult(
             Long id, GoodsReceiptRequests.QualityResultCommand command);
 }

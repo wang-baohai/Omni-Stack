@@ -36,6 +36,12 @@ public final class AssetViewAssembler {
         view.setSourceUnitSequence(asset.getSourceUnitSequence());
         view.setSourcePoNo(asset.getSourcePoNo());
         view.setSourceGrNo(asset.getSourceGrNo());
+        view.setOpeningLegalEntityCode(asset.getOpeningLegalEntityCode());
+        view.setOpeningDate(asset.getOpeningDate());
+        view.setOpeningSourceSystem(asset.getOpeningSourceSystem());
+        view.setOpeningSourceCardId(asset.getOpeningSourceCardId());
+        view.setOpeningSourceCardNo(asset.getOpeningSourceCardNo());
+        view.setOpeningLegacyRef(asset.getOpeningLegacyRef());
         view.setPurchaseDate(asset.getPurchaseDate());
         view.setPurchaseAmount(asset.getPurchaseAmount());
         view.setCurrencyCode(asset.getCurrencyCode());

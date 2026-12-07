@@ -35,6 +35,9 @@ public class ProcPurchaseOrderLine extends ProcTenantEntity {
     /** 物料 ID。 */
     private Long materialId;
 
+    /** 行级项目，可空。 */
+    private Long projectId;
+
     /** 物料编码快照。 */
     private String materialCode;
 
@@ -55,6 +58,7 @@ public class ProcPurchaseOrderLine extends ProcTenantEntity {
 
     /** 服务端核算的中标行金额。 */
     private BigDecimal totalPrice;
+    private String taxSnapshotJson;
 
     /** 报价交付天数。 */
     private Integer deliveryDays;

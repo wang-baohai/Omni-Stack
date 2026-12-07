@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0031-supplier-return-credit
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_supplier_credit (
+                id BIGINT NOT NULL PRIMARY KEY,
+                tenant_id BIGINT NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                original_receipt_id BIGINT NOT NULL,
+                invoice_id BIGINT NOT NULL,
+                ap_balance_id BIGINT NOT NULL,
+                po_line_id BIGINT NOT NULL,
+                project_id BIGINT NULL,
+                return_action_id VARCHAR(128) NOT NULL,
+                inventory_movement_id BIGINT NOT NULL,
+                voucher_id BIGINT NOT NULL,
+                provider_code VARCHAR(64) NOT NULL,
+                external_receipt_no VARCHAR(64) NOT NULL,
+                tax_treatment VARCHAR(32) NOT NULL,
+                quantity DECIMAL(19,6) NOT NULL,
+                net_amount DECIMAL(19,2) NOT NULL,
+                tax_amount DECIMAL(19,2) NOT NULL,
+                gross_amount DECIMAL(19,2) NOT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NULL,
+                create_by VARCHAR(64) NOT NULL,
+                update_by VARCHAR(64) NULL,
+                UNIQUE KEY uk_fin_supplier_credit_action (tenant_id, ledger_id, return_action_id),
+                UNIQUE KEY uk_fin_supplier_credit_receipt (tenant_id, ledger_id, provider_code, external_receipt_no),
+                UNIQUE KEY uk_fin_supplier_credit_voucher (tenant_id, ledger_id, voucher_id),
+                KEY idx_fin_supplier_credit_origin (tenant_id, ledger_id, original_receipt_id, po_line_id),
+                CONSTRAINT chk_fin_supplier_credit_amount CHECK (quantity > 0 AND net_amount > 0
+                  AND tax_amount >= 0 AND gross_amount = net_amount + tax_amount)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+  - changeSet:
+      id: finance-0031-tax-receipt-credit-status
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_tax_receipt DROP CHECK chk_fin_tax_receipt_status,
+                ADD CONSTRAINT chk_fin_tax_receipt_status CHECK
+                  (status IN ('MATCHED','DIFFERENCE','PENDING_SOURCE','PENDING_CREDIT','CREDIT_POSTED'));

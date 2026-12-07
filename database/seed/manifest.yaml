@@ -1,4 +1,4 @@
-version: "1.0.1-bootstrap"
+version: "1.0.21-erp-business"
 digestAlgorithm: "SHA-256"
 
 # 正式种子文件摘要是迁移输入契约；任何变更必须新增 changeSet 并同步版本和摘要。
@@ -8,7 +8,7 @@ sources:
   - id: auth-bootstrap
     module: auth
     resource: scripts/sql/seed/auth.sql
-    sha256: "4ad938a71751267992f1420f4e9570bff264592d308e6d41d6d6cbadc79c7cdf"
+    sha256: "75992074b3318623e81bbf868584f1503236e570c7491bc53cdb1fbc8b7ea618"
   - id: base-bootstrap
     module: base
     resource: scripts/sql/seed/base.sql
@@ -17,6 +17,22 @@ sources:
     module: workflow
     resource: scripts/sql/seed/workflow.sql
     sha256: "acba4dd6b661b44b2a44d777d87b654e5245990358866f3fd5239b5e64f24b1c"
+  - id: workflow-payment-role-seed
+    module: workflow
+    resource: scripts/sql/seed/workflow-payment-role.sql
+    sha256: "f516e26edc2d832c6743d7800ade9dc9abcb74ad4e711aa305e5108f8575241c"
+  - id: workflow-payment-model-seed
+    module: workflow
+    resource: scripts/sql/seed/workflow-payment-approval.sql
+    sha256: "5e4009721ce60e2ef2956532a1bea35acc5ab20330bf1f09b4959d04c4af4865"
+  - id: workflow-hr-leave-role-seed
+    module: workflow
+    resource: scripts/sql/seed/workflow-hr-leave-roles.sql
+    sha256: "256c46c755a94e4d0cc4da2f53304e93c3e802fed7ad1d5c7798f5076d82c44e"
+  - id: workflow-hr-leave-model-seed
+    module: workflow
+    resource: scripts/sql/seed/workflow-hr-leave-approval.sql
+    sha256: "84bc7e20af9e13200c74cfde11f48ff8409359a5c7f0076a6dc2872938dc78f2"
   - id: crm-bootstrap
     module: crm
     resource: scripts/sql/seed/crm.sql
@@ -37,6 +53,194 @@ sources:
     module: xxl-job
     resource: scripts/sql/seed/xxl-job.sql
     sha256: "f9edab4bce79c47a935d29f9b401ac0ede3f9543fada4547e60e9d9caf1c5ce8"
+  - id: auth-master-permissions
+    module: auth
+    resource: scripts/sql/seed/master-permissions.sql
+    sha256: 1429a32b38a828f833d4224938c80ed4ce95452c5fa2035aaa153b100f8e7973
+  - id: auth-master-sku-partner-permissions
+    module: auth
+    resource: scripts/sql/seed/master-sku-partner-permissions.sql
+    sha256: 1069cbab867e9cec5865a98a9c33673ba64f587a8456e87bb5128766cf4efc82
+  - id: master-bootstrap
+    module: master
+    resource: scripts/sql/seed/master.sql
+    sha256: f171bad24f6efb8f99ce4c452de021e230d21d67ec67048075db9fb96319aa22
+  - id: master-sku-partner
+    module: master
+    resource: scripts/sql/seed/master-sku-partner.sql
+    sha256: 6ebc0e27dd6549ea31c7c6a95830b7ed36c8b6432fefc43e4800973098ee74e3
+  - id: auth-inventory-permissions
+    module: auth
+    resource: scripts/sql/seed/inventory-permissions.sql
+    sha256: 3135694a47327f24014fbd844786edd2ea1adb41146aa34f4e89fb94b6419719
+  - id: auth-procurement-direct-purchase-permissions
+    module: auth
+    resource: scripts/sql/seed/procurement-direct-purchase-permissions.sql
+    sha256: 61889f61e0a174693f909712e3a829119772a10e931e6ee80ae715fcfd98d4fb
+  - id: auth-procurement-return-permissions
+    module: auth
+    resource: scripts/sql/seed/procurement-return-permissions.sql
+    sha256: ed5afb5e85b06f0cd13246e5682c8d070771bb63899146f879cc89b7ea00b6a2
+  - id: auth-procurement-receipt-quality-permission
+    module: auth
+    resource: scripts/sql/seed/procurement-receipt-quality-permission.sql
+    sha256: 9b092a1fd6f2cdda3bf18eb848e350ef2974b8e0891553f86ee67c409511349a
+  - id: auth-finance-permissions
+    module: auth
+    resource: scripts/sql/seed/finance-permissions.sql
+    sha256: c42fe10a28c74529f7d87d68edfd2028978eb77f79b6635dc9f80b31a901f877
+  - id: finance-bootstrap
+    module: finance
+    resource: scripts/sql/seed/finance.sql
+    sha256: 36b4963ca3b86d16805491f765149d0a4b8c14d3e99967333b9b0f7159676aa9
+  - id: auth-finance-accounting-permissions
+    module: auth
+    resource: scripts/sql/seed/finance-accounting-permissions.sql
+    sha256: cdf7e7785e1ca10d1442a6a33162b2ff2ad4770c336b1f5ee19f8739e9a8f770
+  - id: auth-finance-exception-retry-permission
+    module: auth
+    resource: scripts/sql/seed/finance-exception-retry-permission.sql
+    sha256: 0a36fa833b09877a424a8855882a379416b5d8f3e1437fa92fb031bae9570d0d
+  - id: auth-finance-invoice-permissions
+    module: auth
+    resource: scripts/sql/seed/finance-invoice-permissions.sql
+    sha256: 46a89ced1e3f93bc375b15cb9662b2fcc0122124635c504f9c18e147c53a8a05
+  - id: auth-finance-invoice-rematch-permission
+    module: auth
+    resource: scripts/sql/seed/finance-invoice-rematch-permission.sql
+    sha256: 1a2d92868649a81932202f3d7fddc713857ab474960ad1a509ce84636a360e0f
+  - id: auth-finance-payment-permissions
+    module: auth
+    resource: scripts/sql/seed/finance-payment-permissions.sql
+    sha256: 50b42a0646c976cd8c632c45f11ac15692b8acfd811358625d417773b521b2d4
+  - id: auth-finance-payment-approval-permissions
+    module: finance
+    resource: scripts/sql/seed/finance-payment-approval-permissions.sql
+    sha256: 76b15f882f8b2a6ee3c9038edc8f8022c84a0cb6ba6cfb030b2f17b4adc79db6
+  - id: auth-project-payment-permissions
+    module: finance
+    resource: scripts/sql/seed/project-payment-permissions.sql
+    sha256: 5b75ee55e4a81a7038fb53796a9e2953f8ea8681498f8af2d44507ca382df751
+  - id: auth-payroll-payment-permissions
+    module: finance
+    resource: scripts/sql/seed/payroll-payment-permissions.sql
+    sha256: "6846358b3d40b0d9365dcf36e55e83622c0093be40c807f8865a9233b210e858"
+  - id: auth-finance-ar-permissions
+    module: auth
+    resource: scripts/sql/seed/finance-ar-permissions.sql
+    sha256: 1c2d5b818a1eb879d1844f040aa3a57affee0b847472883b4b8909d049615621
+  - id: auth-finance-bank-permissions
+    module: auth
+    resource: scripts/sql/seed/finance-bank-permissions.sql
+    sha256: cff44c3d745214e97568285a58a49656aa03a443a5f70d3eef73d6cefce21cb2
+  - id: auth-bank-account-control-permission
+    module: finance
+    resource: scripts/sql/seed/bank-account-control-permission.sql
+    sha256: "32e41b2eaf5d3cb4796d52eddc8e507eae597f74bf017f021de2c6930ac93203"
+  - id: auth-finance-tax-configuration-permissions
+    module: finance
+    resource: scripts/sql/seed/finance-tax-configuration-permissions.sql
+    sha256: "63026f4f603db1b4a7a49c32223c35a75c4c517080c133690b967c1507132832"
+  - id: auth-finance-tax-posting-permission
+    module: finance
+    resource: scripts/sql/seed/finance-tax-posting-permission.sql
+    sha256: "0492f5abc551056ac8825330f05a33505f1688425e1d0671d458cdc51df0764c"
+  - id: auth-finance-tax-recovery-permission
+    module: finance
+    resource: scripts/sql/seed/finance-tax-recovery-permission.sql
+    sha256: "832e7365f0192983c0f82e088f02a860bc318ed1441d3f48648449ceaacb042c"
+  - id: auth-inventory-opening-permission
+    module: finance
+    resource: scripts/sql/seed/inventory-opening-permission.sql
+    sha256: "43f41900da0a354a5ffdc7594a6a90893c97f80676116f9866e186a713762abe"
+  - id: auth-subledger-opening-permission
+    module: finance
+    resource: scripts/sql/seed/subledger-opening-permission.sql
+    sha256: "97d9d1b1405a54f7b14610f57bfbe6a2e1c8fdf8aefd7dfe0443c8617af0de8c"
+  - id: auth-asset-opening-permission
+    module: asset
+    resource: scripts/sql/seed/asset-opening-permission.sql
+    sha256: "1183df5684d854b4487207a723989e1d198e7f26abf0a89f8987b6079557d5ce"
+  - id: auth-finance-asset-opening-permission
+    module: finance
+    resource: scripts/sql/seed/finance-asset-opening-permission.sql
+    sha256: "1d8ccf43d46c860f022d8c9a28c6f4c79de8cb5d84ebc6891d0eb4ecf74c760e"
+  - id: auth-finance-opening-cutover-permission
+    module: finance
+    resource: scripts/sql/seed/finance-opening-cutover-permission.sql
+    sha256: "a625326717a72fe634b4d3ed7096f94156020944845a44669cc47bba60924212"
+  - id: auth-procurement-opening-permission
+    module: procurement
+    resource: scripts/sql/seed/procurement-opening-permission.sql
+    sha256: "adc53ec4ba73590bdd568f11be712711a8cf4ba6effe8558ac1a46ccdec9ec5e"
+  - id: auth-sales-opening-permission
+    module: auth
+    resource: scripts/sql/seed/sales-opening-permission.sql
+    sha256: "63e54a85f726c96e04ef96a464930121deb93cb9d41c09c9e0339b9c3e6856b5"
+  - id: auth-finance-closing-permissions
+    module: auth
+    resource: scripts/sql/seed/finance-closing-permissions.sql
+    sha256: 8ea2b93d49630fde0d5da9325b37e517b04c532df90ac33cf67d6069bca1546d
+  - id: auth-project-profit-detail-permission
+    module: auth
+    resource: scripts/sql/seed/project-profit-detail-permission.sql
+    sha256: 0a5a47f51d3e68050ecc98efdc75c9f997ec3829a66c003cc728e93b162447a1
+  - id: auth-sales-permissions
+    module: auth
+    resource: scripts/sql/seed/sales-permissions.sql
+    sha256: fe4d05b68b1a6f0633a1ab40db6dca228c7aeb8393a6bc3a5c5d7fd80445fe80
+  - id: auth-sales-quote-order-permissions
+    module: auth
+    resource: scripts/sql/seed/sales-quote-order-permissions.sql
+    sha256: 5b46b7a3ee67b032c040ac757db1bf30fe18996dfd93cbe2301f73ee25f71b42
+  - id: auth-sales-fulfillment-permissions
+    module: auth
+    resource: scripts/sql/seed/sales-fulfillment-permissions.sql
+    sha256: d2a3e79aaad1c0f26d09f01a0f21f2804a82f5bc3c4cb1d60175c3b2ced08e05
+  - id: auth-manufacturing-permissions
+    module: auth
+    resource: scripts/sql/seed/manufacturing-permissions.sql
+    sha256: 765e9da046f5582cde3e03eac679821774df90582ebc74f5314182e0e5f1b0b9
+  - id: auth-manufacturing-execution-permissions
+    module: auth
+    resource: scripts/sql/seed/manufacturing-execution-permissions.sql
+    sha256: "e3e8fcb001819b9e7374b3ad9160bee88af97464a9cb316a44ec409317e681ce"
+  - id: auth-project-permissions
+    module: auth
+    resource: scripts/sql/seed/project-permissions.sql
+    sha256: "a51ec0d544dc1bc39a7557b345eb7cf73974050a81a71b98d4654be855114c62"
+  - id: auth-project-finance-permissions
+    module: auth
+    resource: scripts/sql/seed/project-finance-permissions.sql
+    sha256: "4955d539d9d5f7ec2502edd0b79911a8cfaef1fab0a92d281b0519803431d6c8"
+  - id: auth-hr-permissions
+    module: auth
+    resource: scripts/sql/seed/hr-permissions.sql
+    sha256: "b720f578697480454b7dc4f48a03ae19b588c3606e107240d7080845e7a76efe"
+  - id: auth-stocktake-permissions
+    module: auth
+    resource: scripts/sql/seed/stocktake-permissions.sql
+    sha256: "2f92ff8266846669b194f0a46504726b1beb424c0ce96b82139ab3337fcd2ed8"
+  - id: finance-stocktake-accounting
+    module: finance
+    resource: scripts/sql/seed/stocktake-accounting.sql
+    sha256: "872c2903f93cf9d99080b4e6dae057956ff2a2993b7f1381b72fb9fd5b22ce48"
+  - id: auth-stocktake-resolution-roles
+    module: auth
+    resource: scripts/sql/seed/stocktake-resolution-roles.sql
+    sha256: "d93d356af3287fba8fed0d87d19c76b53792939537e3a4d88a1ecf721cb1aaed"
+  - id: workflow-stocktake-resolution-model
+    module: workflow
+    resource: scripts/sql/seed/workflow-stocktake-resolution.sql
+    sha256: "3aba6e4446e3d97b4df1a810b81f0ae0e76f65432fe1d33a5dbeb418119a0299"
+  - id: finance-stocktake-resolution-accounting
+    module: finance
+    resource: scripts/sql/seed/stocktake-resolution-accounting.sql
+    sha256: "f7a4b6fcfe080edbd88af3c08e9b6d4dfc081ad639a918310da73da8c0ad7467"
+  - id: auth-erp-menu-ia-normalization
+    module: auth
+    resource: scripts/sql/seed/erp-menu-ia-normalization.sql
+    sha256: "1fd6c1a13106ebff3519b8590247948de3c2addafae0208f8f68ab8478826ca2"
 
 # 兼容期模块 ID 镜像；scaffold/catalog/modules.yaml 是依赖和 provisioning 声明的单一事实来源，
 # ModuleCatalogContractTest 强制两份 ID 与全部 provisioningSeedIds 一致。
@@ -61,6 +265,10 @@ modules:
     enabledByDefault: true
   - id: xxl-job
     enabledByDefault: true
+  - id: master
+    enabledByDefault: true
+  - id: finance
+    enabledByDefault: true
 
 # 每个查询只返回不含密码、令牌和业务交易数据的稳定自然键投影。
 # expectedSha256 是对 JDBC 列标签、类型和值生成规范串，按行排序后计算的 SHA-256。
@@ -69,8 +277,7 @@ assertions:
     module: platform
     database: omni_auth
     query: >-
-      SELECT tenant_code AS seed_key
-      FROM sys_tenant WHERE tenant_code = 'default'
+      SELECT tenant_code AS seed_key FROM sys_tenant WHERE tenant_code = 'default'
     expectedRows: 1
     expectedSha256: "b5b1bca0e3a6438bab2a8d8bbaabeffbc84e2be1a9bfb641dfda2fe9f078824c"
 
@@ -78,21 +285,17 @@ assertions:
     module: auth
     database: omni_auth
     query: >-
-      SELECT CONCAT_WS('|', tenant.tenant_code, unit.type) AS seed_key
-      FROM sys_org_unit unit JOIN sys_tenant tenant ON tenant.id = unit.tenant_id
-      WHERE tenant.tenant_code = 'default' AND unit.parent_id = 0
+      SELECT CONCAT_WS('|', tenant.tenant_code, unit.type) AS seed_key FROM sys_org_unit unit JOIN sys_tenant tenant ON tenant.id = unit.tenant_id WHERE tenant.tenant_code = 'default' AND unit.parent_id = 0
     expectedRows: 1
     expectedSha256: "78fbed3d59cd18aebd3648eb4acfe49c7a33f62349472adf9c11e66bbb75e5b2"
 
   - id: auth-role-catalog
     module: auth
     provisioning:
-      roleCodes: [SUPER_ADMIN, USER]
+      roleCodes: [ SUPER_ADMIN, USER ]
     database: omni_auth
     query: >-
-      SELECT role_code AS seed_key
-      FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND role_code IN ('SUPER_ADMIN', 'USER')
+      SELECT role_code AS seed_key FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND role_code IN ('SUPER_ADMIN', 'USER')
     expectedRows: 2
     expectedSha256: "5931cd76aa95dc41953f9ad8eb0e32dfc8fb7021ebf065d094c92458e9a5116f"
 
@@ -100,23 +303,30 @@ assertions:
     module: auth
     database: omni_auth
     query: >-
-      SELECT CONCAT_WS('|', permission.permission_code, permission.type,
-      COALESCE(parent.permission_code, '')) AS seed_key
-      FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id
-      WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND (permission.permission_code = 'system' OR permission.permission_code LIKE 'system:%')
+      SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'system' OR permission.permission_code LIKE 'system:%')
     expectedRows: 48
     expectedSha256: "387397522ad75e384f7164f548ea6c8c2ee9b54010fb804e1ee2cc4ca96976c5"
+
+  - id: auth-procurement-receipt-quality-grant
+    module: procurement
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = role.tenant_id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = role.tenant_id
+      WHERE role.status = 1 AND permission.status = 1 AND role.role_code IN ('SUPER_ADMIN', 'USER')
+        AND permission.permission_code = 'procurement:goods-receipt:quality'
+    expectedRows: 1
+    expectedSha256: "2f6f2bd852190d6a8b6de7a2aade7c38570a8eca6e220ac5af97275b1dc112f9"
 
   - id: auth-xss-defaults
     module: auth
     database: omni_auth
     query: >-
-      SELECT 'config' AS seed_key FROM sys_xss_config
-      WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      UNION ALL SELECT CONCAT_WS('|', 'rule', rule_name)
-      FROM sys_xss_blacklist_rule
-      WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
+      SELECT 'config' AS seed_key FROM sys_xss_config WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') UNION ALL SELECT CONCAT_WS('|', 'rule', rule_name) FROM sys_xss_blacklist_rule WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
     expectedRows: 11
     expectedSha256: "b19d0aaac44f0496f5fde25fe83513d233a3cfcffd45acf60164d005897c38de"
 
@@ -124,14 +334,7 @@ assertions:
     module: base
     database: omni_auth
     query: >-
-      SELECT CONCAT_WS('|', permission.permission_code, permission.type,
-      COALESCE(parent.permission_code, '')) AS seed_key
-      FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id
-      WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND (permission.permission_code IN ('base', 'dict:data:create', 'dict:data:delete', 'dict:data:list',
-      'dict:data:refresh', 'dict:data:update', 'dict:type:create', 'dict:type:delete', 'dict:type:list',
-      'dict:type:update', 'job', 'monitor') OR permission.permission_code LIKE 'base:%'
-      OR permission.permission_code LIKE 'job:%')
+      SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code IN ('base', 'dict:data:create', 'dict:data:delete', 'dict:data:list', 'dict:data:refresh', 'dict:data:update', 'dict:type:create', 'dict:type:delete', 'dict:type:list', 'dict:type:update', 'job', 'monitor') OR permission.permission_code LIKE 'base:%' OR permission.permission_code LIKE 'job:%')
     expectedRows: 27
     expectedSha256: "d09da27a1c1c2c138987decd7a35d95d47f5afc6ca8336a674e9fba4b762d906"
 
@@ -139,19 +342,15 @@ assertions:
     module: base
     database: omni_base
     query: >-
-      SELECT CONCAT_WS('|', 'type', type_code) AS seed_key
-      FROM sys_dict_type WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
-      UNION ALL SELECT CONCAT_WS('|', 'data', type_code, dict_value) FROM sys_dict_data
-      WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
-    expectedRows: 101
-    expectedSha256: "0dea7e2c5b2dcccf82ce2bea92fc9b809d5221b8b2541d8d0099313142e944a9"
+      SELECT CONCAT_WS('|', 'type', type_code) AS seed_key FROM sys_dict_type WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') UNION ALL SELECT CONCAT_WS('|', 'data', type_code, dict_value) FROM sys_dict_data WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
+    expectedRows: 108
+    expectedSha256: "6be82e009d13fabaf9ba6808f26a6f2cec57d9f2f643cea4c055fbc41786eefe"
 
   - id: base-job-type-catalog
     module: base
     database: omni_base
     query: >-
-      SELECT type_code AS seed_key
-      FROM sys_user_job_type
+      SELECT type_code AS seed_key FROM sys_user_job_type
     expectedRows: 1
     expectedSha256: "78718eda823047c3e8590e1b556b685d038237c770bd8a8e0ec23d6ed39e9897"
 
@@ -159,23 +358,17 @@ assertions:
     module: workflow
     database: omni_auth
     query: >-
-      SELECT CONCAT_WS('|', permission.permission_code, permission.type,
-      COALESCE(parent.permission_code, '')) AS seed_key
-      FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id
-      WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND (permission.permission_code = 'workflow' OR permission.permission_code LIKE 'workflow:%')
+      SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'workflow' OR permission.permission_code LIKE 'workflow:%')
     expectedRows: 26
     expectedSha256: "b119e18ae0866a472d06370633a67bb93d4486bd0c08fd8a82723c6e3635164a"
 
   - id: workflow-role-catalog
     module: workflow
     provisioning:
-      roleCodes: [EMPLOYEE, TEAM_LEADER, DEPT_LEADER]
+      roleCodes: [ EMPLOYEE, TEAM_LEADER, DEPT_LEADER ]
     database: omni_auth
     query: >-
-      SELECT role_code AS seed_key
-      FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND role_code IN ('EMPLOYEE', 'TEAM_LEADER', 'DEPT_LEADER')
+      SELECT role_code AS seed_key FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND role_code IN ('EMPLOYEE', 'TEAM_LEADER', 'DEPT_LEADER')
     expectedRows: 3
     expectedSha256: "a05779aaecab6a51d8550288efe967842fd73101cefbb9061032ec87deb4b495"
 
@@ -183,22 +376,71 @@ assertions:
     module: workflow
     database: omni_workflow
     query: >-
-      SELECT model.model_key AS seed_key FROM wf_process_model model
-      WHERE model.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
-      AND model.model_key IN ('leave', 'procurement-approval', 'asset-transfer', 'asset-disposal', 'supplier-onboarding')
-      AND EXISTS (SELECT 1 FROM wf_process_model_version model_version WHERE model_version.model_id = model.id)
+      SELECT model.model_key AS seed_key FROM wf_process_model model WHERE model.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND model.model_key IN ('leave', 'procurement-approval', 'asset-transfer', 'asset-disposal', 'supplier-onboarding') AND EXISTS (SELECT 1 FROM wf_process_model_version model_version WHERE model_version.model_id = model.id)
     expectedRows: 5
     expectedSha256: "399c97afa4fcb0b7621d6ab09dc80afc0bf6112bf6981d84a2b3a65058414503"
+
+  - id: workflow-payment-approver-catalog
+    module: workflow
+    provisioning:
+      roleCodes: [ ERP_PAYMENT_APPROVER ]
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', r.role_code, p.permission_code) AS seed_key FROM sys_role r JOIN sys_role_permission rp ON rp.role_id = r.id JOIN sys_permission p ON p.id = rp.permission_id AND p.tenant_id = r.tenant_id WHERE r.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND r.role_code = 'ERP_PAYMENT_APPROVER' AND p.permission_code IN ('workflow', 'workflow:instance', 'workflow:task:todo', 'workflow:approval:complete')
+    expectedRows: 4
+    expectedSha256: "d8d191df504dc00493818c0480db1b028e1e3ec132e4a5eea5615c9a7f2ec5c4"
+
+  - id: workflow-payment-model-catalog
+    module: workflow
+    database: omni_workflow
+    query: >-
+      SELECT CONCAT_WS('|', model.model_key, model.category) AS seed_key FROM wf_process_model model WHERE model.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND model.model_key = 'erp-payment-approval' AND EXISTS (SELECT 1 FROM wf_process_model_version version WHERE version.model_id = model.id AND version.tenant_id = model.tenant_id)
+    expectedRows: 1
+    expectedSha256: "49ed41886b516967b1398e0484bdac8ae82e7d7b56867c8e0692355edada382a"
+
+  - id: workflow-hr-leave-roles
+    module: workflow
+    provisioning:
+      roleCodes: [ ERP_LEAVE_MANAGER, ERP_LEAVE_HR ]
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', r.role_code, p.permission_code) AS seed_key
+      FROM sys_role r JOIN sys_role_permission rp ON rp.role_id = r.id
+      JOIN sys_permission p ON p.id = rp.permission_id AND p.tenant_id = r.tenant_id
+      WHERE r.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
+        AND r.role_code IN ('ERP_LEAVE_MANAGER', 'ERP_LEAVE_HR') AND r.status = 1 AND p.status = 1
+    expectedRows: 8
+    expectedSha256: "5e564c0ecd12f347645afd257ff6094e4b9fe4b0020a0dae9e2ccf0053d0fa58"
+
+  - id: workflow-hr-leave-model-catalog
+    module: workflow
+    database: omni_workflow
+    query: >-
+      SELECT CONCAT_WS('|', model.model_key, model.category) AS seed_key FROM wf_process_model model
+      WHERE model.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
+        AND model.model_key = 'erp-hr-leave-approval' AND model.status = 1
+        AND EXISTS (SELECT 1 FROM wf_process_model_version version WHERE version.model_id = model.id AND version.tenant_id = model.tenant_id)
+    expectedRows: 1
+    expectedSha256: "d9e1e289d907687ca5b07a921c4d24f5dc8f758558102be368f2c8ac79d274e1"
+
+  - id: workflow-stocktake-resolution-model-catalog
+    module: workflow
+    database: omni_workflow
+    query: >-
+      SELECT CONCAT_WS('|', model.model_key, model.category) AS seed_key FROM wf_process_model model
+      WHERE model.tenant_id = 1 AND model.model_key = 'erp-stocktake-resolution' AND model.status = 1
+        AND EXISTS (SELECT 1 FROM wf_process_model_version version
+          WHERE version.model_id = model.id AND version.tenant_id = model.tenant_id)
+    expectedRows: 1
+    expectedSha256: "97482eb46c5de910c19fcea7f883ce87e5e3ff6b3f0bef996cb9c6770fbc75be"
 
   - id: crm-role-catalog
     module: crm
     provisioning:
-      roleCodes: [CRM_ADMIN, CRM_VIEWER, SALES_MANAGER, SALES_REP]
+      roleCodes: [ CRM_ADMIN, CRM_VIEWER, SALES_MANAGER, SALES_REP ]
     database: omni_auth
     query: >-
-      SELECT role_code AS seed_key
-      FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND role_code IN ('CRM_ADMIN', 'CRM_VIEWER', 'SALES_MANAGER', 'SALES_REP')
+      SELECT role_code AS seed_key FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND role_code IN ('CRM_ADMIN', 'CRM_VIEWER', 'SALES_MANAGER', 'SALES_REP')
     expectedRows: 4
     expectedSha256: "2a95856eec6bae9f657d3487c5cbbbb6497782c1803267905d598ac74c801e0a"
 
@@ -206,11 +448,7 @@ assertions:
     module: crm
     database: omni_auth
     query: >-
-      SELECT CONCAT_WS('|', permission.permission_code, permission.type,
-      COALESCE(parent.permission_code, '')) AS seed_key
-      FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id
-      WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND (permission.permission_code = 'crm' OR permission.permission_code LIKE 'crm:%')
+      SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'crm' OR permission.permission_code LIKE 'crm:%')
     expectedRows: 41
     expectedSha256: "d5e5f319dc9d05ef5cacc8825d44d525c64d467c8879dce0cd82479c9c3989b3"
 
@@ -218,33 +456,17 @@ assertions:
     module: crm
     database: omni_crm
     query: >-
-      SELECT 'config' AS seed_key
-      FROM crm_tenant_config
-      WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
-      UNION ALL SELECT CONCAT_WS('|', 'pipeline', code)
-      FROM crm_pipeline
-      WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0
-      UNION ALL SELECT CONCAT_WS('|', 'stage', pipeline.code, stage.stage_code)
-      FROM crm_pipeline_stage stage JOIN crm_pipeline pipeline ON pipeline.id = stage.pipeline_id
-      WHERE stage.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
-      AND stage.deleted = 0
+      SELECT 'config' AS seed_key FROM crm_tenant_config WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') UNION ALL SELECT CONCAT_WS('|', 'pipeline', code) FROM crm_pipeline WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0 UNION ALL SELECT CONCAT_WS('|', 'stage', pipeline.code, stage.stage_code) FROM crm_pipeline_stage stage JOIN crm_pipeline pipeline ON pipeline.id = stage.pipeline_id WHERE stage.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND stage.deleted = 0
     expectedRows: 8
     expectedSha256: "d09d264634dcd551bfacecbac3997e49faa59e8e76ea78ada4f77ce6ced047c8"
 
   - id: srm-role-catalog
     module: srm
     provisioning:
-      roleCodes: [SRM_ADMIN, SRM_COMPLIANCE, SRM_DIRECTOR, SRM_MANAGER, SUPPLIER]
+      roleCodes: [ SRM_ADMIN, SRM_COMPLIANCE, SRM_DIRECTOR, SRM_MANAGER, SUPPLIER ]
     database: omni_auth
     query: >-
-      SELECT CONCAT_WS('|', r.role_code,
-      CASE WHEN r.role_code IN ('SRM_MANAGER', 'SRM_COMPLIANCE', 'SRM_DIRECTOR') THEN
-      (SELECT COUNT(DISTINCT p.permission_code) FROM sys_role_permission rp
-      JOIN sys_permission p ON p.id = rp.permission_id AND p.tenant_id = r.tenant_id
-      WHERE rp.role_id = r.id AND p.permission_code IN
-      ('workflow', 'workflow:instance', 'workflow:task:todo', 'workflow:approval:complete')) ELSE 0 END) AS seed_key
-      FROM sys_role r WHERE r.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND r.role_code IN ('SRM_ADMIN', 'SRM_COMPLIANCE', 'SRM_DIRECTOR', 'SRM_MANAGER', 'SUPPLIER')
+      SELECT CONCAT_WS('|', r.role_code, CASE WHEN r.role_code IN ('SRM_MANAGER', 'SRM_COMPLIANCE', 'SRM_DIRECTOR') THEN (SELECT COUNT(DISTINCT p.permission_code) FROM sys_role_permission rp JOIN sys_permission p ON p.id = rp.permission_id AND p.tenant_id = r.tenant_id WHERE rp.role_id = r.id AND p.permission_code IN ('workflow', 'workflow:instance', 'workflow:task:todo', 'workflow:approval:complete')) ELSE 0 END) AS seed_key FROM sys_role r WHERE r.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND r.role_code IN ('SRM_ADMIN', 'SRM_COMPLIANCE', 'SRM_DIRECTOR', 'SRM_MANAGER', 'SUPPLIER')
     expectedRows: 5
     expectedSha256: "465cd6331240cfd37fc629cc60e085ade68d625ab7ec175df1fb8723084aa2f7"
 
@@ -252,11 +474,7 @@ assertions:
     module: srm
     database: omni_auth
     query: >-
-      SELECT CONCAT_WS('|', permission.permission_code, permission.type,
-      COALESCE(parent.permission_code, '')) AS seed_key
-      FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id
-      WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND (permission.permission_code = 'srm' OR permission.permission_code LIKE 'srm:%')
+      SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'srm' OR permission.permission_code LIKE 'srm:%')
     expectedRows: 51
     expectedSha256: "3f0b4cfc21b43c143a06ee69bb765d245ce67a2270461e9ca1a43a9ea4d078a5"
 
@@ -264,35 +482,17 @@ assertions:
     module: srm
     database: omni_srm
     query: >-
-      SELECT CONCAT_WS('|', 'template', name) AS seed_key
-      FROM srm_evaluation_template
-      WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0
-      UNION ALL SELECT CONCAT_WS('|', 'dimension', template.name, dimension.indicator_name)
-      FROM srm_evaluation_dimension dimension
-      JOIN srm_evaluation_template template ON template.id = dimension.template_id
-      WHERE dimension.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
-      AND dimension.deleted = 0
-      UNION ALL SELECT CONCAT_WS('|', 'risk-type', type_code)
-      FROM srm_risk_indicator_type
-      WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0
-      UNION ALL SELECT CONCAT_WS('|', 'risk-criterion', type.type_code, criterion.criterion_label)
-      FROM srm_risk_criterion criterion JOIN srm_risk_indicator_type type ON type.id = criterion.indicator_type_id
-      WHERE criterion.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
-      AND criterion.deleted = 0
-      UNION ALL SELECT CONCAT_WS('|', 'threshold', risk_level) FROM srm_risk_score_threshold
-      WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0
+      SELECT CONCAT_WS('|', 'template', name) AS seed_key FROM srm_evaluation_template WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0 UNION ALL SELECT CONCAT_WS('|', 'dimension', template.name, dimension.indicator_name) FROM srm_evaluation_dimension dimension JOIN srm_evaluation_template template ON template.id = dimension.template_id WHERE dimension.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND dimension.deleted = 0 UNION ALL SELECT CONCAT_WS('|', 'risk-type', type_code) FROM srm_risk_indicator_type WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0 UNION ALL SELECT CONCAT_WS('|', 'risk-criterion', type.type_code, criterion.criterion_label) FROM srm_risk_criterion criterion JOIN srm_risk_indicator_type type ON type.id = criterion.indicator_type_id WHERE criterion.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND criterion.deleted = 0 UNION ALL SELECT CONCAT_WS('|', 'threshold', risk_level) FROM srm_risk_score_threshold WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0
     expectedRows: 29
     expectedSha256: "b050b5bfaff46f047f06c26969aab010ce2f85ca4a16c8d2754b2bf952122a9e"
 
   - id: procurement-role-catalog
     module: procurement
     provisioning:
-      roleCodes: [PROCUREMENT_MANAGER, PROCUREMENT_STAFF]
+      roleCodes: [ PROCUREMENT_MANAGER, PROCUREMENT_STAFF ]
     database: omni_auth
     query: >-
-      SELECT role_code AS seed_key
-      FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND role_code IN ('PROCUREMENT_MANAGER', 'PROCUREMENT_STAFF')
+      SELECT role_code AS seed_key FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND role_code IN ('PROCUREMENT_MANAGER', 'PROCUREMENT_STAFF')
     expectedRows: 2
     expectedSha256: "d45fd9ef03d9f8718505e00f592425a9f3d95bbba58ce5c6ff6823849b677399"
 
@@ -300,30 +500,38 @@ assertions:
     module: procurement
     database: omni_auth
     query: >-
-      SELECT CONCAT_WS('|', permission.permission_code, permission.type,
-      COALESCE(parent.permission_code, '')) AS seed_key
-      FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id
-      WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND (permission.permission_code = 'procurement' OR permission.permission_code LIKE 'procurement:%')
-    expectedRows: 40
-    expectedSha256: "2143b390329e481c3a57e75a11d6c9eff46ae9289d0a56b0b3df6a62ac3f7f9d"
+      SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'procurement' OR permission.permission_code LIKE 'procurement:%') AND permission.permission_code <> 'procurement:purchase-order:opening'
+    expectedRows: 45
+    expectedSha256: "410b66eff7c564133dcb4828e6b5651bb61983c832c76d60ef92b60f44b41a2d"
+  - id: auth-procurement-opening-grant
+    module: procurement
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = tenant.id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'procurement:purchase-order:opening'
+    expectedRows: 1
+    expectedSha256: "72f1b5dc54e562d0d8f350e3e573b25a4faf75333e8a33763381cdefd91a2f3c"
+
+  - id: auth-procurement-direct-purchase-permission
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND permission.permission_code = 'procurement:purchase-order:create'
+    expectedRows: 1
+    expectedSha256: "993b5228e28dbcb2e91e080e00820b49ff7fe9b251faee51751d1d3f06e78136"
 
   - id: procurement-default-config
     module: procurement
     database: omni_procurement
     # 只核对正式种子的自然键；用户新增品类不能使后续迁移失败。
     query: >-
-      SELECT 'config' AS seed_key
-      FROM proc_tenant_config
-      WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0
-      UNION ALL SELECT CONCAT_WS('|', 'category', category.category_code,
-      COALESCE(parent.category_code, ''))
-      FROM proc_material_category category
-      LEFT JOIN proc_material_category parent ON parent.id = category.parent_id
-      WHERE category.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
-      AND category.deleted = 0
-      AND category.category_code IN ('IT_DEVICE', 'OFFICE_SUPPLY', 'RAW_MATERIAL', 'OTHER',
-      'LAPTOP', 'MONITOR', 'PERIPHERAL', 'STATIONERY', 'PAPER', 'METAL', 'ELECTRONIC', 'PLASTIC', 'SERVICE')
+      SELECT 'config' AS seed_key FROM proc_tenant_config WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND deleted = 0 UNION ALL SELECT CONCAT_WS('|', 'category', category.category_code, COALESCE(parent.category_code, '')) FROM proc_material_category category LEFT JOIN proc_material_category parent ON parent.id = category.parent_id WHERE category.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND category.deleted = 0 AND category.category_code IN ('IT_DEVICE', 'OFFICE_SUPPLY', 'RAW_MATERIAL', 'OTHER', 'LAPTOP', 'MONITOR', 'PERIPHERAL', 'STATIONERY', 'PAPER', 'METAL', 'ELECTRONIC', 'PLASTIC', 'SERVICE')
     expectedRows: 14
     expectedSha256: "d1aebd181fed2e45958a31bdfeee88016492b0f16b20f122f02f7598050cac8f"
 
@@ -334,33 +542,17 @@ assertions:
     # 否则 procurement-approval 模型的 UserTask 候选解析为空，请购提交会在流程启动阶段失败。
     # 数据由 forward-only changeSet auth-0005-admin-procurement-approval-candidate 保证。
     query: >-
-      SELECT CONCAT_WS('|', 'role', role.role_code) AS seed_key
-      FROM sys_user_role user_role
-      JOIN sys_user account ON account.id = user_role.user_id
-      JOIN sys_role role ON role.id = user_role.role_id
-      WHERE account.username = 'admin'
-      AND account.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND role.role_code = 'PROCUREMENT_MANAGER'
-      UNION ALL SELECT CONCAT_WS('|', 'scope', role.role_code, scope.scope_mode)
-      FROM sys_user_role_scope scope
-      JOIN sys_user account ON account.id = scope.user_id
-      JOIN sys_role role ON role.id = scope.role_id
-      WHERE account.username = 'admin'
-      AND account.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND role.role_code = 'PROCUREMENT_MANAGER'
-      AND scope.status = 1
+      SELECT CONCAT_WS('|', 'role', role.role_code) AS seed_key FROM sys_user_role user_role JOIN sys_user account ON account.id = user_role.user_id JOIN sys_role role ON role.id = user_role.role_id WHERE account.username = 'admin' AND account.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND role.role_code = 'PROCUREMENT_MANAGER' UNION ALL SELECT CONCAT_WS('|', 'scope', role.role_code, scope.scope_mode) FROM sys_user_role_scope scope JOIN sys_user account ON account.id = scope.user_id JOIN sys_role role ON role.id = scope.role_id WHERE account.username = 'admin' AND account.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND role.role_code = 'PROCUREMENT_MANAGER' AND scope.status = 1
     expectedRows: 2
     expectedSha256: "55a172a192953f56c0ddb0ca995ae3399b5c565d9d2045be97cdbf832f328b74"
 
   - id: asset-role-catalog
     module: asset
     provisioning:
-      roleCodes: [ASSET_ADMIN, ASSET_MANAGER, ASSET_USER]
+      roleCodes: [ ASSET_ADMIN, ASSET_MANAGER, ASSET_USER ]
     database: omni_auth
     query: >-
-      SELECT role_code AS seed_key
-      FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND role_code IN ('ASSET_ADMIN', 'ASSET_MANAGER', 'ASSET_USER')
+      SELECT role_code AS seed_key FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND role_code IN ('ASSET_ADMIN', 'ASSET_MANAGER', 'ASSET_USER')
     expectedRows: 3
     expectedSha256: "f03b169eb255caadfcbb20fa67b66eaf796392c5454c088af5af7cbb1bdc164f"
 
@@ -368,21 +560,29 @@ assertions:
     module: asset
     database: omni_auth
     query: >-
-      SELECT CONCAT_WS('|', permission.permission_code, permission.type,
-      COALESCE(parent.permission_code, '')) AS seed_key
-      FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id
-      WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
-      AND (permission.permission_code = 'asset' OR permission.permission_code LIKE 'asset:%')
+      SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'asset' OR permission.permission_code LIKE 'asset:%') AND permission.permission_code <> 'asset:asset:opening'
     expectedRows: 27
     expectedSha256: "6c937abd1c207dbec482f26986333b40877e1be36f4867e46aa18fb404fcd2c8"
+  - id: auth-asset-opening-grant
+    module: asset
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = tenant.id
+      WHERE role.role_code IN ('ASSET_ADMIN', 'SUPER_ADMIN') AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'asset:asset:opening'
+    expectedRows: 2
+    expectedSha256: "1724cc9259b47ad4354769132e7770f24bd988bc935f6611d40f8dd114c4a0d4"
 
   - id: nacos-security-catalog
     module: nacos
     database: nacos_config
     query: >-
-      SELECT CONCAT_WS('|', 'user', username) AS seed_key FROM users
-      UNION ALL SELECT CONCAT_WS('|', 'role', username, role) FROM roles
-      UNION ALL SELECT CONCAT_WS('|', 'permission', role, resource, action) FROM permissions
+      SELECT CONCAT_WS('|', 'user', username) AS seed_key FROM users UNION ALL SELECT CONCAT_WS('|', 'role', username, role) FROM roles UNION ALL SELECT CONCAT_WS('|', 'permission', role, resource, action) FROM permissions
     expectedRows: 2
     expectedSha256: "e5e232ef54efc5d2745cf52b0e61bdfc97b50d274a6d3176a8dd9a92b758bd1b"
 
@@ -390,13 +590,455 @@ assertions:
     module: xxl-job
     database: xxl_job
     query: >-
-      SELECT CONCAT_WS('|', 'group', app_name) AS seed_key
-      FROM xxl_job_group WHERE app_name = 'xxl-job-executor-sample'
-      UNION ALL SELECT CONCAT_WS('|', 'job', job_group.app_name, job.executor_handler)
-      FROM xxl_job_info job JOIN xxl_job_group job_group ON job_group.id = job.job_group
-      WHERE job_group.app_name = 'xxl-job-executor-sample' AND job.executor_handler = 'demoJobHandler'
-      UNION ALL SELECT CONCAT_WS('|', 'user', username) FROM xxl_job_user WHERE username = 'admin'
-      UNION ALL SELECT CONCAT_WS('|', 'lock', lock_name) FROM xxl_job_lock WHERE lock_name = 'schedule_lock'
+      SELECT CONCAT_WS('|', 'group', app_name) AS seed_key FROM xxl_job_group WHERE app_name = 'xxl-job-executor-sample' UNION ALL SELECT CONCAT_WS('|', 'job', job_group.app_name, job.executor_handler) FROM xxl_job_info job JOIN xxl_job_group job_group ON job_group.id = job.job_group WHERE job_group.app_name = 'xxl-job-executor-sample' AND job.executor_handler = 'demoJobHandler' UNION ALL SELECT CONCAT_WS('|', 'user', username) FROM xxl_job_user WHERE username = 'admin' UNION ALL SELECT CONCAT_WS('|', 'lock', lock_name) FROM xxl_job_lock WHERE lock_name = 'schedule_lock'
     # 这里只断言静态引导种子；各服务执行器和系统任务由运行时幂等注册，不能阻断 one-shot 迁移。
     expectedRows: 4
     expectedSha256: "0ece7d9707cf9c8097108a1ff7390c63aca5ceceaa120c70c85e81c7e1c16daf"
+  - id: auth-master-permission-catalog
+    module: auth
+    database: omni_auth
+    query: SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'master' OR permission.permission_code LIKE 'master:%')
+    expectedRows: 24
+    expectedSha256: "91ec7f116b32f1daef3598ad1c733cbcb393c33593ab449922cacca6c12828d7"
+  - id: master-pilot-entity
+    module: master
+    database: omni_master
+    query: SELECT CONCAT_WS('|', entity_code, entity_name, base_currency, status) AS seed_key FROM md_legal_entity WHERE tenant_id = 1 AND entity_code = 'LE-PILOT-01'
+    expectedRows: 1
+    expectedSha256: de24c02f682257e50b19787ef0ff9d1fcedea290603be837274d961bc4ab78b4
+  - id: master-sku-catalog
+    module: master
+    database: omni_master
+    query: SELECT CONCAT_WS('|', sku_code, sku_name, base_unit, status) AS seed_key FROM md_sku WHERE tenant_id = 1 AND sku_code IN ('SKU-PILOT-001', 'SKU-AVG-001', 'SKU-RET-001')
+    expectedRows: 3
+    expectedSha256: "0f81d7741632c61f6d5ee001ceab85d1ed31c6a9d9185b647b20eca7b312a42e"
+  - id: master-partner-catalog
+    module: master
+    database: omni_master
+    query: SELECT CONCAT_WS('|', partner_code, partner_name, normalized_name, partner_type, status) AS seed_key FROM md_partner WHERE tenant_id = 1
+    expectedRows: 3
+    expectedSha256: 347ab391b1584d5d35166f46af3141e118df1be276c43d249ed8bed23cbbcc1b
+  - id: master-source-mapping-catalog
+    module: master
+    database: omni_master
+    query: SELECT CONCAT_WS('|', source_domain, source_type, source_id, target_type) AS seed_key FROM md_source_mapping WHERE tenant_id = 1
+    expectedRows: 6
+    expectedSha256: "9a06fb3097b4e907d80de65c67dcaeeb948880f0790300ac920e6c034226380d"
+  - id: master-partner-role-catalog
+    module: master
+    database: omni_master
+    query: SELECT CONCAT_WS('|', partner.partner_code, role.role_code) AS seed_key FROM md_partner_role role JOIN md_partner partner ON partner.id = role.partner_id WHERE role.tenant_id = 1 AND role.status = 1
+    expectedRows: 4
+    expectedSha256: 021b160093541e07148d1058ecf8e663439201f72bf7a75426192be9e38fbbbc
+  - id: auth-inventory-permission-catalog
+    module: auth
+    database: omni_auth
+    query: SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'inventory' OR permission.permission_code LIKE 'inventory:%')
+    expectedRows: 13
+    expectedSha256: "2f9298701c22a4f02b7c3859d9a92b02b1ca8ec46614a114b9e317af6e6c451e"
+  - id: auth-finance-permission-catalog
+    module: auth
+    database: omni_auth
+    query: SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'finance' OR permission.permission_code LIKE 'finance:%') AND permission.permission_code NOT IN ('finance:tax:read', 'finance:tax:configure', 'finance:tax:import', 'finance:tax:post', 'finance:tax:recover', 'finance:opening:inventory', 'finance:opening:subledger', 'finance:opening:asset', 'finance:opening:cutover')
+    expectedRows: 60
+    expectedSha256: "5d487d94afacc976f3fcf8a4654a4dc8f95ca802bc2bd29877c2ce914947fa0f"
+  - id: auth-finance-tax-configuration-grants
+    module: finance
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = tenant.id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code IN ('finance:tax:read', 'finance:tax:configure', 'finance:tax:import')
+    expectedRows: 3
+    expectedSha256: "187a832400ea9685c1853d71389f61ca36679da695f8e324c1b44c65e359bb5c"
+  - id: auth-finance-tax-posting-grant
+    module: finance
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = tenant.id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'finance:tax:post'
+    expectedRows: 1
+    expectedSha256: "f0494dad2622ba2c00a591e3f55e6d91268b44ecd037d8a5fcb2894f08313c1b"
+  - id: auth-finance-tax-recovery-grant
+    module: finance
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = tenant.id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'finance:tax:recover'
+    expectedRows: 1
+    expectedSha256: "345069d58068d8181b0378a500005e924b4708e4ef7bf7c806a78b27c5be7e5f"
+  - id: auth-inventory-opening-grant
+    module: finance
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = permission.tenant_id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'finance:opening:inventory'
+    expectedRows: 1
+    expectedSha256: "febac458fadd3589f59f6565f0e089e71242ccc93121d5606137af74fbd2c4a5"
+  - id: auth-subledger-opening-grant
+    module: finance
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = role.tenant_id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = role.tenant_id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'finance:opening:subledger'
+    expectedRows: 1
+    expectedSha256: "211dde243b86635dc63046fa5cbca11eb514051504832a2c82dd0357b9e50fb1"
+  - id: auth-finance-asset-opening-grant
+    module: finance
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = tenant.id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'finance:opening:asset'
+    expectedRows: 1
+    expectedSha256: "25458710a4b0126b9f910d0c3d0ddc42f2e5486d6ca3159bef5ba594fffe59af"
+  - id: auth-finance-opening-cutover-grant
+    module: finance
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = tenant.id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'finance:opening:cutover'
+    expectedRows: 1
+    expectedSha256: "dce41b20bf4322659214f45befb936f68cf0a5a2d64d404c728b04b491eb7f17"
+  - id: auth-bank-account-control-grant
+    module: finance
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'finance:bank:configure'
+    expectedRows: 1
+    expectedSha256: "df49f874765b8fafc7ef2f078fd3718042967ba05998f20edc17e794026d59f4"
+  - id: auth-stocktake-role-grants
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grant_detail ON grant_detail.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grant_detail.permission_id AND permission.tenant_id = role.tenant_id
+      WHERE role.role_code = 'SUPER_ADMIN'
+        AND permission.permission_code IN ('inventory:stocktake:list', 'inventory:stocktake:confirm', 'finance:stocktake:list')
+    expectedRows: 3
+    expectedSha256: "ef1e1b3c1be31366c465a82d522539cb9f5ed5632f36fef2efb1fecd32d94cc2"
+  - id: auth-stocktake-resolution-grants
+    module: auth
+    provisioning:
+      roleCodes: [ ERP_STOCKTAKE_APPLICANT, ERP_STOCKTAKE_APPROVER ]
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grant_detail ON grant_detail.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grant_detail.permission_id AND permission.tenant_id = role.tenant_id
+      WHERE role.status = 1 AND permission.status = 1
+        AND (role.role_code IN ('ERP_STOCKTAKE_APPLICANT', 'ERP_STOCKTAKE_APPROVER')
+          OR (role.role_code = 'SUPER_ADMIN' AND permission.permission_code = 'finance:stocktake:resolve'))
+    expectedRows: 14
+    expectedSha256: "237e5a065fc4200f0cca72687c1c7df85fb456a6edaddf8764ea1dd0933380d4"
+  - id: finance-stocktake-pilot-rule
+    module: finance
+    database: omni_finance
+    query: >-
+      SELECT CONCAT_WS('|', ledger.ledger_code, rule.rule_code, rule.version_no,
+             accounts.inventory_account_code, accounts.pending_account_code, accounts.approval_ref) AS seed_key
+      FROM fin_ledger ledger
+      JOIN fin_rule_version rule ON rule.tenant_id = ledger.tenant_id AND rule.ledger_id = ledger.id
+      JOIN fin_stocktake_account_rule accounts ON accounts.rule_version_id = rule.id
+      WHERE ledger.tenant_id = 1 AND ledger.ledger_code = 'LEDGER-PILOT-01'
+        AND rule.rule_code = 'STOCKTAKE-PENDING-v1' AND rule.version_no = 1
+    expectedRows: 1
+    expectedSha256: "558c3536b8fbd7a753c7e73185f69d9bbd33d16e2ca8e86784890714a7d2076b"
+  - id: finance-stocktake-resolution-pilot-rule
+    module: finance
+    database: omni_finance
+    query: >-
+      SELECT CONCAT_WS('|', ledger.ledger_code, rule.rule_code, rule.version_no, reason.direction,
+             reason.reason_code, reason.offset_account_code, reason.approval_ref) AS seed_key
+      FROM fin_ledger ledger
+      JOIN fin_rule_version rule ON rule.tenant_id = ledger.tenant_id AND rule.ledger_id = ledger.id
+      JOIN fin_stocktake_resolution_rule reason ON reason.rule_version_id = rule.id
+      WHERE ledger.tenant_id = 1 AND ledger.ledger_code = 'LEDGER-PILOT-01'
+        AND rule.rule_code = 'STOCKTAKE-RESOLUTION-v1' AND rule.version_no = 1
+    expectedRows: 2
+    expectedSha256: "7b1c9552dd5a54bd7791083f396e42e90e1cffef3f9119f99d70b5db6ec4e041"
+  - id: finance-manufacturing-operation-pilot-rule
+    module: finance
+    database: omni_finance
+    query: >-
+      SELECT CONCAT_WS('|', ledger.ledger_code, rule.rule_code, rule.version_no,
+             accounts.wip_account_code, accounts.absorption_account_code, accounts.approval_ref) AS seed_key
+      FROM fin_ledger ledger
+      JOIN fin_rule_version rule ON rule.tenant_id = ledger.tenant_id AND rule.ledger_id = ledger.id
+      JOIN fin_manufacturing_operation_rule accounts ON accounts.rule_version_id = rule.id
+      WHERE ledger.tenant_id = 1 AND ledger.ledger_code = 'LEDGER-PILOT-01'
+        AND rule.rule_code = 'MFG-OPERATION-COST-v1' AND rule.version_no = 1
+    expectedRows: 1
+    expectedSha256: "030320c9bbe4a0fdff04036877f9f3d1093b90a6056d49a70d4ff769e82a8e50"
+  - id: auth-project-payment-grants
+    module: finance
+    provisioning:
+      roleCodes: [ ERP_PROJECT_PAYMENT_APPLICANT, ERP_PROJECT_PAYMENT_CASHIER ]
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grant_detail ON grant_detail.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grant_detail.permission_id AND permission.tenant_id = role.tenant_id
+      WHERE role.status = 1 AND permission.status = 1
+        AND (role.role_code IN ('ERP_PROJECT_PAYMENT_APPLICANT', 'ERP_PROJECT_PAYMENT_CASHIER')
+          OR (role.role_code = 'SUPER_ADMIN' AND permission.permission_code IN
+            ('finance:project-payment:list', 'finance:project-payment:submit', 'finance:reimbursement:pay')))
+    expectedRows: 22
+    expectedSha256: "b542632fe8612384c33342bfc80cea8d462f812fe77270cb3eda073b668ce0d0"
+  - id: auth-payroll-payment-grants
+    module: finance
+    provisioning:
+      roleCodes: [ ERP_PAYROLL_PAYMENT_APPLICANT, ERP_PAYROLL_PAYMENT_CASHIER ]
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grant_detail ON grant_detail.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grant_detail.permission_id AND permission.tenant_id = role.tenant_id
+      WHERE role.status = 1 AND permission.status = 1
+        AND (role.role_code IN ('ERP_PAYROLL_PAYMENT_APPLICANT', 'ERP_PAYROLL_PAYMENT_CASHIER')
+          OR (role.role_code = 'SUPER_ADMIN' AND permission.permission_code IN
+            ('finance:payroll-payment:list', 'finance:payroll-payment:submit', 'finance:payroll-payment:confirm')))
+    expectedRows: 17
+    expectedSha256: "9e957168ee17bb8db87199d71fede4c40ee513d026199b61da3ca42098bc86ec"
+  - id: auth-finance-payment-approval-grants
+    module: finance
+    provisioning:
+      roleCodes: [ ERP_PAYMENT_APPLICANT, ERP_PAYMENT_CASHIER ]
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grant_detail ON grant_detail.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grant_detail.permission_id AND permission.tenant_id = role.tenant_id
+      WHERE role.status = 1 AND permission.status = 1
+        AND (role.role_code IN ('ERP_PAYMENT_APPLICANT', 'ERP_PAYMENT_CASHIER')
+          OR (role.role_code = 'SUPER_ADMIN' AND permission.permission_code = 'finance:payment:submit'))
+    expectedRows: 16
+    expectedSha256: "6c0efbf503f632188c462bac8be3227ed182c76b52a3b805283541b557523791"
+  - id: auth-finance-invoice-rematch-grant
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_role_permission grant_detail ON grant_detail.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grant_detail.permission_id AND permission.tenant_id = role.tenant_id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = role.tenant_id
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id
+      WHERE tenant.tenant_code = 'default' AND role.role_code = 'SUPER_ADMIN'
+        AND permission.permission_code = 'finance:invoice:rematch' AND permission.status = 1
+    expectedRows: 1
+    expectedSha256: "4678ba21f38ee8011082014b6bfa43621a2e925b24d5c3c7ee581b1fd6f614ec"
+  - id: auth-project-profit-detail-grant
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, detail.permission_code, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission detail ON detail.id = grants.permission_id AND detail.tenant_id = role.tenant_id
+      JOIN sys_permission parent ON parent.id = detail.parent_id AND parent.tenant_id = detail.tenant_id
+      LEFT JOIN sys_permission read_permission ON read_permission.tenant_id = role.tenant_id AND read_permission.permission_code = 'finance:project-profit:read' AND read_permission.status = 1
+      LEFT JOIN sys_role_permission read_grant ON read_grant.role_id = role.id AND read_grant.permission_id = read_permission.id
+      WHERE role.role_code IN ('SUPER_ADMIN', 'HR_ADMIN', 'EMPLOYEE', 'DEPT_LEADER', 'USER') AND role.status = 1
+        AND (role.role_code <> 'SUPER_ADMIN' OR read_grant.role_id IS NOT NULL)
+        AND detail.permission_code = 'finance:project-profit:detail' AND detail.status = 1
+    expectedRows: 1
+    expectedSha256: "f4c0c17f6680cb6d8828b1d2021a848f766f64757f2a4faf2ce0219fae87ab03"
+  - id: finance-pilot-ledger
+    module: finance
+    database: omni_finance
+    # 核对发布的种子自然键。账簿启用后可增加已批准的科目、期间和规则版本。
+    query: >-
+      SELECT CONCAT_WS('|', 'ledger', ledger_code) AS seed_key FROM fin_ledger
+      WHERE tenant_id = 1 AND ledger_code = 'LEDGER-PILOT-01'
+      UNION ALL SELECT CONCAT_WS('|', 'account', account_code, account_type) FROM fin_account
+      WHERE tenant_id = 1 AND ledger_id = (SELECT id FROM fin_ledger WHERE tenant_id = 1 AND ledger_code = 'LEDGER-PILOT-01')
+        AND account_code IN ('1002','1122','1221','1222','1405','1601','1602','1606','1901','2202','2202.01',
+          '2211','2221','4001','4103','5001','5101','6001','6401','6601','6602','6603','6711') AND deleted = 0
+      UNION ALL SELECT CONCAT_WS('|', 'period', period_code, start_date, end_date) FROM fin_period
+      WHERE tenant_id = 1 AND ledger_id = (SELECT id FROM fin_ledger WHERE tenant_id = 1 AND ledger_code = 'LEDGER-PILOT-01')
+        AND period_code IN ('2026-10','2026-11','2026-12') AND deleted = 0
+      UNION ALL SELECT CONCAT_WS('|', 'rule', rule_code, version_no) FROM fin_rule_version
+      WHERE tenant_id = 1 AND ledger_id = (SELECT id FROM fin_ledger WHERE tenant_id = 1 AND ledger_code = 'LEDGER-PILOT-01')
+        AND rule_code IN ('POSTING-RULES-v1','STOCKTAKE-PENDING-v1','STOCKTAKE-RESOLUTION-v1',
+          'MFG-OPERATION-COST-v1','PAYROLL-PAYMENT-v2') AND version_no = 1 AND deleted = 0
+    expectedRows: 32
+    expectedSha256: "a91095aa4fcee00c72c9e38da44537de91dd13c36362a47fac0fb0d6963241e9"
+  - id: auth-manufacturing-permission-catalog
+    module: auth
+    database: omni_auth
+    query: SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'manufacturing' OR permission.permission_code LIKE 'manufacturing:%')
+    expectedRows: 17
+    expectedSha256: "fd634ffa3fb918ea97d94b7184c0cc70824156ab03fcae393e6d92e3ec37b5ff"
+  - id: auth-sales-permission-catalog
+    module: auth
+    database: omni_auth
+    query: SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'sales' OR permission.permission_code LIKE 'sales:%') AND permission.permission_code <> 'sales:order:opening'
+    expectedRows: 10
+    expectedSha256: "385e1381801cb9bbc479fd45bf5f719bceed88ccdd69752be9058fa7b41ad0ff"
+  - id: auth-sales-opening-grant
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, permission.permission_code, permission.type, parent.permission_code) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission permission ON permission.id = grants.permission_id AND permission.tenant_id = tenant.id
+      JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = tenant.id
+      WHERE role.role_code = 'SUPER_ADMIN' AND role.status = 1 AND permission.status = 1
+        AND permission.permission_code = 'sales:order:opening'
+    expectedRows: 1
+    expectedSha256: "ff617771ba017854497b2f182f543622c50a1d2cf8b4107294b5629a7fa1017b"
+  - id: auth-project-permission-catalog
+    module: auth
+    database: omni_auth
+    query: SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'project' OR permission.permission_code LIKE 'project:%')
+    expectedRows: 12
+    expectedSha256: "67c9870b115bcaf3f993286f782275f25e430c8416b73d0c764a97f409b4aa09"
+  - id: auth-hr-permission-catalog
+    module: auth
+    database: omni_auth
+    query: SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'hr' OR permission.permission_code LIKE 'hr:%')
+    expectedRows: 14
+    expectedSha256: "2648c49d8e565b166b8915525950082bd3bc42e2bd9c1021cbfdbbe9475bbf52"
+  - id: auth-manufacturing-execution-role-grants
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, detail.permission_code, COALESCE(parent.permission_code, '')) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission detail ON detail.id = grants.permission_id AND detail.tenant_id = role.tenant_id
+      LEFT JOIN sys_permission parent ON parent.id = detail.parent_id AND parent.tenant_id = role.tenant_id
+      WHERE role.status = 1 AND detail.status = 1 AND role.role_code IN ('SUPER_ADMIN', 'USER')
+        AND detail.permission_code IN ('manufacturing:work-order:release', 'manufacturing:work-order:issue',
+          'manufacturing:work-order:return', 'manufacturing:work-order:confirm-operation',
+          'manufacturing:work-order:complete', 'manufacturing:qc:judge')
+    expectedRows: 6
+    expectedSha256: "297cc79b5a17486e55af8bf27ecfd5ff080618196916764d9433cdd0357e2c2d"
+  - id: auth-project-role-grants
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, detail.permission_code, COALESCE(parent.permission_code, '')) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission detail ON detail.id = grants.permission_id AND detail.tenant_id = role.tenant_id
+      LEFT JOIN sys_permission parent ON parent.id = detail.parent_id AND parent.tenant_id = role.tenant_id
+      WHERE role.status = 1 AND detail.status = 1 AND role.role_code IN ('SUPER_ADMIN', 'USER')
+        AND (detail.permission_code = 'project' OR detail.permission_code LIKE 'project:%')
+    expectedRows: 12
+    expectedSha256: "a446268304a1d81aa61ba9e13cf65600d3cdf0f54b0ead416ca844ed79505924"
+  - id: auth-project-finance-role-grants
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, detail.permission_code, COALESCE(parent.permission_code, '')) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission detail ON detail.id = grants.permission_id AND detail.tenant_id = role.tenant_id
+      LEFT JOIN sys_permission parent ON parent.id = detail.parent_id AND parent.tenant_id = role.tenant_id
+      WHERE role.status = 1 AND detail.status = 1 AND role.role_code IN ('SUPER_ADMIN', 'USER')
+        AND detail.permission_code IN ('finance:expense:create', 'finance:advance:create', 'finance:advance:pay',
+          'finance:reimbursement:create', 'finance:project-revenue:create', 'finance:project-profit:read')
+    expectedRows: 6
+    expectedSha256: "e95db3222866dd59ef408e97bc9de79bc893aaf1431899443c3c440d232fb9c1"
+  - id: auth-hr-role-grants
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', role.role_code, detail.permission_code, COALESCE(parent.permission_code, '')) AS seed_key
+      FROM sys_role role
+      JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+      JOIN sys_role_permission grants ON grants.role_id = role.id
+      JOIN sys_permission detail ON detail.id = grants.permission_id AND detail.tenant_id = role.tenant_id
+      LEFT JOIN sys_permission parent ON parent.id = detail.parent_id AND parent.tenant_id = role.tenant_id
+      WHERE role.status = 1 AND detail.status = 1 AND role.role_code IN ('SUPER_ADMIN', 'HR_ADMIN', 'EMPLOYEE', 'DEPT_LEADER', 'USER')
+        AND (detail.permission_code = 'hr' OR detail.permission_code LIKE 'hr:%')
+    expectedRows: 44
+    expectedSha256: "9cca7a0419db9b29d4bb21f39a716ffbe1405921a2db06c42cd6187737e67020"
+  - id: auth-erp-menu-ia-normalization
+    module: auth
+    database: omni_auth
+    query: >-
+      SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key
+      FROM sys_permission permission
+      LEFT JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = permission.tenant_id
+      WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default')
+        AND permission.status = 1
+        AND permission.permission_code IN (
+          'master:sku', 'master:partner', 'master:source-mapping',
+          'inventory:balance', 'inventory:stocktake', 'inventory:receipt-status',
+          'sales:quote', 'sales:order',
+          'finance:gl', 'finance:ap-ar', 'finance:treasury-tax',
+          'finance:voucher', 'finance:exception', 'finance:closing', 'finance:stocktake',
+          'finance:invoice-match', 'finance:supplier-payment', 'finance:ar', 'finance:payroll-payment', 'finance:project-finance',
+          'finance:bank-statement', 'finance:tax-receipt',
+          'manufacturing:plan', 'manufacturing:work-order', 'manufacturing:cost', 'manufacturing:rate',
+          'project:list', 'project:timesheet', 'project:profit',
+          'hr:employee', 'hr:attendance', 'hr:leave', 'hr:payroll'
+        )
+    expectedRows: 33
+    expectedSha256: "494250d7a295414d1137e38185b3ee052ba6e15ec4b92b490d4d53765765b327"

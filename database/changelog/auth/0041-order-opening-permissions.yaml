@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0041-procurement-opening-permission
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/procurement-opening-permission.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+  - changeSet:
+      id: auth-0041-sales-opening-permission
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/sales-opening-permission.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

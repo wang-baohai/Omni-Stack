@@ -209,6 +209,12 @@ public class SupplierWorkflowCompletionServiceImpl implements SupplierWorkflowCo
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("supplierId", supplier.getId());
         payload.put("supplierNo", supplier.getSupplierNo());
+        if (supplier.getName() != null) {
+            payload.put("name", supplier.getName());
+        }
+        if (supplier.getCreditCode() != null) {
+            payload.put("taxNo", supplier.getCreditCode());
+        }
         payload.put("status", targetStatus);
         payload.put("approvalAttempt", supplier.getApprovalAttempt());
         payload.put("businessKey", source.getBusinessKey());

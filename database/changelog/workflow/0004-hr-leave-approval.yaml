@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0004-hr-leave-approval
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/workflow-hr-leave-approval.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

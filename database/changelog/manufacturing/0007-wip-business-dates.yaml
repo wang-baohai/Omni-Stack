@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: manufacturing-0007-wip-business-dates
+      author: omni-stack
+      context: manufacturing
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE manufacturing_completion
+                ADD COLUMN business_date DATE NULL COMMENT '已受理完工入库动作的业务日期';
+        - sql:
+            sql: |
+              ALTER TABLE manufacturing_cost_allocation
+                ADD COLUMN business_date DATE NULL COMMENT '原完成或报废动作的业务日期';

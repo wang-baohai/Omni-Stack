@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:36:37",
       "result": "approved",
-      "translation_sha256": "1f254c5949c0b14db790838e8453723897285434aa9ec8bb02c979c21a23c1fb",
+      "translation_sha256": "98856bbb9b0150f9f7a51c21c37319d3467e36c773229cc77c1b7335a39c3dc7",
       "checks": {
         "coverage_and_meaning": "四角色、报表委托例、授权码与PKCE、2012/2015/2019/2025历史、OIDC和两类项目链路全部对应。",
         "technical_literals": "概念时序完整译写标签；RFC6749/7636/8628/9700及OIDC原始可选链接、协议字面量不变。",
@@ -39,7 +39,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:36:37",
       "result": "approved",
-      "translation_sha256": "0f13cfc0a05506cd6802e964246e4f1079bb4e2c285257f9cfb4b8c895566768",
+      "translation_sha256": "f2a9b97f24737695c0511d870085d4149fb1a629163a1c8fabc5d4e3f017706c",
       "checks": {
         "coverage_and_meaning": "四角色、报表委托例、授权码与PKCE、2012/2015/2019/2025历史、OIDC和两类项目链路全部对应。",
         "technical_literals": "概念时序完整译写标签；RFC6749/7636/8628/9700及OIDC原始可选链接、协议字面量不变。",
@@ -67,7 +67,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:36:37",
       "result": "approved",
-      "translation_sha256": "b1742778a8274e9bb4ca4f3b1021fa6b43ce883085c231cf7e9908b0b2e20896",
+      "translation_sha256": "1115d9dc78b071f0e5c02d8ab55ecaaa31e0ff68b63f0ce9482f634c175be74c",
       "checks": {
         "coverage_and_meaning": "四角色、报表委托例、授权码与PKCE、2012/2015/2019/2025历史、OIDC和两类项目链路全部对应。",
         "technical_literals": "概念时序完整译写标签；RFC6749/7636/8628/9700及OIDC原始可选链接、协议字面量不变。",

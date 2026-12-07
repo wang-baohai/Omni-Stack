@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-finance-closing-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-203 期初、关账与报表权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-closing-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

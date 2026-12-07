@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: sales-0004-quote-line-project
+      author: omni-stack
+      context: sales
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE sal_quote_line
+                ADD COLUMN project_id BIGINT NULL COMMENT '项目 ID',
+                ADD INDEX idx_sal_quote_line_project (tenant_id, project_id);
+  - changeSet:
+      id: sales-0004-order-line-project
+      author: omni-stack
+      context: sales
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE sal_order_line
+                ADD COLUMN project_id BIGINT NULL COMMENT '报价行的项目快照',
+                ADD COLUMN quote_line_id BIGINT NULL COMMENT '源报价行 ID',
+                ADD COLUMN quote_version INT NULL COMMENT '确认采用的报价版本',
+                ADD INDEX idx_sal_order_line_project (tenant_id, project_id);
+  - changeSet:
+      id: sales-0004-fulfillment-project
+      author: omni-stack
+      context: sales
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE sal_fulfillment
+                ADD COLUMN project_id BIGINT NULL COMMENT '销售订单行的项目快照';

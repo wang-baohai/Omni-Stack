@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0045-rename-base-menu-label
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      comment: 将 base 目录中文显示名更名为“字典与编码”，消除与主数据治理的命名冲突（保留 permission_code 不变）
+      changes:
+        - sql:
+            sql: UPDATE sys_permission SET permission_name = '字典与编码' WHERE permission_code = 'base';
+      rollback:
+        - sql:
+            sql: SELECT 1;

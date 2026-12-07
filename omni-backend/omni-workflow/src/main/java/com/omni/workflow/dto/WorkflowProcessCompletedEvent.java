@@ -1,5 +1,9 @@
 package com.omni.workflow.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.omni.common.core.workflow.HrLeaveApprovalIntent;
+import com.omni.common.core.workflow.PaymentApprovalIntent;
+import com.omni.common.core.workflow.StocktakeResolutionIntent;
 import lombok.Builder;
 import lombok.Data;
 
@@ -42,4 +46,13 @@ public class WorkflowProcessCompletedEvent implements Serializable {
     private WorkflowCompletionResult result;
     /** 流程完成时间。 */
     private LocalDateTime completedTime;
+    /** 固定付款的真实处理人及冻结申请引用。 */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private PaymentApprovalIntent.Receipt paymentApproval;
+    /** 专用休假的认证处理人、已发布版本及原归属快照。 */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private HrLeaveApprovalIntent.Receipt leaveApproval;
+    /** 盘点处置的认证处理人与原申请摘要。 */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private StocktakeResolutionIntent.Receipt stocktakeResolution;
 }

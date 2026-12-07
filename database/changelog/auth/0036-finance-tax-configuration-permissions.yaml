@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0036-finance-tax-configuration-permissions
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-tax-configuration-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

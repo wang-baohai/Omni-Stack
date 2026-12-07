@@ -60,7 +60,7 @@ groups:
         for: 1m
         labels: {severity: warning}
         annotations:
-          summary: "业务 Inbox 触发 Broker 重试（示例窗口）"
+          summary: "业务 Inbox 触发处理重试（示例窗口）"
       - alert: OmniHostDiskSpaceLow
         expr: node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / clamp_min(node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}, 1) < 0.10
         for: 10m

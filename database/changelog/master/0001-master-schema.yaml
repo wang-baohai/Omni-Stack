@@ -1,0 +1,90 @@
+databaseChangeLog:
+  - changeSet:
+      id: master-0001-schema
+      author: omni-erp
+      labels: database:master,adoption-baseline
+      runInTransaction: false
+      comment: omni_master 法人、业务范围与 Auth 组织映射基线
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `md_legal_entity` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `entity_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `base_currency` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_legal_entity_code` (`tenant_id`,`entity_code`),
+                UNIQUE KEY `uk_md_legal_entity_id` (`tenant_id`,`id`),
+                CONSTRAINT `chk_md_legal_entity_status` CHECK ((`status` in (0,1))),
+                CONSTRAINT `chk_md_legal_entity_base_currency` CHECK ((char_length(`base_currency`) = 3))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='ERP 法人';
+              CREATE TABLE `md_entity_scope` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_id` bigint NOT NULL,
+                `scope_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `scope_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_entity_scope_code` (`tenant_id`,`legal_entity_id`,`scope_code`),
+                KEY `idx_md_entity_scope_entity` (`tenant_id`,`legal_entity_id`,`status`),
+                CONSTRAINT `fk_md_entity_scope_entity` FOREIGN KEY (`tenant_id`, `legal_entity_id`)
+                  REFERENCES `md_legal_entity` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_entity_scope_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='法人业务范围';
+              CREATE TABLE `md_org_entity_mapping` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `org_unit_id` bigint NOT NULL,
+                `legal_entity_id` bigint NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_org_entity` (`tenant_id`,`org_unit_id`,`legal_entity_id`),
+                KEY `idx_md_org_entity_unit` (`tenant_id`,`org_unit_id`,`status`),
+                KEY `idx_md_org_entity_entity` (`tenant_id`,`legal_entity_id`,`status`),
+                CONSTRAINT `fk_md_org_entity_entity` FOREIGN KEY (`tenant_id`, `legal_entity_id`)
+                  REFERENCES `md_legal_entity` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_org_entity_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Auth 组织到 ERP 法人的映射';
+  - changeSet:
+      id: master-0002-pilot-data
+      author: omni-erp
+      labels: adoption-upgrade
+      comment: 试点法人、业务范围与组织映射
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/master.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+  - changeSet:
+      id: master-0003-remove-root-org-mapping
+      author: omni-erp
+      labels: adoption-upgrade
+      comment: 根组织不直接映射法人，避免全员继承试点法人授权
+      changes:
+        - sql:
+            sql: DELETE FROM md_org_entity_mapping WHERE tenant_id = 1 AND org_unit_id = 1;

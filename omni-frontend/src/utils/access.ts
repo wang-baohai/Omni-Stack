@@ -37,6 +37,8 @@ export function hasManagementAccess(permissions: string[], roles: string[] = [])
     || code === 'srm:portal:invite'
     || code.startsWith('srm:portal:invite:')
     || code.startsWith('asset:')
+    || code === 'inventory:overview'
+    || code === 'finance:overview'
   ))
 }
 
@@ -48,4 +50,18 @@ export function isAssetSelfServiceUser(permissions: string[], roles: string[]): 
     && roles.every((role) => ASSET_SELF_SERVICE_ROLES.has(role))
     && permissions.includes('asset:asset:self')
     && !permissions.includes('asset:asset:list')
+}
+
+/**
+ * 判断当前账号是否具备平台技术基线页（`/admin/dashboard`）访问资格。
+ * 仅持有 `system` 或 `monitor` 域权限的管理员/运维账号可直达技术基线页，
+ * 其余纯业务管理账号访问 `/admin` 或 `/admin/dashboard` 一律收口至 `/workspace`。
+ */
+export function hasPlatformDashboardAccess(permissions: string[]): boolean {
+  return permissions.some((code) => (
+    code === 'system'
+    || code.startsWith('system:')
+    || code === 'monitor'
+    || code.startsWith('monitor:')
+  ))
 }

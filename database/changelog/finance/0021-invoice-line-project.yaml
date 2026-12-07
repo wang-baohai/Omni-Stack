@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0021-supplier-invoice-line-project
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_supplier_invoice_line
+                ADD COLUMN project_id BIGINT NULL COMMENT '匹配的采购订单行项目',
+                ADD INDEX idx_fin_supplier_invoice_line_project (tenant_id, project_id);
+  - changeSet:
+      id: finance-0021-ar-invoice-line-project
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_ar_invoice_line
+                ADD COLUMN project_id BIGINT NULL COMMENT '实际交付的销售订单行项目',
+                ADD INDEX idx_fin_ar_invoice_line_project (tenant_id, project_id);

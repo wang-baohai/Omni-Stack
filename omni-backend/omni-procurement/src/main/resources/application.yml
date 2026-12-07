@@ -17,7 +17,7 @@ spring:
       - optional:nacos:${spring.application.name}.yml?group=DEFAULT_GROUP&refreshEnabled=true
   cloud:
     function:
-      definition: workflowCompletionFunction;quotationSubmittedFunction;tenantProvisionRequestedFunction
+      definition: workflowCompletionFunction;quotationSubmittedFunction;tenantProvisionRequestedFunction;inventorySupplierReturnFunction;procurementStockMovementFunction;procurementPostingResultFunction;procurementTaxConfigurationFunction
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
@@ -37,12 +37,38 @@ spring:
       rocketmq:
         binder:
           name-server: ${ROCKETMQ_NAME_SERVER:localhost:9876}
+        bindings:
+          procurementTaxConfigurationFunction-in-0:
+            consumer:
+              consume-from-where: CONSUME_FROM_FIRST_OFFSET
       bindings:
         operlog-out-0:
           destination: operlog-topic
           content-type: application/json
         procurement-domain-out-0:
           destination: procurement-domain-event
+          content-type: application/json
+        procurement-warehouse-receipt-out-0:
+          destination: procurement-warehouse-receipt-event
+          content-type: application/json
+        procurement-warehouse-return-out-0:
+          destination: procurement-warehouse-return-event
+          content-type: application/json
+        inventorySupplierReturnFunction-in-0:
+          destination: inventory-supplier-return-event
+          content-type: application/json
+          group: omni-procurement-supplier-return
+        procurementStockMovementFunction-in-0:
+          destination: inventory-stock-movement-event
+          content-type: application/json
+          group: omni-procurement-stock-projection
+        procurementPostingResultFunction-in-0:
+          destination: finance-posting-result-event
+          content-type: application/json
+          group: omni-procurement-posting-projection
+        procurementTaxConfigurationFunction-in-0:
+          destination: finance-tax-configuration-event
+          group: omni-procurement-tax-configuration
           content-type: application/json
         workflowCompletionFunction-in-0:
           destination: workflow-domain-event
@@ -107,6 +133,11 @@ management:
       show-details: when_authorized
 
 omni:
+  gateway:
+    assertion-secret: ${GATEWAY_ASSERTION_SECRET:}
+  erp:
+    pilot:
+      independent-receipt-quality-tenant-id: ${OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID:0}
   service:
     name: omni-procurement
     display-name: Procurement

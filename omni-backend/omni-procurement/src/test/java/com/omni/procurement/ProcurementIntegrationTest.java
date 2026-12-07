@@ -18,6 +18,7 @@ import com.omni.procurement.mapper.ProcGoodsReceiptMapper;
 import com.omni.procurement.mapper.ProcMaterialMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderLineMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderMapper;
+import com.omni.procurement.mapper.ProcPurchaseReturnMapper;
 import com.omni.common.service.datascope.ServiceDataScopeContext;
 import com.omni.common.service.identity.ServiceIdentityContext;
 import com.omni.common.service.identity.ServiceRequestIdentity;
@@ -42,6 +43,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -60,6 +62,7 @@ class ProcurementIntegrationTest {
     @Mock private ProcPurchaseOrderMapper orderMapper;
     @Mock private ProcPurchaseOrderLineMapper orderLineMapper;
     @Mock private ProcMaterialMapper materialMapper;
+    @Mock private ProcPurchaseReturnMapper purchaseReturnMapper;
     @Mock private ReliableMessageRelay reliableMessageRelay;
 
     private GoodsReceiptServiceImpl goodsReceiptService;
@@ -101,12 +104,26 @@ class ProcurementIntegrationTest {
 
         goodsReceiptService = new GoodsReceiptServiceImpl(
                 receiptMapper, receiptLineMapper, orderMapper,
-                orderLineMapper, materialMapper, reliableMessageRelay,
+                orderLineMapper, materialMapper, purchaseReturnMapper, reliableMessageRelay,
                 new ProcRecordAccessGuard());
 
         purchaseOrderService = new PurchaseOrderServiceImpl(
                 orderMapper, orderLineMapper, receiptLineMapper,
-                reliableMessageRelay, new ProcRecordAccessGuard());
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcGoodsReceiptMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcPurchaseReturnMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcPurchaseOrderCloseMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcPurchaseOrderCloseLineMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcMaterialMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcMaterialCategoryMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcContractMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.client.SrmInternalClient.class),
+                org.mockito.Mockito.mock(com.omni.procurement.client.FinanceBudgetClient.class),
+                org.mockito.Mockito.mock(com.omni.procurement.client.AuthInternalClient.class),
+                reliableMessageRelay, new ProcRecordAccessGuard(),
+                org.mockito.Mockito.mock(com.omni.common.service.internal.ProjectOrderAccess.class),
+                org.mockito.Mockito.mock(com.omni.common.service.finance.ApprovedTaxProjection.class),
+                org.mockito.Mockito.mock(com.omni.common.service.erp.OrderOpeningStore.class),
+                org.mockito.Mockito.mock(com.omni.procurement.client.OpeningStockClient.class));
     }
 
     @AfterEach
@@ -121,7 +138,7 @@ class ProcurementIntegrationTest {
         // ── Step 1: 创建收货草稿 ──
         ProcPurchaseOrder confirmedOrder = buildOrder(
                 PurchaseOrderStateMachine.CONFIRMED, 0);
-        when(orderMapper.selectOne(any())).thenReturn(confirmedOrder);
+        when(orderMapper.selectForUpdate(TENANT_ID, 801L)).thenReturn(confirmedOrder);
         when(orderLineMapper.selectList(any()))
                 .thenReturn(List.of(buildOrderLine()));
         when(receiptLineMapper.selectConfirmedTotals(TENANT_ID, 801L))
@@ -178,15 +195,15 @@ class ProcurementIntegrationTest {
 
         // ── Step 3: 验证事件发布 ──
         ArgumentCaptor<Object> eventCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(reliableMessageRelay).send(any(), eventCaptor.capture(), any(), any());
+        verify(reliableMessageRelay, times(2)).send(any(), eventCaptor.capture(), any(), any());
         GoodsReceiptContracts.DomainEvent event =
                 (GoodsReceiptContracts.DomainEvent) eventCaptor.getValue();
         assertThat(event.getEventType()).isEqualTo(
                 "procurement.goods-receipt.confirmed.v1");
         assertThat(event.getPayload()).containsEntry("purchaseOrderId", 801L);
 
-        // 验证订单状态被推进
-        verify(orderMapper).selectForUpdate(TENANT_ID, 801L);
+        // 建草稿与确认收货均锁定父订单，关单不能插入两个步骤的写事务中。
+        verify(orderMapper, times(2)).selectForUpdate(TENANT_ID, 801L);
         verify(orderMapper).update(any(), any());
     }
 

@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0012-posting-rules-v2
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-402/501/502 POSTING-RULES-v2 拟新增科目（Q-07/Q-13 签核门）"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO fin_account
+                  (tenant_id, ledger_id, account_code, account_name, account_type, status, version, deleted, create_by)
+              SELECT 1, ledger.id, codes.account_code, codes.account_name, codes.account_type, 1, 0, 0, 'system'
+              FROM fin_ledger ledger
+              JOIN (
+                  SELECT '5001' AS account_code, '生产成本—在制' AS account_name, 'ASSET' AS account_type
+                  UNION ALL SELECT '6711', '报废损失', 'EXPENSE'
+                  UNION ALL SELECT '1222', '其他应收—借支', 'ASSET'
+                  UNION ALL SELECT '2211', '应付职工薪酬', 'LIABILITY'
+                  UNION ALL SELECT '6601', '管理费用—工资/费用', 'EXPENSE'
+              ) codes
+              WHERE ledger.tenant_id = 1
+                AND ledger.ledger_code IN ('LEDGER-PILOT-01', 'LEDGER-PILOT-02')
+                AND NOT EXISTS (
+                    SELECT 1 FROM fin_account existing
+                    WHERE existing.tenant_id = ledger.tenant_id
+                      AND existing.ledger_id = ledger.id
+                      AND existing.account_code = codes.account_code
+                );
+      rollback:
+        - sql:
+            sql: SELECT 1;

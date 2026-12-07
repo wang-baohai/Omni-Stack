@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0028-tax-configurations
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_tax_configuration (
+                id BIGINT NOT NULL PRIMARY KEY,
+                tenant_id BIGINT NOT NULL,
+                provider_code VARCHAR(64) NOT NULL,
+                external_config_code VARCHAR(64) NOT NULL,
+                external_version VARCHAR(64) NOT NULL,
+                legal_entity_code VARCHAR(64) NOT NULL,
+                currency_code CHAR(3) NOT NULL,
+                direction VARCHAR(8) NOT NULL,
+                invoice_type VARCHAR(64) NOT NULL,
+                tax_code VARCHAR(64) NOT NULL,
+                rate DECIMAL(7,6) NOT NULL,
+                effective_from DATE NOT NULL,
+                effective_through DATE NOT NULL,
+                approval_ref VARCHAR(128) NOT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NULL,
+                create_by VARCHAR(64) NOT NULL,
+                update_by VARCHAR(64) NULL,
+                UNIQUE KEY uk_fin_tax_external_version
+                  (tenant_id, legal_entity_code, direction, provider_code, external_config_code, external_version),
+                KEY idx_fin_tax_effective
+                  (tenant_id, legal_entity_code, direction, currency_code, invoice_type, tax_code, effective_from),
+                CONSTRAINT chk_fin_tax_direction CHECK (direction IN ('PURCHASE','SALE')),
+                CONSTRAINT chk_fin_tax_rate CHECK (rate >= 0 AND rate <= 1),
+                CONSTRAINT chk_fin_tax_window CHECK (effective_from <= effective_through)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

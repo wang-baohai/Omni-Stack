@@ -1,0 +1,15 @@
+services:
+  backend:
+    networks: [erp-repair]
+    volumes:
+      - erp-repair-evidence:/evidence
+
+networks:
+  erp-repair:
+    external: true
+    name: omni-stack_default
+
+volumes:
+  erp-repair-evidence:
+    external: true
+    name: omni-stack_erp-repair-evidence

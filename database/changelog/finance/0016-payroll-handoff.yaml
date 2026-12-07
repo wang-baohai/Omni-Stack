@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0016-payroll-handoff
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_payroll_handoff (
+                id BIGINT NOT NULL AUTO_INCREMENT,
+                tenant_id BIGINT NOT NULL,
+                batch_key VARCHAR(64) NOT NULL,
+                handoff_action_id VARCHAR(128) NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                ledger_code VARCHAR(64) NOT NULL,
+                legal_entity_code VARCHAR(64) NOT NULL,
+                period_code CHAR(7) NOT NULL,
+                currency_code CHAR(3) NOT NULL,
+                total_amount DECIMAL(19,2) NOT NULL,
+                payload_sha256 CHAR(64) NOT NULL,
+                voucher_id BIGINT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                create_by VARCHAR(64) NULL,
+                update_by VARCHAR(64) NULL,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_fin_payroll_batch (tenant_id, batch_key),
+                UNIQUE KEY uk_fin_payroll_action (tenant_id, handoff_action_id),
+                CONSTRAINT chk_fin_payroll_amount CHECK (total_amount > 0)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工资交接原动作与凭证回执';

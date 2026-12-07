@@ -55,6 +55,9 @@ public class WfProcessStartRequest implements Serializable {
     /** 发起人用户 ID。 */
     private Long startUserId;
 
+    /** 固定付款流程的规范化审批快照摘要。 */
+    private String intentHash;
+
     /** 启动状态。 */
     private String status;
 

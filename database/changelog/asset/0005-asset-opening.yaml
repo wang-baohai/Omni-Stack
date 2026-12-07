@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: asset-0005-asset-opening
+      author: omni-stack
+      context: asset
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE ast_asset
+                ADD COLUMN opening_legal_entity_code varchar(64) DEFAULT NULL,
+                ADD COLUMN opening_date date DEFAULT NULL,
+                ADD COLUMN opening_source_system varchar(32) DEFAULT NULL,
+                ADD COLUMN opening_source_card_id varchar(80) COLLATE utf8mb4_bin DEFAULT NULL,
+                ADD COLUMN opening_source_card_no varchar(80) DEFAULT NULL,
+                ADD COLUMN opening_legacy_ref varchar(180) DEFAULT NULL,
+                ADD COLUMN opening_sha256 char(64) DEFAULT NULL,
+                ADD UNIQUE KEY uk_ast_opening_source
+                  (tenant_id, opening_legal_entity_code, opening_source_system, opening_source_card_id);

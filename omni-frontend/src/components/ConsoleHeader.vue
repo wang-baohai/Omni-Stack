@@ -39,6 +39,9 @@ const { modules, pages, menuLoadState } = useApplicationNavigation()
 /** 用户名回退与既有布局一致，不额外请求用户资料。 */
 const displayName = computed(() => userStore.username || 'Admin')
 
+/** 账户头像首字母，仅由用户名派生。 */
+const avatarInitial = computed(() => displayName.value.slice(0, 1).toUpperCase())
+
 function toggleAppDrawer() {
   if (props.moduleOnly) return
   appDrawerOpen.value = !appDrawerOpen.value
@@ -160,7 +163,7 @@ function handleMenuSelect(value: unknown) {
       <slot name="brand" />
     </div>
 
-    <div class="header-right">
+    <div class="header-center">
       <el-select
         v-model="selectedMenu"
         filterable
@@ -170,6 +173,9 @@ function handleMenuSelect(value: unknown) {
         :no-data-text="searchNoDataText"
         @change="handleMenuSelect"
       >
+        <template #prefix>
+          <el-icon class="console-header__search-icon"><Search /></el-icon>
+        </template>
         <el-option
           v-for="option in searchOptions"
           :key="option.value"
@@ -182,16 +188,19 @@ function handleMenuSelect(value: unknown) {
           </span>
         </el-option>
       </el-select>
+    </div>
+
+    <div class="header-right">
       <LanguageSelector />
-      <el-button text :title="t('theme.toggle')" :aria-label="t('theme.toggle')" @click="toggleTheme">
+      <el-button text class="console-header__tool" :title="t('theme.toggle')" :aria-label="t('theme.toggle')" @click="toggleTheme">
         <el-icon>
           <Moon v-if="appStore.theme === 'dark'" />
           <Sunny v-else />
         </el-icon>
       </el-button>
       <el-dropdown>
-        <span class="user-info">
-          <el-icon><User /></el-icon>
+        <span class="user-info console-header__user">
+          <span class="console-header__avatar" aria-hidden="true">{{ avatarInitial }}</span>
           <span class="console-header__username">{{ displayName }}</span>
         </span>
         <template #dropdown>
@@ -214,22 +223,108 @@ function handleMenuSelect(value: unknown) {
  * 工作台应用入口与两种模式的搜索、语言、主题、账户按当前模式保留。
  */
 .console-header {
-  gap: var(--omni-space-md);
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 
   .header-left,
   .header-right {
     min-width: 0;
-    gap: var(--omni-space-sm);
+    gap: 8px;
   }
 
   .header-left {
     flex-shrink: 0;
   }
+
+  .header-center {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    padding: 0 8px;
+  }
+}
+
+.console-header__apps {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--omni-radius-md);
+  color: var(--omni-text-primary);
+  font-weight: 500;
+
+  &:hover {
+    background: var(--omni-bg-subtle);
+    color: var(--omni-accent-blue);
+  }
 }
 
 .console-header__search {
-  width: 220px;
+  width: min(460px, 100%);
   min-width: 0;
+
+  :deep(.el-select__wrapper) {
+    min-height: 32px;
+    border-radius: var(--omni-radius-md);
+    background: var(--omni-bg-input);
+    box-shadow: 0 0 0 1px var(--omni-border-subtle) inset;
+    transition: background-color var(--omni-duration-fast), box-shadow var(--omni-duration-fast);
+
+    &:hover {
+      box-shadow: 0 0 0 1px var(--omni-border-color) inset;
+    }
+
+    &.is-focused {
+      background: var(--omni-bg-surface);
+      box-shadow: 0 0 0 1px var(--omni-accent-blue) inset, var(--omni-shadow-glow);
+    }
+  }
+}
+
+.console-header__search-icon {
+  color: var(--omni-text-tertiary);
+}
+
+.console-header__tool {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--omni-radius-md);
+  color: var(--omni-text-secondary);
+
+  &:hover {
+    background: var(--omni-bg-subtle);
+    color: var(--omni-accent-blue);
+  }
+}
+
+.console-header__user {
+  padding: 3px 8px 3px 4px;
+  border-radius: var(--omni-radius-full);
+  transition: background-color var(--omni-duration-fast), color var(--omni-duration-fast);
+
+  &:hover {
+    background: var(--omni-bg-subtle);
+  }
+}
+
+.console-header__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--omni-radius-full);
+  background: var(--omni-gradient-primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.console-header__username {
+  font-size: 13px;
+  font-weight: 500;
 }
 
 /*
@@ -264,18 +359,17 @@ function handleMenuSelect(value: unknown) {
 }
 
 /*
- * 1024 以下左侧入口、模块导航与右侧工具合计宽度可能超过一行：
- * 全局 .header 是固定 64px 高且不换行，这一段会横向外溢成整页滚动条。
- * 本组件在同一断点先改为可换行的自适应高度，保证全局入口与搜索始终可点。
+ * 1024 以下左侧入口、居中搜索与右侧工具合计宽度可能超过一行：
+ * 顶栏在该断点改为可换行的自适应高度，保证全局入口与搜索始终可点。
  */
 @media (max-width: 1024px) {
   .console-header {
     flex-wrap: wrap;
     height: auto;
-    min-height: 56px;
-    padding: var(--omni-space-xs) 16px;
-    gap: var(--omni-space-sm);
-    row-gap: 4px;
+    min-height: 52px;
+    padding: 6px 16px;
+    gap: 8px;
+    row-gap: 6px;
   }
 
   .console-header__apps-label {
@@ -283,7 +377,7 @@ function handleMenuSelect(value: unknown) {
   }
 
   .console-header__search {
-    width: 160px;
+    width: min(260px, 100%);
   }
 }
 
@@ -295,8 +389,12 @@ function handleMenuSelect(value: unknown) {
     z-index: 1002;
     flex-wrap: wrap;
     height: auto;
-    min-height: 64px;
-    padding: var(--omni-space-xs) 16px;
+    min-height: 52px;
+    padding: 6px 12px;
+
+    .header-center {
+      padding: 0;
+    }
 
     .header-right {
       flex-wrap: wrap;
@@ -311,7 +409,7 @@ function handleMenuSelect(value: unknown) {
   }
 
   .console-header__search {
-    width: 140px;
+    width: 150px;
   }
 
   .console-header__username {
@@ -324,7 +422,7 @@ function handleMenuSelect(value: unknown) {
 
 @media (max-width: 600px) {
   .console-header {
-    padding: var(--omni-space-xs) 8px;
+    padding: 6px 8px;
 
     .header-right {
       gap: 4px;
@@ -336,7 +434,7 @@ function handleMenuSelect(value: unknown) {
   }
 
   .console-header__search {
-    width: 112px;
+    width: 120px;
   }
 
   .console-header__username {

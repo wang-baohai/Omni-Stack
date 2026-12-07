@@ -25,6 +25,25 @@ public class ProcPurchaseOrder extends ProcOwnedEntity {
     /** 租户内采购订单编号。 */
     private String poNo;
 
+    /** 来源类型 RFQ、DIRECT、REPLACEMENT 或 OPENING。 */
+    private String sourceType;
+
+    /** 旧账来源键和业务切换日，供已导入订单追溯。 */
+    private String openingSourceKey;
+    private LocalDate openingDate;
+
+    /** 关闭原订单后生成补货草稿时唯一关联的退货单。 */
+    private Long replacementReturnId;
+
+    /** 法人编码快照。 */
+    private String legalEntityCode;
+
+    /** 直采请求幂等键。 */
+    private String requestId;
+
+    /** 直采请求内容摘要。 */
+    private String requestFingerprint;
+
     /** 来源询价单 ID。 */
     private Long rfqId;
 
@@ -33,6 +52,15 @@ public class ProcPurchaseOrder extends ProcOwnedEntity {
 
     /** 定点时供应商名称快照。 */
     private String supplierNameSnapshot;
+
+    /** 采购合同 ID。 */
+    private Long contractId;
+
+    /** 合同编号快照。 */
+    private String contractNoSnapshot;
+
+    /** 合同条款快照。 */
+    private String contractTermsSnapshot;
 
     /** SRM 中标报价 ID。 */
     private Long quotationId;
@@ -69,4 +97,10 @@ public class ProcPurchaseOrder extends ProcOwnedEntity {
 
     /** 收货联系电话。 */
     private String contactPhone;
+
+    /** 关单记录 ID。 */
+    private Long closeId;
+
+    /** 关单时间。 */
+    private LocalDateTime closedTime;
 }

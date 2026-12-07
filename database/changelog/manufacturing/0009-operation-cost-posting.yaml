@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: manufacturing-0009-operation-cost-posting
+      author: omni-stack
+      context: manufacturing
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE manufacturing_work_center_rate
+                ADD COLUMN approval_ref VARCHAR(128) NULL,
+                ADD COLUMN registered_by_user_id BIGINT NULL;
+              ALTER TABLE manufacturing_cost_collection
+                DROP CHECK chk_mfg_cost_status,
+                ADD COLUMN operation_id BIGINT NULL,
+                ADD COLUMN operation_minutes DECIMAL(19,6) NULL,
+                ADD COLUMN rate_id BIGINT NULL,
+                ADD COLUMN rate_per_hour DECIMAL(19,6) NULL,
+                ADD COLUMN rate_approval_ref VARCHAR(128) NULL,
+                ADD COLUMN voucher_id BIGINT NULL,
+                ADD COLUMN posting_rule_version VARCHAR(100) NULL,
+                ADD COLUMN posting_failure VARCHAR(500) NULL,
+                ADD UNIQUE KEY uk_mfg_operation_cost (tenant_id, operation_id),
+                ADD CONSTRAINT chk_mfg_cost_status CHECK (status IN ('COLLECTED','PENDING_COST','PENDING_POSTING','POSTING_FAILED'));

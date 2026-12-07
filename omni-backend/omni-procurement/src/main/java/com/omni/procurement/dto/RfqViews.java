@@ -26,6 +26,7 @@ public final class RfqViews {
         /** 主键。 */ private Long id;
         /** 询价单号。 */ private String rfqNo;
         /** 来源请购申请 ID。 */ private Long requisitionId;
+        /** 来源请购审批后的版本。 */ private Integer requisitionVersion;
         /** 标题。 */ private String title;
         /** 报价截止时间。 */ private LocalDateTime quotationDeadline;
         /** 币种。 */ private String currencyCode;
@@ -58,6 +59,8 @@ public final class RfqViews {
         /** 主键。 */ private Long id;
         /** 行号。 */ private Integer lineNo;
         /** 物料 ID。 */ private Long materialId;
+        /** 来源请购行 ID。 */ private Long requisitionLineId;
+        /** 来源行项目 ID。 */ private Long projectId;
         /** 物料编码快照。 */ private String materialCode;
         /** 物料名称快照。 */ private String materialName;
         /** 品类编码快照。 */ private String categoryCode;

@@ -15,6 +15,7 @@ import {
   listProcurementMaterials,
   type ProcurementMaterial,
 } from '@/api/procurement-material'
+import { useOrderProjects } from '@/composables/useOrderProjects'
 
 const props = defineProps<{
   modelValue: boolean
@@ -59,6 +60,7 @@ function findMaterial(id?: number) {
 interface EditableLine {
   key: number
   materialId?: number
+  projectId?: string
   quantity: string
   estimatedUnitPrice: string
   remark: string
@@ -77,6 +79,9 @@ function emptyLine(): EditableLine {
 
 const formRef = ref<FormInstance>()
 const editing = ref<ProcurementRequisitionDetail>()
+const { canSelectProject, projectOptions, loadOrderProjects } = useOrderProjects(
+  () => editing.value?.legalEntityCode ?? 'LE-PILOT-01',
+)
 const form = reactive<{
   title: string
   reason: string
@@ -122,6 +127,7 @@ watch(
   () => props.modelValue,
   async (visible) => {
     if (!visible) return
+    void loadOrderProjects()
     if (props.editData) {
       const response = await getProcurementRequisition(props.editData.id)
       editing.value = response.data.data
@@ -134,6 +140,7 @@ watch(
         lines: response.data.data.lines.map((line) => ({
           key: nextLineKey++,
           materialId: line.materialId,
+          projectId: line.projectId || undefined,
           quantity: line.quantity,
           estimatedUnitPrice: line.estimatedUnitPrice,
           remark: line.remark || '',
@@ -175,12 +182,13 @@ function onMaterialChanged(line: EditableLine) {
 const decimalPattern = /^\d{1,13}(?:\.\d{1,6})?$/
 function validateLines() {
   if (!form.lines.length) return t('procurementRequisitionFormMessages.minimumLine')
-  const materialIds = new Set<number>()
+  const lineKeys = new Set<string>()
   let categoryCode = ''
   for (const [index, line] of form.lines.entries()) {
     if (!line.materialId) return t('procurementRequisitionFormMessages.selectMaterial', { index: index + 1 })
-    if (materialIds.has(line.materialId)) return t('procurementRequisitionFormMessages.duplicateMaterial', { index: index + 1 })
-    materialIds.add(line.materialId)
+    const lineKey = `${line.materialId}/${line.projectId || ''}`
+    if (lineKeys.has(lineKey)) return t('procurementRequisitionFormMessages.duplicateMaterial', { index: index + 1 })
+    lineKeys.add(lineKey)
     const material = findMaterial(line.materialId)
     if (!material || material.status !== 'ACTIVE') {
       return t('procurementRequisitionFormMessages.inactiveMaterial', { index: index + 1 })
@@ -215,6 +223,7 @@ async function save() {
     reason: form.reason.trim() || undefined,
     lines: form.lines.map((line) => ({
       materialId: line.materialId!,
+      projectId: line.projectId || undefined,
       quantity: line.quantity,
       estimatedUnitPrice: line.estimatedUnitPrice,
       remark: line.remark.trim() || undefined,
@@ -273,6 +282,18 @@ async function save() {
                     :label="`${material.materialCode} · ${material.materialName} · ${material.categoryCode}`"
                     :value="material.id"
                     :disabled="material.status !== 'ACTIVE'"
+                  />
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column v-if="canSelectProject" :label="t('projectPage.project')" min-width="190">
+              <template #default="{ row }">
+                <el-select v-model="row.projectId" filterable clearable :placeholder="t('projectPage.project')">
+                  <el-option
+                    v-for="project in projectOptions"
+                    :key="project.value"
+                    :label="project.label"
+                    :value="project.value"
                   />
                 </el-select>
               </template>

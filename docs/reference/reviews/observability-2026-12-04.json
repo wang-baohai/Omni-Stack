@@ -1,0 +1,77 @@
+{
+  "schema": "omni-translation-review/1",
+  "review_type": "AI_REVIEW",
+  "reviewer": "WorkBuddy AI",
+  "document_id": "observability",
+  "source": "docs/observability.md",
+  "source_sha256": "f0754c4ee85b92e7ce05f266320f284ec0e05515b56da7901c6590c7a2553c5d",
+  "authorization": "docs/adr/0004-authorized-workbuddy-translation-review.md",
+  "authorization_sha256": "9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018",
+  "reviewed_at": "2026-12-04 16:07:17",
+  "method": "逐篇对照中文事实源通读三语译文，按 ADR-0003 五项检查维度核对；发现问题先修正译文再记录结论。",
+  "translations": {
+    "en-US": {
+      "path": "docs/observability.en.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "72fcf14ebac2618094bf56ab91e94df6a279b927d1290fd329588fac7db6ade9",
+      "checks": {
+        "coverage_and_meaning": "逐条对照中文源核对 20 行新增内容，指标语义、触发时机、面板归属与查询方式均完整覆盖，补译后四语行数一致且无遗漏。",
+        "technical_literals": "omni_procurement_receipt_quality_lines_total、omni_inventory_issue_rounding_total、omni_finance_stocktake_pending_items、omni_manufacturing_operation_cost_total、omni_finance_bank_reconciliation_total、omni_erp_tax_snapshot_total、omni_inbox_operations_total 等指标名与标签、API 路径、配置键 warehouseReceiptRetryHandler 均逐字保留。",
+        "security_and_failure_semantics": "职责校验拒绝原因 actor_unverified 与 same_actor、posting_failed 与 execution_failed 等失败语义、以及单据批次与外部票号不得作为指标标签的约束均按源保留，未被弱化。",
+        "language_and_terminology": "术语与既有译文一致（pending inspection/検査待ち/검사 대기、stocktake/棚卸/실사、receipt/受領/회신），三语表达符合技术文档习惯，正文无中文残留。",
+        "images_and_links": "本节无图片；五处契约与工作包链接保持 plans/erp/contracts.md 等中文路径与中文锚点，因目标仅有中文版本，站点转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源新增 20 行指标与面板说明（采购收货质检、库存归零出库尾差、三类期初导入、整体切换、未结订单、盘点待处理与处置、制造质检与工序成本、工资付款、银行对账、工资输入批次、外部税务核对与过账、项目盈利归集、MQ 收件处理），三种译文均未同步。",
+          "resolution": "按中文源逐条补译 20 行并插入三语对应位置，补译后四语行数一致（111 行）。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ja-JP": {
+      "path": "docs/observability.jp.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "6c9c475bf8cefdd64cd3be4447ab4c70b7f58a0f2b955dd9b24a54223fffe82b",
+      "checks": {
+        "coverage_and_meaning": "逐条对照中文源核对 20 行新增内容，指标语义、触发时机、面板归属与查询方式均完整覆盖，补译后四语行数一致且无遗漏。",
+        "technical_literals": "omni_procurement_receipt_quality_lines_total、omni_inventory_issue_rounding_total、omni_finance_stocktake_pending_items、omni_manufacturing_operation_cost_total、omni_finance_bank_reconciliation_total、omni_erp_tax_snapshot_total、omni_inbox_operations_total 等指标名与标签、API 路径、配置键 warehouseReceiptRetryHandler 均逐字保留。",
+        "security_and_failure_semantics": "职责校验拒绝原因 actor_unverified 与 same_actor、posting_failed 与 execution_failed 等失败语义、以及单据批次与外部票号不得作为指标标签的约束均按源保留，未被弱化。",
+        "language_and_terminology": "术语与既有译文一致（pending inspection/検査待ち/검사 대기、stocktake/棚卸/실사、receipt/受領/회신），三语表达符合技术文档习惯，正文无中文残留。",
+        "images_and_links": "本节无图片；五处契约与工作包链接保持 plans/erp/contracts.md 等中文路径与中文锚点，因目标仅有中文版本，站点转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源新增 20 行指标与面板说明（采购收货质检、库存归零出库尾差、三类期初导入、整体切换、未结订单、盘点待处理与处置、制造质检与工序成本、工资付款、银行对账、工资输入批次、外部税务核对与过账、项目盈利归集、MQ 收件处理），三种译文均未同步。",
+          "resolution": "按中文源逐条补译 20 行并插入三语对应位置，补译后四语行数一致（111 行）。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ko-KR": {
+      "path": "docs/observability.kr.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "bcd99184f0817bce290486d119c7ad5fad4975b5273b49229599c4cb1bca5ad7",
+      "checks": {
+        "coverage_and_meaning": "逐条对照中文源核对 20 行新增内容，指标语义、触发时机、面板归属与查询方式均完整覆盖，补译后四语行数一致且无遗漏。",
+        "technical_literals": "omni_procurement_receipt_quality_lines_total、omni_inventory_issue_rounding_total、omni_finance_stocktake_pending_items、omni_manufacturing_operation_cost_total、omni_finance_bank_reconciliation_total、omni_erp_tax_snapshot_total、omni_inbox_operations_total 等指标名与标签、API 路径、配置键 warehouseReceiptRetryHandler 均逐字保留。",
+        "security_and_failure_semantics": "职责校验拒绝原因 actor_unverified 与 same_actor、posting_failed 与 execution_failed 等失败语义、以及单据批次与外部票号不得作为指标标签的约束均按源保留，未被弱化。",
+        "language_and_terminology": "术语与既有译文一致（pending inspection/検査待ち/검사 대기、stocktake/棚卸/실사、receipt/受領/회신），三语表达符合技术文档习惯，正文无中文残留。",
+        "images_and_links": "本节无图片；五处契约与工作包链接保持 plans/erp/contracts.md 等中文路径与中文锚点，因目标仅有中文版本，站点转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源新增 20 行指标与面板说明（采购收货质检、库存归零出库尾差、三类期初导入、整体切换、未结订单、盘点待处理与处置、制造质检与工序成本、工资付款、银行对账、工资输入批次、外部税务核对与过账、项目盈利归集、MQ 收件处理），三种译文均未同步。",
+          "resolution": "按中文源逐条补译 20 行并插入三语对应位置，补译后四语行数一致（111 行）。",
+          "status": "resolved"
+        }
+      ]
+    }
+  }
+}

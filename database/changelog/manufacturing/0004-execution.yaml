@@ -1,0 +1,148 @@
+databaseChangeLog:
+  - changeSet:
+      id: manufacturing-0004-execution
+      author: omni
+      labels: adoption-upgrade
+      context: manufacturing
+      comment: "WP-402-S01 工单执行：工序快照、领退料、质检、完工与批次谱系"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `manufacturing_wo_operation` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `work_order_id` bigint NOT NULL,
+                `operation_no` int NOT NULL,
+                `operation_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `work_center_id` bigint NOT NULL,
+                `setup_minutes` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `run_minutes_per_unit` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING',
+                `confirmed_qty` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `confirmed_minutes` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `confirmed_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `confirmed_at` datetime DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_wo_operation` (`tenant_id`,`work_order_id`,`operation_no`),
+                CONSTRAINT `chk_mfg_wo_operation_minutes` CHECK ((`setup_minutes` >= 0 and `run_minutes_per_unit` >= 0 and `confirmed_minutes` >= 0)),
+                CONSTRAINT `chk_mfg_wo_operation_status` CHECK ((`status` in ('PENDING','CONFIRMED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工单工序快照';
+
+              CREATE TABLE `manufacturing_material_action` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `work_order_id` bigint NOT NULL,
+                `action_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `component_sku_id` bigint NOT NULL,
+                `component_sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `component_sku_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `planned_qty` decimal(19,6) DEFAULT NULL,
+                `actual_qty` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `batch_no` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `warehouse_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `business_date` datetime DEFAULT NULL,
+                `movement_id` bigint DEFAULT NULL,
+                `unit_cost` decimal(19,6) DEFAULT NULL,
+                `value` decimal(19,2) DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING',
+                `failure_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `original_issue_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_material_action_source` (`tenant_id`,`source_action_id`),
+                KEY `idx_mfg_material_action_wo` (`tenant_id`,`work_order_id`,`action_type`,`status`),
+                CONSTRAINT `chk_mfg_material_action_type` CHECK ((`action_type` in ('ISSUE','RETURN'))),
+                CONSTRAINT `chk_mfg_material_action_status` CHECK ((`status` in ('PENDING','APPLIED','FAILED'))),
+                CONSTRAINT `chk_mfg_material_action_qty` CHECK ((`actual_qty` >= 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工单物料动作';
+
+              CREATE TABLE `manufacturing_qc_result` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `work_order_id` bigint NOT NULL,
+                `inspected_qty` decimal(19,6) NOT NULL,
+                `passed_qty` decimal(19,6) NOT NULL,
+                `failed_qty` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `disposition` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NONE',
+                `batch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `inspector` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_qc_source` (`tenant_id`,`source_action_id`),
+                KEY `idx_mfg_qc_wo` (`tenant_id`,`work_order_id`),
+                CONSTRAINT `chk_mfg_qc_qty` CHECK ((`inspected_qty` > 0 and `passed_qty` >= 0 and `failed_qty` >= 0 and `passed_qty` + `failed_qty` = `inspected_qty`)),
+                CONSTRAINT `chk_mfg_qc_disposition` CHECK ((`disposition` in ('NONE','QUARANTINE','SCRAP')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='完工质检结果';
+
+              CREATE TABLE `manufacturing_completion` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `work_order_id` bigint NOT NULL,
+                `qc_result_id` bigint NOT NULL,
+                `completed_qty` decimal(19,6) NOT NULL,
+                `fg_batch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `unit_cost` decimal(19,6) NOT NULL,
+                `value` decimal(19,2) NOT NULL,
+                `movement_id` bigint DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'RECEIVED',
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_completion_source` (`tenant_id`,`source_action_id`),
+                UNIQUE KEY `uk_mfg_completion_qc` (`tenant_id`,`qc_result_id`),
+                KEY `idx_mfg_completion_wo` (`tenant_id`,`work_order_id`),
+                CONSTRAINT `chk_mfg_completion_qty` CHECK ((`completed_qty` > 0)),
+                CONSTRAINT `chk_mfg_completion_cost` CHECK ((`unit_cost` >= 0 and `value` >= 0)),
+                CONSTRAINT `chk_mfg_completion_status` CHECK ((`status` in ('RECEIVED','FAILED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='完工入库记录';
+
+              CREATE TABLE `manufacturing_batch_genealogy` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `work_order_id` bigint NOT NULL,
+                `completion_id` bigint NOT NULL,
+                `fg_batch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `component_sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `component_batch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `consumed_qty` decimal(19,6) NOT NULL,
+                `issue_movement_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_mfg_genealogy_fg_batch` (`tenant_id`,`fg_batch_no`),
+                KEY `idx_mfg_genealogy_completion` (`tenant_id`,`completion_id`),
+                CONSTRAINT `chk_mfg_genealogy_qty` CHECK ((`consumed_qty` > 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='批次谱系';
+      rollback:
+        - sql:
+            sql: SELECT 1;

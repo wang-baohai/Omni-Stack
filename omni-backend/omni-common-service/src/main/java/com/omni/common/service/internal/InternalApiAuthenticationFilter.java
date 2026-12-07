@@ -13,7 +13,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -35,6 +37,8 @@ public class InternalApiAuthenticationFilter extends OncePerRequestFilter {
     private final ServiceIdentityProperties properties;
     private final ServicePathPolicy pathPolicy;
     private final ObjectMapper objectMapper;
+    private final RequestAttributeSecurityContextRepository requestContexts =
+            new RequestAttributeSecurityContextRepository();
 
     /** {@inheritDoc} */
     @Override
@@ -56,7 +60,11 @@ public class InternalApiAuthenticationFilter extends OncePerRequestFilter {
         }
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                 "internal-service", null, List.of(new SimpleGrantedAuthority("ROLE_INTERNAL_SERVICE")));
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(authentication);
+        // Servlet 预认证先于 Spring Security 链，随请求交给无状态链中的上下文加载器。
+        requestContexts.saveContext(context, request, response);
+        SecurityContextHolder.setContext(context);
         try {
             filterChain.doFilter(request, response);
         } finally {

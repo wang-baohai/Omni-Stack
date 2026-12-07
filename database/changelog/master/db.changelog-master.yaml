@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - include:
+      file: database/changelog/master/0001-master-schema.yaml
+  - include:
+      file: database/changelog/master/0002-master-data.yaml
+  - include:
+      file: database/changelog/master/0003-crm-customer-id-mapping.yaml
+  - include:
+      file: database/changelog/master/0004-md-sync-inbox.yaml
+  - include:
+      file: database/changelog/common/db.changelog-common-mq.yaml

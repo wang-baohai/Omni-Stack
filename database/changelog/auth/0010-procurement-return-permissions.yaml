@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-procurement-return-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-102-S02 采购退货与关单权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/procurement-return-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

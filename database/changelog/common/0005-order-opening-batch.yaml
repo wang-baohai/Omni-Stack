@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: common-0005-order-opening-batch
+      author: omni-stack
+      labels: adoption-upgrade
+      comment: "WP-203-S01 由采购及销售各自在本域保存未结订单回执"
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE erp_order_opening_batch (
+                id bigint NOT NULL AUTO_INCREMENT,
+                tenant_id bigint NOT NULL,
+                batch_key varchar(128) NOT NULL,
+                payload_sha256 char(64) NOT NULL,
+                receipt_json json NULL,
+                create_by varchar(64) NOT NULL,
+                create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_erp_order_opening_batch (tenant_id, batch_key)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='原账未结订单切换回执';

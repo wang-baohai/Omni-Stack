@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: sales-0007-order-opening
+      author: omni-stack
+      context: sales
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE sal_order
+                MODIFY COLUMN quote_id bigint NULL,
+                MODIFY COLUMN opportunity_id bigint NULL,
+                ADD COLUMN opening_source_key varchar(97) COLLATE utf8mb4_bin NULL,
+                ADD COLUMN opening_date date NULL,
+                ADD UNIQUE KEY uk_sal_order_opening_source (tenant_id, legal_entity_code, opening_source_key),
+                ADD CONSTRAINT chk_sal_order_opening_source CHECK (
+                  (quote_id IS NOT NULL AND opportunity_id IS NOT NULL
+                    AND opening_source_key IS NULL AND opening_date IS NULL)
+                  OR (quote_id IS NULL AND opportunity_id IS NULL
+                    AND opening_source_key IS NOT NULL AND opening_date IS NOT NULL)
+                );
+  - changeSet:
+      id: sales-0007-opening-fulfillment
+      author: omni-stack
+      context: sales
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE sal_fulfillment
+                ADD COLUMN remaining_quantity decimal(19,6) NULL,
+                ADD COLUMN business_date date NULL,
+                ADD KEY idx_sal_fulfillment_line_state (tenant_id, order_line_id, action_type, status),
+                ADD CONSTRAINT chk_sal_fulfillment_reserve_remaining CHECK (
+                  remaining_quantity IS NULL OR
+                  (action_type = 'RESERVE' AND remaining_quantity >= 0 AND remaining_quantity <= quantity)
+                );

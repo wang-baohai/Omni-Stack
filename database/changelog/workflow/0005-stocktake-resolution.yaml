@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0005-stocktake-resolution
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/workflow-stocktake-resolution.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

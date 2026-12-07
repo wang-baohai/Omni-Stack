@@ -5,7 +5,7 @@
   "HUMAN_REVIEW": 0,
   "document_id": "tenancy-design",
   "source": "docs/wiki/tenancy-design.md",
-  "source_sha256": "cd7f3ac3f1e27b5f6ff351946cdef1ec40c9f000daf442298cb94c099d19121c",
+  "source_sha256": "0062edb5a0e00f6da2b7bef19f4f4a974f23e61e9a88d73c31d1cb199a15d391",
   "authorization": "docs/adr/0003-authorized-ai-translation-review.md",
   "authorization_sha256": "5558acf3f514574b8cdb506b298f21f2d3f7bcd9c50b2be7b75410196b62eaed",
   "source_baseline": "dbb3e2156a2afe38829cdb2a779ab0914f6f8d2b",
@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "765d4ad52a3bedb47fa116585ea6069483f2d6797f4d6e377e32cd00fb1bc24d",
+      "translation_sha256": "eeeffe2d12eec820f612e68c439680fe84fdc1f21b67fd0497f07c44a15eca8a",
       "checks": {
         "coverage_and_meaning": "三种存储安排的利弊、服务分库与租户维度、MyBatis/Plus/common-service定义、三类统一与共享边界完整。",
         "technical_literals": "tenant_id、MyBatis-Plus3.5.16、common-service、Auth/Workflow/Redis/Nacos/XXL-JOB等字面量保留；同语后续链接。",
@@ -32,7 +32,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "68b690b01c427f512079d729805f82d64b4419362a6de76cddb87faaa0bbc453",
+      "translation_sha256": "942e3b0ad02bec1b41e7fe3a19d5e7c9c4cb693461b0c232eb345edb9b96ddbb",
       "checks": {
         "coverage_and_meaning": "三种存储安排的利弊、服务分库与租户维度、MyBatis/Plus/common-service定义、三类统一与共享边界完整。",
         "technical_literals": "tenant_id、MyBatis-Plus3.5.16、common-service、Auth/Workflow/Redis/Nacos/XXL-JOB等字面量保留；同语后续链接。",
@@ -54,7 +54,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "dd726410ce1160667b5ebfcf1ce460e5e7912c53b01adde60c9f2a924c22d43c",
+      "translation_sha256": "07e518dc62b2214516d5c85d710ce16945814e735d739c278c7d4dcc2d8a667b",
       "checks": {
         "coverage_and_meaning": "三种存储安排的利弊、服务分库与租户维度、MyBatis/Plus/common-service定义、三类统一与共享边界完整。",
         "technical_literals": "tenant_id、MyBatis-Plus3.5.16、common-service、Auth/Workflow/Redis/Nacos/XXL-JOB等字面量保留；同语后续链接。",

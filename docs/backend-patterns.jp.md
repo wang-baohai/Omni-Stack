@@ -344,7 +344,7 @@ WebFlux Gateway は omni-common-redis-reactive のみ、Servlet は同期モジ�
 |---|---|
 | server.port / SERVER_PORT | ホスト入口 8100–8107、アプリ container HTTP 8080、Frontend 3000 |
 | spring.application.name | omni-auth/base/gateway/workflow/crm/srm/procurement/asset、サービス別 |
-| spring.datasource.* | 正式 mysql:3306、omni_app、OMNI_DB_PASSWORD。Gateway に業務データソースなし |
+| spring.datasource.* | 正式 mysql:3306、サービスごとの `omni_<service>_app`（自 Schema のみ）、OMNI_DB_PASSWORD。Gateway に業務データソースなし |
 | spring.data.redis.* | 正式 redis:6379、DB とシリアライズはサービス別 |
 | spring.cloud.nacos.discovery.server-addr | 正式 nacos:8848。Auth/Base/Workflow とドメインの変数対応は各設定に従う |
 | spring.cloud.nacos.discovery.ip | Compose は container 検出用に空。ホスト loopback 固定ではない |

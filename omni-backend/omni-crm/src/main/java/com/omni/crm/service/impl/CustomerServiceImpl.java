@@ -127,6 +127,7 @@ public class CustomerServiceImpl implements CustomerService {
         String number = "C" + customer.getTenantId() + "-" + customer.getId();
         customerMapper.update(null, new LambdaUpdateWrapper<CrmCustomer>().eq(CrmCustomer::getId, customer.getId())
                 .set(CrmCustomer::getCustomerNo, number)); customer.setCustomerNo(number);
+        publishCustomerSyncEvent(customer, "CRM_CUSTOMER_CREATED");
         return ownerEnricher.enrichOne(CrmViewAssembler.customer(customer, CrmViewAssembler.canViewPii()));
     }
 
@@ -143,7 +144,10 @@ public class CustomerServiceImpl implements CustomerService {
         setIf(update, request.getCreditCode(), CrmCustomer::getCreditCode); setIf(update, request.getWebsite(), CrmCustomer::getWebsite);
         setIf(update, request.getPhone(), CrmCustomer::getPhone); setIf(update, request.getEmail(), CrmCustomer::getEmail);
         setIf(update, request.getRegion(), CrmCustomer::getRegion); setIf(update, request.getAddress(), CrmCustomer::getAddress);
-        audit(update); requireUpdated(customerMapper.update(null, update)); return get(id);
+        audit(update); requireUpdated(customerMapper.update(null, update));
+        CrmCustomer latest = accessGuard.requireCustomer(id);
+        publishCustomerSyncEvent(latest, "CRM_CUSTOMER_UPDATED");
+        return ownerEnricher.enrichOne(CrmViewAssembler.customer(latest, CrmViewAssembler.canViewPii()));
     }
 
     /** {@inheritDoc} */
@@ -255,7 +259,10 @@ public class CustomerServiceImpl implements CustomerService {
 
     private CrmViews.CustomerVO updateStatus(Long id, Integer version, CustomerStatus status) {
         LambdaUpdateWrapper<CrmCustomer> update = versioned(id, version).set(CrmCustomer::getStatus, status.name());
-        audit(update); requireUpdated(customerMapper.update(null, update)); return get(id);
+        audit(update); requireUpdated(customerMapper.update(null, update));
+        CrmCustomer latest = accessGuard.requireCustomer(id);
+        publishCustomerSyncEvent(latest, "CRM_CUSTOMER_UPDATED");
+        return ownerEnricher.enrichOne(CrmViewAssembler.customer(latest, CrmViewAssembler.canViewPii()));
     }
 
     private void appendOwnerLog(String entityType, Long entityId, Long oldOwnerUserId,
@@ -275,6 +282,34 @@ public class CustomerServiceImpl implements CustomerService {
         log.setOperatedTime(LocalDateTime.now());
         CrmAuditSupport.created(log);
         ownerLogMapper.insert(log);
+    }
+
+    /** 事务内向 Outbox 发布客户主数据同步事件，驱动 omni-master 自动收敛交易伙伴与映射。 */
+    private void publishCustomerSyncEvent(CrmCustomer customer, String eventType) {
+        if (reliableMessageRelay == null) {
+            return;
+        }
+        String eventId = UUID.randomUUID().toString();
+        Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("customerId", customer.getId());
+        payload.put("customerNo", customer.getCustomerNo());
+        payload.put("name", customer.getName());
+        if (hasText(customer.getCreditCode())) {
+            payload.put("taxNo", customer.getCreditCode());
+        }
+        DomainEventEnvelope envelope = DomainEventEnvelope.builder()
+                .eventId(eventId)
+                .eventType(eventType)
+                .occurredAt(LocalDateTime.now())
+                .tenantId(customer.getTenantId())
+                .producer("omni-crm")
+                .aggregateType("CUSTOMER")
+                .aggregateId(customer.getId())
+                .aggregateVersion(customer.getVersion())
+                .actorUserId(ServiceIdentityContext.require().userId())
+                .payload(Map.copyOf(payload))
+                .build();
+        reliableMessageRelay.send("crm-domain-out-0", envelope, customer.getTenantId(), eventId);
     }
 
     private void publishOwnerChangedEvent(CrmCustomer customer, CrmOwnerResolver.Owner owner,

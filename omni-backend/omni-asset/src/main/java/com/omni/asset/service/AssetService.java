@@ -1,7 +1,9 @@
 package com.omni.asset.service;
 
+import com.omni.asset.dto.AssetOpeningDtos;
 import com.omni.asset.dto.AssetRequests;
 import com.omni.asset.dto.AssetViews;
+import com.omni.common.core.finance.AssetOpeningContracts;
 import com.omni.common.core.result.PageResult;
 
 /**
@@ -42,6 +44,12 @@ public interface AssetService {
      * @return 新资产
      */
     AssetViews.AssetVO create(AssetRequests.CreateAssetRequest request);
+
+    /** 导入已核定的旧账实物卡，原来源及相同命令可重放。 */
+    AssetViews.AssetVO importOpening(AssetOpeningDtos.ImportCmd request);
+
+    /** 为 Finance 读取同租户的有效期初实物卡。 */
+    AssetOpeningContracts.Card openingCard(Long tenantId, Long id);
 
     /**
      * 更新资产基础资料。

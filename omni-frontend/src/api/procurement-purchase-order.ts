@@ -4,6 +4,7 @@
  */
 import request from './request'
 import type { ApiResponse, PageResult } from '@/types/api'
+import type { TaxSnapshot } from './tax'
 
 export type ProcurementPurchaseOrderStatus =
   | 'DRAFT'
@@ -17,7 +18,11 @@ export type ProcurementPurchaseOrderStatus =
 export interface ProcurementPurchaseOrderSummary {
   id: number
   poNo: string
-  rfqId: number
+  sourceType: 'RFQ' | 'DIRECT' | 'REPLACEMENT' | 'OPENING'
+  openingSourceKey?: string | null
+  openingDate?: string | null
+  legalEntityCode: string
+  rfqId: number | null
   supplierId: number
   supplierNameSnapshot: string
   title: string
@@ -42,6 +47,7 @@ export interface ProcurementPurchaseOrderLine {
   lineNo: number
   rfqLineId: number
   materialId: number
+  projectId?: string | null
   materialCode: string
   materialName: string
   categoryCode: string
@@ -49,6 +55,7 @@ export interface ProcurementPurchaseOrderLine {
   quantity: string
   unitPrice: string
   totalPrice: string
+  taxSnapshot?: TaxSnapshot | null
   deliveryDays: number
   expectedDeliveryDate: string | null
   receivedQuantity: string
@@ -64,6 +71,31 @@ export interface ProcurementPurchaseOrderDetail extends ProcurementPurchaseOrder
   contactName: string
   contactPhone: string
   lines: ProcurementPurchaseOrderLine[]
+  close: ProcurementPurchaseOrderClose | null
+  replacementSource: {
+    poId: string
+    poLineId: string
+    returnId: string
+    returnNo: string
+    quantity: string
+  } | null
+}
+
+export interface ProcurementPurchaseOrderClose {
+  closeNo: string
+  reason: string
+  waivedRemaining: boolean
+  closedTime: string
+  closedByUserId: string | null
+  closedBy: string | null
+  lines: {
+    poLineId: string
+    orderedQty: string
+    receivedQty: string
+    returnedQty: string
+    waivedQty: string
+    invoiceEligibleQty: string
+  }[]
 }
 
 export interface ProcurementPurchaseOrderQuery {
@@ -84,6 +116,32 @@ export interface UpdateProcurementPurchaseOrderRequest {
   deliveryAddress: string
   contactName: string
   contactPhone: string
+  taxSelections?: { poLineId: string; taxConfigurationId: string | null }[]
+}
+
+export interface CreateProcurementDirectOrderLine {
+  materialId: number | string
+  projectId?: string
+  taxConfigurationId?: string
+  quantity: string
+  unitPrice: string
+  unit?: string
+  deliveryDays?: number
+  expectedDeliveryDate?: string
+  remark?: string
+}
+
+export interface CreateProcurementDirectOrderRequest {
+  requestId: string
+  legalEntityCode: string
+  supplierId: number | string
+  title: string
+  currencyCode: string
+  expectedDeliveryDate?: string
+  deliveryAddress: string
+  contactName: string
+  contactPhone: string
+  lines: CreateProcurementDirectOrderLine[]
 }
 
 export function listProcurementPurchaseOrders(params: ProcurementPurchaseOrderQuery) {
@@ -99,10 +157,19 @@ export function listProcurementPurchaseOrders(params: ProcurementPurchaseOrderQu
   )
 }
 
-export function getProcurementPurchaseOrder(id: number) {
+export function getProcurementPurchaseOrder(id: number | string) {
   return request.get<ApiResponse<ProcurementPurchaseOrderDetail>>(
     `/procurement/purchase-order/${id}`,
   )
+}
+
+/** 确认关单原因与未交余量核销。 */
+export function closeProcurementPurchaseOrder(id: number | string, data: {
+  version: number
+  reason: string
+  waiveRemaining: boolean
+}) {
+  return request.post<ApiResponse<ProcurementPurchaseOrderDetail>>(`/procurement/purchase-order/${id}/close`, data)
 }
 
 export function updateProcurementPurchaseOrder(
@@ -111,6 +178,13 @@ export function updateProcurementPurchaseOrder(
 ) {
   return request.put<ApiResponse<ProcurementPurchaseOrderDetail>>(
     `/procurement/purchase-order/${id}`,
+    data,
+  )
+}
+
+export function createProcurementDirectOrder(data: CreateProcurementDirectOrderRequest) {
+  return request.post<ApiResponse<ProcurementPurchaseOrderDetail>>(
+    '/procurement/purchase-order/direct',
     data,
   )
 }

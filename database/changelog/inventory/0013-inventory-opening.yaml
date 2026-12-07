@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0013-inventory-opening
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              CREATE TABLE inv_opening_batch (
+                id bigint NOT NULL AUTO_INCREMENT,
+                tenant_id bigint NOT NULL,
+                batch_key varchar(128) NOT NULL,
+                finance_voucher_id bigint NOT NULL,
+                legal_entity_code varchar(64) NOT NULL,
+                currency_code char(3) NOT NULL,
+                warehouse_code varchar(64) NOT NULL,
+                opening_date date NOT NULL,
+                payload_sha256 char(64) NOT NULL,
+                total_quantity decimal(22,6) NOT NULL,
+                total_value decimal(22,2) NOT NULL,
+                create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_inv_opening_batch (tenant_id, batch_key),
+                UNIQUE KEY uk_inv_opening_voucher (tenant_id, finance_voucher_id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='库存期初导入回执';
+
+              ALTER TABLE inv_stock_movement
+                ADD COLUMN opening_batch_id bigint DEFAULT NULL,
+                ADD COLUMN opening_base_unit varchar(32) DEFAULT NULL,
+                ADD COLUMN opening_expiry_date date DEFAULT NULL,
+                ADD KEY idx_inv_movement_opening (tenant_id, opening_batch_id);

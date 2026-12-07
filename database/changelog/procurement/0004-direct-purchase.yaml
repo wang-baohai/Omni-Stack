@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: procurement-0004-direct-purchase
+      author: omni
+      labels: adoption-upgrade
+      context: procurement
+      comment: "WP-102-S01 直接采购来源、法人快照、请求幂等与可空 RFQ 来源"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `proc_purchase_order`
+                MODIFY COLUMN `rfq_id` bigint NULL COMMENT '来源询价单ID；直采为空',
+                MODIFY COLUMN `quotation_id` bigint NULL COMMENT 'SRM报价ID；直采为空',
+                MODIFY COLUMN `quotation_version` int NULL,
+                ADD COLUMN `source_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'RFQ' COMMENT '来源类型 RFQ/DIRECT' AFTER `po_no`,
+                ADD COLUMN `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'LE-PILOT-01' COMMENT '法人编码快照' AFTER `source_type`,
+                ADD COLUMN `request_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '直采请求幂等键',
+                ADD COLUMN `request_fingerprint` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '直采请求内容摘要',
+                ADD UNIQUE KEY `uk_proc_po_request` (`tenant_id`,`request_id`),
+                ADD CONSTRAINT `chk_proc_po_source` CHECK (`source_type` IN ('RFQ','DIRECT'));
+              ALTER TABLE `proc_purchase_order`
+                DROP CHECK `chk_proc_po_quote_version`,
+                ADD CONSTRAINT `chk_proc_po_quote_version` CHECK (`quotation_version` IS NULL OR `quotation_version` > 0);
+              ALTER TABLE `proc_purchase_order_line`
+                MODIFY COLUMN `rfq_line_id` bigint NULL COMMENT '来源RFQ行ID；直采为空';
+      rollback:
+        - sql:
+            sql: SELECT 1;

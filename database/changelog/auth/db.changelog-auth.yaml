@@ -18,3 +18,92 @@ databaseChangeLog:
       file: database/changelog/auth/0007-wp011-supplier2-identity.yaml
   - include:
       file: database/changelog/auth/0008-srm-workflow-approver-permissions.yaml
+
+  - include:
+      file: database/changelog/auth/master-permissions.yaml
+
+  - include:
+      file: database/changelog/auth/inventory-permissions.yaml
+
+  - include:
+      file: database/changelog/auth/0009-procurement-direct-purchase-permission.yaml
+  - include:
+      file: database/changelog/auth/0010-procurement-return-permissions.yaml
+
+  - include:
+      file: database/changelog/auth/finance-permissions.yaml
+  - include:
+      file: database/changelog/auth/0011-finance-accounting-permissions.yaml
+  - include:
+      file: database/changelog/auth/0012-finance-exception-retry-permission.yaml
+  - include:
+      file: database/changelog/auth/0013-finance-invoice-permissions.yaml
+  - include:
+      file: database/changelog/auth/0014-finance-payment-permissions.yaml
+
+  - include:
+      file: database/changelog/auth/sales-permissions.yaml
+  - include:
+      file: database/changelog/auth/0015-sales-quote-order-permissions.yaml
+  - include:
+      file: database/changelog/auth/0016-sales-fulfillment-permissions.yaml
+  - include:
+      file: database/changelog/auth/0017-finance-ar-permissions.yaml
+  - include:
+      file: database/changelog/auth/0018-finance-bank-permissions.yaml
+  - include:
+      file: database/changelog/auth/0019-finance-closing-permissions.yaml
+  - include:
+      file: database/changelog/auth/0020-manufacturing-permissions.yaml
+  - include:
+      file: database/changelog/auth/0021-manufacturing-execution-permissions.yaml
+  - include:
+      file: database/changelog/auth/0022-project-permissions.yaml
+  - include:
+      file: database/changelog/auth/0023-project-finance-permissions.yaml
+  - include:
+      file: database/changelog/auth/0024-hr-permissions.yaml
+  - include:
+      file: database/changelog/auth/0025-project-profit-detail-permission.yaml
+  - include:
+      file: database/changelog/auth/0026-procurement-receipt-quality-permission.yaml
+  - include:
+      file: database/changelog/auth/0027-finance-invoice-rematch-permission.yaml
+  - include:
+      file: database/changelog/auth/0028-workflow-payment-role.yaml
+  - include:
+      file: database/changelog/auth/0029-finance-payment-approval-permissions.yaml
+  - include:
+      file: database/changelog/auth/0030-project-payment-permissions.yaml
+  - include:
+      file: database/changelog/auth/0031-hr-leave-roles.yaml
+  - include:
+      file: database/changelog/auth/0032-stocktake-permissions.yaml
+  - include:
+      file: database/changelog/auth/0033-stocktake-resolution-roles.yaml
+  - include:
+      file: database/changelog/auth/0034-payroll-payment-permissions.yaml
+  - include:
+      file: database/changelog/auth/0035-bank-account-control-permission.yaml
+  - include:
+      file: database/changelog/auth/0036-finance-tax-configuration-permissions.yaml
+  - include:
+      file: database/changelog/auth/0037-finance-tax-posting-permission.yaml
+  - include:
+      file: database/changelog/auth/0038-finance-tax-recovery-permission.yaml
+  - include:
+      file: database/changelog/auth/0039-inventory-opening-permission.yaml
+  - include:
+      file: database/changelog/auth/0040-subledger-opening-permission.yaml
+  - include:
+      file: database/changelog/auth/0041-order-opening-permissions.yaml
+  - include:
+      file: database/changelog/auth/0042-fixed-asset-opening-permissions.yaml
+  - include:
+      file: database/changelog/auth/0043-finance-opening-cutover-permission.yaml
+  - include:
+      file: database/changelog/auth/0044-erp-menu-ia-normalization.yaml
+  - include:
+      file: database/changelog/auth/0045-rename-base-menu-label.yaml
+  - include:
+      file: database/changelog/auth/0046-mdm-reference-governance-menus.yaml

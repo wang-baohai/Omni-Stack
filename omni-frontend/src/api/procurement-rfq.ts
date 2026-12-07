@@ -42,6 +42,7 @@ export interface ProcurementRfqSummary {
 }
 
 export interface ProcurementRfqLine {
+  projectId?: string | null
   id: number
   lineNo: number
   materialId: number

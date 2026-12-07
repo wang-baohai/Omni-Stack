@@ -28,6 +28,12 @@ public class ProcRfqLine extends ProcTenantEntity {
     /** 询价单 ID。 */
     private Long rfqId;
 
+    /** 精确的请购源行 ID。 */
+    private Long requisitionLineId;
+
+    /** 来源请购行的项目快照。 */
+    private Long projectId;
+
     /** 物料 ID。 */
     private Long materialId;
 

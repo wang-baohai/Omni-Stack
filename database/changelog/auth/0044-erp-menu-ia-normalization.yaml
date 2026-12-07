@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0044-erp-menu-ia-normalization
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/erp-menu-ia-normalization.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

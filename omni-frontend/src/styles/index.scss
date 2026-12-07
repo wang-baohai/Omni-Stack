@@ -1,56 +1,71 @@
 // ============================================================
-// Omni-Stack Design System — "Cyber Glass"
-// Dark Mode First · Glassmorphism · Apple Minimalism · Neon Accents
+// Omni-Stack Design System — "Omni Enterprise Cloud"
+// 云控制台企业级设计语言 · L0/L1/L2/L3 四阶明度层级 · 浅/暗双主题
 // ============================================================
 
-// §1  Design Tokens
+// §1  设计令牌（Design Tokens）
 // ---------------------------------------------------------------------------
 
-// Light mode (default when .dark class is absent)
+// 浅色主题（默认，无 .dark 类）
 :root {
-  // Backgrounds
-  --omni-bg-base:          #f5f7fa;
+  // L0~L3 表面背景体系
+  --omni-bg-canvas:        radial-gradient(ellipse 75% 50% at 12% 0%, rgba(22, 104, 255, 0.08) 0%, transparent 56%),
+                           radial-gradient(ellipse 65% 48% at 88% 6%, rgba(99, 102, 241, 0.07) 0%, transparent 54%),
+                           linear-gradient(180deg, #eff4ff 0%, #f4f6fb 38%, #f5f7fb 100%);
+  --omni-bg-base:          #f4f6fa;
   --omni-bg-surface:       #ffffff;
   --omni-bg-elevated:      #ffffff;
-  --omni-bg-glass:         rgba(255, 255, 255, 0.80);
-  --omni-bg-glass-hover:   rgba(255, 255, 255, 0.92);
-  --omni-bg-input:         rgba(245, 247, 250, 0.8);
+  --omni-bg-subtle:        #f5f7fb;
+  --omni-bg-tile:          #ffffff;
+  --omni-bg-glass:         rgba(255, 255, 255, 0.94);
+  --omni-bg-glass-hover:   #edf3ff;
+  --omni-bg-input:         #f2f5fa;
 
-  // Accents
-  --omni-accent-blue:      #0099cc;
-  --omni-accent-purple:    #6c47d6;
-  --omni-accent-cyan:      #00c4a7;
-  --omni-gradient-primary: linear-gradient(135deg, #0099cc 0%, #6c47d6 100%);
-  --omni-gradient-text:    linear-gradient(135deg, #0099cc 0%, #6c47d6 50%, #00c4a7 100%);
+  // 品牌与交互主色（沉稳科技钴蓝）
+  --omni-accent-blue:      #1668ff;
+  --omni-accent-purple:    #5b5ce6;
+  --omni-accent-cyan:      #0ea5e9;
+  --omni-accent-soft:      #edf3ff;
+  --omni-accent-soft-hover:#e0ebff;
+  --omni-gradient-primary: linear-gradient(135deg, #1668ff 0%, #4f46e5 100%);
+  --omni-gradient-text:    linear-gradient(135deg, #1668ff 0%, #4f46e5 100%);
 
-  // Text
-  --omni-text-primary:     rgba(0, 0, 0, 0.88);
-  --omni-text-secondary:   rgba(0, 0, 0, 0.56);
-  --omni-text-tertiary:    rgba(0, 0, 0, 0.36);
-  --omni-text-accent:      #0099cc;
+  // 语义色
+  --omni-success:          #10b981;
+  --omni-warning:          #f59e0b;
+  --omni-danger:           #ef4444;
 
-  // Borders
-  --omni-border-color:     rgba(0, 0, 0, 0.09);
-  --omni-border-light:     rgba(0, 0, 0, 0.04);
-  --omni-border-glass:     rgba(0, 0, 0, 0.12);
-  --omni-border-glow:      rgba(0, 153, 204, 0.40);
+  // 文字层级
+  --omni-text-primary:     #111827;
+  --omni-text-secondary:   #525d73;
+  --omni-text-tertiary:    #8491a5;
+  --omni-text-accent:      #1668ff;
 
-  // Radius
-  --omni-radius-sm:  6px;
-  --omni-radius-md:  10px;
-  --omni-radius-lg:  16px;
-  --omni-radius-xl:  24px;
-  --omni-radius-full: 9999px;
+  // 细描边（让 L0~L3 明度对比主导层级，减少生硬实线）
+  --omni-border-color:     rgba(15, 23, 42, 0.08);
+  --omni-border-subtle:    rgba(15, 23, 42, 0.05);
+  --omni-border-light:     rgba(15, 23, 42, 0.04);
+  --omni-border-glass:     rgba(15, 23, 42, 0.10);
+  --omni-border-glow:      rgba(22, 104, 255, 0.36);
 
-  // Shadows
-  --omni-shadow-sm:  0 2px 8px rgba(0, 0, 0, 0.06);
-  --omni-shadow-md:  0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
-  --omni-shadow-lg:  0 8px 32px rgba(0, 0, 0, 0.10), 0 2px 8px rgba(0, 0, 0, 0.06);
-  --omni-shadow-xl:  0 16px 48px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
-  --omni-shadow-glow: 0 0 24px rgba(0, 153, 204, 0.10), 0 0 48px rgba(108, 71, 214, 0.06);
-  --omni-shadow-glow-strong: 0 0 32px rgba(0, 153, 204, 0.20), 0 0 64px rgba(108, 71, 214, 0.10);
+  // 圆角体系
+  --omni-radius-sm:    6px;
+  --omni-radius-md:    8px;
+  --omni-radius-panel: 10px;
+  --omni-radius-card:  14px;
+  --omni-radius-lg:    14px;
+  --omni-radius-xl:    18px;
+  --omni-radius-full:  9999px;
 
-  // Spacing
+  // 轻弥散阴影
+  --omni-shadow-sm:          0 1px 4px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --omni-shadow-md:          0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --omni-shadow-lg:          0 10px 28px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --omni-shadow-xl:          0 18px 42px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --omni-shadow-glow:        0 0 0 3px rgba(22, 104, 255, 0.12);
+  --omni-shadow-glow-strong: 0 4px 14px rgba(22, 104, 255, 0.24);
+
+  // 间距体系
   --omni-space-xs:  4px;
   --omni-space-sm:  8px;
   --omni-space-md:  16px;
@@ -59,143 +74,137 @@
   --omni-space-2xl: 48px;
   --omni-space-3xl: 64px;
 
-  // Animation
-  --omni-ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
-  --omni-ease-bounce:  cubic-bezier(0.34, 1.56, 0.64, 1);
-  --omni-ease-spring:  cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --omni-duration-fast:    150ms;
-  --omni-duration-normal:  250ms;
-  --omni-duration-slow:    400ms;
+  // 动效曲线
+  --omni-ease-smooth:     cubic-bezier(0.4, 0, 0.2, 1);
+  --omni-ease-bounce:     cubic-bezier(0.34, 1.56, 0.64, 1);
+  --omni-ease-spring:     cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --omni-duration-fast:   150ms;
+  --omni-duration-normal: 220ms;
+  --omni-duration-slow:   320ms;
 
-  // Element Plus Overrides
-  --el-color-primary:         #0099cc;
-  --el-color-primary-light-3: #33add6;
-  --el-color-primary-light-5: #66c2e0;
-  --el-color-primary-light-7: #99d6ea;
-  --el-color-primary-light-9: #ccebf5;
-  --el-color-primary-dark-2:  #007aa3;
+  // Element Plus 令牌映射
+  --el-color-primary:          #1668ff;
+  --el-color-primary-light-3:  #4586ff;
+  --el-color-primary-light-5:  #74a4ff;
+  --el-color-primary-light-7:  #a2c3ff;
+  --el-color-primary-light-8:  #c6dbff;
+  --el-color-primary-light-9:  #edf3ff;
+  --el-color-primary-dark-2:   #1253cc;
 
-  --el-bg-color-page:         var(--omni-bg-base);
-  --el-bg-color:              var(--omni-bg-surface);
-  --el-bg-color-overlay:      var(--omni-bg-elevated);
-  --el-fill-color-blank:      var(--omni-bg-surface);
+  --el-bg-color-page:          var(--omni-bg-base);
+  --el-bg-color:               var(--omni-bg-surface);
+  --el-bg-color-overlay:       var(--omni-bg-elevated);
+  --el-fill-color-blank:       var(--omni-bg-surface);
+  --el-fill-color-light:       var(--omni-bg-subtle);
 
-  --el-text-color-primary:    var(--omni-text-primary);
-  --el-text-color-regular:    var(--omni-text-secondary);
-  --el-text-color-secondary:  var(--omni-text-tertiary);
-  --el-text-color-placeholder: rgba(0, 0, 0, 0.30);
+  --el-text-color-primary:     var(--omni-text-primary);
+  --el-text-color-regular:     var(--omni-text-secondary);
+  --el-text-color-secondary:   var(--omni-text-tertiary);
+  --el-text-color-placeholder: #98a2b3;
 
-  --el-border-color:          var(--omni-border-color);
-  --el-border-color-light:    var(--omni-border-light);
-  --el-border-color-lighter:  var(--omni-border-light);
+  --el-border-color:           var(--omni-border-color);
+  --el-border-color-light:     var(--omni-border-subtle);
+  --el-border-color-lighter:   var(--omni-border-light);
 
-  --el-border-radius-base:    var(--omni-radius-md);
-  --el-border-radius-small:   var(--omni-radius-sm);
-  --el-border-radius-round:   var(--omni-radius-full);
+  --el-border-radius-base:     var(--omni-radius-md);
+  --el-border-radius-small:    var(--omni-radius-sm);
+  --el-border-radius-round:    var(--omni-radius-full);
 
-  --el-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+  --el-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  --el-box-shadow:        var(--omni-shadow-lg);
-  --el-box-shadow-light:  var(--omni-shadow-md);
+  --el-box-shadow:         var(--omni-shadow-lg);
+  --el-box-shadow-light:   var(--omni-shadow-md);
   --el-box-shadow-lighter: var(--omni-shadow-sm);
 }
 
+// 深色主题（沉稳石板蓝云控制台）
 html.dark {
-  // Backgrounds
-  --omni-bg-base:          #06060e;
-  --omni-bg-surface:       #0c0c18;
-  --omni-bg-elevated:      #121224;
-  --omni-bg-glass:         rgba(16, 16, 32, 0.72);
-  --omni-bg-glass-hover:   rgba(22, 22, 44, 0.80);
-  --omni-bg-input:         rgba(20, 20, 40, 0.6);
+  // L0~L3 表面背景体系
+  --omni-bg-canvas:        radial-gradient(ellipse 75% 50% at 15% 0%, rgba(76, 141, 255, 0.10) 0%, transparent 56%),
+                           radial-gradient(ellipse 65% 45% at 88% 8%, rgba(99, 102, 241, 0.08) 0%, transparent 54%),
+                           linear-gradient(180deg, #0b1120 0%, #0e1526 48%, #0b1120 100%);
+  --omni-bg-base:          #0b1120;
+  --omni-bg-surface:       #131c31;
+  --omni-bg-elevated:      #18233c;
+  --omni-bg-subtle:        #1a253d;
+  --omni-bg-tile:          #202d48;
+  --omni-bg-glass:         rgba(19, 28, 49, 0.94);
+  --omni-bg-glass-hover:   rgba(76, 141, 255, 0.14);
+  --omni-bg-input:         #1a253d;
 
-  // Accents
-  --omni-accent-blue:      #00d4ff;
-  --omni-accent-purple:    #7b61ff;
-  --omni-accent-cyan:      #00f5d4;
-  --omni-gradient-primary: linear-gradient(135deg, #00d4ff 0%, #7b61ff 100%);
-  --omni-gradient-text:    linear-gradient(135deg, #00d4ff 0%, #7b61ff 50%, #00f5d4 100%);
+  // 品牌与交互主色
+  --omni-accent-blue:      #4c8dff;
+  --omni-accent-purple:    #818cf8;
+  --omni-accent-cyan:      #38bdf8;
+  --omni-accent-soft:      rgba(76, 141, 255, 0.16);
+  --omni-accent-soft-hover:rgba(76, 141, 255, 0.24);
+  --omni-gradient-primary: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+  --omni-gradient-text:    linear-gradient(135deg, #60a5fa 0%, #818cf8 100%);
 
-  // Text
-  --omni-text-primary:     rgba(255, 255, 255, 0.92);
-  --omni-text-secondary:   rgba(255, 255, 255, 0.60);
-  --omni-text-tertiary:    rgba(255, 255, 255, 0.38);
-  --omni-text-accent:      #00d4ff;
+  // 语义色
+  --omni-success:          #34d399;
+  --omni-warning:          #fbbf24;
+  --omni-danger:           #f87171;
 
-  // Borders
-  --omni-border-color:     rgba(255, 255, 255, 0.08);
-  --omni-border-light:     rgba(255, 255, 255, 0.04);
-  --omni-border-glass:     rgba(255, 255, 255, 0.12);
-  --omni-border-glow:      rgba(0, 212, 255, 0.30);
+  // 文字层级
+  --omni-text-primary:     #f1f5f9;
+  --omni-text-secondary:   #94a3b8;
+  --omni-text-tertiary:    #64748b;
+  --omni-text-accent:      #60a5fa;
 
-  // Radius
-  --omni-radius-sm:  6px;
-  --omni-radius-md:  10px;
-  --omni-radius-lg:  16px;
-  --omni-radius-xl:  24px;
-  --omni-radius-full: 9999px;
+  // 描边
+  --omni-border-color:     rgba(148, 163, 184, 0.14);
+  --omni-border-subtle:    rgba(148, 163, 184, 0.09);
+  --omni-border-light:     rgba(148, 163, 184, 0.06);
+  --omni-border-glass:     rgba(148, 163, 184, 0.18);
+  --omni-border-glow:      rgba(76, 141, 255, 0.45);
 
-  // Shadows
-  --omni-shadow-sm:  0 2px 8px rgba(0, 0, 0, 0.25);
-  --omni-shadow-md:  0 4px 16px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
-  --omni-shadow-lg:  0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --omni-shadow-xl:  0 16px 48px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.35);
-  --omni-shadow-glow: 0 0 24px rgba(0, 212, 255, 0.15), 0 0 48px rgba(123, 97, 255, 0.08);
-  --omni-shadow-glow-strong: 0 0 32px rgba(0, 212, 255, 0.3), 0 0 64px rgba(123, 97, 255, 0.15);
+  // 阴影
+  --omni-shadow-sm:          0 1px 4px rgba(0, 0, 0, 0.28);
+  --omni-shadow-md:          0 4px 16px rgba(0, 0, 0, 0.36);
+  --omni-shadow-lg:          0 10px 28px rgba(0, 0, 0, 0.45);
+  --omni-shadow-xl:          0 18px 42px rgba(0, 0, 0, 0.56);
+  --omni-shadow-glow:        0 0 0 3px rgba(76, 141, 255, 0.18);
+  --omni-shadow-glow-strong: 0 4px 16px rgba(76, 141, 255, 0.30);
 
-  // Spacing
-  --omni-space-xs:  4px;
-  --omni-space-sm:  8px;
-  --omni-space-md:  16px;
-  --omni-space-lg:  24px;
-  --omni-space-xl:  32px;
-  --omni-space-2xl: 48px;
-  --omni-space-3xl: 64px;
+  // Element Plus 令牌映射
+  --el-color-primary:          #4c8dff;
+  --el-color-primary-light-3:  #3b78e6;
+  --el-color-primary-light-5:  #2a5ab3;
+  --el-color-primary-light-7:  #1e3f80;
+  --el-color-primary-light-8:  #173166;
+  --el-color-primary-light-9:  rgba(76, 141, 255, 0.16);
+  --el-color-primary-dark-2:   #6ea4ff;
 
-  // Animation
-  --omni-ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
-  --omni-ease-bounce:  cubic-bezier(0.34, 1.56, 0.64, 1);
-  --omni-ease-spring:  cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --omni-duration-fast:    150ms;
-  --omni-duration-normal:  250ms;
-  --omni-duration-slow:    400ms;
+  --el-bg-color-page:          var(--omni-bg-base);
+  --el-bg-color:               var(--omni-bg-surface);
+  --el-bg-color-overlay:       var(--omni-bg-elevated);
+  --el-fill-color-blank:       var(--omni-bg-surface);
+  --el-fill-color-light:       var(--omni-bg-subtle);
 
-  // Element Plus Overrides
-  --el-color-primary:         #00d4ff;
-  --el-color-primary-light-3: #00a8cc;
-  --el-color-primary-light-5: #007a99;
-  --el-color-primary-light-7: #004d66;
-  --el-color-primary-light-9: #002133;
-  --el-color-primary-dark-2:  #33ddff;
+  --el-text-color-primary:     var(--omni-text-primary);
+  --el-text-color-regular:     var(--omni-text-secondary);
+  --el-text-color-secondary:   var(--omni-text-tertiary);
+  --el-text-color-placeholder: rgba(148, 163, 184, 0.50);
 
-  --el-bg-color-page:         var(--omni-bg-base);
-  --el-bg-color:              var(--omni-bg-surface);
-  --el-bg-color-overlay:      var(--omni-bg-elevated);
-  --el-fill-color-blank:      var(--omni-bg-surface);
+  --el-border-color:           var(--omni-border-color);
+  --el-border-color-light:     var(--omni-border-subtle);
+  --el-border-color-lighter:   var(--omni-border-light);
 
-  --el-text-color-primary:    var(--omni-text-primary);
-  --el-text-color-regular:    var(--omni-text-secondary);
-  --el-text-color-secondary:  var(--omni-text-tertiary);
-  --el-text-color-placeholder: rgba(255, 255, 255, 0.28);
+  --el-border-radius-base:     var(--omni-radius-md);
+  --el-border-radius-small:    var(--omni-radius-sm);
+  --el-border-radius-round:    var(--omni-radius-full);
 
-  --el-border-color:          var(--omni-border-color);
-  --el-border-color-light:    var(--omni-border-light);
-  --el-border-color-lighter:  var(--omni-border-light);
+  --el-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  --el-border-radius-base:    var(--omni-radius-md);
-  --el-border-radius-small:   var(--omni-radius-sm);
-  --el-border-radius-round:   var(--omni-radius-full);
-
-  --el-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-
-  --el-box-shadow:        var(--omni-shadow-lg);
-  --el-box-shadow-light:  var(--omni-shadow-md);
+  --el-box-shadow:         var(--omni-shadow-lg);
+  --el-box-shadow-light:   var(--omni-shadow-md);
   --el-box-shadow-lighter: var(--omni-shadow-sm);
 }
 
-// §2  Global Reset
+// §2  全局重置（Global Reset）
 // ---------------------------------------------------------------------------
 
 * {
@@ -214,8 +223,7 @@ html.dark {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--el-font-family);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--omni-bg-base);
@@ -223,7 +231,7 @@ body {
   transition: background-color var(--omni-duration-normal), color var(--omni-duration-normal);
 }
 
-// Scrollbar
+// 滚动条样式
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -234,23 +242,23 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(100, 116, 139, 0.24);
   border-radius: 3px;
 
   &:hover {
-    background: rgba(0, 0, 0, 0.25);
+    background: rgba(100, 116, 139, 0.40);
   }
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(148, 163, 184, 0.20);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.20);
+    background: rgba(148, 163, 184, 0.34);
   }
 }
 
-// §3  Background Canvas — ambient gradient orbs
+// §3  L0 大气云控制台画布背景（静态柔和渐变，无多余霓虹漂移动画）
 // ---------------------------------------------------------------------------
 
 body::before {
@@ -259,27 +267,10 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 60% 50% at 80% 10%, rgba(0, 153, 204, 0.06) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 60% at 10% 85%, rgba(108, 71, 214, 0.05) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(0, 196, 167, 0.03) 0%, transparent 60%);
-  animation: omni-bg-drift 20s ease-in-out infinite alternate;
+  background: var(--omni-bg-canvas);
 }
 
-html.dark body::before {
-  background:
-    radial-gradient(ellipse 60% 50% at 80% 10%, rgba(0, 212, 255, 0.07) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 60% at 10% 85%, rgba(123, 97, 255, 0.06) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(0, 245, 212, 0.04) 0%, transparent 60%);
-  animation: omni-bg-drift 20s ease-in-out infinite alternate;
-}
-
-@keyframes omni-bg-drift {
-  0%   { background-position: 0% 0%; }
-  100% { background-position: 100% 100%; }
-}
-
-// §4  Layout Styles
+// §4  布局壳层样式（Layout Styles）
 // ---------------------------------------------------------------------------
 
 .layout {
@@ -290,41 +281,34 @@ html.dark body::before {
   }
 }
 
-// Sidebar
+// 模块左侧栏：纯实底 + 柔和胶囊激活态
 .sidebar {
   display: flex;
   flex-direction: column;
-  background: var(--omni-bg-glass);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: var(--omni-bg-surface);
   border-right: 1px solid var(--omni-border-color);
   transition: width var(--omni-duration-slow) var(--omni-ease-spring);
   overflow: hidden;
 
   .logo {
-    height: 64px;
+    height: 52px;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0 var(--omni-space-md);
     background: transparent;
-    border-bottom: 1px solid var(--omni-border-color);
+    border-bottom: 1px solid var(--omni-border-subtle);
 
     h1 {
       background: var(--omni-gradient-text);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
       white-space: nowrap;
     }
-  }
-
-  .logo-accent {
-    height: 2px;
-    background: var(--omni-gradient-primary);
-    opacity: 0.6;
   }
 
   .el-menu {
@@ -333,60 +317,57 @@ html.dark body::before {
     min-height: 0;
     border-right: none;
     background: transparent;
-    padding: var(--omni-space-sm);
+    padding: 10px 8px;
 
     &::-webkit-scrollbar {
       width: 4px;
     }
 
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
     &::-webkit-scrollbar-thumb {
-      background: rgba(160, 165, 180, 0.3);
+      background: rgba(148, 163, 184, 0.28);
       border-radius: 2px;
-
-      &:hover {
-        background: rgba(160, 165, 180, 0.5);
-      }
     }
 
+    .el-sub-menu__title,
     .el-menu-item {
+      height: 40px;
+      line-height: 40px;
       border-radius: var(--omni-radius-md);
-      margin-bottom: var(--omni-space-xs);
+      margin-bottom: 2px;
       color: var(--omni-text-secondary);
-      transition: all var(--omni-duration-fast) var(--omni-ease-smooth);
+      font-size: 13.5px;
+      transition: background-color var(--omni-duration-fast) var(--omni-ease-smooth),
+                  color var(--omni-duration-fast) var(--omni-ease-smooth);
 
       &:hover {
-        background: var(--omni-bg-glass-hover);
+        background: var(--omni-bg-subtle);
         color: var(--omni-text-primary);
-      }
-
-      &.is-active {
-        background: rgba(0, 212, 255, 0.10);
-        color: var(--omni-accent-blue);
-        font-weight: 600;
       }
 
       .el-icon {
         color: inherit;
+        font-size: 16px;
       }
+    }
+
+    .el-menu-item.is-active {
+      background: var(--omni-accent-soft);
+      color: var(--omni-accent-blue);
+      font-weight: 600;
     }
   }
 }
 
-// Header
+// 统一顶部导航栏（52px 紧凑企业级高度）
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
-  padding: 0 var(--omni-space-lg);
-  background: var(--omni-bg-glass);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  height: 52px;
+  padding: 0 20px;
+  background: var(--omni-bg-surface);
   border-bottom: 1px solid var(--omni-border-color);
+  flex-shrink: 0;
 
   .header-left {
     display: flex;
@@ -396,11 +377,11 @@ html.dark body::before {
   .header-right {
     display: flex;
     align-items: center;
-    gap: var(--omni-space-md);
+    gap: 10px;
   }
 
   .collapse-btn {
-    font-size: 20px;
+    font-size: 18px;
     cursor: pointer;
     color: var(--omni-text-secondary);
     transition: color var(--omni-duration-fast) var(--omni-ease-smooth);
@@ -413,7 +394,7 @@ html.dark body::before {
   .user-info {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     cursor: pointer;
     color: var(--omni-text-primary);
     transition: color var(--omni-duration-fast);
@@ -424,243 +405,94 @@ html.dark body::before {
   }
 }
 
-// Main content
+// 主内容区
 .main-content {
   background: transparent;
   overflow-y: auto;
-  padding: var(--omni-space-lg);
+  padding: 20px 24px 28px;
 }
 
-// §5  Element Plus Component Overrides
+// §5  Element Plus 组件统一规范（浅/暗双主题）
 // ---------------------------------------------------------------------------
 
-// --- el-button ---
-html.dark .el-button--primary {
-  --el-button-bg-color: transparent;
-  --el-button-border-color: transparent;
-  background: var(--omni-gradient-primary);
-  border: none;
-  color: #fff;
-  font-weight: 600;
-  box-shadow: var(--omni-shadow-sm), var(--omni-shadow-glow);
-  transition: all var(--omni-duration-normal) var(--omni-ease-smooth);
-
-  &:hover, &:focus {
-    background: var(--omni-gradient-primary);
-    box-shadow: var(--omni-shadow-md), var(--omni-shadow-glow-strong);
-    transform: translateY(-1px);
-    filter: brightness(1.1);
-  }
-
-  &:active {
-    transform: translateY(0);
-    filter: brightness(0.95);
-  }
-}
-
-html.dark .el-button--default {
-  --el-button-bg-color: var(--omni-bg-glass);
-  --el-button-border-color: var(--omni-border-glass);
-  --el-button-text-color: var(--omni-text-primary);
-  --el-button-hover-bg-color: var(--omni-bg-glass-hover);
-  --el-button-hover-border-color: var(--omni-border-glow);
-  --el-button-hover-text-color: var(--omni-text-accent);
-  backdrop-filter: blur(8px);
-  transition: all var(--omni-duration-fast) var(--omni-ease-smooth);
-}
-
-html.dark .el-button.is-text,
-html.dark .el-button--text {
-  --el-button-text-color: var(--omni-text-secondary);
-  --el-button-hover-text-color: var(--omni-text-accent);
-  transition: color var(--omni-duration-fast);
-}
-
-// --- el-card ---
-html.dark .el-card {
-  --el-card-bg-color: var(--omni-bg-glass);
-  background: var(--omni-bg-glass);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid var(--omni-border-glass);
-  border-radius: var(--omni-radius-lg);
-  box-shadow: var(--omni-shadow-md);
-  transition: transform var(--omni-duration-normal) var(--omni-ease-smooth),
-              box-shadow var(--omni-duration-normal) var(--omni-ease-smooth);
+// --- el-card（L1 纯净平面卡片） ---
+.el-card {
+  --el-card-bg-color: var(--omni-bg-surface);
+  --el-card-border-color: var(--omni-border-subtle);
+  --el-card-border-radius: var(--omni-radius-card);
+  border: 1px solid var(--omni-border-subtle);
+  border-radius: var(--omni-radius-card);
+  background: var(--omni-bg-surface);
+  box-shadow: var(--omni-shadow-sm);
   color: var(--omni-text-primary);
 
   .el-card__header {
-    border-bottom: 1px solid var(--omni-border-color);
-    color: var(--omni-text-secondary);
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: var(--omni-space-md) var(--omni-space-lg);
+    border-bottom: 1px solid var(--omni-border-light);
+    color: var(--omni-text-primary);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px 20px;
   }
 
   .el-card__body {
-    padding: var(--omni-space-lg);
+    padding: 20px;
   }
 }
 
-// --- el-input ---
-html.dark .el-input__wrapper {
-  background: var(--omni-bg-input) !important;
-  box-shadow: 0 0 0 1px var(--omni-border-color) inset !important;
-  border-radius: var(--omni-radius-md);
-  transition: box-shadow var(--omni-duration-fast) var(--omni-ease-smooth);
-
-  &:hover {
-    box-shadow: 0 0 0 1px var(--omni-border-glass) inset !important;
-  }
-
-  &.is-focus {
-    box-shadow: 0 0 0 1px var(--omni-border-glow) inset, var(--omni-shadow-glow) !important;
-  }
-
-  .el-input__inner {
-    color: var(--omni-text-primary);
-
-    &::placeholder {
-      color: var(--omni-text-tertiary);
-    }
-  }
-
-  .el-input__prefix .el-icon,
-  .el-input__suffix .el-icon {
-    color: var(--omni-text-tertiary);
-  }
-}
-
-// --- el-dialog ---
-html.dark .el-dialog {
-  --el-dialog-bg-color: var(--omni-bg-elevated);
-  background: var(--omni-bg-elevated);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
-  border: 1px solid var(--omni-border-glass);
-  border-radius: var(--omni-radius-xl);
-  box-shadow: var(--omni-shadow-xl);
-
-  .el-dialog__header {
-    border-bottom: 1px solid var(--omni-border-color);
-    padding: var(--omni-space-lg) var(--omni-space-xl);
-
-    .el-dialog__title {
-      color: var(--omni-text-primary);
-      font-weight: 600;
-    }
-
-    .el-dialog__headerbtn .el-dialog__close {
-      color: var(--omni-text-tertiary);
-
-      &:hover {
-        color: var(--omni-text-accent);
-      }
-    }
-  }
-
-  .el-dialog__body {
-    padding: var(--omni-space-xl);
-    color: var(--omni-text-primary);
-  }
-}
-
-// --- el-overlay (dialog backdrop) ---
-html.dark .el-overlay {
-  background: rgba(0, 0, 0, 0.60);
-  backdrop-filter: blur(4px);
-}
-
-// --- el-dropdown ---
-html.dark .el-dropdown-menu {
-  background: rgba(18, 18, 36, 0.90);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--omni-border-glass);
-  border-radius: var(--omni-radius-md);
-  box-shadow: var(--omni-shadow-lg);
-  padding: var(--omni-space-xs);
-
-  .el-dropdown-menu__item {
-    border-radius: var(--omni-radius-sm);
-    color: var(--omni-text-secondary);
-    transition: all var(--omni-duration-fast);
-
-    &:hover {
-      background: var(--omni-bg-glass-hover);
-      color: var(--omni-text-primary);
-    }
-  }
-}
-
-// --- el-descriptions ---
-html.dark .el-descriptions {
-  .el-descriptions__label {
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--omni-text-secondary);
-    font-weight: 500;
-  }
-
-  .el-descriptions__content {
-    background: transparent;
-    color: var(--omni-text-primary);
-  }
-
-  .el-descriptions__cell {
-    border-color: var(--omni-border-color);
-  }
-}
-
-// --- el-table (if used) ---
-html.dark .el-table {
-  --el-table-bg-color: transparent;
-  --el-table-tr-bg-color: transparent;
-  --el-table-header-bg-color: rgba(255, 255, 255, 0.03);
-  --el-table-row-hover-bg-color: var(--omni-bg-glass-hover);
-  --el-table-border-color: var(--omni-border-color);
+// --- el-table（清爽表头与高可读数据行） ---
+.el-table {
+  --el-table-bg-color: var(--omni-bg-surface);
+  --el-table-tr-bg-color: var(--omni-bg-surface);
+  --el-table-header-bg-color: var(--omni-bg-subtle);
+  --el-table-row-hover-bg-color: var(--omni-bg-subtle);
+  --el-table-border-color: var(--omni-border-subtle);
   --el-table-text-color: var(--omni-text-primary);
   --el-table-header-text-color: var(--omni-text-secondary);
+  border-radius: var(--omni-radius-md);
 
-  // D4 全局修复：暗色模式下固定列（fixed="right"/"left"）背景色继承不到表格行，
-  // 导致固定列显示为白色或与页面背景不协调。统一使用行背景色 + 边缘阴影。
+  th.el-table__cell {
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+}
+
+html.dark .el-table {
+  // D4 全局修复：暗色模式下固定列背景色必须不透明，避免下方滚动列文字透出
   .el-table-fixed-column--left,
   .el-table-fixed-column--right {
-    background-color: var(--el-bg-color, var(--omni-bg-surface)) !important;
+    background-color: var(--omni-bg-surface) !important;
   }
+
   .el-table__header-wrapper tr th.el-table-fixed-column--left,
   .el-table__header-wrapper tr th.el-table-fixed-column--right {
-    // 固定表头先铺不透明底色，再叠加表头色，避免下方滚动列的文字透出。
-    background-color: var(--el-bg-color, var(--omni-bg-surface)) !important;
-    background-image: linear-gradient(var(--el-table-header-bg-color), var(--el-table-header-bg-color));
+    background-color: var(--omni-bg-subtle) !important;
   }
-  // 固定列边缘投影（暗色模式下调低不透明度）
+
   .el-table-fixed-column--right::before,
   .el-table-fixed-column--left::before {
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.15), transparent);
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.22), transparent);
   }
-  // 固定列右侧补丁（Element Plus 内部用于填充固定列与滚动区之间的间隙）
+
   .el-table__fixed-right-patch {
-    background-color: var(--el-bg-color, var(--omni-bg-surface)) !important;
+    background-color: var(--omni-bg-subtle) !important;
   }
 }
 
-// --- el-table 操作列固定列全局可达性 ---
-// 所有带 fixed="right" 操作列的表格，确保操作列有足够背景对比度和阴影分隔
+// 所有带 fixed="right" 操作列的表格分隔阴影
 .omni-table-fixed-actions {
   .el-table-fixed-column--right {
-    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+    box-shadow: -2px 0 8px rgba(15, 23, 42, 0.06);
   }
 }
+
 html.dark .omni-table-fixed-actions {
   .el-table-fixed-column--right {
-    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.25);
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.28);
   }
 }
 
 @media (max-width: 768px) {
-  // 窄屏操作列可能比表格视口更宽，取消吸附后可通过真实横向滚动查看全部列。
+  // 窄屏取消固定列吸附，改为横向滚动完整查看全部列
   .el-table {
     .el-table__header-wrapper tr th.el-table-fixed-column--left,
     .el-table__header-wrapper tr th.el-table-fixed-column--right,
@@ -677,39 +509,128 @@ html.dark .omni-table-fixed-actions {
     }
   }
 
-  // 保留总数、页大小与跳页入口，空间不足时换行而非裁掉控件。
   .el-pagination {
     flex-wrap: wrap;
     row-gap: 8px;
   }
 }
 
-// --- el-message (toast) ---
-html.dark .el-message {
-  background: rgba(18, 18, 36, 0.92);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--omni-border-glass);
-  border-radius: var(--omni-radius-md);
-  box-shadow: var(--omni-shadow-lg);
+// --- el-button（克制沉稳主按钮，去除暗色霓虹发光） ---
+.el-button {
+  font-weight: 500;
+  transition: all var(--omni-duration-fast) var(--omni-ease-smooth);
 }
 
-// --- el-popper (tooltips / popover) ---
-html.dark .el-popper {
-  background: rgba(18, 18, 36, 0.92);
-  border: 1px solid var(--omni-border-glass);
-  border-radius: var(--omni-radius-md);
+html.dark .el-button--default {
+  --el-button-bg-color: var(--omni-bg-subtle);
+  --el-button-border-color: var(--omni-border-color);
+  --el-button-text-color: var(--omni-text-primary);
+  --el-button-hover-bg-color: var(--omni-bg-tile);
+  --el-button-hover-border-color: var(--omni-border-glow);
+  --el-button-hover-text-color: var(--omni-text-accent);
+}
+
+// --- el-input ---
+html.dark .el-input__wrapper,
+html.dark .el-select__wrapper {
+  background: var(--omni-bg-input) !important;
+  box-shadow: 0 0 0 1px var(--omni-border-color) inset !important;
+  transition: box-shadow var(--omni-duration-fast) var(--omni-ease-smooth);
+
+  &:hover {
+    box-shadow: 0 0 0 1px var(--omni-border-glass) inset !important;
+  }
+
+  &.is-focus,
+  &.is-focused {
+    box-shadow: 0 0 0 1px var(--omni-border-glow) inset, var(--omni-shadow-glow) !important;
+  }
+}
+
+// --- el-dialog & el-drawer ---
+.el-dialog {
+  border-radius: var(--omni-radius-card);
+  border: 1px solid var(--omni-border-subtle);
+  box-shadow: var(--omni-shadow-xl);
+
+  .el-dialog__header {
+    border-bottom: 1px solid var(--omni-border-light);
+    padding: 16px 24px;
+    margin-right: 0;
+
+    .el-dialog__title {
+      color: var(--omni-text-primary);
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+
+  .el-dialog__body {
+    padding: 20px 24px;
+  }
+}
+
+html.dark .el-dialog,
+html.dark .el-drawer {
+  --el-dialog-bg-color: var(--omni-bg-elevated);
+  --el-drawer-bg-color: var(--omni-bg-elevated);
+  background: var(--omni-bg-elevated);
+  border-color: var(--omni-border-color);
+  color: var(--omni-text-primary);
+}
+
+html.dark .el-overlay {
+  background: rgba(2, 6, 23, 0.62);
+}
+
+// --- el-dropdown / el-popper / el-message ---
+html.dark .el-dropdown-menu,
+html.dark .el-popper,
+html.dark .el-message {
+  background: var(--omni-bg-elevated);
+  border: 1px solid var(--omni-border-color);
   box-shadow: var(--omni-shadow-lg);
   color: var(--omni-text-primary);
 }
 
+html.dark .el-dropdown-menu {
+  padding: var(--omni-space-xs);
+
+  .el-dropdown-menu__item {
+    border-radius: var(--omni-radius-sm);
+    color: var(--omni-text-secondary);
+
+    &:hover {
+      background: var(--omni-bg-glass-hover);
+      color: var(--omni-text-primary);
+    }
+  }
+}
+
+// --- el-descriptions ---
+html.dark .el-descriptions {
+  .el-descriptions__label {
+    background: var(--omni-bg-subtle);
+    color: var(--omni-text-secondary);
+    font-weight: 500;
+  }
+
+  .el-descriptions__content {
+    background: var(--omni-bg-surface);
+    color: var(--omni-text-primary);
+  }
+
+  .el-descriptions__cell {
+    border-color: var(--omni-border-color);
+  }
+}
+
 // --- bpmn-js 暗色模式适配 ---
 html.dark {
-  // 画布容器背景
   .djs-container {
     background: var(--omni-bg-surface);
   }
 
-  // BPMN 元素形状（矩形、圆形、菱形、多边形）
   .djs-element,
   .djs-connection {
     .djs-visual > rect,
@@ -717,13 +638,11 @@ html.dark {
     .djs-visual > ellipse,
     .djs-visual > polygon,
     .djs-visual > path {
-      fill: rgba(30, 30, 40, 0.65);
-      stroke: rgba(160, 165, 180, 0.45);
+      fill: rgba(30, 41, 59, 0.72);
+      stroke: rgba(148, 163, 184, 0.45);
     }
   }
 
-  // 文字标签（!important 覆盖 bpmn-js 内联 style/fill 属性）
-  // bpmn-js 在 <text> 上设置 style="fill:#xxx"，必须 !important 才能覆盖
   .djs-label,
   .djs-label text,
   .djs-label tspan,
@@ -732,19 +651,14 @@ html.dark {
   .djs-element .djs-label tspan,
   .djs-connection .djs-label,
   .djs-connection .djs-label text,
-  .djs-connection .djs-label tspan {
-    fill: #dce1eb !important;
-    color: #dce1eb !important;
+  .djs-connection .djs-label tspan,
+  .djs-visual text,
+  .djs-visual tspan {
+    fill: #e2e8f0 !important;
+    color: #e2e8f0 !important;
     font-family: var(--el-font-family) !important;
   }
 
-  // 确保 SVG <text> 直接子元素也被覆盖（某些渲染路径不走 .djs-label）
-  .djs-visual text,
-  .djs-visual tspan {
-    fill: #dce1eb !important;
-  }
-
-  // 选中状态高亮
   .djs-element.djs-element-selected .djs-visual > rect,
   .djs-element.djs-element-selected .djs-visual > circle,
   .djs-element.djs-element-selected .djs-visual > ellipse,
@@ -752,15 +666,13 @@ html.dark {
   .djs-element.djs-element-selected .djs-visual > path {
     stroke: var(--omni-accent-blue);
     stroke-width: 2;
-    fill: rgba(40, 50, 80, 0.5);
+    fill: rgba(37, 99, 235, 0.22);
   }
 
-  // 顺序流线条
   .djs-connection .djs-visual > path {
-    stroke: rgba(140, 145, 160, 0.5);
+    stroke: rgba(148, 163, 184, 0.50);
   }
 
-  // 拖拽预览
   .djs-drag-group .djs-visual > rect,
   .djs-drag-group .djs-visual > circle,
   .djs-drag-group .djs-visual > polygon,
@@ -769,74 +681,112 @@ html.dark {
     stroke: var(--omni-accent-blue);
   }
 
-  // 画布内文字输入框
   .djs-direct-editing-parent,
-  .djs-direct-editing-content {
+  .djs-direct-editing-content,
+  .djs-context-pad .entry,
+  .djs-search-container,
+  .djs-palette {
     background: var(--omni-bg-elevated);
     color: var(--omni-text-primary);
-    border-color: var(--omni-border-glass);
-  }
-
-  // 上下文菜单（右键）
-  .djs-context-pad .entry {
-    background: var(--omni-bg-glass);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--omni-border-glass);
-    color: var(--omni-text-primary);
-
-    &:hover {
-      background: var(--omni-bg-glass-hover);
-    }
-  }
-
-  // 搜索框（Ctrl+F）
-  .djs-search-container {
-    background: var(--omni-bg-glass);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--omni-border-glass);
-    color: var(--omni-text-primary);
-  }
-
-  // 内置 palette（如果显示）
-  .djs-palette {
-    background: var(--omni-bg-surface);
     border-color: var(--omni-border-color);
+  }
 
-    .entry {
-      color: var(--omni-text-primary);
+  .djs-context-pad .entry:hover,
+  .djs-palette .entry:hover {
+    background: var(--omni-bg-glass-hover);
+  }
 
-      &:hover {
-        background: var(--omni-bg-glass-hover);
-      }
-    }
+  .djs-palette .entry {
+    color: var(--omni-text-primary);
+  }
 
-    .separator {
-      border-color: var(--omni-border-color);
-    }
+  .djs-palette .separator {
+    border-color: var(--omni-border-color);
   }
 }
 
-// §6  Shared Utility Classes
+// §6  通用企业级布局与视觉工具类（Shared Utility Classes）
 // ---------------------------------------------------------------------------
 
+// 标准业务页面顶部标题条
+.omni-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--omni-text-primary);
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--omni-text-secondary);
+  }
+}
+
+// L1 一级云控制台 Bento 主卡片
+.omni-bento-card {
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--omni-border-subtle);
+  border-radius: var(--omni-radius-card);
+  background: var(--omni-bg-surface);
+  box-shadow: var(--omni-shadow-sm);
+}
+
+// L2 嵌套分组子盒
+.omni-bento-group {
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--omni-radius-panel);
+  background: var(--omni-bg-subtle);
+}
+
+// L3 内部高对比纯白瓦片/指标行
+.omni-bento-tile {
+  min-width: 0;
+  border: 1px solid var(--omni-border-subtle);
+  border-radius: var(--omni-radius-md);
+  background: var(--omni-bg-tile);
+  transition: border-color var(--omni-duration-fast) var(--omni-ease-smooth),
+              box-shadow var(--omni-duration-fast) var(--omni-ease-smooth),
+              transform var(--omni-duration-fast) var(--omni-ease-smooth);
+
+  &:hover {
+    border-color: var(--omni-border-glow);
+    box-shadow: var(--omni-shadow-sm);
+  }
+}
+
+// 等宽财务/指标数字
+.omni-num {
+  font-variant-numeric: tabular-nums;
+}
+
+// 兼容既有品牌渐变文字与毛玻璃辅助类
 .gradient-text {
   background: var(--omni-gradient-text);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: omni-shimmer 3s ease-in-out infinite;
-  background-size: 200% auto;
 }
 
 .glass-surface {
-  background: var(--omni-bg-glass);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid var(--omni-border-glass);
-  border-radius: var(--omni-radius-lg);
+  background: var(--omni-bg-surface);
+  border: 1px solid var(--omni-border-subtle);
+  border-radius: var(--omni-radius-card);
+  box-shadow: var(--omni-shadow-sm);
 }
 
-// §7  Keyframe Animations
+// §7  关键帧动画（Keyframe Animations）
 // ---------------------------------------------------------------------------
 
 @keyframes omni-shimmer {
@@ -847,7 +797,7 @@ html.dark {
 @keyframes omni-fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;

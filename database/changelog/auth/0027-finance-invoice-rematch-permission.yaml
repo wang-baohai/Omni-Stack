@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0027-finance-invoice-rematch-permission
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-invoice-rematch-permission.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

@@ -1,0 +1,152 @@
+{
+  "schema": "omni-translation-review/1",
+  "review_type": "AI_REVIEW",
+  "reviewer": "WorkBuddy AI",
+  "document_id": "service-master",
+  "source": "docs/master.md",
+  "source_sha256": "42143a1f944b8068fbbfc1154eac2f3f502bae450214b67a51bd0bdfdef68dd3",
+  "authorization": "docs/adr/0004-authorized-workbuddy-translation-review.md",
+  "authorization_sha256": "9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018",
+  "reviewed_at": "2026-12-04 15:53:17",
+  "method": "逐篇对照中文事实源通读三语译文，按 ADR-0003 五项检查维度核对；发现问题先修正译文再记录结论。",
+  "translations": {
+    "en-US": {
+      "path": "docs/master.en.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "96d0d14d9b431139922d559fa1a667156d332d231c4c24ca1447bdfebd7ecaf9",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对模块边界、生成边界、接入顺序、验收边界与手写区域，六处语义缺陷已修正后重新通读确认无遗漏。",
+        "technical_literals": "服务标识、Java 包、API 前缀、数据库名、表前缀、DataScope 与 OperLog/Job/MQ 取值、compose 命令、Liquibase、401/403/503 等字面量均逐字保留未翻译。",
+        "security_and_failure_semantics": "生成边界不得含虚假 Entity、禁止宿主机启动应用、禁止生成器覆盖手写改动三条约束均已恢复为明确禁令语气，失败语义未被弱化。",
+        "language_and_terminology": "标题与正文不再残留中文，术语统一为 domain model / ドメインモデル / 도메인 모델，三语表达符合各自技术文档习惯。",
+        "images_and_links": "本文无图片；脚手架指南与后端模式两处链接分别指向 .en/.jp/.kr 对应译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "三语标题直接沿用中文 displayName「主数据服务」，英文/日文/韩文标题残留中文。",
+          "resolution": "标题改用技术标识符 omni-master，各语言仅保留本地化通用词。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「实现领域模型」被译为 domain rules / ドメイン規則 / 도메인 규칙，模型与规则语义不同。",
+          "resolution": "统一改为 domain model / ドメインモデル / 도메인 모델。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不包含虚假 Entity」中的「虚假」限定在三种译文中全部丢失，生成边界声明被弱化。",
+          "resolution": "补回 fabricated / 偽の / 가짜 限定词，并把「业务状态机」补全为 business state machine 等。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要使用生成器覆盖手写改动」被译为建议语气（Preserve / 保持してください / 보존해야 합니다），禁令语义消失。",
+          "resolution": "恢复禁令语气：Do not overwrite / 上書きしないでください / 덮어쓰지 마세요。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要在宿主机启动应用」被译为肯定句（Run applications inside Docker 等），否定对象由宿主机变为 Docker。",
+          "resolution": "改为以宿主机为否定对象的禁令句式。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「只提供安全的服务骨架」中的「只」限定在译文中丢失。",
+          "resolution": "补回 only / のみ / 만 限定词。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ja-JP": {
+      "path": "docs/master.jp.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "c45f68d3629f663c758b97183983870b77aad12c0a00a61510a195a249255db9",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对模块边界、生成边界、接入顺序、验收边界与手写区域，六处语义缺陷已修正后重新通读确认无遗漏。",
+        "technical_literals": "服务标识、Java 包、API 前缀、数据库名、表前缀、DataScope 与 OperLog/Job/MQ 取值、compose 命令、Liquibase、401/403/503 等字面量均逐字保留未翻译。",
+        "security_and_failure_semantics": "生成边界不得含虚假 Entity、禁止宿主机启动应用、禁止生成器覆盖手写改动三条约束均已恢复为明确禁令语气，失败语义未被弱化。",
+        "language_and_terminology": "标题与正文不再残留中文，术语统一为 domain model / ドメインモデル / 도메인 모델，三语表达符合各自技术文档习惯。",
+        "images_and_links": "本文无图片；脚手架指南与后端模式两处链接分别指向 .en/.jp/.kr 对应译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "三语标题直接沿用中文 displayName「主数据服务」，英文/日文/韩文标题残留中文。",
+          "resolution": "标题改用技术标识符 omni-master，各语言仅保留本地化通用词。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「实现领域模型」被译为 domain rules / ドメイン規則 / 도메인 규칙，模型与规则语义不同。",
+          "resolution": "统一改为 domain model / ドメインモデル / 도메인 모델。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不包含虚假 Entity」中的「虚假」限定在三种译文中全部丢失，生成边界声明被弱化。",
+          "resolution": "补回 fabricated / 偽の / 가짜 限定词，并把「业务状态机」补全为 business state machine 等。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要使用生成器覆盖手写改动」被译为建议语气（Preserve / 保持してください / 보존해야 합니다），禁令语义消失。",
+          "resolution": "恢复禁令语气：Do not overwrite / 上書きしないでください / 덮어쓰지 마세요。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要在宿主机启动应用」被译为肯定句（Run applications inside Docker 等），否定对象由宿主机变为 Docker。",
+          "resolution": "改为以宿主机为否定对象的禁令句式。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「只提供安全的服务骨架」中的「只」限定在译文中丢失。",
+          "resolution": "补回 only / のみ / 만 限定词。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ko-KR": {
+      "path": "docs/master.kr.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "3a7e0cc8fda65bbc97b8160992b4177bf18c858fd9d7310f3e38b446b1422ebd",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对模块边界、生成边界、接入顺序、验收边界与手写区域，六处语义缺陷已修正后重新通读确认无遗漏。",
+        "technical_literals": "服务标识、Java 包、API 前缀、数据库名、表前缀、DataScope 与 OperLog/Job/MQ 取值、compose 命令、Liquibase、401/403/503 等字面量均逐字保留未翻译。",
+        "security_and_failure_semantics": "生成边界不得含虚假 Entity、禁止宿主机启动应用、禁止生成器覆盖手写改动三条约束均已恢复为明确禁令语气，失败语义未被弱化。",
+        "language_and_terminology": "标题与正文不再残留中文，术语统一为 domain model / ドメインモデル / 도메인 모델，三语表达符合各自技术文档习惯。",
+        "images_and_links": "本文无图片；脚手架指南与后端模式两处链接分别指向 .en/.jp/.kr 对应译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "三语标题直接沿用中文 displayName「主数据服务」，英文/日文/韩文标题残留中文。",
+          "resolution": "标题改用技术标识符 omni-master，各语言仅保留本地化通用词。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「实现领域模型」被译为 domain rules / ドメイン規則 / 도메인 규칙，模型与规则语义不同。",
+          "resolution": "统一改为 domain model / ドメインモデル / 도메인 모델。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不包含虚假 Entity」中的「虚假」限定在三种译文中全部丢失，生成边界声明被弱化。",
+          "resolution": "补回 fabricated / 偽の / 가짜 限定词，并把「业务状态机」补全为 business state machine 等。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要使用生成器覆盖手写改动」被译为建议语气（Preserve / 保持してください / 보존해야 합니다），禁令语义消失。",
+          "resolution": "恢复禁令语气：Do not overwrite / 上書きしないでください / 덮어쓰지 마세요。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要在宿主机启动应用」被译为肯定句（Run applications inside Docker 等），否定对象由宿主机变为 Docker。",
+          "resolution": "改为以宿主机为否定对象的禁令句式。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「只提供安全的服务骨架」中的「只」限定在译文中丢失。",
+          "resolution": "补回 only / のみ / 만 限定词。",
+          "status": "resolved"
+        }
+      ]
+    }
+  }
+}

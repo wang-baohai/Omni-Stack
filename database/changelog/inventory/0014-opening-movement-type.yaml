@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0014-opening-movement-type
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE inv_stock_movement
+                DROP CHECK chk_inv_movement_type,
+                ADD CONSTRAINT chk_inv_movement_type_with_opening CHECK (movement_type IN (
+                  'RECEIPT_PENDING', 'RECEIPT_AVAILABLE', 'RECEIPT_REJECTED', 'RELEASE', 'REJECT', 'REVERSAL',
+                  'ISSUE', 'TRANSFER_OUT', 'TRANSFER_IN', 'ADJUST', 'RETURN_OUT', 'RETURN_IN',
+                  'PROD_ISSUE', 'PROD_RETURN', 'FG_RECEIPT', 'OPENING'
+                ));

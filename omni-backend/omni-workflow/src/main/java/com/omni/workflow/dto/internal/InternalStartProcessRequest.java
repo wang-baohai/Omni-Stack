@@ -1,5 +1,8 @@
 package com.omni.workflow.dto.internal;
 
+import com.omni.common.core.workflow.HrLeaveApprovalIntent;
+import com.omni.common.core.workflow.PaymentApprovalIntent;
+import com.omni.common.core.workflow.StocktakeResolutionIntent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -56,6 +59,15 @@ public class InternalStartProcessRequest implements Serializable {
     /** 流程标题，为空时由服务按业务类型和业务主键生成。 */
     @Size(max = 500, message = "流程标题长度不能超过 500")
     private String title;
+
+    /** 只用于固定付款流程，由 Finance 从实际单据生成。 */
+    private PaymentApprovalIntent paymentApproval;
+
+    /** HR 从当前员工与雇佣映射生成的专用休假快照。 */
+    private HrLeaveApprovalIntent leaveApproval;
+
+    /** Finance 由盘点子账和已核实的科目规则生成的处置快照。 */
+    private StocktakeResolutionIntent stocktakeResolution;
 
     /** 流程变量。 */
     private Map<String, Object> variables;

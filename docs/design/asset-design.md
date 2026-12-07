@@ -59,6 +59,8 @@ MVP 应能回答：公司有多少资产、分布在哪里；某个资产当前�
 | `omni-auth` | 身份、组织、权限、数据范围、XSS | 内部用户候选、用户/组织引用校验及共享安全能力；保存 ID 和原始 Workflow 发起人用户名快照 |
 | `omni-srm` | 供应商 | 当前客户端搜索本租户 `APPROVED` 供应商候选；台账显示本地名称快照 |
 | `omni-procurement` | PO、收货、资产候选 | 消费收货事件；内部候选接口用于受控补偿，不是当前实时来源详情查询 |
+| `omni-master` | 法人、本位币及法人访问范围 | ERP 实物期初登记时核对权威法人和办理范围 |
+| `omni-finance` | 固定资产子账、接续折旧与过账 | Finance 按内部只读接口查询实物期初来源。实物卡、原卡追溯及使用状态由 Asset 管理。 [固定资产期初契约](../plans/erp/contracts.md#20-wp-203-s01-固定资产期初及接续折旧) |
 | `omni-base` | 字典、操作日志 | 字典权威与日志汇聚；Asset 自身初始化器没有租户默认业务数据 |
 | `omni-workflow` | BPMN、实例、任务、Flowable | 按业务分类解析已发布版本、幂等启动、校验任务资格，接收完成事件 |
 | `omni-asset` | 资产、历史、调拨、处置、消费 Inbox | 本服务资产业务数据唯一写入方 |
@@ -347,6 +349,7 @@ API 权限：
 | 端点/权限 | 范围列 | 规则 |
 |---|---|---|
 | `/api/asset/asset/list`、详情、管理历史；`asset:asset:list` | `owner_user_id/owner_unit_id` | 面向资产管理人员，按管理归属过滤 |
+| `/api/asset/stocktake` 的列表、登记、批准和确认 | 通过 `asset_id` 继承同租户资产的 `owner_user_id/owner_unit_id` | 资产台账的盘点操作使用既有资产查看、更新、处置批准权限 |
 | `/api/asset/asset/my`；`asset:asset:self` | `current_user_id` | 固定等于当前用户，不因其他角色的更宽 dataScope 扩大 |
 | accept/return；对应命令权限 | `current_user_id` | RecordAccessGuard 强制目标资产当前分配给 currentUserId |
 | Transfer/Disposal list/detail | 关联 Asset 的管理维度 | 子表通过同 tenant 的 asset_id 继承，不直接拼接不存在的 owner 列 |

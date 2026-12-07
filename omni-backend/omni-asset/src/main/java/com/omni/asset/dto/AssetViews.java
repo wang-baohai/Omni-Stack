@@ -82,6 +82,12 @@ public final class AssetViews {
         /** 来源单位序号。 */ private Integer sourceUnitSequence;
         /** 来源采购订单号。 */ private String sourcePoNo;
         /** 来源收货单号。 */ private String sourceGrNo;
+        /** 实物切换时核定的法人编码。 */ private String openingLegalEntityCode;
+        /** 实物开账生效日期。 */ private LocalDate openingDate;
+        /** 旧卡来源系统。 */ private String openingSourceSystem;
+        /** 旧卡唯一键。 */ private String openingSourceCardId;
+        /** 旧卡编号。 */ private String openingSourceCardNo;
+        /** 旧资产清单或交接材料引用。 */ private String openingLegacyRef;
         /** 采购日期。 */ private LocalDate purchaseDate;
         /** 采购原值，JSON 中固定输出十进制字符串。 */
         @com.fasterxml.jackson.databind.annotation.JsonSerialize(

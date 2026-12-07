@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-project-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-501-S01 项目域权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/project-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

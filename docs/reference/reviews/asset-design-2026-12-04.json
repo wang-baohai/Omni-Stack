@@ -1,0 +1,77 @@
+{
+  "schema": "omni-translation-review/1",
+  "review_type": "AI_REVIEW",
+  "reviewer": "WorkBuddy AI",
+  "document_id": "asset-design",
+  "source": "docs/design/asset-design.md",
+  "source_sha256": "06380cddadb25bb35ab95eed2dad3f78bf650a19505f60df8e11db57243c867a",
+  "authorization": "docs/adr/0004-authorized-workbuddy-translation-review.md",
+  "authorization_sha256": "9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018",
+  "reviewed_at": "2026-12-04 16:07:17",
+  "method": "逐篇对照中文事实源通读三语译文，按 ADR-0003 五项检查维度核对；发现问题先修正译文再记录结论。",
+  "translations": {
+    "en-US": {
+      "path": "docs/design/asset-design.en.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "9aa0154f129d48cd9bcbd3bd92c62fbded95803fba38469bf466439a7dfded8f",
+      "checks": {
+        "coverage_and_meaning": "逐行对照中文源核对 omni-master 的法人与本位币职责、omni-finance 的固定资产子账与只读查询边界、以及 stocktake 通过 asset_id 继承 owner 列的规则，三语均完整覆盖。",
+        "technical_literals": "omni-master、omni-finance、/api/asset/asset/opening、/api/finance/fixed-assets/opening、/api/asset/stocktake、asset_id、owner_user_id/owner_unit_id 均逐字保留。",
+        "security_and_failure_semantics": "Finance 仅按内部只读接口查询实物期初来源、实物卡与使用状态由 Asset 管理、以及盘点操作复用既有查看更新处置批准权限等边界语义均按源保留。",
+        "language_and_terminology": "术语与既有译文一致（legal entity/法人/법인、stocktake/棚卸/실사、data scope/データ範囲/데이터 범위），正文无中文残留。",
+        "images_and_links": "本节无图片；固定资产期初契约链接保持中文路径与中文锚点，目标仅有中文版本，站点转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源在系统边界表新增 omni-master 与 omni-finance 两行依赖说明，并在 dataScope 映射表新增 /api/asset/stocktake 一行，三种译文均未同步。",
+          "resolution": "按中文源补译三行表格并插入三语对应位置，补译后四语行数一致（620 行）。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ja-JP": {
+      "path": "docs/design/asset-design.jp.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "5a53769a5a58c4a2897f4a317c7cba1b1914184df6c0475259e2e3a4c850564a",
+      "checks": {
+        "coverage_and_meaning": "逐行对照中文源核对 omni-master 的法人与本位币职责、omni-finance 的固定资产子账与只读查询边界、以及 stocktake 通过 asset_id 继承 owner 列的规则，三语均完整覆盖。",
+        "technical_literals": "omni-master、omni-finance、/api/asset/asset/opening、/api/finance/fixed-assets/opening、/api/asset/stocktake、asset_id、owner_user_id/owner_unit_id 均逐字保留。",
+        "security_and_failure_semantics": "Finance 仅按内部只读接口查询实物期初来源、实物卡与使用状态由 Asset 管理、以及盘点操作复用既有查看更新处置批准权限等边界语义均按源保留。",
+        "language_and_terminology": "术语与既有译文一致（legal entity/法人/법인、stocktake/棚卸/실사、data scope/データ範囲/데이터 범위），正文无中文残留。",
+        "images_and_links": "本节无图片；固定资产期初契约链接保持中文路径与中文锚点，目标仅有中文版本，站点转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源在系统边界表新增 omni-master 与 omni-finance 两行依赖说明，并在 dataScope 映射表新增 /api/asset/stocktake 一行，三种译文均未同步。",
+          "resolution": "按中文源补译三行表格并插入三语对应位置，补译后四语行数一致（620 行）。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ko-KR": {
+      "path": "docs/design/asset-design.kr.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "b16ef33ec7e9fc691ac26709d2eea63e606243952999121a2b78aa930b6ef97e",
+      "checks": {
+        "coverage_and_meaning": "逐行对照中文源核对 omni-master 的法人与本位币职责、omni-finance 的固定资产子账与只读查询边界、以及 stocktake 通过 asset_id 继承 owner 列的规则，三语均完整覆盖。",
+        "technical_literals": "omni-master、omni-finance、/api/asset/asset/opening、/api/finance/fixed-assets/opening、/api/asset/stocktake、asset_id、owner_user_id/owner_unit_id 均逐字保留。",
+        "security_and_failure_semantics": "Finance 仅按内部只读接口查询实物期初来源、实物卡与使用状态由 Asset 管理、以及盘点操作复用既有查看更新处置批准权限等边界语义均按源保留。",
+        "language_and_terminology": "术语与既有译文一致（legal entity/法人/법인、stocktake/棚卸/실사、data scope/データ範囲/데이터 범위），正文无中文残留。",
+        "images_and_links": "本节无图片；固定资产期初契约链接保持中文路径与中文锚点，目标仅有中文版本，站点转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源在系统边界表新增 omni-master 与 omni-finance 两行依赖说明，并在 dataScope 映射表新增 /api/asset/stocktake 一行，三种译文均未同步。",
+          "resolution": "按中文源补译三行表格并插入三语对应位置，补译后四语行数一致（620 行）。",
+          "status": "resolved"
+        }
+      ]
+    }
+  }
+}

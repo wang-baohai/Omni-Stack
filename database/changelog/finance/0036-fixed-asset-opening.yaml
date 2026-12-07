@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0036-fixed-asset-opening-receipt
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_opening_batch
+                ADD COLUMN fixed_asset_sha256 char(64) DEFAULT NULL,
+                ADD COLUMN fixed_asset_receipt json DEFAULT NULL,
+                ADD CONSTRAINT chk_fin_opening_fixed_asset_receipt
+                  CHECK ((fixed_asset_sha256 IS NULL) = (fixed_asset_receipt IS NULL));
+  - changeSet:
+      id: finance-0036-fixed-asset-opening-date
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_fixed_asset ADD COLUMN opening_date date DEFAULT NULL;

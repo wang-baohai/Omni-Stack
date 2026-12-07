@@ -26,6 +26,12 @@ public class ProcRfq extends ProcOwnedEntity {
     /** 来源请购申请 ID。 */
     private Long requisitionId;
 
+    /** 来源请购已审批版本。 */
+    private Integer requisitionVersion;
+
+    /** 来源请购业务法人。 */
+    private String legalEntityCode;
+
     /** 询价标题。 */
     private String title;
 

@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { resolveSessionSyncRedirect } from '../../src/utils/navigation.ts'
+import { hasPlatformDashboardAccess } from '../../src/utils/access.ts'
 
 interface AuthState {
   token: string | null
@@ -123,4 +124,18 @@ test('静态工作台与动态业务路由的真实路径仍由路由文件提�
   await router.push('/admin/denied')
   assert.equal(router.currentRoute.value.name, 'AdminDenied')
   assert.equal(auth.token, 'token-a', '403 页面不得清掉会话')
+})
+
+test('双默认落地页收口：仅具业务权限账号访问 /admin/dashboard 重定向至 /workspace，运维权限账号放行', () => {
+  assert.equal(hasPlatformDashboardAccess(['crm:overview:list', 'procurement:po:list']), false)
+  assert.equal(hasPlatformDashboardAccess(['system:user']), true)
+  assert.equal(hasPlatformDashboardAccess(['monitor']), true)
+  assert.equal(hasPlatformDashboardAccess(['monitor:operlog:list']), true)
+
+  const routerSource = readFileSync(new URL('../../src/router/index.ts', import.meta.url), 'utf8')
+  assert.match(
+    routerSource,
+    /if \(to\.path === '\/admin\/dashboard' && !hasPlatformDashboardAccess\(permissionStore\.permissions\)\) \{\s*\r?\n\s*return APP_LANDINGS\.console/,
+    'router.beforeEach 必须将无运维权限账号从 /admin/dashboard 收口至 APP_LANDINGS.console',
+  )
 })

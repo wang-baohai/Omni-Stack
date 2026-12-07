@@ -1,0 +1,55 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0010-budget
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-302 预算额度与采购承诺"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_budget` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `period_code` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `budget_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `budget_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `occupied_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `actual_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_budget_scope` (`tenant_id`,`ledger_id`,`period_code`,`budget_code`),
+                CONSTRAINT `chk_fin_budget_amount` CHECK ((`amount` >= 0 and `occupied_amount` >= 0 and `actual_amount` >= 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='预算额度';
+
+              CREATE TABLE `fin_budget_commitment` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `budget_id` bigint NOT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'COMMITTED',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_budget_commit_source` (`tenant_id`,`source_action_id`),
+                CONSTRAINT `chk_fin_budget_commit_amount` CHECK ((`amount` > 0)),
+                CONSTRAINT `chk_fin_budget_commit_status` CHECK ((`status` in ('COMMITTED','RELEASED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='预算承诺';
+      rollback:
+        - sql:
+            sql: SELECT 1;

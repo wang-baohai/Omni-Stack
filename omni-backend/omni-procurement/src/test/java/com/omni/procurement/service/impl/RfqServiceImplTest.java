@@ -100,8 +100,12 @@ class RfqServiceImplTest {
     /** 创建必须复制已审批请购行、服务端负责人和合格供应商名称快照。 */
     @Test
     void shouldCreateDraftFromApprovedRequisitionSnapshots() {
-        when(requisitionMapper.selectOne(any())).thenReturn(approvedRequisition());
-        when(requisitionLineMapper.selectList(any())).thenReturn(List.of(requisitionLine()));
+        ProcRequisition source = approvedRequisition();
+        source.setVersion(4);
+        ProcRequisitionLine sourceLine = requisitionLine();
+        sourceLine.setProjectId(2124683567984513025L);
+        when(requisitionMapper.selectOne(any())).thenReturn(source);
+        when(requisitionLineMapper.selectList(any())).thenReturn(List.of(sourceLine));
         when(srmInternalClient.batch(any(), any())).thenReturn(R.ok(List.of(approvedSupplier())));
         doAnswer(invocation -> {
             ProcRfq rfq = invocation.getArgument(0);
@@ -127,7 +131,10 @@ class RfqServiceImplTest {
         assertThat(result.getOwnerUserId()).isEqualTo(7L);
         assertThat(result.getOwnerUnitId()).isEqualTo(12L);
         assertThat(result.getCurrencyCode()).isEqualTo("CNY");
+        assertThat(result.getRequisitionVersion()).isEqualTo(4);
         assertThat(result.getLines()).singleElement().satisfies(line -> {
+            assertThat(line.getRequisitionLineId()).isEqualTo(sourceLine.getId());
+            assertThat(line.getProjectId()).isEqualTo(sourceLine.getProjectId());
             assertThat(line.getMaterialCode()).isEqualTo("NB-001");
             assertThat(line.getCategoryCode()).isEqualTo("IT");
             assertThat(line.getQuantity()).isEqualByComparingTo("2.000000");

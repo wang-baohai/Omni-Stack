@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0015-inventory-inbox-actions
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_inbox_event
+                DROP INDEX uk_fin_inbox_event,
+                ADD UNIQUE KEY uk_fin_inbox_tenant_event (tenant_id, consumer_name, event_id),
+                ADD COLUMN action_sha256 CHAR(64) NULL COMMENT '规范来源动作摘要',
+                ADD UNIQUE KEY uk_fin_inbox_tenant_action (tenant_id, consumer_name, action_sha256),
+                ADD COLUMN canonical_inbox_id BIGINT NULL COMMENT '重复投递对应的首条 Inbox',
+                ADD COLUMN event_payload LONGTEXT NULL COMMENT '原始业务载荷与元数据，供授权重试',
+                ADD COLUMN ledger_id BIGINT NULL COMMENT '已核实的账簿',
+                ADD COLUMN voucher_id BIGINT NULL COMMENT '已提交的凭证或历史幂等结果';
+  - changeSet:
+      id: finance-0015-inventory-exception-inbox
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_posting_exception
+                MODIFY COLUMN ledger_id BIGINT NULL COMMENT '空值为尚未核实账簿',
+                ADD COLUMN inbox_event_id BIGINT NULL COMMENT '库存过账原始 Inbox',
+                ADD UNIQUE KEY uk_fin_exception_inbox (tenant_id, inbox_event_id);

@@ -1,0 +1,207 @@
+databaseChangeLog:
+  - changeSet:
+      id: hr-0001-core
+      author: omni
+      labels: adoption-upgrade
+      context: hr
+      comment: "WP-502-S01 员工、雇佣、账号映射、考勤与休假"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `hr_employee` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `employee_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `employee_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `gender` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `birth_date` date DEFAULT NULL,
+                `id_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `id_number` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `phone` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `email` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `bank_account` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_hr_employee_no` (`tenant_id`,`employee_no`),
+                CONSTRAINT `chk_hr_employee_status` CHECK ((`status` in ('ACTIVE','LEFT')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='员工主数据';
+
+              CREATE TABLE `hr_employment` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `employee_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `department_id` bigint DEFAULT NULL,
+                `position_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `manager_user_id` bigint DEFAULT NULL,
+                `hire_date` date NOT NULL,
+                `leave_date` date DEFAULT NULL,
+                `employment_status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `base_salary` decimal(19,2) DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_hr_employment_employee` (`tenant_id`,`employee_id`),
+                KEY `idx_hr_employment_manager` (`tenant_id`,`manager_user_id`),
+                CONSTRAINT `chk_hr_employment_dates` CHECK ((`leave_date` is null or `leave_date` >= `hire_date`)),
+                CONSTRAINT `chk_hr_employment_status` CHECK ((`employment_status` in ('ACTIVE','LEFT')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='雇佣关系';
+
+              CREATE TABLE `hr_account_mapping` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `employee_id` bigint NOT NULL,
+                `user_id` bigint NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_hr_mapping_employee` (`tenant_id`,`employee_id`),
+                UNIQUE KEY `uk_hr_mapping_user` (`tenant_id`,`user_id`),
+                CONSTRAINT `chk_hr_mapping_status` CHECK ((`status` in ('ACTIVE','INACTIVE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='员工与账号映射';
+
+              CREATE TABLE `hr_attendance` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `employee_id` bigint NOT NULL,
+                `work_date` date NOT NULL,
+                `clock_in` varchar(8) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `clock_out` varchar(8) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `hours` decimal(9,2) NOT NULL DEFAULT '0.00',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NORMAL',
+                `source` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'MANUAL',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_hr_attendance_day` (`tenant_id`,`employee_id`,`work_date`),
+                KEY `idx_hr_attendance_period` (`tenant_id`,`work_date`,`status`),
+                CONSTRAINT `chk_hr_attendance_hours` CHECK ((`hours` >= 0 and `hours` <= 24)),
+                CONSTRAINT `chk_hr_attendance_status` CHECK ((`status` in ('NORMAL','LATE','ABSENT','LEAVE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考勤';
+
+              CREATE TABLE `hr_leave_request` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `employee_id` bigint NOT NULL,
+                `leave_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `start_date` date NOT NULL,
+                `end_date` date NOT NULL,
+                `days` decimal(9,2) NOT NULL,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SUBMITTED',
+                `approval_ref` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `period` varchar(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_hr_leave_action` (`tenant_id`,`source_action_id`),
+                KEY `idx_hr_leave_employee` (`tenant_id`,`employee_id`,`status`),
+                CONSTRAINT `chk_hr_leave_dates` CHECK ((`end_date` >= `start_date`)),
+                CONSTRAINT `chk_hr_leave_days` CHECK ((`days` > 0)),
+                CONSTRAINT `chk_hr_leave_status` CHECK ((`status` in ('SUBMITTED','APPROVED','REJECTED','CANCELLED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='休假申请';
+
+              CREATE TABLE `hr_leave_balance` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `employee_id` bigint NOT NULL,
+                `leave_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `balance_year` int NOT NULL,
+                `total_days` decimal(9,2) NOT NULL,
+                `used_days` decimal(9,2) NOT NULL DEFAULT '0.00',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_hr_leave_balance` (`tenant_id`,`employee_id`,`leave_type`,`balance_year`),
+                CONSTRAINT `chk_hr_leave_balance_days` CHECK ((`total_days` >= 0 and `used_days` >= 0 and `used_days` <= `total_days`))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='休假余额';
+
+              CREATE TABLE `hr_payroll_batch` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `batch_key` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `period` varchar(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `currency_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `total_amount` decimal(19,2) NOT NULL,
+                `line_count` int NOT NULL,
+                `content_sha256` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `lines_json` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'IMPORTED',
+                `approval_ref` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `handoff_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `failure_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_hr_payroll_batch` (`tenant_id`,`batch_key`),
+                CONSTRAINT `chk_hr_payroll_amount` CHECK ((`total_amount` >= 0)),
+                CONSTRAINT `chk_hr_payroll_status` CHECK ((`status` in ('IMPORTED','APPROVED','HANDED_OFF','DIFFERENCE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工资汇总批次';
+
+              CREATE TABLE `hr_payroll_handoff` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `batch_id` bigint NOT NULL,
+                `handoff_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `total_amount` decimal(19,2) NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'POSTED',
+                `voucher_id` bigint DEFAULT NULL,
+                `failure_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_hr_handoff_action` (`tenant_id`,`handoff_action_id`),
+                UNIQUE KEY `uk_hr_handoff_batch` (`tenant_id`,`batch_id`),
+                CONSTRAINT `chk_hr_handoff_status` CHECK ((`status` in ('POSTED','PENDING')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工资交接';
+      rollback:
+        - sql:
+            sql: SELECT 1;
+  - include:
+      file: database/changelog/hr/0002-payroll-handoff-snapshot.yaml
+  - include:
+      file: database/changelog/hr/0003-leave-approval.yaml
+  - include:
+      file: database/changelog/hr/0004-payroll-approved-net.yaml
+  - include:
+      file: database/changelog/hr/0005-payroll-input-batches.yaml

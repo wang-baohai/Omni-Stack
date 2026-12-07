@@ -7,3 +7,23 @@ databaseChangeLog:
       file: database/changelog/procurement/0002-procurement-seed.yaml
   - include:
       file: database/changelog/procurement/0003-approval-route-business-name.yaml
+  - include:
+      file: database/changelog/procurement/0004-direct-purchase.yaml
+  - include:
+      file: database/changelog/procurement/0005-purchase-return.yaml
+  - include:
+      file: database/changelog/procurement/0006-contract.yaml
+  - include:
+      file: database/changelog/procurement/0007-stock-posting.yaml
+  - include:
+      file: database/changelog/procurement/0008-receipt-quality-actors.yaml
+  - include:
+      file: database/changelog/procurement/0009-closed-order-replacement.yaml
+  - include:
+      file: database/changelog/procurement/0010-order-line-project.yaml
+  - include:
+      file: database/changelog/procurement/0011-order-line-tax.yaml
+  - include:
+      file: database/changelog/procurement/0012-order-opening.yaml
+  - include:
+      file: database/changelog/common/0005-order-opening-batch.yaml

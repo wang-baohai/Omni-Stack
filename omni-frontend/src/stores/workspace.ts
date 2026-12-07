@@ -148,10 +148,15 @@ function blankCard(status: WorkspaceStatsStatus): WorkspaceStatsCardState {
   return { status, metrics: [], display: null }
 }
 
-/** 读取有限数值；字段缺失、非数字或非有限值一律返回 `null`，不参与零值判定。 */
+/** 读取有限非负数值（兼容后端 Long 序列化为十进制数字字符串）；字段缺失、非法字符串或非有限值一律返回 `null`。 */
 function readCount(source: Record<string, unknown>, key: string): number | null {
   const value = source[key]
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  if (typeof value === 'string' && /^\d+$/.test(value.trim())) {
+    const parsed = Number(value.trim())
+    return Number.isSafeInteger(parsed) ? parsed : null
+  }
+  return null
 }
 
 /**

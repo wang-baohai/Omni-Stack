@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: sales-0002-fulfillment
+      author: omni
+      labels: adoption-upgrade
+      context: sales
+      comment: "WP-201-S02 销售履约意图与库存结果引用"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `sal_fulfillment` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `order_id` bigint NOT NULL,
+                `order_line_id` bigint NOT NULL,
+                `action_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `inventory_ref_id` bigint DEFAULT NULL,
+                `original_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `unit_cost` decimal(19,6) DEFAULT NULL,
+                `value` decimal(19,2) DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_sal_fulfillment_action` (`tenant_id`,`action_id`),
+                KEY `idx_sal_fulfillment_order` (`tenant_id`,`order_id`),
+                CONSTRAINT `chk_sal_fulfillment_type` CHECK ((`action_type` in ('RESERVE','RELEASE','DELIVER','RETURN')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='销售履约动作';
+      rollback:
+        - sql:
+            sql: SELECT 1;

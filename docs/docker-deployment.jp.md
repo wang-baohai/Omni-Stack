@@ -131,7 +131,7 @@ EXPOSE 3000
 
 ### 5.1 MySQL 8.4
 
-MySQL 8.4 は明示的な名前付きデータボリュームを使い、標準名は `omni-stack_omni-mysql-data` です。entrypoint に集約 SQL はマウントしません。移行管理者が DB を作成・移行し、アプリ用 `omni_app` には七つのアプリ DB だけを許可します。Nacos/XXL-JOB の現在のベンダー DB 接続は root を使用するため、基盤全体が最小権限とは言えません。業務表があり Liquibase 履歴がない既存 DB は直接 migrate を拒否します。
+MySQL 8.4 は明示的な名前付きデータボリュームを使い、標準名は `omni-stack_omni-mysql-data` です。entrypoint に集約 SQL はマウントしません。移行管理者が DB を作成・移行し、各アプリは専用の `omni_<service>_app`（自 Schema のみ）を使用します。切替後は共有 `omni_app` のクロス Schema 権限を撤回します。Nacos/XXL-JOB の現在のベンダー DB 接続は root を使用するため、基盤全体が最小権限とは言えません。業務表があり Liquibase 履歴がない既存 DB は直接 migrate を拒否します。
 
 ソース: [compose.infra.yaml](../compose.infra.yaml)、[LiquibaseMigrationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/LiquibaseMigrationService.java).
 
@@ -222,6 +222,8 @@ NO_PROXY: localhost,127.0.0.1,mysql,redis,nacos
 
 ## 7. Nginx リバースプロキシ設定
 
+正式 Compose の Servlet サービスは Spring Boot の `server.max-http-request-header-size` に対応する環境変数 `SERVER_MAXHTTPREQUESTHEADERSIZE` を使用します。共有バックエンドイメージも 32 KiB を設定し、ゲートウェイが完全な ERP 権限範囲を転送できるようにします。
+
 正式ファイルは `docker/frontend/nginx.conf` です。内部プロキシは Gateway 8080 を指します。現行規則には Docker DNS、ヘッダーバッファー、安全ヘッダー、キャッシュもあり、単純な静的 proxy_pass 例は完全な現行設定ではありません。
 
 ソース: [nginx.conf](../docker/frontend/nginx.conf).
@@ -254,7 +256,9 @@ Docker 内では `omni-gateway:8080` を使います。8102 はホストマッ�
 
 ### 8.1 データベース初期化チェーン
 
-メイン catalog は九つの DB 対象を宣言し、現在の manifest は八つの seed source と 25 assertion を持ちます。生成プロジェクトは自身の manifest を使います。実 migrate 順序は構造/seed 移行、XXL-JOB/Nacos 条件付き初期化、seed 検証、正常終了です。業務表があり Liquibase 履歴がなければ直接 migrate は拒否します。adopt-current は指紋、seed、バックアップ復元証拠を検証し、本報告と完全一致する `ADOPT:<sha256>` 二段階確認後に baseline 履歴を書きます。文書 AI レビューはこの高リスク確認を免除しません。 移行ツールは seed-accept-ids をサポートしますが、正式 Compose は既定で宣言しません。別に `DB_MIGRATOR_SEED_ACCEPT_IDS` を設定すると、列挙した不一致 assertion を WARN として受容できますが、SQL 実行エラーは失敗します。検証時は acceptedOverrides を記録し、上書き付き exit 0 を元 assertion の全成功とはしません。本書でこの上書きは設定しません。
+メインリポジトリの移行ディレクトリは 14 の業務対象と 2 のベンダー対象を宣言します。seed manifest `1.0.3-erp-repair` は 33 のソースと 44 の assertion を登録します。生成プロジェクトは自身の manifest を使います。正式移行ツールは独立した管理者アカウントでプラットフォーム DB 作成、構造と seed 移行、XXL-JOB/Nacos 条件付き初期化と seed 検証を行います。業務表があり Liquibase 履歴がなければ直接 migrate は拒否します。adopt-current は構造指紋、seed、バックアップ復元証拠を検証し、本報告と完全一致する `ADOPT:<sha256>` の二段階確認後に baseline を同期します。移行ツールは seed-accept-ids で承認済みの assertion 差異を記録できます。正式 Compose は既定でこの上書きを宣言せず、修復計画の正式 seed 検証は `acceptedOverrides=0` を基準とします。
+
+管理対象の `omni_<service>_app` アカウントは自サービス専用の Schema を使い、実行権限は SELECT、INSERT、UPDATE、DELETE です。移行ツールはまずアカウントのスコープを確認し、リテラル Schema の権限を補完してから、同一名範囲の旧認可を撤回します。MySQL が `partial_revokes` を無効にしている場合はエスケープしたアンダースコアで Schema を限定します。独立したベンダーアカウントは元の初期化パスで動作します。グローバル、クロス Schema、テーブルレベルまたはロール認可は正式移行前に帰属を確認する必要があります。Workflow は正式移行ツールが作成した Flowable テーブルを使用し、実行時は `database-schema-update: false` です。
 
 ソース: [MigrationTargetCatalog.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java)、[MigrationCommandRunner.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/command/MigrationCommandRunner.java)、[AdoptionService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/AdoptionService.java)、[BackupEvidenceService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/BackupEvidenceService.java)、[SeedVerificationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/seed/SeedVerificationService.java)、[manifest.yaml](../database/seed/manifest.yaml).
 

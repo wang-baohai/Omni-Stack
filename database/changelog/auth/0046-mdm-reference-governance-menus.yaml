@@ -1,0 +1,88 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0046-mdm-reference-governance-menus
+      author: omni-stack
+      comment: "WP-MDM-05-S02: 新增仓库与库位、会计科目、外币汇率、税务配置 4 个参照数据治理菜单及写权限"
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              -- 1. 新增 inventory 二级 MENU 叶子：inventory:warehouse
+              INSERT INTO sys_permission
+                  (tenant_id, parent_id, permission_code, permission_name, type, path, depth, sort, status, create_by)
+              SELECT tenant.id, parent.id, 'inventory:warehouse', '仓库与库位', 'MENU', '', 2, 40, 1, 'system'
+              FROM sys_tenant tenant
+              JOIN sys_permission parent ON parent.tenant_id = tenant.id AND parent.permission_code = 'inventory'
+              WHERE tenant.tenant_code = 'default'
+                AND NOT EXISTS (
+                    SELECT 1 FROM sys_permission existing
+                    WHERE existing.tenant_id = tenant.id AND existing.permission_code = 'inventory:warehouse'
+                );
+
+              -- 2. 新增 finance 三级 MENU 叶子：finance:account / finance:exchange-rate / finance:tax-config
+              INSERT INTO sys_permission
+                  (tenant_id, parent_id, permission_code, permission_name, type, path, depth, sort, status, create_by)
+              SELECT tenant.id, parent.id, menus.permission_code, menus.permission_name, 'MENU', '', 3, menus.sort, 1, 'system'
+              FROM sys_tenant tenant
+              JOIN (
+                  SELECT 'finance:gl' AS parent_code, 'finance:account' AS permission_code, '会计科目' AS permission_name, 50 AS sort
+                  UNION ALL SELECT 'finance:treasury-tax', 'finance:exchange-rate', '外币汇率', 30
+                  UNION ALL SELECT 'finance:treasury-tax', 'finance:tax-config', '税务配置', 40
+              ) menus
+              JOIN sys_permission parent ON parent.tenant_id = tenant.id AND parent.permission_code = menus.parent_code
+              WHERE tenant.tenant_code = 'default'
+                AND NOT EXISTS (
+                    SELECT 1 FROM sys_permission existing
+                    WHERE existing.tenant_id = tenant.id AND existing.permission_code = menus.permission_code
+                );
+
+              -- 3. 刷新新增 MENU 节点的物化路径 path
+              UPDATE sys_permission permission
+              JOIN sys_tenant tenant ON tenant.id = permission.tenant_id AND tenant.tenant_code = 'default'
+              JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = permission.tenant_id
+              SET permission.path = CONCAT(parent.path, permission.id, '/')
+              WHERE permission.permission_code IN (
+                  'inventory:warehouse', 'finance:account', 'finance:exchange-rate', 'finance:tax-config'
+              );
+
+              -- 4. 新增对应 API 权限：inventory:warehouse:{list,manage} 与 finance:account:{list,manage}
+              INSERT INTO sys_permission
+                  (tenant_id, parent_id, permission_code, permission_name, type, path, depth, sort, status, create_by)
+              SELECT tenant.id, parent.id, apis.permission_code, apis.permission_name, 'API', '', apis.depth, apis.sort, 1, 'system'
+              FROM sys_tenant tenant
+              JOIN (
+                  SELECT 'inventory:warehouse' AS parent_code, 'inventory:warehouse:list' AS permission_code, '查询仓库与库位' AS permission_name, 3 AS depth, 10 AS sort
+                  UNION ALL SELECT 'inventory:warehouse', 'inventory:warehouse:manage', '维护仓库与库位', 3, 20
+                  UNION ALL SELECT 'finance:account', 'finance:account:list', '查询会计科目', 4, 10
+                  UNION ALL SELECT 'finance:account', 'finance:account:manage', '维护会计科目', 4, 20
+              ) apis
+              JOIN sys_permission parent ON parent.tenant_id = tenant.id AND parent.permission_code = apis.parent_code
+              WHERE tenant.tenant_code = 'default'
+                AND NOT EXISTS (
+                    SELECT 1 FROM sys_permission existing
+                    WHERE existing.tenant_id = tenant.id AND existing.permission_code = apis.permission_code
+                );
+
+              -- 5. 刷新新增 API 节点的物化路径 path
+              UPDATE sys_permission permission
+              JOIN sys_tenant tenant ON tenant.id = permission.tenant_id AND tenant.tenant_code = 'default'
+              JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = permission.tenant_id
+              SET permission.path = CONCAT(parent.path, permission.id, '/')
+              WHERE permission.permission_code IN (
+                  'inventory:warehouse:list', 'inventory:warehouse:manage',
+                  'finance:account:list', 'finance:account:manage'
+              );
+
+              -- 6. 授予 SUPER_ADMIN 全部新增菜单与 API 权限
+              INSERT IGNORE INTO sys_role_permission (role_id, permission_id)
+              SELECT role.id, permission.id
+              FROM sys_role role
+              JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+              JOIN sys_permission permission ON permission.tenant_id = role.tenant_id AND permission.status = 1
+              WHERE role.status = 1
+                AND role.role_code = 'SUPER_ADMIN'
+                AND permission.permission_code IN (
+                    'inventory:warehouse', 'inventory:warehouse:list', 'inventory:warehouse:manage',
+                    'finance:account', 'finance:account:list', 'finance:account:manage',
+                    'finance:exchange-rate', 'finance:tax-config'
+                );

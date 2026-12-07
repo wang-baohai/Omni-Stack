@@ -1,0 +1,151 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0013-project-expense
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-501-S02 费用、借支、报销、核销与项目成本归集"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_expense_request` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `project_id` bigint NOT NULL,
+                `expense_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `applicant_user_id` bigint NOT NULL,
+                `expense_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `currency_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SUBMITTED',
+                `approval_ref` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `period` varchar(7) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_expense_no` (`tenant_id`,`expense_no`),
+                UNIQUE KEY `uk_fin_expense_action` (`tenant_id`,`source_action_id`),
+                KEY `idx_fin_expense_project` (`tenant_id`,`project_id`,`status`),
+                CONSTRAINT `chk_fin_expense_amount` CHECK ((`amount` > 0)),
+                CONSTRAINT `chk_fin_expense_status` CHECK ((`status` in ('SUBMITTED','APPROVED','REJECTED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目费用申请';
+
+              CREATE TABLE `fin_advance` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `project_id` bigint NOT NULL,
+                `advance_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `applicant_user_id` bigint NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `outstanding_amount` decimal(19,2) NOT NULL,
+                `currency_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SUBMITTED',
+                `approval_ref` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `payment_ref` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `period` varchar(7) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_advance_no` (`tenant_id`,`advance_no`),
+                UNIQUE KEY `uk_fin_advance_action` (`tenant_id`,`source_action_id`),
+                KEY `idx_fin_advance_project` (`tenant_id`,`project_id`,`status`),
+                CONSTRAINT `chk_fin_advance_amount` CHECK ((`amount` > 0 and `outstanding_amount` >= 0 and `outstanding_amount` <= `amount`)),
+                CONSTRAINT `chk_fin_advance_status` CHECK ((`status` in ('SUBMITTED','APPROVED','PAID','WRITTEN_OFF','REJECTED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目借支';
+
+              CREATE TABLE `fin_reimbursement` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `project_id` bigint NOT NULL,
+                `reimbursement_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `applicant_user_id` bigint NOT NULL,
+                `advance_id` bigint DEFAULT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `write_off_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `payable_amount` decimal(19,2) NOT NULL,
+                `currency_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SUBMITTED',
+                `approval_ref` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `period` varchar(7) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_reimbursement_no` (`tenant_id`,`reimbursement_no`),
+                UNIQUE KEY `uk_fin_reimbursement_action` (`tenant_id`,`source_action_id`),
+                KEY `idx_fin_reimbursement_project` (`tenant_id`,`project_id`,`status`),
+                CONSTRAINT `chk_fin_reimbursement_amount` CHECK ((`amount` > 0 and `write_off_amount` >= 0 and `write_off_amount` <= `amount` and `payable_amount` = `amount` - `write_off_amount`)),
+                CONSTRAINT `chk_fin_reimbursement_status` CHECK ((`status` in ('SUBMITTED','APPROVED','REJECTED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='报销单';
+
+              CREATE TABLE `fin_advance_write_off` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `advance_id` bigint NOT NULL,
+                `reimbursement_id` bigint NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'POSTED',
+                `voucher_id` bigint DEFAULT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_write_off_source` (`tenant_id`,`source_action_id`),
+                UNIQUE KEY `uk_fin_write_off_reimbursement` (`tenant_id`,`reimbursement_id`),
+                CONSTRAINT `chk_fin_write_off_amount` CHECK ((`amount` > 0)),
+                CONSTRAINT `chk_fin_write_off_status` CHECK ((`status` in ('POSTED','PENDING')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='借支核销';
+
+              CREATE TABLE `fin_project_cost` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `project_id` bigint NOT NULL,
+                `source_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_action_id` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `period` varchar(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_project_cost_source` (`tenant_id`,`source_type`,`source_action_id`),
+                KEY `idx_fin_project_cost_project` (`tenant_id`,`project_id`,`period`),
+                CONSTRAINT `chk_fin_project_cost_type` CHECK ((`source_type` in ('TIMESHEET','EXPENSE','REIMBURSEMENT','REVENUE','PROCUREMENT'))),
+                CONSTRAINT `chk_fin_project_cost_status` CHECK ((`status` in ('ACTIVE','REVERSED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目成本与收入归集';
+      rollback:
+        - sql:
+            sql: SELECT 1;

@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0029-tax-receipts
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_tax_receipt (
+                id BIGINT NOT NULL PRIMARY KEY,
+                tenant_id BIGINT NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                provider_code VARCHAR(64) NOT NULL,
+                external_receipt_no VARCHAR(64) NOT NULL,
+                receipt_version VARCHAR(64) NOT NULL,
+                status VARCHAR(20) NOT NULL,
+                reason VARCHAR(500) NULL,
+                content_sha256 CHAR(64) NOT NULL,
+                content_json JSON NOT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NULL,
+                create_by VARCHAR(64) NOT NULL,
+                update_by VARCHAR(64) NULL,
+                UNIQUE KEY uk_fin_tax_receipt_version
+                  (tenant_id, ledger_id, provider_code, external_receipt_no, receipt_version),
+                KEY idx_fin_tax_receipt_status (tenant_id, ledger_id, status, id),
+                CONSTRAINT chk_fin_tax_receipt_status
+                  CHECK (status IN ('MATCHED','DIFFERENCE','PENDING_SOURCE','PENDING_CREDIT'))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+              CREATE TABLE fin_tax_receipt_conflict (
+                id BIGINT NOT NULL PRIMARY KEY,
+                tenant_id BIGINT NOT NULL,
+                receipt_id BIGINT NOT NULL,
+                content_sha256 CHAR(64) NOT NULL,
+                content_json JSON NOT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NULL,
+                create_by VARCHAR(64) NOT NULL,
+                update_by VARCHAR(64) NULL,
+                UNIQUE KEY uk_fin_tax_receipt_conflict (tenant_id, receipt_id, content_sha256)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

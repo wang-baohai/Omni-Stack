@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0031-hr-leave-roles
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/workflow-hr-leave-roles.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

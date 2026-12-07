@@ -1,0 +1,98 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0035-subledger-opening
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      comment: "WP-203-S01 往来期初，旧账未清事实和总账控制额"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE fin_opening_batch
+                ADD COLUMN subledger_source_system varchar(32) NULL,
+                ADD COLUMN subledger_sha256 char(64) NULL,
+                ADD INDEX idx_fin_opening_batch_voucher (tenant_id, ledger_id, voucher_id),
+                ADD CONSTRAINT chk_fin_opening_subledger_proof
+                  CHECK ((subledger_sha256 IS NULL) = (subledger_source_system IS NULL));
+  - changeSet:
+      id: finance-0035-subledger-ar-invoice
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_ar_invoice
+                MODIFY COLUMN source_order_id bigint NULL,
+                DROP CHECK chk_fin_ar_invoice_status,
+                ADD CONSTRAINT chk_fin_ar_invoice_with_opening CHECK (status IN ('POSTED','EXCEPTION','CANCELLED','OPENING')),
+                ADD CONSTRAINT chk_fin_ar_invoice_origin CHECK ((source_order_id IS NULL) = (status = 'OPENING'));
+  - changeSet:
+      id: finance-0035-subledger-ap-invoice
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_supplier_invoice
+                MODIFY COLUMN po_id bigint NULL,
+                DROP CHECK chk_fin_invoice_status,
+                ADD CONSTRAINT chk_fin_invoice_with_opening CHECK (status IN ('MATCHED','EXCEPTION','CANCELLED','OPENING')),
+                ADD CONSTRAINT chk_fin_supplier_invoice_origin CHECK ((po_id IS NULL) = (status = 'OPENING'));
+  - changeSet:
+      id: finance-0035-subledger-ar-balance
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: ALTER TABLE fin_ar_balance ADD COLUMN opening_date date NULL;
+  - changeSet:
+      id: finance-0035-subledger-ap-balance
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: ALTER TABLE fin_ap_balance ADD COLUMN opening_date date NULL;
+  - changeSet:
+      id: finance-0035-subledger-source-items
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_opening_subledger_item (
+                id bigint NOT NULL AUTO_INCREMENT,
+                tenant_id bigint NOT NULL,
+                ledger_id bigint NOT NULL,
+                opening_batch_id bigint NOT NULL,
+                source_system varchar(32) NOT NULL,
+                side char(2) NOT NULL,
+                source_document_id varchar(64) NOT NULL,
+                invoice_no varchar(64) NOT NULL,
+                partner_id bigint NOT NULL,
+                invoice_date date NOT NULL,
+                due_date date NOT NULL,
+                original_amount decimal(19,2) NOT NULL,
+                settled_amount decimal(19,2) NOT NULL,
+                outstanding_amount decimal(19,2) NOT NULL,
+                settlement_ref varchar(128) NOT NULL,
+                invoice_id bigint NOT NULL,
+                balance_id bigint NOT NULL,
+                create_by varchar(64) NOT NULL,
+                create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                KEY idx_fin_opening_item_batch (tenant_id, ledger_id, opening_batch_id),
+                UNIQUE KEY uk_fin_opening_item_source (tenant_id, ledger_id, side, source_system, source_document_id),
+                UNIQUE KEY uk_fin_opening_item_balance (tenant_id, side, balance_id),
+                CONSTRAINT chk_fin_opening_item_side CHECK (side IN ('AR','AP')),
+                CONSTRAINT chk_fin_opening_item_amounts CHECK (settled_amount >= 0 AND outstanding_amount > 0
+                  AND original_amount = settled_amount + outstanding_amount
+                  AND (settled_amount = 0 OR settlement_ref <> '')),
+                CONSTRAINT chk_fin_opening_item_dates CHECK (due_date >= invoice_date)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='期初往来未清原单快照';

@@ -2,6 +2,9 @@ package com.omni.workflow.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.omni.common.core.result.BusinessException;
+import com.omni.common.core.workflow.HrLeaveApprovalIntent;
+import com.omni.common.core.workflow.PaymentApprovalIntent;
+import com.omni.common.core.workflow.StocktakeResolutionIntent;
 import com.omni.workflow.dto.StartProcessRequest;
 import com.omni.workflow.dto.internal.InternalApprovalPreviewResponse;
 import com.omni.workflow.dto.internal.InternalModelVersionProjection;
@@ -17,6 +20,8 @@ import com.omni.workflow.engine.ApprovalPreviewParser;
 import com.omni.workflow.mapper.WfProcessInstanceExtMapper;
 import com.omni.workflow.mapper.WfProcessModelVersionMapper;
 import com.omni.workflow.service.InternalWorkflowService;
+import com.omni.workflow.service.PaymentApprovalPolicy;
+import com.omni.workflow.service.StocktakeResolutionPolicy;
 import com.omni.workflow.service.ProcessInstanceService;
 import com.omni.workflow.service.WorkflowProcessStartRequestService;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +64,8 @@ public class InternalWorkflowServiceImpl implements InternalWorkflowService {
     private final WfProcessInstanceExtMapper processInstanceExtMapper;
     private final WfProcessModelVersionMapper processModelVersionMapper;
     private final ApprovalPreviewParser approvalPreviewParser;
+    private final PaymentApprovalPolicy paymentApprovalPolicy;
+    private final StocktakeResolutionPolicy stocktakeResolutionPolicy;
 
     /** {@inheritDoc} */
     @Override
@@ -177,11 +184,31 @@ public class InternalWorkflowServiceImpl implements InternalWorkflowService {
     public InternalStartProcessResponse start(Long headerTenantId, InternalStartProcessRequest request) {
         requireSameTenant(headerTenantId, request.getTenantId());
 
+        PaymentApprovalIntent payment = request.getPaymentApproval();
+        HrLeaveApprovalIntent leave = request.getLeaveApproval();
+        StocktakeResolutionIntent stocktake = request.getStocktakeResolution();
+        if (PaymentApprovalIntent.isPayment(request.getBusinessType()) != (payment != null)) {
+            throw new BusinessException(400, "付款审批业务类型须使用结构化付款申请快照");
+        }
+        if (StocktakeResolutionIntent.BUSINESS_TYPE.equals(request.getBusinessType()) != (stocktake != null)) {
+            throw new BusinessException(400, "盘点处置须使用结构化申请快照");
+        }
+        String intentHash = null;
+        if (payment != null) {
+            intentHash = payment.checkedHash(request.getBusinessType(), request.getBusinessKey());
+        }
+        if (leave != null) {
+            intentHash = leave.checkedHash(request.getBusinessType(), request.getBusinessKey());
+        }
+        if (stocktake != null) {
+            intentHash = stocktake.checkedHash(request.getBusinessType(), request.getBusinessKey());
+        }
+
         WorkflowProcessStartRequestService.StartReservationRequest reservationRequest =
                 new WorkflowProcessStartRequestService.StartReservationRequest(
                         request.getTenantId(), request.getRequestId(), request.getBusinessType(),
                         request.getBusinessKey(), request.getModelVersionId(),
-                        request.getStartUserId());
+                        request.getStartUserId(), intentHash);
         WorkflowProcessStartRequestService.Reservation reservation =
                 processStartRequestService.reserve(reservationRequest);
         WfProcessStartRequest startRecord = reservation.request();
@@ -202,7 +229,29 @@ public class InternalWorkflowServiceImpl implements InternalWorkflowService {
             throw new BusinessException(404, "流程模型分类与业务类型不匹配");
         }
 
-        Map<String, Object> variables = request.getVariables() == null
+        if (payment != null) {
+            if (!PaymentApprovalIntent.MODEL_KEY.equals(modelVersion.getModelKey())
+                    || !PaymentApprovalIntent.MODEL_CATEGORY.equals(modelVersion.getCategory())) {
+                throw new BusinessException(409, "付款申请须绑定已发布的固定审批模型");
+            }
+            paymentApprovalPolicy.requireScope(request.getTenantId(), request.getStartUserId(),
+                    payment.legalEntityId(), payment.legalEntityCode());
+        }
+        if (leave != null && (!HrLeaveApprovalIntent.MODEL_KEY.equals(modelVersion.getModelKey())
+                || !HrLeaveApprovalIntent.MODEL_CATEGORY.equals(modelVersion.getCategory()))) {
+            throw new BusinessException(409, "休假申请须绑定已发布的专用模型");
+        }
+        if (stocktake != null) {
+            if (!StocktakeResolutionIntent.MODEL_KEY.equals(modelVersion.getModelKey())
+                    || !StocktakeResolutionIntent.MODEL_CATEGORY.equals(modelVersion.getCategory())) {
+                throw new BusinessException(409, "盘点处置须绑定已发布的专用审批模型");
+            }
+            stocktakeResolutionPolicy.requireScope(request.getTenantId(), request.getStartUserId(),
+                    stocktake.legalEntityId(), stocktake.legalEntityCode());
+        }
+
+        Map<String, Object> variables = payment != null || leave != null || stocktake != null
+                || request.getVariables() == null
                 ? new HashMap<>() : new HashMap<>(request.getVariables());
         variables.put("requestId", request.getRequestId());
         variables.put("businessType", request.getBusinessType());
@@ -222,11 +271,20 @@ public class InternalWorkflowServiceImpl implements InternalWorkflowService {
                 .category(request.getBusinessType())
                 .variables(variables)
                 .build();
-        String processInstanceId = processInstanceService.start(
-                startRequest,
-                request.getStartUserId(),
-                request.getStartUserName(),
-                request.getTenantId());
+        String processInstanceId;
+        if (leave != null) {
+            processInstanceId = processInstanceService.startLeaveApproval(startRequest, request.getStartUserId(),
+                    request.getStartUserName(), request.getTenantId(), leave);
+        } else if (stocktake != null) {
+            processInstanceId = processInstanceService.startStocktakeResolution(startRequest, request.getStartUserId(),
+                    request.getStartUserName(), request.getTenantId(), stocktake);
+        } else if (payment != null) {
+            processInstanceId = processInstanceService.startPaymentApproval(startRequest, request.getStartUserId(),
+                    request.getStartUserName(), request.getTenantId(), payment);
+        } else {
+            processInstanceId = processInstanceService.start(startRequest, request.getStartUserId(),
+                    request.getStartUserName(), request.getTenantId());
+        }
 
         processStartRequestService.markStarted(
                 request.getTenantId(), startRecord.getId(), processInstanceId);

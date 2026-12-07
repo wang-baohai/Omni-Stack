@@ -1,5 +1,6 @@
 package com.omni.asset.controller;
 
+import com.omni.asset.dto.AssetOpeningDtos;
 import com.omni.asset.dto.AssetRequests;
 import com.omni.asset.dto.AssetViews;
 import com.omni.asset.entity.AstAsset;
@@ -105,6 +106,16 @@ public class AssetController {
             entityClass = AstAsset.class, idExpr = "#result.data.id")
     public R<AssetViews.AssetVO> create(@Valid @RequestBody AssetRequests.CreateAssetRequest request) {
         return R.ok(assetService.create(request));
+    }
+
+    /** 导入已核定的旧账实物卡及使用归属。 */
+    @PostMapping("/opening")
+    @PreAuthorize("hasAuthority('asset:asset:opening')")
+    @ServiceDataScope(permissionCode = "asset:asset:opening")
+    @OperLog(module = "资产期初", operType = OperType.CREATE,
+            entityClass = AstAsset.class, idExpr = "#result.data.id")
+    public R<AssetViews.AssetVO> importOpening(@Valid @RequestBody AssetOpeningDtos.ImportCmd request) {
+        return R.ok(assetService.importOpening(request));
     }
 
     /**

@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0018-invoice-match-revision
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_supplier_invoice
+                ADD COLUMN match_revision_no int NOT NULL DEFAULT 0,
+                ADD COLUMN original_request_hash char(64) DEFAULT NULL;
+  - changeSet:
+      id: finance-0018-invoice-line-revision
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_supplier_invoice_line
+                ADD COLUMN match_revision_no int NOT NULL DEFAULT 0,
+                MODIFY COLUMN material_code varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                MODIFY COLUMN unit varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                DROP INDEX uk_fin_invoice_line,
+                ADD UNIQUE KEY uk_fin_invoice_line_revision (tenant_id, invoice_id, match_revision_no, line_no);
+  - changeSet:
+      id: finance-0018-invoice-correction-audit
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_invoice_correction (
+                id bigint NOT NULL AUTO_INCREMENT,
+                tenant_id bigint NOT NULL,
+                invoice_id bigint NOT NULL,
+                match_revision_no int NOT NULL,
+                request_id varchar(128) NOT NULL,
+                request_hash char(64) NOT NULL,
+                operator_user_id bigint NOT NULL,
+                approval_ref varchar(128) NOT NULL,
+                reason varchar(500) NOT NULL,
+                proposed_lines json NOT NULL,
+                prior_difference varchar(1000) DEFAULT NULL,
+                match_result varchar(16) NOT NULL,
+                create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_fin_correction_request (tenant_id, invoice_id, request_id),
+                UNIQUE KEY uk_fin_correction_revision (tenant_id, invoice_id, match_revision_no),
+                CONSTRAINT chk_fin_correction_result CHECK (match_result IN ('EXCEPTION','MATCHED'))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='供应商账单更正与重匹配审计';

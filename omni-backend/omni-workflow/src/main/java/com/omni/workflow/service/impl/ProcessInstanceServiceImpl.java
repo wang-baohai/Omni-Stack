@@ -4,6 +4,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.omni.common.core.result.BusinessException;
 import com.omni.common.core.result.PageResult;
+import com.omni.common.core.workflow.HrLeaveApprovalIntent;
+import com.omni.common.core.workflow.PaymentApprovalIntent;
+import com.omni.common.core.workflow.StocktakeResolutionIntent;
 import com.omni.common.workflow.tenant.TenantInfoHolder;
 import com.omni.workflow.dto.ActivityInfo;
 import com.omni.workflow.dto.ApprovalRecord;
@@ -16,6 +19,9 @@ import com.omni.workflow.entity.WfProcessModelVersion;
 import com.omni.workflow.mapper.WfProcessInstanceExtMapper;
 import com.omni.workflow.mapper.WfProcessModelVersionMapper;
 import com.omni.workflow.delegate.CandidateResolverBean;
+import com.omni.workflow.service.HrLeaveApprovalPolicy;
+import com.omni.workflow.service.PaymentApprovalPolicy;
+import com.omni.workflow.service.StocktakeResolutionPolicy;
 import com.omni.workflow.service.ProcessInstanceService;
 import com.omni.workflow.service.WorkflowCompletionEventService;
 import com.omni.workflow.service.WorkflowTodoSyncService;
@@ -34,8 +40,8 @@ import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.variable.api.history.HistoricVariableInstance;
-import org.springframework.dao.DataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.omni.common.core.internal.InternalUserDTO;
+import com.omni.workflow.client.AuthInternalClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -67,13 +73,50 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
     private final WfProcessModelVersionMapper versionMapper;
     private final WorkflowTodoSyncService workflowTodoSyncService;
     private final WorkflowCompletionEventService workflowCompletionEventService;
-    private final JdbcTemplate jdbcTemplate;
+    private final AuthInternalClient authInternalClient;
     private final CandidateResolverBean candidateResolverBean;
 
     /** {@inheritDoc} */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String start(StartProcessRequest request, Long userId, String userName, Long tenantId) {
+        return start(request, userId, userName, tenantId, null, null, null);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String startPaymentApproval(StartProcessRequest request, Long userId, String userName,
+                                       Long tenantId, PaymentApprovalIntent payment) {
+        return start(request, userId, userName, tenantId, payment, null, null);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String startLeaveApproval(StartProcessRequest request, Long userId, String userName,
+                                     Long tenantId, HrLeaveApprovalIntent leave) {
+        leave.checkedHash(request.getBusinessType(), request.getBusinessKey());
+        return start(request, userId, userName, tenantId, null, leave, null);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String startStocktakeResolution(StartProcessRequest request, Long userId, String userName,
+                                           Long tenantId, StocktakeResolutionIntent intent) {
+        intent.checkedHash(request.getBusinessType(), request.getBusinessKey());
+        return start(request, userId, userName, tenantId, null, null, intent);
+    }
+
+    private String start(StartProcessRequest request, Long userId, String userName, Long tenantId,
+                         PaymentApprovalIntent payment, HrLeaveApprovalIntent leave, StocktakeResolutionIntent stocktake) {
+        if (PaymentApprovalIntent.isPayment(request.getBusinessType()) != (payment != null)) {
+            throw new BusinessException(403, "固定付款流程只接受 Finance 内部发起");
+        }
+        if (StocktakeResolutionIntent.BUSINESS_TYPE.equals(request.getBusinessType()) != (stocktake != null)) {
+            throw new BusinessException(403, "盘点处置流程只接受 Finance 内部发起");
+        }
         // WP-008 FW07 安全收口：普通启动拒绝借 simulateUserId/Name 覆盖可信认证上下文；
         // 只读候选预览走独立 preview 接口，不经过本方法。
         if (request.getSimulateUserId() != null && !request.getSimulateUserId().equals(userId)) {
@@ -96,6 +139,32 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
         safeVariables.remove("startUserId");
         safeVariables.remove("authenticatedUserId");
         safeVariables.remove("START_USER_ID");
+        safeVariables.remove(PaymentApprovalPolicy.ENTITY_ID_VARIABLE);
+        safeVariables.remove(PaymentApprovalPolicy.ENTITY_CODE_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.ORGANIZATION_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.EMPLOYEE_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.MANAGER_VARIABLE);
+        StocktakeResolutionPolicy.applyVariables(safeVariables, stocktake);
+        if (payment != null) {
+            safeVariables.put(PaymentApprovalPolicy.ENTITY_ID_VARIABLE, payment.legalEntityId());
+            safeVariables.put(PaymentApprovalPolicy.ENTITY_CODE_VARIABLE, payment.legalEntityCode());
+            safeVariables.put("paymentDocumentType", payment.documentType());
+            safeVariables.put("paymentDocumentId", payment.documentId().toString());
+            safeVariables.put("paymentDocumentVersion", payment.documentVersion());
+            safeVariables.put("paymentActionId", payment.actionId());
+            safeVariables.put("paymentLedgerId", payment.ledgerId().toString());
+            safeVariables.put("paymentAmount", payment.amount().toPlainString());
+            safeVariables.put("paymentCurrencyCode", payment.currencyCode());
+        }
+        if (leave != null) {
+            safeVariables.put(HrLeaveApprovalPolicy.ORGANIZATION_VARIABLE, leave.organizationId());
+            if (leave.employeeUserId() != null) {
+                safeVariables.put(HrLeaveApprovalPolicy.EMPLOYEE_VARIABLE, leave.employeeUserId());
+            }
+            if (leave.managerUserId() != null) {
+                safeVariables.put(HrLeaveApprovalPolicy.MANAGER_VARIABLE, leave.managerUserId());
+            }
+        }
         // 启动会同步执行首个节点，候选人解析必须在此时已能读取可信发起人。
         safeVariables.put("initiator", String.valueOf(effectiveUserId));
 
@@ -118,6 +187,16 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
                 if (!tenantId.equals(modelVersion.getTenantId())) {
                     throw new BusinessException(403, "无权使用其他租户的流程模型版本");
                 }
+                if (PaymentApprovalIntent.MODEL_KEY.equals(modelVersion.getEngineProcessKey())
+                        != (payment != null)) {
+                    throw new BusinessException(403, "固定付款流程只接受 Finance 内部发起");
+                }
+                if (HrLeaveApprovalIntent.MODEL_KEY.equals(modelVersion.getEngineProcessKey()) != (leave != null)) {
+                    throw new BusinessException(403, "专用休假流程只接受 HR 内部发起");
+                }
+                if (StocktakeResolutionIntent.MODEL_KEY.equals(modelVersion.getEngineProcessKey()) != (stocktake != null)) {
+                    throw new BusinessException(403, "盘点处置流程只接受 Finance 内部发起");
+                }
                 instance = runtimeService.startProcessInstanceById(
                         modelVersion.getProcessDefinitionId(),
                         request.getBusinessKey(),
@@ -126,6 +205,15 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
                 // 向后兼容：使用 processKey 启动
                 if (request.getProcessKey() == null || request.getProcessKey().isBlank()) {
                     throw new BusinessException("流程定义 Key 或模型版本 ID 至少提供一个");
+                }
+                if (PaymentApprovalIntent.MODEL_KEY.equals(request.getProcessKey()) || payment != null) {
+                    throw new BusinessException(403, "固定付款流程必须使用已发布版本和内部申请");
+                }
+                if (HrLeaveApprovalIntent.MODEL_KEY.equals(request.getProcessKey()) || leave != null) {
+                    throw new BusinessException(403, "专用休假流程必须使用已发布版本和内部申请");
+                }
+                if (StocktakeResolutionIntent.MODEL_KEY.equals(request.getProcessKey()) || stocktake != null) {
+                    throw new BusinessException(403, "盘点处置流程必须使用已发布版本和内部申请");
                 }
                 instance = runtimeService.startProcessInstanceByKeyAndTenantId(
                         request.getProcessKey(),
@@ -138,7 +226,10 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
             WfProcessInstanceExt ext = new WfProcessInstanceExt();
             ext.setTenantId(tenantId);
             ext.setProcessInstanceId(instance.getProcessInstanceId());
-            ext.setProcessKey(request.getProcessKey());
+            ext.setProcessKey(leave == null ? request.getProcessKey() : HrLeaveApprovalIntent.MODEL_KEY);
+            if (stocktake != null) {
+                ext.setProcessKey(StocktakeResolutionIntent.MODEL_KEY);
+            }
 
             // 自动填充 businessKey（模拟场景自动生成）
             String businessKey = request.getBusinessKey();
@@ -288,8 +379,15 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
 
         // 跨服务流程需要在同一事务内原子更新状态并写入完成事件；站内流程保持原有状态更新。
         if (ext.getBusinessType() != null && !ext.getBusinessType().isBlank()) {
-            workflowCompletionEventService.publishCompletionEvent(
-                    tenantId, processInstanceId, WorkflowCompletionResult.CANCELLED, LocalDateTime.now());
+            if (PaymentApprovalIntent.isPayment(ext.getBusinessType())
+                    || HrLeaveApprovalIntent.MODEL_KEY.equals(ext.getProcessKey())
+                    || StocktakeResolutionIntent.MODEL_KEY.equals(ext.getProcessKey())) {
+                workflowCompletionEventService.publishCompletionEvent(
+                        tenantId, processInstanceId, WorkflowCompletionResult.CANCELLED, LocalDateTime.now(), userId);
+            } else {
+                workflowCompletionEventService.publishCompletionEvent(
+                        tenantId, processInstanceId, WorkflowCompletionResult.CANCELLED, LocalDateTime.now());
+            }
         } else {
             ext.setStatus(0); // 已终止
             ext.setUpdateTime(LocalDateTime.now());
@@ -423,7 +521,7 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
         Set<String> userIds = assigneesMap.values().stream()
                 .flatMap(List::stream)
                 .collect(Collectors.toSet());
-        Map<String, String> nameMap = resolveUserNames(userIds);
+        Map<String, String> nameMap = resolveUserNames(userIds, tenantId);
 
         // 6. 构建 ActivityInfo 列表
         List<ActivityInfo> allActivities = new ArrayList<>();
@@ -581,7 +679,7 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
                 .map(HistoricTaskInstance::getAssignee)
                 .filter(id -> id != null && !id.isBlank())
                 .collect(Collectors.toSet());
-        Map<String, String> nameMap = resolveUserNames(userIds);
+        Map<String, String> nameMap = resolveUserNames(userIds, tenantId);
 
         // 6. 构建审批记录列表
         List<ApprovalRecord> records = new ArrayList<>();
@@ -671,18 +769,23 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
      * @param userIds 用户 ID 集合（字符串类型）
      * @return userId → nickname 映射
      */
-    private Map<String, String> resolveUserNames(Set<String> userIds) {
-        if (userIds.isEmpty()) return Collections.emptyMap();
+    private Map<String, String> resolveUserNames(Set<String> userIds, Long tenantId) {
+        if (userIds.isEmpty() || tenantId == null) return Collections.emptyMap();
         try {
-            String placeholders = String.join(",", Collections.nCopies(userIds.size(), "?"));
-            String sql = "SELECT id, nickname FROM omni_auth.sys_user WHERE id IN (" + placeholders + ")";
-            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, userIds.toArray());
             Map<String, String> map = new HashMap<>();
-            for (Map<String, Object> row : rows) {
-                map.put(String.valueOf(row.get("id")), (String) row.get("nickname"));
+            List<String> idList = new ArrayList<>(userIds);
+            for (int start = 0; start < idList.size(); start += 100) {
+                List<String> chunk = idList.subList(start, Math.min(start + 100, idList.size()));
+                List<InternalUserDTO> users = authInternalClient.users(String.join(",", chunk), tenantId).getData();
+                if (users == null) {
+                    continue;
+                }
+                for (InternalUserDTO user : users) {
+                    map.put(String.valueOf(user.getId()), user.getNickname());
+                }
             }
             return map;
-        } catch (DataAccessException e) {
+        } catch (RuntimeException e) {
             log.warn("批量解析用户名失败: {}", e.getMessage());
             return Collections.emptyMap();
         }

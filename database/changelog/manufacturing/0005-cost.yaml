@@ -1,0 +1,85 @@
+databaseChangeLog:
+  - changeSet:
+      id: manufacturing-0005-cost
+      author: omni
+      labels: adoption-upgrade
+      context: manufacturing
+      comment: "WP-402-S02 工作中心费率、成本归集与分配"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `manufacturing_work_center_rate` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `work_center_id` bigint NOT NULL,
+                `rate_per_hour` decimal(19,6) NOT NULL,
+                `effective_from` date NOT NULL,
+                `approved_by` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_rate_scope` (`tenant_id`,`work_center_id`,`effective_from`),
+                CONSTRAINT `chk_mfg_rate_amount` CHECK ((`rate_per_hour` >= 0)),
+                CONSTRAINT `chk_mfg_rate_status` CHECK ((`status` in ('ACTIVE','INACTIVE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工作中心批准费率';
+
+              CREATE TABLE `manufacturing_cost_collection` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `work_order_id` bigint NOT NULL,
+                `source_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_action_id` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `period` varchar(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'COLLECTED',
+                `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `business_date` date DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_cost_source` (`tenant_id`,`source_action_id`),
+                KEY `idx_mfg_cost_wo` (`tenant_id`,`work_order_id`,`period`),
+                CONSTRAINT `chk_mfg_cost_type` CHECK ((`source_type` in ('MATERIAL','OPERATION','SCRAP'))),
+                CONSTRAINT `chk_mfg_cost_status` CHECK ((`status` in ('COLLECTED','PENDING_COST')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='在制成本归集';
+
+              CREATE TABLE `manufacturing_cost_allocation` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `work_order_id` bigint NOT NULL,
+                `completion_id` bigint DEFAULT NULL,
+                `source_action_id` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `allocation_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `allocated_amount` decimal(19,2) NOT NULL,
+                `residual_wip` decimal(19,2) NOT NULL,
+                `period` varchar(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'POSTED',
+                `failure_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_allocation_source` (`tenant_id`,`source_action_id`),
+                UNIQUE KEY `uk_mfg_allocation_completion` (`tenant_id`,`completion_id`),
+                KEY `idx_mfg_allocation_wo` (`tenant_id`,`work_order_id`,`period`),
+                CONSTRAINT `chk_mfg_allocation_type` CHECK ((`allocation_type` in ('COMPLETION','SCRAP'))),
+                CONSTRAINT `chk_mfg_allocation_status` CHECK ((`status` in ('POSTED','PENDING')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='在制成本分配';
+      rollback:
+        - sql:
+            sql: SELECT 1;

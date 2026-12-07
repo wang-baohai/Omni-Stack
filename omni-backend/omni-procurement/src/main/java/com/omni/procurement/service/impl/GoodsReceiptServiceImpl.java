@@ -21,6 +21,11 @@ import com.omni.procurement.mapper.ProcGoodsReceiptMapper;
 import com.omni.procurement.mapper.ProcMaterialMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderLineMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderMapper;
+import com.omni.procurement.mapper.ProcPurchaseReturnMapper;
+import com.omni.procurement.metrics.ProcurementMetrics;
+import com.omni.procurement.metrics.ProcurementMetrics.ReceiptQualityDenial;
+import com.omni.procurement.metrics.ProcurementMetrics.ReceiptQualityStatus;
+import com.omni.common.service.datascope.ServiceDataScope;
 import com.omni.common.service.datascope.ServiceDataScopeContext;
 import com.omni.common.service.identity.ServiceIdentityContext;
 import com.omni.common.service.identity.ServiceRequestIdentity;
@@ -28,6 +33,8 @@ import com.omni.procurement.service.GoodsReceiptService;
 import com.omni.procurement.service.support.ProcAuditSupport;
 import com.omni.procurement.service.support.ProcRecordAccessGuard;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,20 +58,42 @@ import java.util.stream.Collectors;
  * @author Omni-Stack Team
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class GoodsReceiptServiceImpl implements GoodsReceiptService {
 
     private static final String DOMAIN_BINDING = "procurement-domain-out-0";
+    private static final String WAREHOUSE_BINDING = "procurement-warehouse-receipt-out-0";
     private static final String CONFIRMED_EVENT = "procurement.goods-receipt.confirmed.v1";
     private static final String QUALITY_PASSED_EVENT =
             "procurement.goods-receipt.quality-passed.v1";
+    private static final String WAREHOUSE_CONFIRMED_EVENT =
+            "procurement.warehouse-receipt.confirmed.v1";
+    private static final String WAREHOUSE_RELEASED_EVENT =
+            "procurement.warehouse-receipt.quality-released.v1";
+    private static final String WAREHOUSE_REJECTED_EVENT =
+            "procurement.warehouse-receipt.quality-rejected.v1";
     private static final BigDecimal ZERO_QUANTITY = new BigDecimal("0.000000");
+
+    /** 单法人试点默认法人编码，后续多法人按组织映射替换。 */
+    @org.springframework.beans.factory.annotation.Value("${omni.erp.pilot.legal-entity-code:LE-PILOT-01}")
+    private String pilotLegalEntityCode;
+
+    /** 单仓试点默认仓库编码。 */
+    @org.springframework.beans.factory.annotation.Value("${omni.erp.pilot.warehouse-code:WH-PILOT-01}")
+    private String pilotWarehouseCode;
+
+    /** 启用独立质检的试点租户，0 表示保留原收货流程。 */
+    @org.springframework.beans.factory.annotation.Value(
+            "${omni.erp.pilot.independent-receipt-quality-tenant-id:0}")
+    private long independentQualityTenantId;
 
     private final ProcGoodsReceiptMapper receiptMapper;
     private final ProcGoodsReceiptLineMapper lineMapper;
     private final ProcPurchaseOrderMapper orderMapper;
     private final ProcPurchaseOrderLineMapper orderLineMapper;
     private final ProcMaterialMapper materialMapper;
+    private final ProcPurchaseReturnMapper purchaseReturnMapper;
     private final ReliableMessageRelay reliableMessageRelay;
     private final ProcRecordAccessGuard accessGuard;
 
@@ -133,18 +162,17 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
         if (request == null || request.getPoId() == null || request.getReceiveTime() == null) {
             throw new BusinessException(400, "采购订单和收货时间不能为空");
         }
-        ProcPurchaseOrder order = accessGuard.requireVisible(orderMapper.selectOne(
-                new LambdaQueryWrapper<ProcPurchaseOrder>()
-                        .eq(ProcPurchaseOrder::getTenantId, tenantId)
-                        .eq(ProcPurchaseOrder::getId, request.getPoId())), "采购订单不存在");
+        ProcPurchaseOrder order = accessGuard.requireVisible(
+                orderMapper.selectForUpdate(tenantId, request.getPoId()), "采购订单不存在");
         PurchaseOrderStateMachine.requireReceivable(order.getStatus());
+        requireOpeningReceiptDate(order, request.getReceiveTime());
         List<ProcPurchaseOrderLine> orderLines = loadOrderLines(tenantId, order.getId());
         if (orderLines.isEmpty()) {
             throw new BusinessException(409, "采购订单缺少有效行快照");
         }
         Map<Long, ProcPurchaseOrderLine> orderLineById = orderLines.stream()
                 .collect(Collectors.toMap(ProcPurchaseOrderLine::getId, Function.identity()));
-        Map<Long, BigDecimal> confirmedTotals = confirmedTotals(tenantId, order.getId());
+        Map<Long, BigDecimal> confirmedTotals = effectiveReceivedTotals(tenantId, order.getId());
         List<PreparedReceiptLine> prepared = prepareCreateLines(
                 tenantId, request.getLines(), orderLineById, confirmedTotals);
 
@@ -187,6 +215,7 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
         ProcPurchaseOrder order = accessGuard.requireVisible(
                 orderMapper.selectForUpdate(tenantId, receipt.getPoId()), "采购订单不存在");
         PurchaseOrderStateMachine.requireReceivable(order.getStatus());
+        requireOpeningReceiptDate(order, receipt.getReceiveTime());
         List<ProcGoodsReceiptLine> receiptLines =
                 lineMapper.selectForUpdateByReceipt(tenantId, receipt.getId());
         if (receiptLines.isEmpty()) {
@@ -195,8 +224,12 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
         List<ProcPurchaseOrderLine> orderLines = loadOrderLines(tenantId, order.getId());
         Map<Long, ProcPurchaseOrderLine> orderLineById = orderLines.stream()
                 .collect(Collectors.toMap(ProcPurchaseOrderLine::getId, Function.identity()));
-        Map<Long, BigDecimal> totals = confirmedTotals(tenantId, order.getId());
+        Map<Long, BigDecimal> totals = effectiveReceivedTotals(tenantId, order.getId());
         applyAndValidateReceiptQuantities(receiptLines, orderLineById, totals);
+        boolean independentQuality = requiresIndependentQuality();
+        if (independentQuality) {
+            prepareDraftLinesForInspection(tenantId, receiptLines);
+        }
 
         boolean fullyReceived = orderLines.stream().allMatch(orderLine ->
                 totals.getOrDefault(orderLine.getId(), ZERO_QUANTITY)
@@ -210,16 +243,53 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
         LocalDate actualDeliveryDate = resolveActualDeliveryDate(
                 tenantId, order.getId(), fullyReceived);
         updateOrderReceiptStatus(order, fullyReceived, actualDeliveryDate, now);
-        publishReceiptEvent(
-                new ReceiptEventContext(CONFIRMED_EVENT, eventId, now, receipt, order),
-                assetLines, orderLineById);
+        publishWarehouseReceiptEvent(eventId, now, receipt, order, receiptLines, orderLineById);
+        if (!independentQuality) {
+            publishReceiptEvent(
+                    new ReceiptEventContext(CONFIRMED_EVENT, eventId, now, receipt, order),
+                    assetLines, orderLineById);
+        } else {
+            ProcurementMetrics.recordReceiptQualityAfterCommit(ReceiptQualityStatus.PENDING, receiptLines.size());
+        }
         return loadVisibleDetail(tenantId, id);
+    }
+
+    private void requireOpeningReceiptDate(ProcPurchaseOrder order, LocalDateTime receiveTime) {
+        if (order.getOpeningDate() != null && receiveTime.toLocalDate().isBefore(order.getOpeningDate())) {
+            throw new BusinessException(409, "收货日期早于原订单切换日");
+        }
     }
 
     /** {@inheritDoc} */
     @Override
+    public boolean requiresIndependentQuality() {
+        return ServiceIdentityContext.requireTenantId() == independentQualityTenantId;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @PreAuthorize("hasAuthority('procurement:goods-receipt:quality')")
+    @ServiceDataScope(permissionCode = "procurement:goods-receipt:quality")
     @Transactional
     public GoodsReceiptViews.Detail updateQualityResult(
+            Long id, GoodsReceiptRequests.QualityResultCommand command) {
+        return recordQualityResult(id, command);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @PreAuthorize("hasAuthority('procurement:goods-receipt:confirm')")
+    @ServiceDataScope(permissionCode = "procurement:goods-receipt:confirm")
+    @Transactional
+    public GoodsReceiptViews.Detail updateLegacyQualityResult(
+            Long id, GoodsReceiptRequests.QualityResultCommand command) {
+        if (requiresIndependentQuality()) {
+            throw new BusinessException(403, "试点收货须由授权质检人登记结果");
+        }
+        return recordQualityResult(id, command);
+    }
+
+    private GoodsReceiptViews.Detail recordQualityResult(
             Long id, GoodsReceiptRequests.QualityResultCommand command) {
         Long tenantId = ServiceIdentityContext.requireTenantId();
         if (command == null) {
@@ -228,6 +298,10 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
         ProcGoodsReceipt receipt = requireLocked(tenantId, id);
         GoodsReceiptStateMachine.requireQualityUpdatable(receipt.getStatus());
         requireVersion(receipt, command.getVersion());
+        Long inspectorId = ServiceIdentityContext.require().userId();
+        if (requiresIndependentQuality()) {
+            verifyIndependentInspector(receipt, inspectorId);
+        }
         List<ProcGoodsReceiptLine> currentLines =
                 lineMapper.selectForUpdateByReceipt(tenantId, receipt.getId());
         Map<Long, ProcGoodsReceiptLine> lineById = currentLines.stream()
@@ -236,19 +310,27 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
         String eventId = UUID.randomUUID().toString();
         LocalDateTime now = LocalDateTime.now();
         List<ProcGoodsReceiptLine> passedAssetLines = new ArrayList<>();
+        List<ProcGoodsReceiptLine> passedWarehouseLines = new ArrayList<>();
+        List<ProcGoodsReceiptLine> rejectedWarehouseLines = new ArrayList<>();
         for (QualityChange change : changes) {
             boolean assetPassed = GoodsReceiptStateMachine.PASS.equals(change.targetStatus())
                     && isAssetManagedInteger(change.line());
-            updateQualityLine(tenantId, change, assetPassed ? eventId : null, now);
+            updateQualityLine(tenantId, change, inspectorId, assetPassed ? eventId : null, now);
             change.line().setQualityStatus(change.targetStatus());
             change.line().setQualityResultTime(now);
             if (assetPassed) {
                 change.line().setQualityPassedEventId(eventId);
                 passedAssetLines.add(change.line());
             }
+            if (GoodsReceiptStateMachine.PASS.equals(change.targetStatus())) {
+                passedWarehouseLines.add(change.line());
+            } else if (GoodsReceiptStateMachine.FAIL.equals(change.targetStatus())) {
+                rejectedWarehouseLines.add(change.line());
+            }
         }
         touchReceipt(receipt, command.getVersion(), now);
-        if (!passedAssetLines.isEmpty()) {
+        if (!passedAssetLines.isEmpty() || !passedWarehouseLines.isEmpty()
+                || !rejectedWarehouseLines.isEmpty()) {
             ProcPurchaseOrder order = accessGuard.requireVisible(orderMapper.selectOne(
                     new LambdaQueryWrapper<ProcPurchaseOrder>()
                             .eq(ProcPurchaseOrder::getTenantId, tenantId)
@@ -256,10 +338,22 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
             Map<Long, ProcPurchaseOrderLine> orderLineById = loadOrderLines(tenantId, order.getId())
                     .stream().collect(Collectors.toMap(
                             ProcPurchaseOrderLine::getId, Function.identity()));
-            publishReceiptEvent(
-                    new ReceiptEventContext(QUALITY_PASSED_EVENT, eventId, now, receipt, order),
-                    passedAssetLines, orderLineById);
+            if (!passedWarehouseLines.isEmpty()) {
+                publishWarehouseQualityEvent(WAREHOUSE_RELEASED_EVENT, now, receipt, order,
+                        passedWarehouseLines, orderLineById);
+            }
+            if (!rejectedWarehouseLines.isEmpty()) {
+                publishWarehouseQualityEvent(WAREHOUSE_REJECTED_EVENT, now, receipt, order,
+                        rejectedWarehouseLines, orderLineById);
+            }
+            if (!passedAssetLines.isEmpty()) {
+                publishReceiptEvent(
+                        new ReceiptEventContext(QUALITY_PASSED_EVENT, eventId, now, receipt, order),
+                        passedAssetLines, orderLineById);
+            }
         }
+        ProcurementMetrics.recordReceiptQualityAfterCommit(ReceiptQualityStatus.RELEASED, passedWarehouseLines.size());
+        ProcurementMetrics.recordReceiptQualityAfterCommit(ReceiptQualityStatus.REJECTED, rejectedWarehouseLines.size());
         return loadVisibleDetail(tenantId, id);
     }
 
@@ -289,6 +383,7 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
                         .in(ProcMaterial::getId, materialIds)).stream()
                 .collect(Collectors.toMap(ProcMaterial::getId, Function.identity()));
 
+        boolean independentQuality = requiresIndependentQuality();
         List<PreparedReceiptLine> result = new ArrayList<>(inputs.size());
         for (GoodsReceiptRequests.LineInput input : inputs) {
             ProcPurchaseOrderLine orderLine = orderLineById.get(input.getPoLineId());
@@ -311,7 +406,8 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
                 throw new BusinessException(409, "收货数量超过订单剩余可收数量");
             }
             result.add(new PreparedReceiptLine(orderLine, quantity,
-                    Boolean.TRUE.equals(material.getAssetManaged()), input.getQualityStatus(),
+                    Boolean.TRUE.equals(material.getAssetManaged()),
+                    independentQuality ? GoodsReceiptStateMachine.PENDING : input.getQualityStatus(),
                     normalizeRemark(input.getRemark())));
         }
         return List.copyOf(result);
@@ -329,6 +425,7 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
             line.setGoodsReceiptId(receiptId);
             line.setLineNo(lineNo++);
             line.setPoLineId(source.getId());
+            line.setProjectId(source.getProjectId());
             line.setMaterialId(source.getMaterialId());
             line.setMaterialCode(source.getMaterialCode());
             line.setMaterialName(source.getMaterialName());
@@ -375,10 +472,46 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
         LambdaUpdateWrapper<ProcGoodsReceipt> update = versioned(receipt, version)
                 .set(ProcGoodsReceipt::getStatus, GoodsReceiptStateMachine.CONFIRMED)
                 .set(ProcGoodsReceipt::getConfirmedTime, now)
+                .set(ProcGoodsReceipt::getConfirmedByUserId, ServiceIdentityContext.require().userId())
                 .set(ProcGoodsReceipt::getConfirmedEventId, eventId);
         audit(update, now);
         accessGuard.requireAffected(receiptMapper.update(null, update),
                 "收货单已被其他请求修改");
+    }
+
+    private void prepareDraftLinesForInspection(Long tenantId, List<ProcGoodsReceiptLine> lines) {
+        for (ProcGoodsReceiptLine line : lines) {
+            if (GoodsReceiptStateMachine.PENDING.equals(line.getQualityStatus())) {
+                continue;
+            }
+            int affected = lineMapper.update(null, new LambdaUpdateWrapper<ProcGoodsReceiptLine>()
+                    .eq(ProcGoodsReceiptLine::getTenantId, tenantId)
+                    .eq(ProcGoodsReceiptLine::getId, line.getId())
+                    .eq(ProcGoodsReceiptLine::getVersion, line.getVersion())
+                    .eq(ProcGoodsReceiptLine::getDeleted, 0)
+                    .set(ProcGoodsReceiptLine::getQualityStatus, GoodsReceiptStateMachine.PENDING)
+                    .set(ProcGoodsReceiptLine::getQualityResultTime, null)
+                    .set(ProcGoodsReceiptLine::getUpdateBy, operator())
+                    .set(ProcGoodsReceiptLine::getUpdateTime, LocalDateTime.now())
+                    .setSql("version = version + 1"));
+            accessGuard.requireAffected(affected, "收货草稿行已被其他请求修改");
+            line.setQualityStatus(GoodsReceiptStateMachine.PENDING);
+            line.setQualityResultTime(null);
+        }
+    }
+
+    private void verifyIndependentInspector(ProcGoodsReceipt receipt, Long inspectorId) {
+        if (receipt.getReceiverUserId() == null || receipt.getConfirmedByUserId() == null) {
+            ProcurementMetrics.recordReceiptQualityDenial(ReceiptQualityDenial.ACTOR_UNVERIFIED);
+            log.info("独立收货质检拒绝，result={}", ReceiptQualityDenial.ACTOR_UNVERIFIED);
+            throw new BusinessException(409, "待检收货缺少可核实的收货操作人");
+        }
+        if (inspectorId.equals(receipt.getReceiverUserId())
+                || inspectorId.equals(receipt.getConfirmedByUserId())) {
+            ProcurementMetrics.recordReceiptQualityDenial(ReceiptQualityDenial.SAME_ACTOR);
+            log.info("独立收货质检拒绝，result={}", ReceiptQualityDenial.SAME_ACTOR);
+            throw new BusinessException(403, "收货操作人不能登记同一单据的质检结果");
+        }
     }
 
     private void markConfirmedAssetLines(
@@ -467,7 +600,7 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
     }
 
     private void updateQualityLine(
-            Long tenantId, QualityChange change, String assetEventId, LocalDateTime now) {
+            Long tenantId, QualityChange change, Long inspectorId, String assetEventId, LocalDateTime now) {
         LambdaUpdateWrapper<ProcGoodsReceiptLine> update =
                 new LambdaUpdateWrapper<ProcGoodsReceiptLine>()
                         .eq(ProcGoodsReceiptLine::getTenantId, tenantId)
@@ -478,6 +611,7 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
                         .eq(ProcGoodsReceiptLine::getDeleted, 0)
                         .set(ProcGoodsReceiptLine::getQualityStatus, change.targetStatus())
                         .set(ProcGoodsReceiptLine::getQualityResultTime, now)
+                        .set(ProcGoodsReceiptLine::getQualityUserId, inspectorId)
                         .set(ProcGoodsReceiptLine::getUpdateTime, now)
                         .set(ProcGoodsReceiptLine::getUpdateBy, operator())
                         .setSql("version = version + 1");
@@ -531,6 +665,73 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
                 .build();
         reliableMessageRelay.send(
                 DOMAIN_BINDING, event, receipt.getTenantId(), context.eventId());
+    }
+
+    private void publishWarehouseReceiptEvent(
+            String eventId, LocalDateTime now, ProcGoodsReceipt receipt,
+            ProcPurchaseOrder order, List<ProcGoodsReceiptLine> lines,
+            Map<Long, ProcPurchaseOrderLine> orderLineById) {
+        publishWarehouseEvent(WAREHOUSE_CONFIRMED_EVENT, eventId, now, receipt, order,
+                lines, orderLineById);
+    }
+
+    private void publishWarehouseQualityEvent(
+            String eventType, LocalDateTime now, ProcGoodsReceipt receipt,
+            ProcPurchaseOrder order, List<ProcGoodsReceiptLine> lines,
+            Map<Long, ProcPurchaseOrderLine> orderLineById) {
+        publishWarehouseEvent(eventType, UUID.randomUUID().toString(), now, receipt, order,
+                lines, orderLineById);
+    }
+
+    private void publishWarehouseEvent(
+            String eventType, String eventId, LocalDateTime now, ProcGoodsReceipt receipt,
+            ProcPurchaseOrder order, List<ProcGoodsReceiptLine> lines,
+            Map<Long, ProcPurchaseOrderLine> orderLineById) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("legalEntityCode", pilotLegalEntityCode);
+        payload.put("warehouseCode", pilotWarehouseCode);
+        payload.put("goodsReceiptId", receipt.getId());
+        payload.put("grNo", receipt.getGrNo());
+        payload.put("purchaseOrderId", order.getId());
+        payload.put("poNo", order.getPoNo());
+        payload.put("supplierId", order.getSupplierId());
+        payload.put("supplierNameSnapshot", order.getSupplierNameSnapshot());
+        payload.put("businessDate", receipt.getReceiveTime());
+        payload.put("currencyCode", order.getCurrencyCode());
+        payload.put("ownerUserId", receipt.getOwnerUserId());
+        payload.put("ownerUnitId", receipt.getOwnerUnitId());
+        payload.put("lines", lines.stream()
+                .map(line -> warehouseLinePayload(line, orderLineById.get(line.getPoLineId())))
+                .toList());
+        GoodsReceiptContracts.DomainEvent event = GoodsReceiptContracts.DomainEvent.builder()
+                .eventId(eventId)
+                .eventType(eventType)
+                .occurredAt(now)
+                .tenantId(receipt.getTenantId())
+                .payload(payload)
+                .build();
+        reliableMessageRelay.send(
+                WAREHOUSE_BINDING, event, receipt.getTenantId(), eventId);
+    }
+
+    private Map<String, Object> warehouseLinePayload(
+            ProcGoodsReceiptLine receiptLine, ProcPurchaseOrderLine orderLine) {
+        BigDecimal unitPrice = orderLine == null ? null : orderLine.getUnitPrice();
+        BigDecimal totalPrice = unitPrice == null ? null : unitPrice
+                .multiply(receiptLine.getReceivedQuantity())
+                .setScale(4, RoundingMode.HALF_UP);
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("goodsReceiptLineId", receiptLine.getId());
+        payload.put("purchaseOrderLineId", receiptLine.getPoLineId());
+        payload.put("materialId", receiptLine.getMaterialId());
+        payload.put("skuCode", receiptLine.getMaterialCode());
+        payload.put("skuNameSnapshot", receiptLine.getMaterialName());
+        payload.put("unit", receiptLine.getUnit());
+        payload.put("receivedQuantity", receiptLine.getReceivedQuantity().toPlainString());
+        payload.put("qualityStatus", receiptLine.getQualityStatus());
+        payload.put("unitPrice", unitPrice == null ? null : unitPrice.toPlainString());
+        payload.put("totalPrice", totalPrice == null ? null : totalPrice.toPlainString());
+        return payload;
     }
 
     private Map<String, Object> assetLinePayload(
@@ -619,13 +820,18 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
                 .orderByAsc(ProcPurchaseOrderLine::getLineNo));
     }
 
-    private Map<Long, BigDecimal> confirmedTotals(Long tenantId, Long poId) {
+    private Map<Long, BigDecimal> effectiveReceivedTotals(Long tenantId, Long poId) {
         Map<Long, BigDecimal> result = new LinkedHashMap<>();
         for (GoodsReceiptContracts.ReceivedTotal total
                 : lineMapper.selectConfirmedTotals(tenantId, poId)) {
             if (total != null && total.getPoLineId() != null && total.getTotalQuantity() != null) {
                 result.put(total.getPoLineId(), total.getTotalQuantity());
             }
+        }
+        for (GoodsReceiptContracts.ReceivedTotal replacement
+                : purchaseReturnMapper.selectConfirmedReplacementTotals(tenantId, poId)) {
+            result.computeIfPresent(replacement.getPoLineId(),
+                    (poLineId, received) -> received.subtract(replacement.getTotalQuantity()).max(ZERO_QUANTITY));
         }
         return result;
     }
@@ -679,6 +885,7 @@ public class GoodsReceiptServiceImpl implements GoodsReceiptService {
         result.setId(line.getId());
         result.setLineNo(line.getLineNo());
         result.setPoLineId(line.getPoLineId());
+        result.setProjectId(line.getProjectId());
         result.setMaterialId(line.getMaterialId());
         result.setMaterialCode(line.getMaterialCode());
         result.setMaterialName(line.getMaterialName());

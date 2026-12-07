@@ -1,0 +1,166 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0006-ar-receipt
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-202-S01 应收账单、未清项、收款核销与贷项"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_ar_quota` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `order_line_id` bigint NOT NULL,
+                `invoiced_qty` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_ar_quota_line` (`tenant_id`,`ledger_id`,`order_line_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='应收开票额度';
+
+              CREATE TABLE `fin_ar_invoice` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `invoice_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `source_order_id` bigint NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `invoice_date` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'POSTED',
+                `total_amount` decimal(19,2) NOT NULL,
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_ar_invoice_request` (`tenant_id`,`ledger_id`,`request_id`),
+                UNIQUE KEY `uk_fin_ar_invoice_no` (`tenant_id`,`ledger_id`,`invoice_no`),
+                CONSTRAINT `chk_fin_ar_invoice_status` CHECK ((`status` in ('POSTED','EXCEPTION','CANCELLED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='应收账单';
+
+              CREATE TABLE `fin_ar_invoice_line` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `invoice_id` bigint NOT NULL,
+                `line_no` int NOT NULL,
+                `order_line_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `unit_price` decimal(19,6) NOT NULL,
+                `total_amount` decimal(19,2) NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_ar_invoice_line` (`tenant_id`,`invoice_id`,`line_no`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='应收账单行';
+
+              CREATE TABLE `fin_ar_balance` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `invoice_id` bigint NOT NULL,
+                `original_amount` decimal(19,2) NOT NULL,
+                `received_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `credited_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `outstanding_amount` decimal(19,2) NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_ar_balance_invoice` (`tenant_id`,`invoice_id`),
+                KEY `idx_fin_ar_balance_partner` (`tenant_id`,`ledger_id`,`partner_id`,`status`),
+                CONSTRAINT `chk_fin_ar_balance_status` CHECK ((`status` in ('OPEN','PAID')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='未清应收';
+
+              CREATE TABLE `fin_receipt` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `receipt_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CONFIRMED',
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `bank_account_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `reference_no` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `confirmed_time` datetime DEFAULT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_receipt_request` (`tenant_id`,`ledger_id`,`request_id`),
+                UNIQUE KEY `uk_fin_receipt_no` (`tenant_id`,`ledger_id`,`receipt_no`),
+                CONSTRAINT `chk_fin_receipt_status` CHECK ((`status` in ('CONFIRMED','CANCELLED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收款';
+
+              CREATE TABLE `fin_receipt_allocation` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `receipt_id` bigint NOT NULL,
+                `ar_balance_id` bigint NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_receipt_allocation` (`tenant_id`,`receipt_id`,`ar_balance_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收款核销分摊';
+
+              CREATE TABLE `fin_credit_note` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `invoice_id` bigint NOT NULL,
+                `ar_balance_id` bigint NOT NULL,
+                `credit_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'POSTED',
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_credit_request` (`tenant_id`,`ledger_id`,`request_id`),
+                UNIQUE KEY `uk_fin_credit_no` (`tenant_id`,`ledger_id`,`credit_no`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='应收贷项';
+      rollback:
+        - sql:
+            sql: SELECT 1;

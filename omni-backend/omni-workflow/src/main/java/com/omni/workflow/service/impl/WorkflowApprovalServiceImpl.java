@@ -2,12 +2,18 @@ package com.omni.workflow.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.omni.common.core.result.BusinessException;
+import com.omni.common.core.workflow.HrLeaveApprovalIntent;
+import com.omni.common.core.workflow.PaymentApprovalIntent;
+import com.omni.common.core.workflow.StocktakeResolutionIntent;
 import com.omni.common.workflow.approval.ApprovalService;
 import com.omni.workflow.dto.ApprovalRequest;
 import com.omni.workflow.dto.WorkflowCompletionResult;
 import com.omni.workflow.entity.WfProcessInstanceExt;
 import com.omni.workflow.mapper.WfProcessInstanceExtMapper;
 import com.omni.workflow.metrics.WorkflowMetrics;
+import com.omni.workflow.service.HrLeaveApprovalPolicy;
+import com.omni.workflow.service.PaymentApprovalPolicy;
+import com.omni.workflow.service.StocktakeResolutionPolicy;
 import com.omni.workflow.service.WorkflowApprovalService;
 import com.omni.workflow.service.WorkflowCompletionEventService;
 import com.omni.workflow.service.WorkflowTodoSyncService;
@@ -43,6 +49,9 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
     private final WfProcessInstanceExtMapper processInstanceExtMapper;
     private final WorkflowCompletionEventService workflowCompletionEventService;
     private final WorkflowTodoSyncService workflowTodoSyncService;
+    private final PaymentApprovalPolicy paymentApprovalPolicy;
+    private final HrLeaveApprovalPolicy hrLeaveApprovalPolicy;
+    private final StocktakeResolutionPolicy stocktakeResolutionPolicy;
 
     /** {@inheritDoc} */
     @Override
@@ -51,8 +60,30 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
         String result = "failure";
         try {
             Task task = requireCurrentAssigneeTask(taskId, userId, tenantId);
+            WfProcessInstanceExt payment = paymentProcess(task, tenantId);
+            WfProcessInstanceExt leave = leaveProcess(task, tenantId);
+            WfProcessInstanceExt stocktake = stocktakeProcess(task, tenantId);
+            if (payment != null) {
+                requirePaymentApprover(task, payment, tenantId, userId);
+                if (request.getVariables() != null && !request.getVariables().isEmpty()) {
+                    throw new BusinessException(400, "付款审批不允许修改提交时的快照");
+                }
+            }
+            if (leave != null) {
+                requireLeaveApprover(task, leave, tenantId, userId);
+                if (request.getVariables() != null && !request.getVariables().isEmpty()) {
+                    throw new BusinessException(400, "休假审批不允许修改提交时的快照");
+                }
+            }
+            if (stocktake != null) {
+                requireStocktakeApprover(task, stocktake, tenantId, userId);
+                if (request.getVariables() != null && !request.getVariables().isEmpty()) {
+                    throw new BusinessException(400, "盘点处置审批不允许修改提交时的快照");
+                }
+            }
             approvalService.complete(taskId, request.isApproved(), request.getComment(), request.getVariables());
-            publishIfCrossServiceProcessCompleted(task.getProcessInstanceId(), tenantId, request.isApproved());
+            publishIfCrossServiceProcessCompleted(task.getProcessInstanceId(), tenantId, request.isApproved(),
+                    payment == null && leave == null && stocktake == null ? null : userId);
             syncAfterCommit(task.getProcessInstanceId());
             result = "success";
         } finally {
@@ -66,10 +97,11 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
      * @param processInstanceId 流程实例 ID
      * @param tenantId 租户 ID
      * @param approved 最终审批动作
+     * @param approvalActor 专用流程的认证操作人
      */
     private void publishIfCrossServiceProcessCompleted(String processInstanceId,
                                                        Long tenantId,
-                                                       boolean approved) {
+                                                       boolean approved, Long approvalActor) {
         boolean running = runtimeService.createProcessInstanceQuery()
                 .processInstanceId(processInstanceId)
                 .processInstanceTenantId(String.valueOf(tenantId))
@@ -86,8 +118,13 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
         }
         WorkflowCompletionResult result = approved
                 ? WorkflowCompletionResult.APPROVED : WorkflowCompletionResult.REJECTED;
-        workflowCompletionEventService.publishCompletionEvent(
-                tenantId, processInstanceId, result, LocalDateTime.now());
+        if (approvalActor != null) {
+            workflowCompletionEventService.publishCompletionEvent(
+                    tenantId, processInstanceId, result, LocalDateTime.now(), approvalActor);
+        } else {
+            workflowCompletionEventService.publishCompletionEvent(
+                    tenantId, processInstanceId, result, LocalDateTime.now());
+        }
     }
 
     /** {@inheritDoc} */
@@ -95,6 +132,7 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
     public void addSigner(String taskId, String newUserId, Long userId, Long tenantId) {
         requireNumericUserId(newUserId);
         Task task = requireCurrentAssigneeTask(taskId, userId, tenantId);
+        requireReassignable(task, tenantId);
         approvalService.addSigner(taskId, newUserId);
         syncAfterCommit(task.getProcessInstanceId());
     }
@@ -104,6 +142,7 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
     public void removeSigner(String taskId, String targetUserId, Long userId, Long tenantId) {
         requireNumericUserId(targetUserId);
         Task task = requireCurrentAssigneeTask(taskId, userId, tenantId);
+        requireReassignable(task, tenantId);
         approvalService.removeSigner(taskId, targetUserId);
         syncAfterCommit(task.getProcessInstanceId());
     }
@@ -113,8 +152,92 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
     public void delegate(String taskId, String targetUserId, Long userId, Long tenantId) {
         requireNumericUserId(targetUserId);
         Task task = requireCurrentAssigneeTask(taskId, userId, tenantId);
+        requireReassignable(task, tenantId);
         approvalService.delegate(taskId, targetUserId);
         syncAfterCommit(task.getProcessInstanceId());
+    }
+
+    private WfProcessInstanceExt paymentProcess(Task task, Long tenantId) {
+        if (taskService.getVariable(task.getId(), PaymentApprovalPolicy.ENTITY_ID_VARIABLE) == null) {
+            return null;
+        }
+        WfProcessInstanceExt ext = processInstanceExtMapper.selectOne(
+                new LambdaQueryWrapper<WfProcessInstanceExt>()
+                        .eq(WfProcessInstanceExt::getTenantId, tenantId)
+                        .eq(WfProcessInstanceExt::getProcessInstanceId, task.getProcessInstanceId()));
+        return ext != null && PaymentApprovalIntent.isPayment(ext.getBusinessType()) ? ext : null;
+    }
+
+    private void requirePaymentApprover(Task task, WfProcessInstanceExt payment, Long tenantId, Long userId) {
+        Object scopeId = taskService.getVariable(task.getId(), PaymentApprovalPolicy.ENTITY_ID_VARIABLE);
+        Object scopeCode = taskService.getVariable(task.getId(), PaymentApprovalPolicy.ENTITY_CODE_VARIABLE);
+        if (!(scopeId instanceof Long legalEntityId) || !(scopeCode instanceof String legalEntityCode)
+                || userId.equals(payment.getStartUserId())) {
+            throw new BusinessException(403, "申请人或缺少法人范围的用户不能办理付款审批");
+        }
+        paymentApprovalPolicy.requireScope(tenantId, userId, legalEntityId, legalEntityCode);
+        if (!paymentApprovalPolicy.eligibleApprovers(tenantId, payment.getStartUserId(), legalEntityId)
+                .contains(userId)) {
+            throw new BusinessException(403, "当前用户不具备该付款的独立审批岗位");
+        }
+    }
+
+    private void requireReassignable(Task task, Long tenantId) {
+        if (paymentProcess(task, tenantId) != null) {
+            throw new BusinessException(409, "固定付款流程由受权岗位办理，请撤回并按授权重新申请");
+        }
+        if (leaveProcess(task, tenantId) != null) {
+            throw new BusinessException(409, "专用休假流程由受权岗位办理，请撤回并按授权重新申请");
+        }
+        if (stocktakeProcess(task, tenantId) != null) {
+            throw new BusinessException(409, "盘点处置由受权岗位办理，请撤回并按授权重新申请");
+        }
+    }
+
+    private WfProcessInstanceExt stocktakeProcess(Task task, Long tenantId) {
+        if (taskService.getVariable(task.getId(), StocktakeResolutionPolicy.ENTITY_ID) == null) {
+            return null;
+        }
+        return processInstanceExtMapper.selectOne(new LambdaQueryWrapper<WfProcessInstanceExt>()
+                .eq(WfProcessInstanceExt::getTenantId, tenantId)
+                .eq(WfProcessInstanceExt::getProcessInstanceId, task.getProcessInstanceId())
+                .eq(WfProcessInstanceExt::getProcessKey, StocktakeResolutionIntent.MODEL_KEY)
+                .eq(WfProcessInstanceExt::getBusinessType, StocktakeResolutionIntent.BUSINESS_TYPE));
+    }
+
+    private void requireStocktakeApprover(Task task, WfProcessInstanceExt stocktake, Long tenantId, Long userId) {
+        Object scopeId = taskService.getVariable(task.getId(), StocktakeResolutionPolicy.ENTITY_ID);
+        Object scopeCode = taskService.getVariable(task.getId(), StocktakeResolutionPolicy.ENTITY_CODE);
+        Long confirmerId = (Long) taskService.getVariable(task.getId(), StocktakeResolutionPolicy.CONFIRMER);
+        if (!(scopeId instanceof Long legalEntityId) || !(scopeCode instanceof String legalEntityCode)
+                || userId.equals(stocktake.getStartUserId()) || userId.equals(confirmerId)) {
+            throw new BusinessException(403, "申请人或盘点确认人不得审批自己的处置");
+        }
+        stocktakeResolutionPolicy.requireScope(tenantId, userId, legalEntityId, legalEntityCode);
+        if (!stocktakeResolutionPolicy.eligibleApprovers(tenantId, stocktake.getStartUserId(), legalEntityId, confirmerId)
+                .contains(userId)) {
+            throw new BusinessException(403, "当前用户不具备该盘点的独立审批岗位");
+        }
+    }
+
+    private WfProcessInstanceExt leaveProcess(Task task, Long tenantId) {
+        if (taskService.getVariable(task.getId(), HrLeaveApprovalPolicy.ORGANIZATION_VARIABLE) == null) {
+            return null;
+        }
+        return processInstanceExtMapper.selectOne(new LambdaQueryWrapper<WfProcessInstanceExt>()
+                .eq(WfProcessInstanceExt::getTenantId, tenantId)
+                .eq(WfProcessInstanceExt::getProcessInstanceId, task.getProcessInstanceId())
+                .eq(WfProcessInstanceExt::getProcessKey, HrLeaveApprovalIntent.MODEL_KEY)
+                .eq(WfProcessInstanceExt::getBusinessType, HrLeaveApprovalIntent.BUSINESS_TYPE));
+    }
+
+    private void requireLeaveApprover(Task task, WfProcessInstanceExt leave, Long tenantId, Long userId) {
+        if (!(taskService.getVariable(task.getId(), HrLeaveApprovalPolicy.ORGANIZATION_VARIABLE) instanceof Long organizationId)
+                || !hrLeaveApprovalPolicy.eligibleApprovers(tenantId, leave.getStartUserId(), organizationId,
+                        (Long) taskService.getVariable(task.getId(), HrLeaveApprovalPolicy.EMPLOYEE_VARIABLE),
+                        (Long) taskService.getVariable(task.getId(), HrLeaveApprovalPolicy.MANAGER_VARIABLE)).contains(userId)) {
+            throw new BusinessException(403, "当前用户不具备该申请的休假审批资格");
+        }
     }
 
     /**

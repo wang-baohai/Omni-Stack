@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-finance-payment-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-104-S02 供应商付款权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-payment-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

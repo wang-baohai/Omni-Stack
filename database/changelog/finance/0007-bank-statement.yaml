@@ -1,0 +1,65 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0007-bank-statement
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-202-S02 试点银行回单批次、行与匹配"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_bank_batch` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `batch_key` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `account_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `file_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'IMPORTED',
+                `row_count` int NOT NULL DEFAULT '0',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_bank_batch` (`tenant_id`,`ledger_id`,`batch_key`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='银行回单批次';
+
+              CREATE TABLE `fin_bank_line` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `batch_id` bigint NOT NULL,
+                `line_no` int NOT NULL,
+                `external_key` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `direction` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `txn_date` date NOT NULL,
+                `counterparty` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `account_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'UNMATCHED',
+                `matched_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `matched_id` bigint DEFAULT NULL,
+                `match_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `difference_reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_bank_external` (`tenant_id`,`account_code`,`external_key`),
+                KEY `idx_fin_bank_line_status` (`tenant_id`,`status`),
+                CONSTRAINT `chk_fin_bank_direction` CHECK ((`direction` in ('IN','OUT'))),
+                CONSTRAINT `chk_fin_bank_line_status` CHECK ((`status` in ('UNMATCHED','MATCHED','DIFFERENCE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='银行回单行';
+      rollback:
+        - sql:
+            sql: SELECT 1;

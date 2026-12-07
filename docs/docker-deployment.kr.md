@@ -131,7 +131,7 @@ EXPOSE 3000
 
 ### 5.1 MySQL 8.4
 
-MySQL 8.4는 명시적 이름 볼륨을 사용하며 표준 이름은 `omni-stack_omni-mysql-data`입니다. entrypoint에 통합 SQL을 마운트하지 않습니다. 마이그레이션 관리자가 DB를 생성·이전하고 애플리케이션 계정 `omni_app`은 일곱 앱 DB에만 권한을 받습니다. 현재 Nacos/XXL-JOB의 공급업체 DB 연결은 root를 사용하므로 모든 인프라가 최소 권한이라고 할 수 없습니다. 업무 테이블이 있는데 Liquibase 이력이 없는 기존 DB는 직접 migrate를 거부합니다.
+MySQL 8.4는 명시적 이름 볼륨을 사용하며 표준 이름은 `omni-stack_omni-mysql-data`입니다. entrypoint에 통합 SQL을 마운트하지 않습니다. 마이그레이션 관리자가 DB를 생성·이전하고, 각 앱은 자체 Schema 전용 `omni_<service>_app` 계정을 사용하며, 전환 후 공유 `omni_app`의 교차 Schema 권한은 회수합니다. 현재 Nacos/XXL-JOB의 공급업체 DB 연결은 root를 사용하므로 모든 인프라가 최소 권한이라고 할 수 없습니다. 업무 테이블이 있는데 Liquibase 이력이 없는 기존 DB는 직접 migrate를 거부합니다.
 
 소스: [compose.infra.yaml](../compose.infra.yaml), [LiquibaseMigrationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/LiquibaseMigrationService.java).
 
@@ -222,6 +222,8 @@ NO_PROXY: localhost,127.0.0.1,mysql,redis,nacos
 
 ## 7. Nginx 리버스 프록시 설정
 
+정식 Compose의 Servlet 서비스는 Spring Boot `server.max-http-request-header-size`에 대응하는 환경 변수 `SERVER_MAXHTTPREQUESTHEADERSIZE`를 사용합니다. 공유 백엔드 이미지도 32 KiB를 설정하여 게이트웨이가 전체 ERP 권한 범위를 전달할 수 있게 합니다.
+
 정식 파일은 `docker/frontend/nginx.conf`입니다. 내부 프록시는 Gateway 8080을 가리킵니다. 현재 규칙에는 Docker DNS, 헤더 버퍼, 보안 헤더와 캐시도 있으므로 단순 정적 proxy_pass 예제가 전체 현재 설정은 아닙니다.
 
 소스: [nginx.conf](../docker/frontend/nginx.conf).
@@ -254,7 +256,9 @@ Docker 안에서는 `omni-gateway:8080`을 사용합니다. 8102는 호스트 �
 
 ### 8.1 DB 초기화 체인
 
-주 catalog는 DB 대상 아홉 개를 선언하며 현재 manifest에는 seed source 여덟 개와 assertion 25개가 있습니다. 생성 프로젝트는 자체 manifest를 사용합니다. 실제 migrate 순서는 구조/seed 마이그레이션, 조건부 XXL-JOB/Nacos 초기화, seed 검증과 성공 종료입니다. 업무 테이블이 있고 Liquibase 이력이 없으면 직접 migrate를 거부합니다. adopt-current는 지문·seed·백업 복구 증거를 검증한 뒤 해당 보고와 정확히 맞는 `ADOPT:<sha256>` 두 단계 확인을 받아 baseline 이력을 기록합니다. 문서 AI 검토는 이 고위험 확인을 면제하지 않습니다. 마이그레이터는 seed-accept-ids를 지원하지만 정식 Compose는 기본으로 선언하지 않습니다. `DB_MIGRATOR_SEED_ACCEPT_IDS`를 별도 설정하면 나열한 assertion 불일치를 WARN으로 수용할 수 있으나 SQL 실행 오류는 실패합니다. 검증은 acceptedOverrides를 기록해야 하며 덮어쓰기가 있는 exit 0을 원래 assertion 전체 통과로 부를 수 없습니다. 이 문서는 해당 덮어쓰기를 설정하지 않습니다.
+주 저장소 마이그레이션 디렉터리는 업무 대상 14개와 공급업체 대상 2개를 선언합니다. seed manifest `1.0.3-erp-repair`는 출처 33개와 assertion 44개를 등록합니다. 생성 프로젝트는 자체 manifest를 사용합니다. 정식 마이그레이터는 독립 관리자 계정으로 플랫폼 DB 생성, 구조 및 seed 마이그레이션, 조건부 XXL-JOB/Nacos 초기화와 seed 검증을 수행합니다. 업무 테이블이 있고 Liquibase 이력이 없으면 직접 migrate를 거부합니다. adopt-current는 구조 지문, seed와 백업 복구 증거를 먼저 검증한 뒤, 본 보고서와 정확히 일치하는 `ADOPT:<sha256>` 2단계 확인을 받아야 baseline을 동기화합니다. 마이그레이터는 seed-accept-ids로 승인된 assertion 차이를 기록할 수 있습니다. 정식 Compose는 기본으로 해당 덮어쓰기를 선언하지 않으며, 수정 계획의 정식 seed 검증은 `acceptedOverrides=0`을 기준으로 합니다.
+
+관리 대상 `omni_<service>_app` 계정은 자체 서비스 전용 Schema를 사용하며 실행 권한은 SELECT, INSERT, UPDATE, DELETE입니다. 마이그레이터는 먼저 계정의 범위를 확인하고 리터럴 Schema 권한을 보완한 뒤, 동일 이름 범위의 기존 권한을 회수합니다. MySQL이 `partial_revokes`를 비활성화한 경우 이스케이프된 밑줄로 Schema를 한정합니다. 독립된 공급업체 계정은 기존 초기화 경로로 실행됩니다. 전역, 교차 Schema, 테이블 수준 또는 역할 권한은 정식 마이그레이션 전에 귀속을 확인해야 합니다. Workflow는 정식 마이그레이터가 생성한 Flowable 테이블을 사용하며 실행 시 `database-schema-update: false`입니다.
 
 소스: [MigrationTargetCatalog.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java), [MigrationCommandRunner.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/command/MigrationCommandRunner.java), [AdoptionService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/AdoptionService.java), [BackupEvidenceService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/BackupEvidenceService.java), [SeedVerificationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/seed/SeedVerificationService.java), [manifest.yaml](../database/seed/manifest.yaml).
 

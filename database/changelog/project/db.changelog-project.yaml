@@ -1,0 +1,149 @@
+databaseChangeLog:
+  - changeSet:
+      id: project-0001-core
+      author: omni
+      labels: adoption-upgrade
+      context: project
+      comment: "WP-501-S01 项目、任务、预算、工时与费率快照"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `prj_project` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `project_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `project_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `owner_user_id` bigint NOT NULL,
+                `owner_unit_id` bigint DEFAULT NULL,
+                `start_date` date NOT NULL,
+                `end_date` date DEFAULT NULL,
+                `currency_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prj_project_code` (`tenant_id`,`project_code`),
+                UNIQUE KEY `uk_prj_project_request` (`tenant_id`,`request_id`),
+                KEY `idx_prj_project_owner` (`tenant_id`,`owner_user_id`,`status`),
+                CONSTRAINT `chk_prj_project_dates` CHECK ((`end_date` is null or `end_date` >= `start_date`)),
+                CONSTRAINT `chk_prj_project_status` CHECK ((`status` in ('PLANNING','ACTIVE','CLOSED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目';
+
+              CREATE TABLE `prj_project_member` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `project_id` bigint NOT NULL,
+                `user_id` bigint NOT NULL,
+                `member_role` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'MEMBER',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prj_member` (`tenant_id`,`project_id`,`user_id`),
+                KEY `idx_prj_member_user` (`tenant_id`,`user_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目成员';
+
+              CREATE TABLE `prj_task` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `project_id` bigint NOT NULL,
+                `task_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `task_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `assignee_user_id` bigint DEFAULT NULL,
+                `planned_hours` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prj_task_code` (`tenant_id`,`project_id`,`task_code`),
+                CONSTRAINT `chk_prj_task_hours` CHECK ((`planned_hours` >= 0)),
+                CONSTRAINT `chk_prj_task_status` CHECK ((`status` in ('OPEN','CLOSED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目任务';
+
+              CREATE TABLE `prj_budget_baseline` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `project_id` bigint NOT NULL,
+                `version_no` int NOT NULL,
+                `budget_amount` decimal(19,2) NOT NULL,
+                `currency_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `approved_by` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `approved_at` datetime NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prj_budget_version` (`tenant_id`,`project_id`,`version_no`),
+                CONSTRAINT `chk_prj_budget_amount` CHECK ((`budget_amount` >= 0)),
+                CONSTRAINT `chk_prj_budget_status` CHECK ((`status` in ('ACTIVE','SUPERSEDED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='预算基线';
+
+              CREATE TABLE `prj_timesheet` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `project_id` bigint NOT NULL,
+                `task_id` bigint NOT NULL,
+                `user_id` bigint NOT NULL,
+                `work_date` date NOT NULL,
+                `hours` decimal(19,2) NOT NULL,
+                `description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
+                `submit_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `confirm_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `returned_reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `rate_snapshot_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prj_timesheet_confirm_action` (`tenant_id`,`confirm_action_id`),
+                KEY `idx_prj_timesheet_user_period` (`tenant_id`,`user_id`,`work_date`,`status`),
+                KEY `idx_prj_timesheet_project` (`tenant_id`,`project_id`,`status`),
+                CONSTRAINT `chk_prj_timesheet_hours` CHECK ((`hours` > 0 and `hours` <= 24)),
+                CONSTRAINT `chk_prj_timesheet_status` CHECK ((`status` in ('DRAFT','SUBMITTED','CONFIRMED','RETURNED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目工时';
+
+              CREATE TABLE `prj_rate_snapshot` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `project_id` bigint NOT NULL,
+                `user_id` bigint NOT NULL,
+                `rate_per_hour` decimal(19,6) NOT NULL,
+                `effective_from` date NOT NULL,
+                `confirmed_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prj_rate_action` (`tenant_id`,`confirmed_action_id`),
+                KEY `idx_prj_rate_user` (`tenant_id`,`project_id`,`user_id`,`effective_from`),
+                CONSTRAINT `chk_prj_rate_amount` CHECK ((`rate_per_hour` >= 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目费率快照';
+      rollback:
+        - sql:
+            sql: SELECT 1;

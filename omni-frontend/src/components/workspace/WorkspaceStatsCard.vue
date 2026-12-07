@@ -23,6 +23,9 @@ const props = defineProps<{
 const { t } = useI18n()
 const workspaceStore = useWorkspaceStore()
 
+/** 头部图标与概览其它卡片徽标保持一致：任务用计时器，流程用趋势图。 */
+const headIcon = computed(() => (props.cardId === 'jobs' ? 'Timer' : 'TrendCharts'))
+
 /** 本卡状态；未挂载完成前按加载态处理，避免闪出无内容的空壳。 */
 const card = computed(() => workspaceStore.cards[props.cardId])
 const isBusy = computed(() => card.value.status === 'idle' || card.value.status === 'loading')
@@ -45,49 +48,116 @@ onMounted(load)
 
 <template>
   <section class="ws-card ws-stats" :aria-labelledby="headingId">
-    <h2 :id="headingId" class="ws-card__title">{{ t(props.titleKey) }}</h2>
-    <p v-if="isBusy" class="ws-card__status" role="status">{{ t('common.loading') }}</p>
-    <p v-else-if="card.status === 'unavailable'" class="ws-card__status">{{ t('workspace.stats.unavailable') }}</p>
-    <p v-else-if="card.status === 'empty'" class="ws-card__status">{{ t('workspace.stats.empty') }}</p>
-    <div v-else-if="card.status === 'failed'" class="ws-card__status ws-card__status--failed" role="alert">
-      <span>{{ failureText }}</span>
-      <el-button text type="primary" @click="load">
-        <el-icon><Refresh /></el-icon>
-        <span>{{ t('common.retry') }}</span>
-      </el-button>
-    </div>
-    <dl v-else class="ws-stats__list">
-      <div v-for="metric in card.metrics" :key="metric.id" class="ws-stats__item">
-        <dt class="ws-stats__label">{{ t(metric.labelKey) }}</dt>
-        <dd class="ws-stats__value">{{ metric.value === null ? '—' : metric.value }}</dd>
+    <header class="ws-card__head">
+      <span class="ws-card__chip"><el-icon><component :is="headIcon" /></el-icon></span>
+      <h2 :id="headingId" class="ws-card__title">{{ t(props.titleKey) }}</h2>
+    </header>
+    <div class="ws-stats__panel">
+      <p v-if="isBusy" class="ws-card__status" role="status">{{ t('common.loading') }}</p>
+      <p v-else-if="card.status === 'unavailable'" class="ws-card__status">{{ t('workspace.stats.unavailable') }}</p>
+      <p v-else-if="card.status === 'empty'" class="ws-card__status">{{ t('workspace.stats.empty') }}</p>
+      <div v-else-if="card.status === 'failed'" class="ws-card__status ws-card__status--failed" role="alert">
+        <span>{{ failureText }}</span>
+        <el-button text type="primary" @click="load">
+          <el-icon><Refresh /></el-icon>
+          <span>{{ t('common.retry') }}</span>
+        </el-button>
       </div>
-    </dl>
+      <dl v-else class="ws-stats__list">
+        <div v-for="metric in card.metrics" :key="metric.id" class="ws-stats__item">
+          <dt class="ws-stats__label">{{ t(metric.labelKey) }}</dt>
+          <dd class="ws-stats__value">{{ metric.value === null ? '—' : metric.value }}</dd>
+        </div>
+      </dl>
+    </div>
   </section>
 </template>
 
 <style scoped lang="scss">
 /*
- * 统计卡沿用概览栅格：数值与标签同行两端对齐，长词条靠 min-width:0 与折行避免横向溢出。
+ * 借鉴云控制台「运维监控」运营卡：L1 纯白主卡 + L2 浅冷灰内嵌子盒 + L3 白色 42px 指标行，
+ * 数值采用等宽字体右对齐，长词条靠 min-width:0 与折行避免横向溢出。
  */
+.ws-stats {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--omni-border-subtle);
+  border-radius: var(--omni-radius-card);
+  background: var(--omni-bg-surface);
+  box-shadow: var(--omni-shadow-sm);
+}
+
+.ws-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ws-card__chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--omni-accent-soft);
+  color: var(--omni-accent-blue);
+  font-size: 15px;
+}
+
+.ws-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--omni-text-primary);
+}
+
+.ws-stats__panel {
+  padding: 10px;
+  border-radius: var(--omni-radius-panel);
+  background: var(--omni-bg-subtle);
+}
+
+.ws-card__status {
+  margin: 0;
+  padding: 6px 4px;
+  color: var(--omni-text-secondary);
+  font-size: 13px;
+}
+
+.ws-card__status--failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .ws-stats__list {
   display: flex;
   flex-direction: column;
-  gap: var(--omni-space-xs);
+  gap: 8px;
   margin: 0;
 }
 
 .ws-stats__item {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--omni-space-sm);
+  gap: 12px;
   min-width: 0;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid var(--omni-border-subtle);
+  border-radius: var(--omni-radius-md);
+  background: var(--omni-bg-tile);
 }
 
 .ws-stats__label {
   min-width: 0;
   color: var(--omni-text-secondary);
-  font-size: 14px;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
@@ -96,7 +166,7 @@ onMounted(load)
   margin: 0;
   color: var(--omni-text-primary);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 </style>

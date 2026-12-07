@@ -26,10 +26,10 @@ public interface WfProcessStartRequestMapper extends BaseMapper<WfProcessStartRe
      * @return 受影响行数，成功插入为 1，唯一键冲突为 0
      */
     @Insert("INSERT IGNORE INTO wf_process_start_request "
-            + "(tenant_id, request_id, business_type, business_key, model_version_id, start_user_id, "
+            + "(tenant_id, request_id, business_type, business_key, model_version_id, start_user_id, intent_hash, "
             + "status, retry_count, create_time, update_time) "
             + "VALUES (#{tenantId}, #{requestId}, #{businessType}, #{businessKey}, #{modelVersionId}, "
-            + "#{startUserId}, #{status}, #{retryCount}, #{createTime}, #{updateTime})")
+            + "#{startUserId}, #{intentHash}, #{status}, #{retryCount}, #{createTime}, #{updateTime})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIgnore(WfProcessStartRequest request);
 

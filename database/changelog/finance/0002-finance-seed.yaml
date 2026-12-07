@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0002-pilot-seed
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-103-S01 试点账簿、科目、开放/锁定期间与规则版本"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

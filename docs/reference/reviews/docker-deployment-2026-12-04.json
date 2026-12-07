@@ -1,0 +1,92 @@
+{
+  "schema": "omni-translation-review/1",
+  "review_type": "AI_REVIEW",
+  "reviewer": "WorkBuddy AI",
+  "document_id": "docker-deployment",
+  "source": "docs/docker-deployment.md",
+  "source_sha256": "f8dad6857f49b72149840812c1e68d9e4933c5eca70c2d387b598c3c8bd1bbdb",
+  "authorization": "docs/adr/0004-authorized-workbuddy-translation-review.md",
+  "authorization_sha256": "9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018",
+  "reviewed_at": "2026-12-04 16:07:17",
+  "method": "逐篇对照中文事实源通读三语译文，按 ADR-0003 五项检查维度核对；发现问题先修正译文再记录结论。",
+  "translations": {
+    "en-US": {
+      "path": "docs/docker-deployment.en.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "0de0aa7d995179818d02d55626953f244fe2f04c7001d18cbb3bfdc53fb95352",
+      "checks": {
+        "coverage_and_meaning": "逐段对照中文源核对请求头上限、迁移目录目标数与独立管理员账号、受管账号权限范围三处新增内容，三语均完整覆盖且四语行数一致。",
+        "technical_literals": "server.max-http-request-header-size、SERVER_MAXHTTPREQUESTHEADERSIZE、1.0.3-erp-repair、acceptedOverrides=0、ADOPT:<sha256>、omni_<service>_app、partial_revokes、SELECT/INSERT/UPDATE/DELETE、database-schema-update: false 均逐字保留。",
+        "security_and_failure_semantics": "账号权限收窄到本服务 Schema、切换后撤销共享跨库授权、全局跨库表级或角色授权须在正式迁移前核对归属、以及 Nacos/XXL-JOB 仍用 root 因而不能声称全部最小权限等安全表述均按源保留。",
+        "language_and_terminology": "术语与既有译文一致（schema/Schema/Schema、grant/認可/권한、migrator/移行ツール/마이그레이터），正文无中文残留。",
+        "images_and_links": "本节无图片；compose.apps.yaml、.env.example、MigrationTargetCatalog.java 等源码链接路径与源一致，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "中文源新增「Servlet 服务请求头上限」段落、将迁移目录段落由九个目标库改为 14 业务目标与 2 厂商目标并改用独立管理员账号、新增「受管 omni_<服务>_app 账号权限范围」段落，三种译文仅同步了首段账号变更，其余三处缺失。",
+          "resolution": "按中文源补译缺失段落并替换过期的迁移目录段落，补译后四语行数一致（569 行）。",
+          "status": "resolved"
+        },
+        {
+          "issue": "旧译文声称「应用账号 omni_app 只获得七个应用库权限」，与新的每服务独立账号及撤销共享跨库授权的现状不符，属过期事实。",
+          "resolution": "随段落替换一并更新为每服务独立 omni_<service>_app 账号、仅本服务 Schema 权限、切换后撤销共享 omni_app 跨库授权。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ja-JP": {
+      "path": "docs/docker-deployment.jp.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "a2d7b2db673ecff353c748971293e5f4aeb2c6fa9b38302991bebc24d9c03119",
+      "checks": {
+        "coverage_and_meaning": "逐段对照中文源核对请求头上限、迁移目录目标数与独立管理员账号、受管账号权限范围三处新增内容，三语均完整覆盖且四语行数一致。",
+        "technical_literals": "server.max-http-request-header-size、SERVER_MAXHTTPREQUESTHEADERSIZE、1.0.3-erp-repair、acceptedOverrides=0、ADOPT:<sha256>、omni_<service>_app、partial_revokes、SELECT/INSERT/UPDATE/DELETE、database-schema-update: false 均逐字保留。",
+        "security_and_failure_semantics": "账号权限收窄到本服务 Schema、切换后撤销共享跨库授权、全局跨库表级或角色授权须在正式迁移前核对归属、以及 Nacos/XXL-JOB 仍用 root 因而不能声称全部最小权限等安全表述均按源保留。",
+        "language_and_terminology": "术语与既有译文一致（schema/Schema/Schema、grant/認可/권한、migrator/移行ツール/마이그레이터），正文无中文残留。",
+        "images_and_links": "本节无图片；compose.apps.yaml、.env.example、MigrationTargetCatalog.java 等源码链接路径与源一致，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "中文源新增「Servlet 服务请求头上限」段落、将迁移目录段落由九个目标库改为 14 业务目标与 2 厂商目标并改用独立管理员账号、新增「受管 omni_<服务>_app 账号权限范围」段落，三种译文仅同步了首段账号变更，其余三处缺失。",
+          "resolution": "按中文源补译缺失段落并替换过期的迁移目录段落，补译后四语行数一致（569 行）。",
+          "status": "resolved"
+        },
+        {
+          "issue": "旧译文声称「应用账号 omni_app 只获得七个应用库权限」，与新的每服务独立账号及撤销共享跨库授权的现状不符，属过期事实。",
+          "resolution": "随段落替换一并更新为每服务独立 omni_<service>_app 账号、仅本服务 Schema 权限、切换后撤销共享 omni_app 跨库授权。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ko-KR": {
+      "path": "docs/docker-deployment.kr.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "ad77624c6235860d5dccb5f6ec06ac497317add9bbb13dd7e67a6c5c7745afab",
+      "checks": {
+        "coverage_and_meaning": "逐段对照中文源核对请求头上限、迁移目录目标数与独立管理员账号、受管账号权限范围三处新增内容，三语均完整覆盖且四语行数一致。",
+        "technical_literals": "server.max-http-request-header-size、SERVER_MAXHTTPREQUESTHEADERSIZE、1.0.3-erp-repair、acceptedOverrides=0、ADOPT:<sha256>、omni_<service>_app、partial_revokes、SELECT/INSERT/UPDATE/DELETE、database-schema-update: false 均逐字保留。",
+        "security_and_failure_semantics": "账号权限收窄到本服务 Schema、切换后撤销共享跨库授权、全局跨库表级或角色授权须在正式迁移前核对归属、以及 Nacos/XXL-JOB 仍用 root 因而不能声称全部最小权限等安全表述均按源保留。",
+        "language_and_terminology": "术语与既有译文一致（schema/Schema/Schema、grant/認可/권한、migrator/移行ツール/마이그레이터），正文无中文残留。",
+        "images_and_links": "本节无图片；compose.apps.yaml、.env.example、MigrationTargetCatalog.java 等源码链接路径与源一致，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "中文源新增「Servlet 服务请求头上限」段落、将迁移目录段落由九个目标库改为 14 业务目标与 2 厂商目标并改用独立管理员账号、新增「受管 omni_<服务>_app 账号权限范围」段落，三种译文仅同步了首段账号变更，其余三处缺失。",
+          "resolution": "按中文源补译缺失段落并替换过期的迁移目录段落，补译后四语行数一致（569 行）。",
+          "status": "resolved"
+        },
+        {
+          "issue": "旧译文声称「应用账号 omni_app 只获得七个应用库权限」，与新的每服务独立账号及撤销共享跨库授权的现状不符，属过期事实。",
+          "resolution": "随段落替换一并更新为每服务独立 omni_<service>_app 账号、仅本服务 Schema 权限、切换后撤销共享 omni_app 跨库授权。",
+          "status": "resolved"
+        }
+      ]
+    }
+  }
+}

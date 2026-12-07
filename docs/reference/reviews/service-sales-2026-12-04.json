@@ -1,0 +1,152 @@
+{
+  "schema": "omni-translation-review/1",
+  "review_type": "AI_REVIEW",
+  "reviewer": "WorkBuddy AI",
+  "document_id": "service-sales",
+  "source": "docs/sales.md",
+  "source_sha256": "3f2a499878de95b696782f5027d253f19da96640095d88dfd1f2f7ad12c200fd",
+  "authorization": "docs/adr/0004-authorized-workbuddy-translation-review.md",
+  "authorization_sha256": "9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018",
+  "reviewed_at": "2026-12-04 15:53:17",
+  "method": "逐篇对照中文事实源通读三语译文，按 ADR-0003 五项检查维度核对；发现问题先修正译文再记录结论。",
+  "translations": {
+    "en-US": {
+      "path": "docs/sales.en.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "9f82544e48f8504d8163708bdb3a794fe585e39022cc2ba6825fba21a3d95430",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对全部小节，六处语义缺陷修正后重新通读，确认与同模板其他服务文档一致且无遗漏。",
+        "technical_literals": "omni-sales、com.omni.sales、/api/sales、数据库与表前缀、DataScope 取值、compose 命令与 401/403/503 均逐字保留。",
+        "security_and_failure_semantics": "生成边界、宿主机启动禁令与生成器覆盖禁令三条约束均已恢复明确禁令语气，失败语义未被弱化。",
+        "language_and_terminology": "标题与正文无中文残留，术语与同模板其他服务文档保持一致，三语表达自然。",
+        "images_and_links": "本文无图片；两处交叉引用分别指向对应语言译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "三语标题直接沿用中文 displayName「销售服务」，标题残留中文。",
+          "resolution": "标题改用技术标识符 omni-sales。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「实现领域模型」被译为 domain rules / ドメイン規則 / 도메인 규칙。",
+          "resolution": "统一改为 domain model / ドメインモデル / 도메인 모델。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不包含虚假 Entity」中的「虚假」限定在三种译文中全部丢失。",
+          "resolution": "补回 fabricated / 偽の / 가짜 限定词并补全「业务状态机」。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要使用生成器覆盖手写改动」被译为建议语气，禁令语义消失。",
+          "resolution": "恢复禁令语气。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要在宿主机启动应用」被译为肯定句，否定对象错误。",
+          "resolution": "改为以宿主机为否定对象的禁令句式。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「只提供安全的服务骨架」中的「只」限定在译文中丢失。",
+          "resolution": "补回 only / のみ / 만 限定词。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ja-JP": {
+      "path": "docs/sales.jp.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "4d312c089916b6a32535cb635659e9ed11570b96b86daf99f8ce5f1d62dc6507",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对全部小节，六处语义缺陷修正后重新通读，确认与同模板其他服务文档一致且无遗漏。",
+        "technical_literals": "omni-sales、com.omni.sales、/api/sales、数据库与表前缀、DataScope 取值、compose 命令与 401/403/503 均逐字保留。",
+        "security_and_failure_semantics": "生成边界、宿主机启动禁令与生成器覆盖禁令三条约束均已恢复明确禁令语气，失败语义未被弱化。",
+        "language_and_terminology": "标题与正文无中文残留，术语与同模板其他服务文档保持一致，三语表达自然。",
+        "images_and_links": "本文无图片；两处交叉引用分别指向对应语言译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "三语标题直接沿用中文 displayName「销售服务」，标题残留中文。",
+          "resolution": "标题改用技术标识符 omni-sales。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「实现领域模型」被译为 domain rules / ドメイン規則 / 도메인 규칙。",
+          "resolution": "统一改为 domain model / ドメインモデル / 도메인 모델。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不包含虚假 Entity」中的「虚假」限定在三种译文中全部丢失。",
+          "resolution": "补回 fabricated / 偽の / 가짜 限定词并补全「业务状态机」。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要使用生成器覆盖手写改动」被译为建议语气，禁令语义消失。",
+          "resolution": "恢复禁令语气。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要在宿主机启动应用」被译为肯定句，否定对象错误。",
+          "resolution": "改为以宿主机为否定对象的禁令句式。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「只提供安全的服务骨架」中的「只」限定在译文中丢失。",
+          "resolution": "补回 only / のみ / 만 限定词。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ko-KR": {
+      "path": "docs/sales.kr.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "9c7668a41ccaa061a2be7d8867697bc0996b318a82c8825160cae1074a2b7c1d",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对全部小节，六处语义缺陷修正后重新通读，确认与同模板其他服务文档一致且无遗漏。",
+        "technical_literals": "omni-sales、com.omni.sales、/api/sales、数据库与表前缀、DataScope 取值、compose 命令与 401/403/503 均逐字保留。",
+        "security_and_failure_semantics": "生成边界、宿主机启动禁令与生成器覆盖禁令三条约束均已恢复明确禁令语气，失败语义未被弱化。",
+        "language_and_terminology": "标题与正文无中文残留，术语与同模板其他服务文档保持一致，三语表达自然。",
+        "images_and_links": "本文无图片；两处交叉引用分别指向对应语言译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "三语标题直接沿用中文 displayName「销售服务」，标题残留中文。",
+          "resolution": "标题改用技术标识符 omni-sales。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「实现领域模型」被译为 domain rules / ドメイン規則 / 도메인 규칙。",
+          "resolution": "统一改为 domain model / ドメインモデル / 도메인 모델。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不包含虚假 Entity」中的「虚假」限定在三种译文中全部丢失。",
+          "resolution": "补回 fabricated / 偽の / 가짜 限定词并补全「业务状态机」。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要使用生成器覆盖手写改动」被译为建议语气，禁令语义消失。",
+          "resolution": "恢复禁令语气。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要在宿主机启动应用」被译为肯定句，否定对象错误。",
+          "resolution": "改为以宿主机为否定对象的禁令句式。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「只提供安全的服务骨架」中的「只」限定在译文中丢失。",
+          "resolution": "补回 only / のみ / 만 限定词。",
+          "status": "resolved"
+        }
+      ]
+    }
+  }
+}

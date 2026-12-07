@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:36:37",
       "result": "approved",
-      "translation_sha256": "8385157606c700ededf3e73d0c96da39ef4576118f2a9ec0237c9e70cb81d57e",
+      "translation_sha256": "ac3f2baa2dda97dc63794afea2b976e7f9b4316f64a8fc8b8b82bb9d5de2ddc9",
       "checks": {
         "coverage_and_meaning": "网关到业务五层、七JWT字段行、JWKS缓存、公私钥、三类退出、门户、五限制及七排障行完整对应。",
         "technical_literals": "JwkKeyProvider连续原文不变；RS256/jti/24小时/身份头和权限字面量一致，无凭据或图片泄露。",
@@ -32,7 +32,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:36:37",
       "result": "approved",
-      "translation_sha256": "c9b1fe86ae772186a7fb2579657da51612fb6f49d2c5c1d6c01f5cb0cc687499",
+      "translation_sha256": "39297fb9e579fb5a7c22ec149dd0fc52be831a092b4c29e17a0cef8fc0c2255e",
       "checks": {
         "coverage_and_meaning": "网关到业务五层、七JWT字段行、JWKS缓存、公私钥、三类退出、门户、五限制及七排障行完整对应。",
         "technical_literals": "JwkKeyProvider连续原文不变；RS256/jti/24小时/身份头和权限字面量一致，无凭据或图片泄露。",
@@ -54,7 +54,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 12:36:37",
       "result": "approved",
-      "translation_sha256": "0db06254ac8a66b9dcc0c0d7424ef2754d6f2a9cae8593db1b39b2a0672c74bf",
+      "translation_sha256": "11661e12097e988e64b27fc5ab18972e98283d09242a8364a09bd8fb66590a82",
       "checks": {
         "coverage_and_meaning": "网关到业务五层、七JWT字段行、JWKS缓存、公私钥、三类退出、门户、五限制及七排障行完整对应。",
         "technical_literals": "JwkKeyProvider连续原文不变；RS256/jti/24小时/身份头和权限字面量一致，无凭据或图片泄露。",

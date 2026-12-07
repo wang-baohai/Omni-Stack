@@ -25,6 +25,7 @@ import com.omni.procurement.metrics.ProcurementMetrics;
 import com.omni.common.service.datascope.ServiceDataScopeContext;
 import com.omni.common.service.identity.ServiceIdentityContext;
 import com.omni.common.service.identity.ServiceRequestIdentity;
+import com.omni.common.service.internal.ProjectOrderAccess;
 import com.omni.procurement.service.ProcTenantInitializer;
 import com.omni.procurement.service.RequisitionService;
 import com.omni.procurement.service.RequisitionWorkflowStateService;
@@ -35,6 +36,7 @@ import com.omni.procurement.workflow.RequisitionWorkflowCoordinator;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -70,6 +72,10 @@ public class RequisitionServiceImpl implements RequisitionService {
     private final RequisitionWorkflowStateService workflowStateService;
     private final RequisitionWorkflowCoordinator workflowCoordinator;
     private final WorkflowInternalClient workflowInternalClient;
+    private final ProjectOrderAccess projectAccess;
+
+    @Value("${omni.procurement.pilot-legal-entity:LE-PILOT-01}")
+    private String pilotLegalEntity = "LE-PILOT-01";
 
     /** {@inheritDoc} */
     @Override
@@ -163,7 +169,7 @@ public class RequisitionServiceImpl implements RequisitionService {
         if (scope.primaryUnitId() == null || scope.primaryUnitId() <= 0) {
             throw new BusinessException(403, "当前用户缺少有效的主组织");
         }
-        PreparedLines prepared = prepareLines(tenantId, request.getLines());
+        PreparedLines prepared = prepareLines(tenantId, pilotLegalEntity, request.getLines());
         ProcRequisition requisition = new ProcRequisition();
         requisition.setTenantId(tenantId);
         requisition.setRequisitionNo("TMP-" + UUID.randomUUID());
@@ -174,6 +180,7 @@ public class RequisitionServiceImpl implements RequisitionService {
         requisition.setPrimaryCategoryCode(prepared.categoryCode());
         requisition.setTotalAmount(prepared.totalAmount());
         requisition.setCurrencyCode(tenantInitializer.currencyCode());
+        requisition.setLegalEntityCode(pilotLegalEntity);
         requisition.setStatus(RequisitionStateMachine.DRAFT);
         requisition.setApprovalAttempt(0);
         requisition.setWorkflowStartStatus(RequisitionStateMachine.START_NOT_STARTED);
@@ -203,12 +210,14 @@ public class RequisitionServiceImpl implements RequisitionService {
         ProcRequisition current = requireLocked(tenantId, id);
         RequisitionStateMachine.requireEditable(current.getStatus());
         requireVersion(current, request.getVersion());
-        PreparedLines prepared = prepareLines(tenantId, request.getLines());
+        String legalEntity = current.getLegalEntityCode() == null ? pilotLegalEntity : current.getLegalEntityCode();
+        PreparedLines prepared = prepareLines(tenantId, legalEntity, request.getLines());
         boolean rejected = RequisitionStateMachine.REJECTED.equals(current.getStatus());
         LambdaUpdateWrapper<ProcRequisition> update = versioned(current, request.getVersion())
                 .set(ProcRequisition::getTitle, requiredText(request.getTitle(), "请购标题"))
                 .set(ProcRequisition::getReason, MaterialDomainPolicy.trimToNull(request.getReason()))
                 .set(ProcRequisition::getPrimaryCategoryCode, prepared.categoryCode())
+                .set(ProcRequisition::getLegalEntityCode, legalEntity)
                 .set(ProcRequisition::getTotalAmount, prepared.totalAmount());
         if (rejected) {
             update.set(ProcRequisition::getStatus, RequisitionStateMachine.DRAFT)
@@ -313,18 +322,20 @@ public class RequisitionServiceImpl implements RequisitionService {
         return accessGuard.requireVisible(requisitionMapper.selectForUpdate(tenantId, id), "请购申请不存在");
     }
 
-    private PreparedLines prepareLines(Long tenantId, List<RequisitionRequests.LineInput> inputs) {
+    private PreparedLines prepareLines(Long tenantId, String legalEntity, List<RequisitionRequests.LineInput> inputs) {
         if (inputs == null || inputs.isEmpty()) {
             throw new BusinessException(400, "请购明细不能为空");
         }
         LinkedHashSet<Long> materialIds = new LinkedHashSet<>();
+        Set<MaterialProject> lineKeys = new LinkedHashSet<>();
         for (RequisitionRequests.LineInput input : inputs) {
             if (input == null || input.getMaterialId() == null || input.getMaterialId() <= 0) {
                 throw new BusinessException(400, "请购物料 ID 必须为正整数");
             }
-            if (!materialIds.add(input.getMaterialId())) {
+            if (!lineKeys.add(new MaterialProject(input.getMaterialId(), input.getProjectId()))) {
                 throw new BusinessException(400, "同一物料不能在请购明细中重复");
             }
+            materialIds.add(input.getMaterialId());
         }
         Map<Long, ProcMaterial> materials = materialMapper.selectList(
                         new LambdaQueryWrapper<ProcMaterial>()
@@ -345,8 +356,13 @@ public class RequisitionServiceImpl implements RequisitionService {
         String categoryCode = null;
         BigDecimal total = new BigDecimal("0.0000");
         Map<Integer, LineSnapshot> snapshots = new LinkedHashMap<>();
+        Set<Long> verifiedProjects = new LinkedHashSet<>();
         int lineNo = 1;
         for (RequisitionRequests.LineInput input : inputs) {
+            Long projectId = input.getProjectId();
+            if (projectId != null && verifiedProjects.add(projectId)) {
+                projectAccess.require(ServiceIdentityContext.require(), legalEntity, projectId);
+            }
             ProcMaterial material = materials.get(input.getMaterialId());
             MaterialDomainPolicy.requireActiveMaterial(material);
             ProcMaterialCategory category = categories.get(material.getCategoryId());
@@ -362,7 +378,7 @@ public class RequisitionServiceImpl implements RequisitionService {
             requireAmountShape(lineTotal, "预估行金额");
             total = total.add(lineTotal);
             requireAmountShape(total, "请购总金额");
-            snapshots.put(lineNo, new LineSnapshot(lineNo, material, category.getCategoryCode(), quantity,
+            snapshots.put(lineNo, new LineSnapshot(lineNo, material, projectId, category.getCategoryCode(), quantity,
                     unitPrice, lineTotal, MaterialDomainPolicy.trimToNull(input.getRemark())));
             lineNo++;
         }
@@ -377,6 +393,7 @@ public class RequisitionServiceImpl implements RequisitionService {
             line.setRequisitionId(requisitionId);
             line.setLineNo(snapshot.lineNo());
             line.setMaterialId(snapshot.material().getId());
+            line.setProjectId(snapshot.projectId());
             line.setMaterialCode(snapshot.material().getMaterialCode());
             line.setMaterialName(snapshot.material().getMaterialName());
             line.setCategoryCode(snapshot.categoryCode());
@@ -464,7 +481,10 @@ public class RequisitionServiceImpl implements RequisitionService {
     private record PreparedLines(String categoryCode, BigDecimal totalAmount, List<LineSnapshot> lines) {
     }
 
-    private record LineSnapshot(Integer lineNo, ProcMaterial material, String categoryCode,
+    private record MaterialProject(Long materialId, Long projectId) {
+    }
+
+    private record LineSnapshot(Integer lineNo, ProcMaterial material, Long projectId, String categoryCode,
                                 BigDecimal quantity, BigDecimal unitPrice, BigDecimal totalPrice,
                                 String remark) {
     }

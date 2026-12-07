@@ -472,18 +472,30 @@ watch(
   flex-wrap: wrap;
 }
 
-.app-drawer__categories,
-.app-drawer__hits,
-.app-drawer__items {
+.app-drawer__categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.app-drawer__category + .app-drawer__category {
-  margin-top: var(--omni-space-md);
-  padding-top: var(--omni-space-md);
-  border-top: 1px solid var(--omni-border-glass);
+.app-drawer__hits,
+.app-drawer__items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-drawer__category {
+  padding: 12px;
+  border: 1px solid var(--omni-border-subtle);
+  border-radius: var(--omni-radius-panel);
+  background: var(--omni-bg-subtle);
 }
 
 .app-drawer__app {
@@ -496,16 +508,16 @@ watch(
   border-radius: var(--omni-radius-md);
   background: transparent;
   color: var(--omni-text-primary);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   text-align: left;
   /* 模块入口渲染为 a 时保持与 button 同一观感，不出现下划线与浏览器默认色 */
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--omni-duration-fast);
+  transition: background-color var(--omni-duration-fast), color var(--omni-duration-fast);
 
   &:hover {
-    background: var(--omni-bg-glass);
+    background: var(--omni-bg-tile);
     color: var(--omni-text-accent);
   }
 }
@@ -520,17 +532,22 @@ watch(
 .app-drawer__app-count {
   flex: none;
   margin-left: auto;
-  color: var(--omni-text-secondary);
-  font-size: 12px;
-  font-weight: 400;
+  padding: 1px 8px;
+  border-radius: var(--omni-radius-full);
+  background: var(--omni-accent-soft);
+  color: var(--omni-accent-blue);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .app-drawer__group-title {
-  margin: var(--omni-space-sm) 0 4px;
-  padding-left: 8px;
-  color: var(--omni-text-secondary);
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  margin: 10px 0 6px;
+  padding-left: 4px;
+  color: var(--omni-text-tertiary);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .app-drawer__link {
@@ -538,20 +555,20 @@ watch(
   align-items: baseline;
   gap: var(--omni-space-sm);
   width: 100%;
-  padding: 5px 8px 5px 16px;
-  border: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--omni-border-subtle);
   border-radius: var(--omni-radius-md);
-  background: transparent;
+  background: var(--omni-bg-tile);
   color: var(--omni-text-primary);
-  font-size: 14px;
+  font-size: 13px;
   text-align: left;
   /* 命中模块入口时渲染为 a：与菜单命中的 button 保持同一观感 */
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--omni-duration-fast);
+  transition: border-color var(--omni-duration-fast), background-color var(--omni-duration-fast), color var(--omni-duration-fast);
 
   &:hover {
-    background: var(--omni-bg-glass);
+    border-color: var(--omni-border-glow);
     color: var(--omni-text-accent);
   }
 }
@@ -588,20 +605,21 @@ watch(
   display: flex;
   justify-content: flex-end;
   padding-top: var(--omni-space-sm);
+  border-top: 1px solid var(--omni-border-light);
   background: var(--el-drawer-bg-color, var(--el-bg-color));
 }
 
 /*
- * 收藏区与分类列表同源于可见集合，只靠分隔线区分层级；
- * 以下规则一律排在既有选择器之后，避免改变上文规则的被引用顺序。
+ * 收藏区与分类列表同源于可见集合，采用统一 L2 浅冷灰分组容器承载 L3 白色条目。
  */
 .app-drawer__favorites {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: var(--omni-space-sm);
-  padding-bottom: var(--omni-space-md);
-  border-bottom: 1px solid var(--omni-border-glass);
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--omni-border-subtle);
+  border-radius: var(--omni-radius-panel);
+  background: var(--omni-bg-subtle);
 }
 
 .app-drawer__favorites-title {
@@ -609,14 +627,14 @@ watch(
   color: var(--omni-text-secondary);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 /* 链接与收藏按钮并排成一行：整行仍可点，按钮自身不裁切也不挤掉标题。 */
 .app-drawer__row {
   display: flex;
-  align-items: stretch;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -632,23 +650,24 @@ watch(
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
   border-radius: var(--omni-radius-md);
   background: transparent;
-  color: var(--omni-text-secondary);
+  color: var(--omni-text-tertiary);
   cursor: pointer;
   transition: color var(--omni-duration-fast), background-color var(--omni-duration-fast);
 }
 
 .app-drawer__favorite:hover,
 .app-drawer__favorite:focus-visible {
-  background: var(--omni-bg-glass);
+  background: var(--omni-bg-tile);
   color: var(--omni-text-accent);
 }
 
 .app-drawer__favorite--active {
-  color: var(--omni-text-accent);
+  color: var(--omni-warning);
 }
 </style>

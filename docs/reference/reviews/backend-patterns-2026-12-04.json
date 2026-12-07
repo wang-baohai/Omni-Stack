@@ -1,0 +1,77 @@
+{
+  "schema": "omni-translation-review/1",
+  "review_type": "AI_REVIEW",
+  "reviewer": "WorkBuddy AI",
+  "document_id": "backend-patterns",
+  "source": "docs/backend-patterns.md",
+  "source_sha256": "4b7f82df1d6a73b6f53b200df4d2d5552fd153a89041c9cbdcf834386811b3a6",
+  "authorization": "docs/adr/0004-authorized-workbuddy-translation-review.md",
+  "authorization_sha256": "9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018",
+  "reviewed_at": "2026-12-04 15:53:17",
+  "method": "逐篇对照中文事实源通读三语译文，按 ADR-0003 五项检查维度核对；发现问题先修正译文再记录结论。",
+  "translations": {
+    "en-US": {
+      "path": "docs/backend-patterns.en.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "565a4139a91055a548c97fe5fcc603714b9ad6d5a1c9c01abaab925716603fb3",
+      "checks": {
+        "coverage_and_meaning": "核对本次变更行及其上下文表格，三语均完整表达每服务独立账号、仅拥有本 Schema 权限、密码来自 OMNI_DB_PASSWORD 与 Gateway 无业务数据源。",
+        "technical_literals": "spring.datasource.*、omni_<service>_app、OMNI_DB_PASSWORD、mysql:3306、spring.data.redis.*、nacos:8848 等配置键与字面量均逐字保留。",
+        "security_and_failure_semantics": "账号权限收窄到本 Schema 属于安全边界强化，三语均明确表达「仅拥有本 Schema 权限」，未出现权限范围放宽或含糊表述。",
+        "language_and_terminology": "术语与既有译文保持一致，per service / サービスごと / 서비스별 等限定表达准确，无中文残留。",
+        "images_and_links": "本次变更不涉及图片与链接；上下文中的部署与 MQ 可靠性链接分别指向对应语言译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "中文源将数据源账号由单一 omni_app 改为每服务独立 omni_<service>_app 账号并限定本 Schema 权限，三种译文已同步修改，需重新签核确认。",
+          "resolution": "逐字核对三语对应行，确认账号命名、Schema 权限限定与 Gateway 无业务数据源的表述均与源一致，无需再改译文。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ja-JP": {
+      "path": "docs/backend-patterns.jp.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "03dc68ce6415a017d502719c1164c3175ab98fe402e571b4119982891479988c",
+      "checks": {
+        "coverage_and_meaning": "核对本次变更行及其上下文表格，三语均完整表达每服务独立账号、仅拥有本 Schema 权限、密码来自 OMNI_DB_PASSWORD 与 Gateway 无业务数据源。",
+        "technical_literals": "spring.datasource.*、omni_<service>_app、OMNI_DB_PASSWORD、mysql:3306、spring.data.redis.*、nacos:8848 等配置键与字面量均逐字保留。",
+        "security_and_failure_semantics": "账号权限收窄到本 Schema 属于安全边界强化，三语均明确表达「仅拥有本 Schema 权限」，未出现权限范围放宽或含糊表述。",
+        "language_and_terminology": "术语与既有译文保持一致，per service / サービスごと / 서비스별 等限定表达准确，无中文残留。",
+        "images_and_links": "本次变更不涉及图片与链接；上下文中的部署与 MQ 可靠性链接分别指向对应语言译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "中文源将数据源账号由单一 omni_app 改为每服务独立 omni_<service>_app 账号并限定本 Schema 权限，三种译文已同步修改，需重新签核确认。",
+          "resolution": "逐字核对三语对应行，确认账号命名、Schema 权限限定与 Gateway 无业务数据源的表述均与源一致，无需再改译文。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ko-KR": {
+      "path": "docs/backend-patterns.kr.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "a62fb8fda9184af73729ab048574861e0ecfb8dc233139f94c1cd714ccc47844",
+      "checks": {
+        "coverage_and_meaning": "核对本次变更行及其上下文表格，三语均完整表达每服务独立账号、仅拥有本 Schema 权限、密码来自 OMNI_DB_PASSWORD 与 Gateway 无业务数据源。",
+        "technical_literals": "spring.datasource.*、omni_<service>_app、OMNI_DB_PASSWORD、mysql:3306、spring.data.redis.*、nacos:8848 等配置键与字面量均逐字保留。",
+        "security_and_failure_semantics": "账号权限收窄到本 Schema 属于安全边界强化，三语均明确表达「仅拥有本 Schema 权限」，未出现权限范围放宽或含糊表述。",
+        "language_and_terminology": "术语与既有译文保持一致，per service / サービスごと / 서비스별 等限定表达准确，无中文残留。",
+        "images_and_links": "本次变更不涉及图片与链接；上下文中的部署与 MQ 可靠性链接分别指向对应语言译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "中文源将数据源账号由单一 omni_app 改为每服务独立 omni_<service>_app 账号并限定本 Schema 权限，三种译文已同步修改，需重新签核确认。",
+          "resolution": "逐字核对三语对应行，确认账号命名、Schema 权限限定与 Gateway 无业务数据源的表述均与源一致，无需再改译文。",
+          "status": "resolved"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: asset-0004-stocktake-voucher
+      author: omni-stack
+      context: asset
+      labels: adoption-upgrade
+      comment: 保存资产盘点核销返回的财务凭证引用
+      changes:
+        - sql:
+            sql: ALTER TABLE ast_stocktake ADD COLUMN write_off_voucher_id bigint DEFAULT NULL COMMENT '盘点核销凭证 ID';

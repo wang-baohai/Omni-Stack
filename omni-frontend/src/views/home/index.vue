@@ -33,10 +33,57 @@ const wikiSrc = computed(() => `/wiki/${wikiLocales.has(locale.value) ? locale.v
 
 watch(wikiSrc, () => { wikiReady.value = false; wikiError.value = false })
 
+const EMBEDDED_WIKI_STYLE_ID = 'omni-embedded-wiki-style'
+/** 嵌入官网首页时隐藏 VitePress 自带顶栏，只保留外层统一导航栏，避免品牌、语言与主题控件重复。 */
+const EMBEDDED_WIKI_CSS = `
+:root {
+  --vp-nav-height: 0px !important;
+}
+.VPNav,
+.VPSidebar .curtain {
+  display: none !important;
+}
+@media (min-width: 960px) {
+  .VPSidebar {
+    padding-top: 24px !important;
+  }
+}
+`
+
+/** 向同源 Wiki iframe 注入嵌入态样式，去除重复的顶部导航栏。 */
+function applyEmbeddedWikiStyles(doc: Document) {
+  let styleEl = doc.getElementById(EMBEDDED_WIKI_STYLE_ID)
+  if (!styleEl) {
+    styleEl = doc.createElement('style')
+    styleEl.id = EMBEDDED_WIKI_STYLE_ID
+    doc.head?.appendChild(styleEl)
+  }
+  if (styleEl.textContent !== EMBEDDED_WIKI_CSS) {
+    styleEl.textContent = EMBEDDED_WIKI_CSS
+  }
+}
+
+/** 将外层顶栏的明暗主题即时同步到已加载的 Wiki 文档，避免切换主题后不同步。 */
+function syncWikiTheme(theme: string) {
+  try {
+    const doc = wikiFrame.value?.contentDocument
+    if (!doc?.documentElement) return
+    doc.documentElement.classList.toggle('dark', theme === 'dark')
+  } catch {
+    /* 文档尚未就绪或跨域时忽略 */
+  }
+}
+
 /** 检查实际文档正文，避免将 404 或 SPA 回退误认为 Wiki 已加载。 */
 function handleWikiLoad() {
   try {
-    wikiError.value = !wikiFrame.value?.contentDocument?.querySelector('.vp-doc')
+    const doc = wikiFrame.value?.contentDocument
+    const hasDoc = Boolean(doc?.querySelector('.vp-doc'))
+    wikiError.value = !hasDoc
+    if (hasDoc && doc) {
+      applyEmbeddedWikiStyles(doc)
+      syncWikiTheme(appStore.theme)
+    }
   } catch {
     wikiError.value = true
   }
@@ -53,6 +100,7 @@ function retryWiki() {
 /** 复用 VitePress 自身主题偏好，保持顶栏与实际文档的主题一致。 */
 watch(() => appStore.theme, (theme) => {
   try { localStorage.setItem('vitepress-theme-appearance', theme) } catch { /* 存储不可用时保留文档自身主题 */ }
+  syncWikiTheme(theme)
 }, { immediate: true })
 
 function handleWikiThemeChange(event: StorageEvent) {
@@ -204,6 +252,7 @@ onUnmounted(() => window.removeEventListener('storage', handleWikiThemeChange))
         :key="`${wikiSrc}-${wikiAttempt}`"
         ref="wikiFrame"
         class="home-wiki-frame"
+        :class="{ 'is-ready': wikiReady }"
         :src="wikiSrc"
         :title="t('home.wikiTitle')"
         @load="handleWikiLoad"
@@ -282,7 +331,8 @@ onUnmounted(() => window.removeEventListener('storage', handleWikiThemeChange))
 }
 
 .home-wiki { flex: 1; min-height: 0; position: relative; }
-.home-wiki-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.home-wiki-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 0.15s ease; }
+.home-wiki-frame.is-ready { opacity: 1; }
 .wiki-message { padding: 32px; text-align: center; }
 .wiki-message a { margin-left: 16px; color: var(--omni-text-accent); }
 

@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - include:
+      file: database/changelog/common/db.changelog-common-mq.yaml
+  - include:
+      file: database/changelog/sales/0001-quote-order.yaml
+  - include:
+      file: database/changelog/sales/0002-fulfillment.yaml
+  - include:
+      file: database/changelog/sales/0003-stock-posting.yaml
+  - include:
+      file: database/changelog/sales/0004-order-line-project.yaml
+  - include:
+      file: database/changelog/sales/0005-order-line-tax.yaml
+  - include:
+      file: database/changelog/sales/0006-project-movement-index.yaml
+  - include:
+      file: database/changelog/sales/0007-order-opening.yaml
+  - include:
+      file: database/changelog/common/0005-order-opening-batch.yaml

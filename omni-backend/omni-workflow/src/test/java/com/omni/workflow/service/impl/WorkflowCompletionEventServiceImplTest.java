@@ -34,6 +34,8 @@ class WorkflowCompletionEventServiceImplTest {
     private WfProcessInstanceExtMapper processInstanceExtMapper;
     @Mock
     private ReliableMessageRelay reliableMessageRelay;
+    @Mock
+    private com.omni.workflow.mapper.WfProcessStartRequestMapper processStartRequestMapper;
 
     @Test
     void shouldMarkCompletionAndWriteApprovedEvent() {
@@ -128,7 +130,8 @@ class WorkflowCompletionEventServiceImplTest {
     }
 
     private WorkflowCompletionEventServiceImpl service() {
-        return new WorkflowCompletionEventServiceImpl(processInstanceExtMapper, reliableMessageRelay);
+        return new WorkflowCompletionEventServiceImpl(processInstanceExtMapper, reliableMessageRelay,
+                processStartRequestMapper);
     }
 
     private WfProcessInstanceExt ext() {

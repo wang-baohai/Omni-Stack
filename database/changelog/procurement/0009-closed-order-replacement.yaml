@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: procurement-0009-replacement-source
+      author: omni
+      labels: adoption-upgrade
+      context: procurement
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_purchase_order
+                ADD COLUMN replacement_return_id bigint DEFAULT NULL COMMENT '补货来源退货单 ID',
+                ADD UNIQUE KEY uk_proc_po_replacement_return (tenant_id, replacement_return_id),
+                DROP CHECK chk_proc_po_source,
+                ADD CONSTRAINT chk_proc_po_source CHECK (
+                  (source_type IN ('RFQ','DIRECT') AND replacement_return_id IS NULL)
+                  OR (source_type = 'REPLACEMENT' AND replacement_return_id IS NOT NULL)
+                );
+  - changeSet:
+      id: procurement-0009-close-operator
+      author: omni
+      labels: adoption-upgrade
+      context: procurement
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_purchase_order_close
+                ADD COLUMN closed_by_user_id bigint DEFAULT NULL COMMENT '实际关单操作人 ID';
+  - changeSet:
+      id: procurement-0009-return-origin
+      author: omni
+      labels: adoption-upgrade
+      context: procurement
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_purchase_return
+                ADD COLUMN original_movement_id bigint DEFAULT NULL COMMENT '库存回执中的原收货移动 ID',
+                ADD COLUMN original_receipt_action_id varchar(128) DEFAULT NULL COMMENT '实际入库或质检放行动作';

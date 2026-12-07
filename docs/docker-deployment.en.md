@@ -131,7 +131,7 @@ Source: [compose.yaml](../compose.yaml), [compose.observability.yaml](../compose
 
 ### 5.1 MySQL 8.4
 
-MySQL 8.4 uses an explicit named data volume, normally `omni-stack_omni-mysql-data`. Its entrypoint no longer mounts aggregate SQL. The migration administrator creates databases and migrates them; application account `omni_app` receives permissions only on seven application databases. Nacos/XXL-JOB currently use root for their vendor database connections, so least privilege cannot be claimed for all infrastructure. Existing business tables without Liquibase history cause direct migrate to fail.
+MySQL 8.4 uses an explicit named data volume, normally `omni-stack_omni-mysql-data`. Its entrypoint no longer mounts aggregate SQL. The migration administrator creates databases and migrates them; each application uses a dedicated `omni_<service>_app` account scoped to its own schema, and the shared `omni_app` cross-schema grants are revoked after the switch. Nacos/XXL-JOB currently use root for their vendor database connections, so least privilege cannot be claimed for all infrastructure. Existing business tables without Liquibase history cause direct migrate to fail.
 
 Source: [compose.infra.yaml](../compose.infra.yaml), [LiquibaseMigrationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/LiquibaseMigrationService.java).
 
@@ -222,6 +222,8 @@ Source: [compose.apps.yaml](../compose.apps.yaml), [.env.example](../.env.exampl
 
 ## 7. Nginx Reverse Proxy Configuration
 
+Formal Compose Servlet services use the Spring Boot `server.max-http-request-header-size` property mapped to the `SERVER_MAXHTTPREQUESTHEADERSIZE` environment variable. The shared backend image also sets 32 KiB so the gateway can forward the complete ERP permission scope.
+
 The formal file is `docker/frontend/nginx.conf`. Container proxies target Gateway 8080. Current rules also include Docker DNS, header buffers, security headers and caching, so a simplified static proxy_pass example is not the complete current configuration.
 
 Source: [nginx.conf](../docker/frontend/nginx.conf).
@@ -254,7 +256,9 @@ Use `omni-gateway:8080` inside Docker. Port 8102 is a host mapping, and containe
 
 ### 8.1 Database Initialization Chain
 
-The main catalog declares nine database targets. Its current manifest has eight seed sources and 25 assertions; generated projects use their own manifest. Actual migrate order is schema/seed migration, conditional XXL-JOB/Nacos bootstrap, seed verification and successful exit. Business tables without Liquibase history reject direct migrate. adopt-current first verifies fingerprints, seeds and backup/restore evidence, then requires exact `ADOPT:<sha256>` confirmation for that report before syncing baseline history. Document AI review does not waive this high-risk confirmation. The migrator supports seed-accept-ids overrides, which formal Compose does not declare by default. With separately configured `DB_MIGRATOR_SEED_ACCEPT_IDS`, listed assertion mismatches can be accepted as WARN; SQL execution errors still fail. Acceptance must record acceptedOverrides rather than call an overridden exit 0 a pass of every original assertion. This page does not set that override.
+The main repository migration directory declares 14 business targets and 2 vendor targets. The seed manifest `1.0.3-erp-repair` registers 33 sources and 44 assertions. Generated projects use their own manifest. The formal migrator uses a dedicated administrator account for platform database creation, schema and seed migration, conditional XXL-JOB/Nacos bootstrap and seed verification. Business tables without Liquibase history reject direct migrate. adopt-current first verifies structural fingerprints, seeds and backup/restore evidence, then requires a two-phase confirmation exactly matching this report's `ADOPT:<sha256>` before syncing the baseline. The migrator supports seed-accept-ids to record approved assertion differences. Formal Compose does not declare that override by default, and the formal seed acceptance of the repair plan is based on `acceptedOverrides=0`.
+
+Managed `omni_<service>_app` accounts use a dedicated schema of their own service, with runtime privileges SELECT, INSERT, UPDATE and DELETE. The migrator first confirms the account scope and completes the privileges of the literal schema, then revokes the old grants of that account within the original same-named scope. When MySQL disables `partial_revokes`, an escaped underscore qualifies the schema. Dedicated vendor accounts run through the original bootstrap path. Global, cross-schema, table-level or role grants require ownership verification before formal migration. Workflow uses the Flowable tables created by the formal migrator, with `database-schema-update: false` at runtime.
 
 Source: [MigrationTargetCatalog.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java), [MigrationCommandRunner.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/command/MigrationCommandRunner.java), [AdoptionService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/AdoptionService.java), [BackupEvidenceService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/BackupEvidenceService.java), [SeedVerificationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/seed/SeedVerificationService.java), [manifest.yaml](../database/seed/manifest.yaml).
 

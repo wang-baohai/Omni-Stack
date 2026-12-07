@@ -22,13 +22,20 @@ describe('presets', () => {
       assert.ok(once.endsWith('License\n'));
     }
   });
-  it('publishes exactly five formal presets', () => {
-    assert.deepEqual(listPresetIds(workspaceRoot), ['core', 'crm', 'full', 'supply-chain', 'workflow']);
+  it('publishes six formal presets including erp-full', () => {
+    assert.deepEqual(listPresetIds(workspaceRoot), ['core', 'crm', 'erp-full', 'full', 'supply-chain', 'workflow']);
   });
 
   it('full preset contains every business module', () => {
     const resolved = resolvePreset(workspaceRoot, loadCatalog(workspaceRoot), 'full');
-    for (const moduleId of ['auth', 'base', 'gateway', 'workflow', 'crm', 'srm', 'procurement', 'asset']) {
+    for (const moduleId of ['auth', 'base', 'gateway', 'workflow', 'crm', 'srm', 'master', 'procurement', 'asset']) {
+      assert.ok(resolved.resolvedModules.includes(moduleId), `missing module ${moduleId}`);
+    }
+  });
+
+  it('erp-full preset contains master and all seven ERP modules', () => {
+    const resolved = resolvePreset(workspaceRoot, loadCatalog(workspaceRoot), 'erp-full');
+    for (const moduleId of ['auth', 'base', 'gateway', 'workflow', 'crm', 'srm', 'master', 'procurement', 'asset', 'inventory', 'finance', 'sales', 'manufacturing', 'project', 'hr']) {
       assert.ok(resolved.resolvedModules.includes(moduleId), `missing module ${moduleId}`);
     }
   });

@@ -41,6 +41,9 @@ public class ProcGoodsReceipt extends ProcOwnedEntity {
     /** 确认时间。 */
     private LocalDateTime confirmedTime;
 
+    /** 实际确认收货的用户 ID。 */
+    private Long confirmedByUserId;
+
     /** 确认 Outbox 事件 ID。 */
     private String confirmedEventId;
 }

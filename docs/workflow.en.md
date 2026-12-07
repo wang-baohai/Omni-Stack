@@ -142,6 +142,28 @@ The event type is `workflow.process.completed.v1`, written to the shared Outbox 
 
 There is currently no general engine-end listener covering all endings. Immediate completion during startup, other administration endings or missing business extensions do not imply an event was generated. Relaying is at least once and consumers must be idempotent. APPROVED/REJECTED map to extension status `2`, CANCELLED to `0`; domain consumers own final business state. See [MQ reliability](mq-reliability.en.md).
 
+### 6.1. ERP fixed payment model
+
+`erp-payment-approval` belongs to the `ERP_PAYMENT` category and is validated and deployed by the formal model publishing service. Supplier payments use `ERP_SUPPLIER_PAYMENT`, project advances and reimbursement disbursements use `ERP_PROJECT_PAYMENT`, and payroll disbursements use `ERP_PAYROLL_PAYMENT`. Enterprise applications pass an explicit model version and `paymentApproval` through the existing internal start entry, and the shared types validate the source document, action, version, legal entity, ledger, currency and amount. The same business key must continue with the original request ID and the same snapshot. A standalone Workflow page start request cannot initiate a payment model.
+
+Approval candidates use `ERP_PAYMENT_APPROVER` and the initiator's primary organization. Go-live position confirmation registers both the functional authorization and the `sys_user_role_scope` organization binding. Start, assignment and completion actions rely on Master's enabled financial legal entities and valid authorizations. The applicant is excluded from the candidate list, and authorization is rechecked on completion. When candidates are vacant the process start fails; after the position administrator completes the authorization, the original application may be resubmitted. Withdrawal is handled by the original applicant, and approval, withdrawal and status receipts all carry a real handler.
+
+The payment completion event reuses `workflow.process.completed.v1`, where `paymentApproval` returns the request, model version, initiator, actual handler and original snapshot digest. Workflow writes the receipt once inside the original completion event transaction. Existing expense approval access in the project keeps using the original business types. See [payment work package](plans/erp/business/WP-B06.md) for detailed business integration and partial acceptance status.
+
+### 6.2. ERP dedicated leave model
+
+`erp-hr-leave-approval` uses the `ERP_HR_LEAVE` category and is validated and published by the formal start initializer. New leave uses the `HR_LEAVE` business type. HR submits the published version and a `leaveApproval` snapshot through an internal start request, containing the employment organization, employee account, valid direct manager account and legal entity code. Workflow stores the ownership digest and original request identity in the start record and generates approval tasks through the dedicated model.
+
+The BPMN `omni:assignment` reads the snapshot organization through the `HR_EMPLOYMENT` parameter of `ABSOLUTE_UNIT`. The valid direct manager must hold `ERP_LEAVE_MANAGER` and an enabled candidate binding for the same organization. When the manager is absent, the applicant is the manager, delegation causes recusal, or the manager no longer holds a valid position, assignment falls back to the same-organization authorization of `ERP_LEAVE_HR`, excluding the submitter and the leave employee. Approval rechecks the currently enabled account, primary organization, roles and bindings. When the position is vacant, HR keeps the original pending application; after the position is filled, the original submitter retries.
+
+The `leaveApproval` receipt written by the dedicated approval contains the original request, model version, trusted initiator, handler and snapshot digest. Existing instances keep sending the current completion event, and HR processes them by the already stored instance reference. The pilot maintains roles and candidate scope through authorization records; on production enablement, the organization owner confirms the same set of positions and reporting relationships. See [leave work package](plans/erp/business/WP-B10.md).
+
+### 6.3. ERP stocktake variance resolution model
+
+`erp-stocktake-resolution` uses `ERP_STOCKTAKE_RESOLUTION` as both category and business type. Finance generates the `stocktakeResolution` snapshot from the pending subledger; version publishing and internal idempotent start reuse Workflow. The approval workbench displays the source document, first voucher, amount, reason category, responsibility statement, evidence reference, approved account and intended posting date. The snapshot digest is persisted with the original request.
+
+Candidates come from the `ERP_STOCKTAKE_APPROVER` position in the applicant's primary organization and valid legal entity authorization. The applicant and the stocktake confirmer are excluded, and the position and legal entity scope are rechecked on completion. The dedicated process can only be started from Finance, approvers use the frozen application content, and the original applicant may withdraw. The completion receipt reuses `workflow.process.completed.v1`, where `stocktakeResolution` carries the request, model version, authenticated handler and original snapshot digest. Finance decides the secondary voucher and the pending balance against the original application. See [stocktake work package](plans/erp/business/WP-B05.md).
+
 ## 7. Source entry points and verification scope
 
 | Entry point | What to inspect |

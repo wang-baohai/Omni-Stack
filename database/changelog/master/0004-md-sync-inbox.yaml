@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: master-0004-md-sync-inbox
+      author: omni-stack
+      context: master
+      labels: adoption-upgrade
+      comment: 新增主数据事件同步幂等收件箱表 md_sync_inbox，保障 CRM/SRM/Procurement 域事件消费严格幂等与租户隔离
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              CREATE TABLE IF NOT EXISTS md_sync_inbox (
+                  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+                  tenant_id BIGINT NOT NULL COMMENT '租户ID',
+                  event_id VARCHAR(128) NOT NULL COMMENT '上游事件唯一ID',
+                  source_domain VARCHAR(32) NOT NULL COMMENT '来源域(CRM/SRM/PROCUREMENT)',
+                  source_type VARCHAR(32) NOT NULL COMMENT '来源类型(CUSTOMER/SUPPLIER/MATERIAL)',
+                  source_id VARCHAR(64) NOT NULL COMMENT '来源业务主键',
+                  status VARCHAR(32) NOT NULL DEFAULT 'PROCESSED' COMMENT '处理状态',
+                  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                  PRIMARY KEY (id),
+                  UNIQUE KEY uk_md_sync_inbox_tenant_event (tenant_id, event_id),
+                  KEY idx_md_sync_inbox_source (tenant_id, source_domain, source_type, source_id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='主数据事件同步幂等收件箱';
+      rollback:
+        - sql:
+            sql: SELECT 1;

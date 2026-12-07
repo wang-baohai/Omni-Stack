@@ -219,27 +219,62 @@ public class LiquibaseMigrationService {
 
     /**
      * 创建或更新最小权限业务账号，并只授予目录中的应用数据库权限。
+     * <p>每个受管目标使用独立运行账号；共享应用账号的跨库授权在切换后撤销。</p>
      */
     private void ensureApplicationAccount() {
-        String username = properties.appUsername();
-        String account = "'" + username + "'@'%'";
         String passwordLiteral = sqlStringLiteral(properties.appPassword());
         try (Connection connection = DriverManager.getConnection(
                 properties.adminUrl(),
                 properties.adminUsername(),
                 properties.adminPassword());
              Statement statement = connection.createStatement()) {
-            statement.execute("CREATE USER IF NOT EXISTS " + account
-                    + " IDENTIFIED BY '" + passwordLiteral + "'");
-            statement.execute("ALTER USER " + account
-                    + " IDENTIFIED BY '" + passwordLiteral + "'");
+            var grants = new ApplicationAccountGrants(connection, statement);
             for (MigrationTarget target : MigrationTargetCatalog.targets()) {
-                if (!target.vendor()) {
-                    statement.execute("GRANT ALL PRIVILEGES ON `" + target.database() + "`.* TO " + account);
+                if (target.vendor()) {
+                    continue;
                 }
+                String account = "'" + runtimeAccount(target) + "'@'%'";
+                statement.execute("CREATE USER IF NOT EXISTS " + account
+                        + " IDENTIFIED BY '" + passwordLiteral + "'");
+                grants.reconcile(statement, target, account);
+                statement.execute("ALTER USER " + account
+                        + " IDENTIFIED BY '" + passwordLiteral + "'");
+                log.info("已核实业务账号本库运行权限: target={}, schema={}, account={}, dml=SELECT,INSERT,UPDATE,DELETE",
+                        target.id(), target.database(), runtimeAccount(target));
             }
+            revokeSharedAccount(statement);
         } catch (Exception exception) {
             throw new IllegalStateException("创建或授权业务数据库账号失败", exception);
+        }
+    }
+
+    /**
+     * 返回受管目标的专用运行账号名。
+     *
+     * @param target 迁移目标
+     * @return 运行账号名
+     */
+    public static String runtimeAccount(MigrationTarget target) {
+        return "omni_" + target.id() + "_app";
+    }
+
+    /**
+     * 撤销共享应用账号的跨库授权，保留账号本身便于回滚核验。
+     */
+    private void revokeSharedAccount(Statement statement) {
+        String shared = properties.appUsername();
+        if (shared == null || shared.isBlank()) {
+            return;
+        }
+        for (MigrationTarget target : MigrationTargetCatalog.targets()) {
+            if (!target.vendor() && shared.equals(runtimeAccount(target))) {
+                return;
+            }
+        }
+        try {
+            statement.execute("REVOKE ALL PRIVILEGES, GRANT OPTION FROM '" + shared + "'@'%'");
+        } catch (Exception exception) {
+            // 账号不存在或已无授权时不阻断迁移
         }
     }
 

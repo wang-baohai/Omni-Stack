@@ -19,6 +19,7 @@ import com.omni.procurement.mapper.ProcGoodsReceiptMapper;
 import com.omni.procurement.mapper.ProcMaterialMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderLineMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderMapper;
+import com.omni.procurement.mapper.ProcPurchaseReturnMapper;
 import com.omni.common.service.datascope.ServiceDataScopeContext;
 import com.omni.common.service.identity.ServiceIdentityContext;
 import com.omni.common.service.identity.ServiceRequestIdentity;
@@ -64,6 +65,7 @@ class TenantIsolationIntegrationTest {
     @Mock private ProcPurchaseOrderMapper orderMapper;
     @Mock private ProcPurchaseOrderLineMapper orderLineMapper;
     @Mock private ProcMaterialMapper materialMapper;
+    @Mock private ProcPurchaseReturnMapper purchaseReturnMapper;
     @Mock private ReliableMessageRelay reliableMessageRelay;
 
     private GoodsReceiptServiceImpl goodsReceiptService;
@@ -101,7 +103,7 @@ class TenantIsolationIntegrationTest {
     void setUp() {
         goodsReceiptService = new GoodsReceiptServiceImpl(
                 receiptMapper, receiptLineMapper, orderMapper,
-                orderLineMapper, materialMapper, reliableMessageRelay,
+                orderLineMapper, materialMapper, purchaseReturnMapper, reliableMessageRelay,
                 new ProcRecordAccessGuard());
     }
 
@@ -123,7 +125,7 @@ class TenantIsolationIntegrationTest {
 
         ProcPurchaseOrder orderA = buildOrder(TENANT_A, 801L,
                 PurchaseOrderStateMachine.CONFIRMED, 0);
-        when(orderMapper.selectOne(any())).thenReturn(orderA);
+        when(orderMapper.selectForUpdate(TENANT_A, 801L)).thenReturn(orderA);
         when(orderLineMapper.selectList(any()))
                 .thenReturn(List.of(buildOrderLine(TENANT_A, 811L, 801L)));
         when(receiptLineMapper.selectConfirmedTotals(TENANT_A, 801L))

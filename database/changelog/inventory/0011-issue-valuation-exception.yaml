@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0011-issue-valuation-exception
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      comment: 保留归零出库估值超限时的原始动作与账面证据
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE inv_issue_valuation_exception (
+                id bigint NOT NULL AUTO_INCREMENT,
+                tenant_id bigint NOT NULL,
+                legal_entity_code varchar(64) NOT NULL,
+                warehouse_id bigint NOT NULL,
+                sku_code varchar(64) NOT NULL,
+                source_domain varchar(32) NOT NULL,
+                source_action_id varchar(128) NOT NULL,
+                issue_quantity decimal(19,6) NOT NULL,
+                average_cost decimal(19,6) NOT NULL,
+                expected_value decimal(19,2) NOT NULL,
+                booked_value decimal(19,2) NOT NULL,
+                create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_inv_issue_valuation_action (tenant_id, source_domain, source_action_id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='归零出库估值拒绝证据';

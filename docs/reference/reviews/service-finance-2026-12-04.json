@@ -1,0 +1,152 @@
+{
+  "schema": "omni-translation-review/1",
+  "review_type": "AI_REVIEW",
+  "reviewer": "WorkBuddy AI",
+  "document_id": "service-finance",
+  "source": "docs/finance.md",
+  "source_sha256": "90a42311933b5d7785d6f2069e1702127299df2320fa773855ec860139bb4afa",
+  "authorization": "docs/adr/0004-authorized-workbuddy-translation-review.md",
+  "authorization_sha256": "9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018",
+  "reviewed_at": "2026-12-04 15:53:17",
+  "method": "逐篇对照中文事实源通读三语译文，按 ADR-0003 五项检查维度核对；发现问题先修正译文再记录结论。",
+  "translations": {
+    "en-US": {
+      "path": "docs/finance.en.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "209d1419a9d16435ec88d458ae6752ff36046170e8501b9443accebc67590e8b",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对全部小节，六处语义缺陷修正后重新通读，确认与同模板其他服务文档一致且无遗漏。",
+        "technical_literals": "omni-finance、com.omni.finance、/api/finance、数据库与表前缀、DataScope 取值、compose 命令与 401/403/503 均逐字保留。",
+        "security_and_failure_semantics": "生成边界、宿主机启动禁令与生成器覆盖禁令三条约束均已恢复明确禁令语气，失败语义未被弱化。",
+        "language_and_terminology": "标题与正文无中文残留，术语与同模板其他服务文档保持一致，三语表达自然。",
+        "images_and_links": "本文无图片；两处交叉引用分别指向对应语言译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "三语标题直接沿用中文 displayName「财务服务」，标题残留中文。",
+          "resolution": "标题改用技术标识符 omni-finance。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「实现领域模型」被译为 domain rules / ドメイン規則 / 도메인 규칙。",
+          "resolution": "统一改为 domain model / ドメインモデル / 도메인 모델。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不包含虚假 Entity」中的「虚假」限定在三种译文中全部丢失。",
+          "resolution": "补回 fabricated / 偽の / 가짜 限定词并补全「业务状态机」。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要使用生成器覆盖手写改动」被译为建议语气，禁令语义消失。",
+          "resolution": "恢复禁令语气。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要在宿主机启动应用」被译为肯定句，否定对象错误。",
+          "resolution": "改为以宿主机为否定对象的禁令句式。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「只提供安全的服务骨架」中的「只」限定在译文中丢失。",
+          "resolution": "补回 only / のみ / 만 限定词。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ja-JP": {
+      "path": "docs/finance.jp.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "713e3a2094f3884ca6597040e130ee13417772416b9006a377c40ef5c124f342",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对全部小节，六处语义缺陷修正后重新通读，确认与同模板其他服务文档一致且无遗漏。",
+        "technical_literals": "omni-finance、com.omni.finance、/api/finance、数据库与表前缀、DataScope 取值、compose 命令与 401/403/503 均逐字保留。",
+        "security_and_failure_semantics": "生成边界、宿主机启动禁令与生成器覆盖禁令三条约束均已恢复明确禁令语气，失败语义未被弱化。",
+        "language_and_terminology": "标题与正文无中文残留，术语与同模板其他服务文档保持一致，三语表达自然。",
+        "images_and_links": "本文无图片；两处交叉引用分别指向对应语言译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "三语标题直接沿用中文 displayName「财务服务」，标题残留中文。",
+          "resolution": "标题改用技术标识符 omni-finance。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「实现领域模型」被译为 domain rules / ドメイン規則 / 도메인 규칙。",
+          "resolution": "统一改为 domain model / ドメインモデル / 도메인 모델。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不包含虚假 Entity」中的「虚假」限定在三种译文中全部丢失。",
+          "resolution": "补回 fabricated / 偽の / 가짜 限定词并补全「业务状态机」。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要使用生成器覆盖手写改动」被译为建议语气，禁令语义消失。",
+          "resolution": "恢复禁令语气。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要在宿主机启动应用」被译为肯定句，否定对象错误。",
+          "resolution": "改为以宿主机为否定对象的禁令句式。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「只提供安全的服务骨架」中的「只」限定在译文中丢失。",
+          "resolution": "补回 only / のみ / 만 限定词。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ko-KR": {
+      "path": "docs/finance.kr.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 15:53:17",
+      "result": "approved",
+      "translation_sha256": "7bf7a718e240809eee472702bc04e78bb0fcdc4c688ab2fcc5198fa5e4dda42a",
+      "checks": {
+        "coverage_and_meaning": "逐节对照中文源核对全部小节，六处语义缺陷修正后重新通读，确认与同模板其他服务文档一致且无遗漏。",
+        "technical_literals": "omni-finance、com.omni.finance、/api/finance、数据库与表前缀、DataScope 取值、compose 命令与 401/403/503 均逐字保留。",
+        "security_and_failure_semantics": "生成边界、宿主机启动禁令与生成器覆盖禁令三条约束均已恢复明确禁令语气，失败语义未被弱化。",
+        "language_and_terminology": "标题与正文无中文残留，术语与同模板其他服务文档保持一致，三语表达自然。",
+        "images_and_links": "本文无图片；两处交叉引用分别指向对应语言译文，目标文件均存在。"
+      },
+      "findings": [
+        {
+          "issue": "三语标题直接沿用中文 displayName「财务服务」，标题残留中文。",
+          "resolution": "标题改用技术标识符 omni-finance。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「实现领域模型」被译为 domain rules / ドメイン規則 / 도메인 규칙。",
+          "resolution": "统一改为 domain model / ドメインモデル / 도메인 모델。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不包含虚假 Entity」中的「虚假」限定在三种译文中全部丢失。",
+          "resolution": "补回 fabricated / 偽の / 가짜 限定词并补全「业务状态机」。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要使用生成器覆盖手写改动」被译为建议语气，禁令语义消失。",
+          "resolution": "恢复禁令语气。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「不要在宿主机启动应用」被译为肯定句，否定对象错误。",
+          "resolution": "改为以宿主机为否定对象的禁令句式。",
+          "status": "resolved"
+        },
+        {
+          "issue": "「只提供安全的服务骨架」中的「只」限定在译文中丢失。",
+          "resolution": "补回 only / のみ / 만 限定词。",
+          "status": "resolved"
+        }
+      ]
+    }
+  }
+}

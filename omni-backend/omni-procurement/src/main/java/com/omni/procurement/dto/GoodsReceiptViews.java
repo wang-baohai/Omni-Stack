@@ -1,5 +1,6 @@
 package com.omni.procurement.dto;
 
+import com.omni.common.mqlog.posting.StockPostingProjection;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -54,6 +55,7 @@ public final class GoodsReceiptViews {
         /** 主键。 */ private Long id;
         /** 行号。 */ private Integer lineNo;
         /** 采购订单行 ID。 */ private Long poLineId;
+        /** 采购订单行项目 ID。 */ private Long projectId;
         /** 物料 ID。 */ private Long materialId;
         /** 物料编码快照。 */ private String materialCode;
         /** 物料名称快照。 */ private String materialName;
@@ -74,6 +76,7 @@ public final class GoodsReceiptViews {
         private BigDecimal receivedQuantity;
         /** 质检状态。 */ private String qualityStatus;
         /** 质检结果时间。 */ private LocalDateTime qualityResultTime;
+        /** 收货及放行的库存与财务结果。 */ private List<StockPostingProjection.View> postingResults;
         /** 行备注。 */ private String remark;
         /** 乐观锁版本。 */ private Integer version;
     }

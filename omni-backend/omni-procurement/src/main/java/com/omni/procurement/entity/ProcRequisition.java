@@ -45,6 +45,9 @@ public class ProcRequisition extends ProcOwnedEntity {
     /** 租户默认币种。 */
     private String currencyCode;
 
+    /** 请购建单时的业务法人。 */
+    private String legalEntityCode;
+
     /** DRAFT/SUBMITTED/APPROVING/APPROVED/REJECTED/CANCELLED。 */
     private String status;
 

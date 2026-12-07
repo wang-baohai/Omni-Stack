@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0033-supplier-credit-recovery
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_supplier_credit
+                ADD COLUMN ap_applied_amount DECIMAL(19,2) NULL,
+                ADD COLUMN recovery_account_code VARCHAR(32) NULL,
+                ADD COLUMN recovery_method VARCHAR(16) NULL,
+                ADD COLUMN recovery_approval_ref VARCHAR(128) NULL,
+                ADD COLUMN recovery_payment_refs JSON NULL,
+                ADD KEY idx_fin_supplier_credit_ap (tenant_id, ledger_id, ap_balance_id),
+                ADD CONSTRAINT chk_fin_supplier_credit_recovery CHECK (
+                  (ap_applied_amount IS NULL OR ap_applied_amount BETWEEN 0 AND gross_amount)
+                  AND (
+                    ((ap_applied_amount IS NULL OR ap_applied_amount = gross_amount)
+                      AND recovery_account_code IS NULL AND recovery_method IS NULL
+                      AND recovery_approval_ref IS NULL AND recovery_payment_refs IS NULL)
+                    OR (ap_applied_amount IS NOT NULL AND ap_applied_amount < gross_amount
+                      AND recovery_account_code IS NOT NULL AND recovery_method IS NOT NULL
+                      AND recovery_method IN ('REFUND','OFFSET')
+                      AND recovery_approval_ref IS NOT NULL AND recovery_payment_refs IS NOT NULL)
+                  )
+                );

@@ -38,6 +38,13 @@
         <module>omni-procurement</module>
         <module>omni-asset</module>
         <module>omni-gateway</module>
+        <module>omni-master</module>
+        <module>omni-inventory</module>
+        <module>omni-finance</module>
+        <module>omni-sales</module>
+        <module>omni-manufacturing</module>
+        <module>omni-project</module>
+        <module>omni-hr</module>
     </modules>
 
     <properties>

@@ -1,0 +1,146 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0004-supplier-invoice
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-104-S01 供应商账单、匹配额度、分摊、差异与未清应付"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_match_quota` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `po_line_id` bigint NOT NULL,
+                `matched_qty` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `matched_amount` decimal(19,4) NOT NULL DEFAULT '0.0000',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_quota_line` (`tenant_id`,`ledger_id`,`po_line_id`),
+                CONSTRAINT `chk_fin_quota_qty` CHECK ((`matched_qty` >= 0 AND `matched_amount` >= 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='采购行匹配额度';
+
+              CREATE TABLE `fin_supplier_invoice` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `invoice_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `supplier_id` bigint NOT NULL,
+                `po_id` bigint NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `invoice_date` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'MATCHED',
+                `total_amount` decimal(19,2) NOT NULL,
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_invoice_request` (`tenant_id`,`ledger_id`,`request_id`),
+                UNIQUE KEY `uk_fin_invoice_no` (`tenant_id`,`ledger_id`,`supplier_id`,`invoice_no`),
+                KEY `idx_fin_invoice_po` (`tenant_id`,`po_id`),
+                CONSTRAINT `chk_fin_invoice_status` CHECK ((`status` in ('MATCHED','EXCEPTION','CANCELLED'))),
+                CONSTRAINT `chk_fin_invoice_total` CHECK ((`total_amount` > 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='供应商账单';
+
+              CREATE TABLE `fin_supplier_invoice_line` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `invoice_id` bigint NOT NULL,
+                `line_no` int NOT NULL,
+                `po_line_id` bigint NOT NULL,
+                `material_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `unit_price` decimal(19,6) NOT NULL,
+                `total_amount` decimal(19,2) NOT NULL,
+                `matched_qty` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_invoice_line` (`tenant_id`,`invoice_id`,`line_no`),
+                CONSTRAINT `chk_fin_invoice_line_status` CHECK ((`status` in ('MATCHED','EXCEPTION')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='供应商账单明细';
+
+              CREATE TABLE `fin_invoice_allocation` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `invoice_id` bigint NOT NULL,
+                `invoice_line_id` bigint NOT NULL,
+                `po_line_id` bigint NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_allocation_line` (`tenant_id`,`invoice_line_id`,`po_line_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='账单验收分摊';
+
+              CREATE TABLE `fin_invoice_exception` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `invoice_id` bigint NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN',
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `detail` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_fin_invoice_exception` (`tenant_id`,`invoice_id`,`status`),
+                CONSTRAINT `chk_fin_invoice_exception_status` CHECK ((`status` in ('OPEN','RESOLVED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='账单匹配差异';
+
+              CREATE TABLE `fin_ap_balance` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `supplier_id` bigint NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `invoice_id` bigint NOT NULL,
+                `original_amount` decimal(19,2) NOT NULL,
+                `paid_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `credited_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `outstanding_amount` decimal(19,2) NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_ap_invoice` (`tenant_id`,`invoice_id`),
+                KEY `idx_fin_ap_supplier` (`tenant_id`,`ledger_id`,`supplier_id`,`status`),
+                CONSTRAINT `chk_fin_ap_status` CHECK ((`status` in ('OPEN','PAID')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='未清应付';
+      rollback:
+        - sql:
+            sql: SELECT 1;

@@ -1,0 +1,70 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0030-tax-posting-rule
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_tax_posting_rule (
+                id BIGINT NOT NULL PRIMARY KEY,
+                tenant_id BIGINT NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                provider_code VARCHAR(64) NOT NULL,
+                input_account_code VARCHAR(32) NULL,
+                output_account_code VARCHAR(32) NULL,
+                approval_ref VARCHAR(128) NOT NULL,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NULL,
+                create_by VARCHAR(64) NOT NULL,
+                update_by VARCHAR(64) NULL,
+                CONSTRAINT chk_fin_tax_posting_rule_account
+                  CHECK (input_account_code IS NOT NULL OR output_account_code IS NOT NULL)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+  - changeSet:
+      id: finance-0030-tax-receipt-posting-state
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_tax_receipt
+                ADD COLUMN posting_voucher_id BIGINT NULL,
+                ADD COLUMN posting_rule_version VARCHAR(96) NULL,
+                ADD COLUMN posting_approval_ref VARCHAR(128) NULL,
+                ADD COLUMN posting_evidence_ref VARCHAR(128) NULL,
+                ADD COLUMN posting_operator VARCHAR(64) NULL,
+                ADD COLUMN posted_at DATETIME NULL,
+                ADD COLUMN posting_failure VARCHAR(500) NULL,
+                ADD UNIQUE KEY uk_fin_tax_receipt_voucher (tenant_id, ledger_id, posting_voucher_id),
+                ADD CONSTRAINT chk_fin_tax_receipt_posted
+                  CHECK (posting_voucher_id IS NULL OR
+                    (posting_rule_version IS NOT NULL AND posting_approval_ref IS NOT NULL
+                      AND posting_evidence_ref IS NOT NULL AND posting_operator IS NOT NULL AND posted_at IS NOT NULL));
+
+  - changeSet:
+      id: finance-0030-tax-supplier-invoice-link
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_supplier_invoice
+                ADD COLUMN tax_receipt_id BIGINT NULL,
+                ADD UNIQUE KEY uk_fin_supplier_invoice_tax_source (tenant_id, ledger_id, tax_receipt_id, po_id);
+
+  - changeSet:
+      id: finance-0030-tax-ar-invoice-link
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_ar_invoice
+                ADD COLUMN tax_receipt_id BIGINT NULL,
+                ADD UNIQUE KEY uk_fin_ar_invoice_tax_source (tenant_id, ledger_id, tax_receipt_id, source_order_id);

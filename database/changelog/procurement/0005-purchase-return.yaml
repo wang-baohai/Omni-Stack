@@ -1,0 +1,104 @@
+databaseChangeLog:
+  - changeSet:
+      id: procurement-0005-purchase-return
+      author: omni
+      labels: adoption-upgrade
+      context: procurement
+      comment: "WP-102-S02 采购退货、关单与按行可匹配数量"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `proc_purchase_return` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `return_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `po_id` bigint NOT NULL,
+                `receipt_id` bigint NOT NULL,
+                `receipt_line_id` bigint NOT NULL,
+                `po_line_id` bigint NOT NULL,
+                `material_id` bigint NOT NULL,
+                `material_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `material_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `warehouse_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `return_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CREDIT',
+                `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'REQUESTED',
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `unit_cost` decimal(19,6) DEFAULT NULL,
+                `value` decimal(19,4) DEFAULT NULL,
+                `inventory_movement_id` bigint DEFAULT NULL,
+                `confirmed_time` datetime DEFAULT NULL,
+                `owner_user_id` bigint NOT NULL,
+                `owner_unit_id` bigint NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_proc_return_no` (`tenant_id`,`return_no`),
+                UNIQUE KEY `uk_proc_return_request` (`tenant_id`,`request_id`),
+                KEY `idx_proc_return_po` (`tenant_id`,`po_id`,`deleted`),
+                KEY `idx_proc_return_line` (`tenant_id`,`receipt_line_id`,`status`),
+                CONSTRAINT `chk_proc_return_qty` CHECK ((`quantity` > 0)),
+                CONSTRAINT `chk_proc_return_type` CHECK ((`return_type` in ('CREDIT','REPLACEMENT'))),
+                CONSTRAINT `chk_proc_return_status` CHECK ((`status` in ('REQUESTED','CONFIRMED','REJECTED','CANCELLED'))),
+                CONSTRAINT `chk_proc_return_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='采购退货单';
+
+              CREATE TABLE `proc_purchase_order_close` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `po_id` bigint NOT NULL,
+                `close_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `waived_remaining` tinyint NOT NULL DEFAULT '0',
+                `closed_time` datetime NOT NULL,
+                `owner_user_id` bigint NOT NULL,
+                `owner_unit_id` bigint NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_proc_close_no` (`tenant_id`,`close_no`),
+                UNIQUE KEY `uk_proc_close_po` (`tenant_id`,`po_id`),
+                CONSTRAINT `chk_proc_close_waived` CHECK ((`waived_remaining` in (0,1))),
+                CONSTRAINT `chk_proc_close_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='采购订单关单记录';
+
+              CREATE TABLE `proc_purchase_order_close_line` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `close_id` bigint NOT NULL,
+                `po_line_id` bigint NOT NULL,
+                `ordered_qty` decimal(19,6) NOT NULL,
+                `received_qty` decimal(19,6) NOT NULL,
+                `returned_qty` decimal(19,6) NOT NULL,
+                `remaining_qty` decimal(19,6) NOT NULL,
+                `invoice_eligible_qty` decimal(19,6) NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_proc_close_line` (`tenant_id`,`close_id`,`po_line_id`),
+                CONSTRAINT `chk_proc_close_line_deleted` CHECK ((`deleted` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='采购关单行数量快照';
+
+              ALTER TABLE `proc_purchase_order`
+                ADD COLUMN `close_id` bigint DEFAULT NULL,
+                ADD COLUMN `closed_time` datetime DEFAULT NULL;
+      rollback:
+        - sql:
+            sql: SELECT 1;

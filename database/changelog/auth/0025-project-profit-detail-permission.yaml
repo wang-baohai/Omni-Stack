@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0025-project-profit-detail-permission
+      author: omni-stack
+      labels: adoption-upgrade
+      context: auth
+      comment: 为项目盈利来源和成本字段登记独立授权
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/project-profit-detail-permission.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

@@ -1,0 +1,74 @@
+databaseChangeLog:
+  - changeSet:
+      id: procurement-0010-requisition-entity
+      author: omni-stack
+      context: procurement
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_requisition
+                ADD COLUMN legal_entity_code VARCHAR(64) NULL COMMENT '请购时的业务法人';
+  - changeSet:
+      id: procurement-0010-requisition-line-project
+      author: omni-stack
+      context: procurement
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_requisition_line
+                ADD COLUMN project_id BIGINT NULL COMMENT '请购行项目';
+  - changeSet:
+      id: procurement-0010-rfq-source-scope
+      author: omni-stack
+      context: procurement
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_rfq
+                ADD COLUMN legal_entity_code VARCHAR(64) NULL COMMENT '源请购业务法人',
+                ADD COLUMN requisition_version INT NULL COMMENT '询价采用的已审批请购版本';
+  - changeSet:
+      id: procurement-0010-rfq-line-project
+      author: omni-stack
+      context: procurement
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_rfq_line
+                ADD COLUMN project_id BIGINT NULL COMMENT '源请购行项目',
+                ADD COLUMN requisition_line_id BIGINT NULL COMMENT '源请购行 ID';
+  - changeSet:
+      id: procurement-0010-po-line-project
+      author: omni-stack
+      context: procurement
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_purchase_order_line
+                ADD COLUMN project_id BIGINT NULL COMMENT '采购订单行项目',
+                ADD INDEX idx_proc_po_line_project (tenant_id, project_id);
+  - changeSet:
+      id: procurement-0010-receipt-line-project
+      author: omni-stack
+      context: procurement
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_goods_receipt_line
+                ADD COLUMN project_id BIGINT NULL COMMENT '采购订单行项目快照';
+  - changeSet:
+      id: procurement-0010-return-project
+      author: omni-stack
+      context: procurement
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE proc_purchase_return
+                ADD COLUMN project_id BIGINT NULL COMMENT '源收货行项目快照';

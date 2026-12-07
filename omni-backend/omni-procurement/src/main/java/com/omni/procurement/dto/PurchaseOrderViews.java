@@ -1,5 +1,6 @@
 package com.omni.procurement.dto;
 
+import com.omni.common.core.finance.TaxConfigurationContracts;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -26,6 +27,10 @@ public final class PurchaseOrderViews {
         @Serial private static final long serialVersionUID = 1L;
         /** 主键。 */ private Long id;
         /** 采购订单号。 */ private String poNo;
+        /** 来源类型 RFQ、DIRECT、REPLACEMENT 或 OPENING。 */ private String sourceType;
+        /** 旧账来源键。 */ private String openingSourceKey;
+        /** 运营切换日。 */ private LocalDate openingDate;
+        /** 法人编码快照。 */ private String legalEntityCode;
         /** 来源 RFQ ID。 */ private Long rfqId;
         /** 供应商 ID。 */ private Long supplierId;
         /** 供应商名称快照。 */ private String supplierNameSnapshot;
@@ -62,6 +67,27 @@ public final class PurchaseOrderViews {
         /** 完整联系人。 */ private String contactName;
         /** 完整联系电话。 */ private String contactPhone;
         /** 订单行。 */ private List<Line> lines;
+        /** 关单时的不可变核销快照。 */ private CloseSnapshot close;
+        /** 补货单的原采购及已确认退货。 */ private ReplacementSource replacementSource;
+    }
+
+    /** 补货单的原单据引用。 */
+    public record ReplacementSource(Long poId, Long poLineId, Long returnId, String returnNo,
+                                    String quantity) implements Serializable {
+        @Serial private static final long serialVersionUID = 1L;
+    }
+
+    /** 采购订单关单时按行保存的核销依据。 */
+    public record CloseSnapshot(String closeNo, String reason, boolean waivedRemaining,
+                               LocalDateTime closedTime, Long closedByUserId, String closedBy,
+                               List<CloseLine> lines) implements Serializable {
+        @Serial private static final long serialVersionUID = 1L;
+    }
+
+    /** 关单前的数量快照及待交核销量。 */
+    public record CloseLine(Long poLineId, String orderedQty, String receivedQty, String returnedQty,
+                            String waivedQty, String invoiceEligibleQty) implements Serializable {
+        @Serial private static final long serialVersionUID = 1L;
     }
 
     /** 采购订单行及累计收货进度。 */
@@ -72,6 +98,7 @@ public final class PurchaseOrderViews {
         /** 行号。 */ private Integer lineNo;
         /** 来源 RFQ 行 ID。 */ private Long rfqLineId;
         /** 物料 ID。 */ private Long materialId;
+        /** 行级项目 ID。 */ private Long projectId;
         /** 物料编码快照。 */ private String materialCode;
         /** 物料名称快照。 */ private String materialName;
         /** 品类编码快照。 */ private String categoryCode;
@@ -94,6 +121,7 @@ public final class PurchaseOrderViews {
         @tools.jackson.databind.annotation.JsonSerialize(
                 using = tools.jackson.databind.ser.std.ToStringSerializer.class)
         private BigDecimal totalPrice;
+        /** 下单时的未税金额及税额估算。 */ private TaxConfigurationContracts.Snapshot taxSnapshot;
         /** 报价交付天数。 */ private Integer deliveryDays;
         /** 行预计交付日期。 */ private LocalDate expectedDeliveryDate;
         /** 已确认累计收货数量。 */
@@ -111,4 +139,19 @@ public final class PurchaseOrderViews {
         /** 行备注快照。 */ private String remark;
         /** 乐观锁版本。 */ private Integer version;
     }
+
+    /** 内部计划使用的采购待交摘要。 */
+    @Data
+    public static class OpenSupplyLine implements Serializable {
+        @Serial private static final long serialVersionUID = 1L;
+        private String legalEntityCode;
+        private String materialId;
+        private String materialCode;
+        /** 兼容按相同采购物料编码匹配的旧客户端。 */
+        private String skuCode;
+        private String unit;
+        private String remainingQty;
+        private String expectedDate;
+    }
+
 }

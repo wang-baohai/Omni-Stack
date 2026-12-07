@@ -1,6 +1,9 @@
 package com.omni.workflow.config;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.omni.common.core.workflow.HrLeaveApprovalIntent;
+import com.omni.common.core.workflow.PaymentApprovalIntent;
+import com.omni.common.core.workflow.StocktakeResolutionIntent;
 import com.omni.workflow.entity.WfProcessModel;
 import com.omni.workflow.entity.WfProcessModelVersion;
 import com.omni.workflow.mapper.WfProcessModelMapper;
@@ -20,7 +23,7 @@ import java.util.Map;
 /**
  * 必需业务流程模型启动初始化器。
  * <p>
- * 对默认 SQL 中的供应商准入、采购审批、资产调拨和资产处置模型执行幂等分类校正与发布，
+ * 对默认 SQL 中的供应商准入、采购、资产、付款和休假审批模型执行幂等分类校正与发布，
  * 避免新环境需要人工进入设计器发布后业务入口才能使用。
  * </p>
  */
@@ -35,7 +38,10 @@ public class RequiredWorkflowModelInitializer implements ApplicationRunner {
             "supplier-onboarding", "SRM_SUPPLIER_ONBOARDING",
             "procurement-approval", "purchase",
             "asset-transfer", "ASSET_TRANSFER",
-            "asset-disposal", "ASSET_DISPOSAL");
+            "asset-disposal", "ASSET_DISPOSAL",
+            PaymentApprovalIntent.MODEL_KEY, PaymentApprovalIntent.MODEL_CATEGORY,
+            HrLeaveApprovalIntent.MODEL_KEY, HrLeaveApprovalIntent.MODEL_CATEGORY,
+            StocktakeResolutionIntent.MODEL_KEY, StocktakeResolutionIntent.MODEL_CATEGORY);
 
     private final WfProcessModelMapper modelMapper;
     private final WfProcessModelVersionMapper versionMapper;

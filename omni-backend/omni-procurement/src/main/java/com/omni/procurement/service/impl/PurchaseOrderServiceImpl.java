@@ -3,9 +3,19 @@ package com.omni.procurement.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.omni.common.core.finance.InventoryOpeningContracts;
+import com.omni.common.core.finance.TaxConfigurationContracts;
 import com.omni.common.core.mq.ReliableMessageRelay;
+import com.omni.common.core.internal.InternalUserDTO;
 import com.omni.common.core.result.BusinessException;
 import com.omni.common.core.result.PageResult;
+import com.omni.common.core.result.R;
+import com.omni.common.service.erp.OrderOpeningDtos;
+import com.omni.common.service.erp.OrderOpeningStore;
+import com.omni.procurement.client.AuthInternalClient;
+import com.omni.procurement.client.FinanceBudgetClient;
+import com.omni.procurement.client.OpeningStockClient;
+import com.omni.procurement.client.SrmInternalClient;
 import com.omni.procurement.domain.PurchaseOrderStateMachine;
 import com.omni.procurement.domain.RfqStateMachine;
 import com.omni.procurement.dto.GoodsReceiptContracts;
@@ -13,33 +23,61 @@ import com.omni.procurement.dto.GoodsReceiptContracts.ReceivedTotal;
 import com.omni.procurement.dto.PurchaseOrderContracts;
 import com.omni.procurement.dto.PurchaseOrderRequests;
 import com.omni.procurement.dto.PurchaseOrderViews;
+import com.omni.procurement.dto.PurchaseReturnViews;
+import com.omni.procurement.dto.SrmSupplierContracts;
+import com.omni.procurement.entity.ProcContract;
+import com.omni.procurement.entity.ProcMaterial;
+import com.omni.procurement.entity.ProcMaterialCategory;
 import com.omni.procurement.entity.ProcPurchaseOrder;
+import com.omni.procurement.entity.ProcPurchaseOrderClose;
+import com.omni.procurement.entity.ProcPurchaseOrderCloseLine;
 import com.omni.procurement.entity.ProcPurchaseOrderLine;
+import com.omni.procurement.entity.ProcPurchaseReturn;
 import com.omni.procurement.entity.ProcRfq;
 import com.omni.procurement.entity.ProcRfqLine;
 import com.omni.procurement.mapper.ProcGoodsReceiptLineMapper;
+import com.omni.procurement.mapper.ProcGoodsReceiptMapper;
+import com.omni.procurement.mapper.ProcContractMapper;
+import com.omni.procurement.mapper.ProcMaterialCategoryMapper;
+import com.omni.procurement.mapper.ProcMaterialMapper;
+import com.omni.procurement.mapper.ProcPurchaseOrderCloseLineMapper;
+import com.omni.procurement.mapper.ProcPurchaseOrderCloseMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderLineMapper;
 import com.omni.procurement.mapper.ProcPurchaseOrderMapper;
+import com.omni.procurement.mapper.ProcPurchaseReturnMapper;
+import com.omni.common.service.finance.ApprovedTaxProjection;
 import com.omni.common.service.identity.ServiceIdentityContext;
 import com.omni.common.service.identity.ServiceRequestIdentity;
+import com.omni.common.service.internal.ProjectOrderAccess;
 import com.omni.procurement.service.PurchaseOrderService;
 import com.omni.procurement.service.support.ProcAuditSupport;
 import com.omni.procurement.service.support.ProcRecordAccessGuard;
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -59,8 +97,199 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     private final ProcPurchaseOrderMapper orderMapper;
     private final ProcPurchaseOrderLineMapper lineMapper;
     private final ProcGoodsReceiptLineMapper receiptLineMapper;
+    private final ProcGoodsReceiptMapper receiptMapper;
+    private final ProcPurchaseReturnMapper purchaseReturnMapper;
+    private final ProcPurchaseOrderCloseMapper closeMapper;
+    private final ProcPurchaseOrderCloseLineMapper closeLineMapper;
+    private final ProcMaterialMapper materialMapper;
+    private final ProcMaterialCategoryMapper categoryMapper;
+    private final ProcContractMapper contractMapper;
+    private final SrmInternalClient srmInternalClient;
+    private final FinanceBudgetClient financeBudgetClient;
+    private final AuthInternalClient authInternalClient;
     private final ReliableMessageRelay reliableMessageRelay;
     private final ProcRecordAccessGuard accessGuard;
+    private final ProjectOrderAccess projectAccess;
+    private final ApprovedTaxProjection taxes;
+    private final OrderOpeningStore openingStore;
+    private final OpeningStockClient openingStock;
+
+    /** 试点期允许的法人编码；多法人上线后由 Master 授权范围替换。 */
+    @Value("${omni.procurement.pilot-legal-entity:LE-PILOT-01}")
+    private String pilotLegalEntity = "LE-PILOT-01";
+
+    @Value("${omni.erp.opening-base-currency:CNY}")
+    private String openingCurrency = "CNY";
+
+    @Value("${omni.procurement.budget-code:PROC-PILOT}")
+    private String budgetCode = "PROC-PILOT";
+
+    @Value("${omni.procurement.budget-ledger:LEDGER-PILOT-01}")
+    private String budgetLedger = "LEDGER-PILOT-01";
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED, rollbackFor = Exception.class)
+    public OrderOpeningDtos.Receipt importOpeningOrders(OrderOpeningDtos.Batch request) {
+        if (!pilotLegalEntity.equals(request.legalEntityCode()) || !openingCurrency.equals(request.currencyCode())) {
+            throw new BusinessException(403, "未结采购必须属于当前试点法人及本位币");
+        }
+        var actor = ServiceIdentityContext.require();
+        var receipt = openingStore.importOrders(actor, request, 4, (batchId, batch) -> {
+            Map<Long, ProcMaterial> materials = requireOpeningStock(actor.tenantId(), batch);
+            Map<Long, SrmSupplierContracts.Summary> suppliers = new LinkedHashMap<>();
+            Map<Long, Long> units = new LinkedHashMap<>();
+            Set<Long> projects = new LinkedHashSet<>();
+            List<OrderOpeningDtos.ImportedOrder> result = new ArrayList<>();
+            for (var source : batch.orders()) {
+                var delivery = source.delivery();
+                if (delivery == null) {
+                    throw new BusinessException(400, "未结采购缺少交付资料");
+                }
+                Long owner = delivery.ownerUserId() == null ? actor.userId() : delivery.ownerUserId();
+                Long unit = units.computeIfAbsent(owner, id -> requireOwnerUnit(actor.tenantId(), id));
+                var supplier = suppliers.computeIfAbsent(source.partnerId(), id -> requireSupplier(actor.tenantId(), id));
+                var order = saveOpeningOrder(batchId, batch, source, supplier, actor.tenantId(), owner, unit);
+                var lines = saveOpeningLines(batch, source, order, actor, projects, materials);
+                result.add(new OrderOpeningDtos.ImportedOrder(order.getId(), order.getPoNo(), source.sourceOrderId(),
+                        source.sourceOrderNo(), source.orderDate(), supplier.getId(), lines));
+            }
+            return result;
+        });
+        return requireOpeningReceiptAccess(actor.tenantId(), receipt);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public OrderOpeningDtos.Receipt openingReceipt(String batchKey) {
+        Long tenantId = ServiceIdentityContext.requireTenantId();
+        return requireOpeningReceiptAccess(tenantId, openingStore.receipt(tenantId, batchKey));
+    }
+
+    private OrderOpeningDtos.Receipt requireOpeningReceiptAccess(Long tenantId, OrderOpeningDtos.Receipt receipt) {
+        List<Long> orders = receipt.orders().stream().map(OrderOpeningDtos.ImportedOrder::orderId).toList();
+        Long accessible = orderMapper.selectCount(new LambdaQueryWrapper<ProcPurchaseOrder>()
+                .eq(ProcPurchaseOrder::getTenantId, tenantId).in(ProcPurchaseOrder::getId, orders));
+        if (accessible != orders.size()) {
+            throw new BusinessException(404, "未找到该切换批次");
+        }
+        return receipt;
+    }
+
+    private Map<Long, ProcMaterial> requireOpeningStock(Long tenantId, OrderOpeningDtos.Batch batch) {
+        Map<Long, ProcMaterial> materials = new LinkedHashMap<>();
+        Map<String, String> units = new LinkedHashMap<>();
+        for (var order : batch.orders()) {
+            for (var line : order.lines()) {
+                if (line.openQty().signum() > 0) {
+                    ProcMaterial material = materials.computeIfAbsent(line.itemId(), id -> requireDirectMaterial(id, line.unit()));
+                    if (!line.unit().equals(material.getUnit())) {
+                        throw new BusinessException(400, "采购单位与物料基本单位不一致");
+                    }
+                    units.put(material.getMaterialCode(), material.getUnit());
+                }
+            }
+        }
+        List<String> codes = new ArrayList<>(units.keySet());
+        int lookupSize = 12;
+        for (int from = 0; from < codes.size(); from += lookupSize) {
+            // 限制每批 URL 的参数长度，避免切换清单的长编码被代理截断。
+            List<String> group = codes.subList(from, Math.min(from + lookupSize, codes.size()));
+            Map<String, String> actual = openingScope(tenantId, batch, group);
+            if (group.stream().anyMatch(code -> !units.get(code).equals(actual.get(code)))) {
+                throw new BusinessException(409, "采购物料缺少同名启用 SKU，或库存基本单位不符");
+            }
+        }
+        return materials;
+    }
+
+    private Map<String, String> openingScope(Long tenantId, OrderOpeningDtos.Batch batch, List<String> codes) {
+        R<InventoryOpeningContracts.MasterScope> response;
+        try {
+            response = openingStock.scope(tenantId, tenantId, batch.legalEntityCode(), codes);
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "主数据校验暂不可用，请按原采购批次重试");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            throw new BusinessException(409, "未结采购的法人或 SKU 尚未与库存主数据核对");
+        }
+        var scope = response.getData();
+        if (!tenantId.equals(scope.tenantId()) || !batch.legalEntityCode().equals(scope.legalEntityCode())
+                || !batch.currencyCode().equals(scope.baseCurrency()) || scope.skus() == null) {
+            throw new BusinessException(409, "未结采购与库存法人的核对范围不一致");
+        }
+        Map<String, String> actual = new LinkedHashMap<>();
+        for (var sku : scope.skus()) {
+            actual.put(sku.code(), sku.baseUnit());
+        }
+        return actual;
+    }
+
+    private ProcPurchaseOrder saveOpeningOrder(Long batchId, OrderOpeningDtos.Batch batch, OrderOpeningDtos.Order source,
+            SrmSupplierContracts.Summary supplier, Long tenantId, Long owner, Long unit) {
+        var delivery = source.delivery();
+        BigDecimal net = source.lines().stream().map(line -> line.netAmount(4))
+                .reduce(BigDecimal.ZERO.setScale(4), BigDecimal::add);
+        if (net.signum() <= 0) {
+            throw new BusinessException(409, "未结采购金额必须大于零");
+        }
+        var order = new ProcPurchaseOrder();
+        order.setTenantId(tenantId);
+        order.setPoNo("TMP-" + UUID.randomUUID());
+        order.setSourceType("OPENING");
+        order.setOpeningSourceKey(batch.sourceSystem() + ":" + source.sourceOrderId());
+        order.setOpeningDate(batch.cutoverDate());
+        order.setLegalEntityCode(batch.legalEntityCode());
+        order.setRequestId("OPENING:" + batchId + ":" + source.sourceOrderId());
+        order.setCurrencyCode(batch.currencyCode());
+        order.setSupplierId(supplier.getId());
+        order.setSupplierNameSnapshot(requiredText(supplier.getName(), "供应商名称", 200));
+        order.setTitle(delivery.title().strip());
+        order.setExpectedDeliveryDate(delivery.expectedDate());
+        order.setDeliveryAddress(delivery.address().strip());
+        order.setContactName(delivery.contactName().strip());
+        order.setContactPhone(delivery.contactPhone().strip());
+        order.setTotalAmount(net);
+        order.setStatus(PurchaseOrderStateMachine.CONFIRMED);
+        order.setOwnerUserId(owner);
+        order.setOwnerUnitId(unit);
+        order.setVersion(0);
+        order.setDeleted(0);
+        ProcAuditSupport.created(order);
+        orderMapper.insert(order);
+        assignOrderNumber(order);
+        return order;
+    }
+
+    private List<OrderOpeningDtos.ImportedLine> saveOpeningLines(OrderOpeningDtos.Batch batch,
+            OrderOpeningDtos.Order source, ProcPurchaseOrder order, ServiceRequestIdentity actor, Set<Long> projects,
+            Map<Long, ProcMaterial> materials) {
+        List<OrderOpeningDtos.ImportedLine> result = new ArrayList<>();
+        for (var line : source.lines()) {
+            if (line.discountRate().signum() != 0) {
+                throw new BusinessException(409, "采购原价须使用已确认的未税净单价");
+            }
+            BigDecimal net = line.netAmount(4);
+            Long orderLineId = null;
+            if (line.openQty().signum() > 0) {
+                if (net.signum() <= 0) {
+                    throw new BusinessException(409, "有待交数量的采购行金额必须大于零");
+                }
+                if (line.projectId() != null && projects.add(line.projectId())) {
+                    projectAccess.require(actor, batch.legalEntityCode(), line.projectId());
+                }
+                ProcMaterial material = materials.get(line.itemId());
+                ProcMaterialCategory category = requireDirectCategory(material);
+                String tax = taxes.freeze(actor.tenantId(), line.taxConfigurationId(), batch.legalEntityCode(),
+                        batch.currencyCode(), batch.cutoverDate(), net);
+                var prepared = new PreparedDirectLine(material, category, line.projectId(), line.openQty(),
+                        line.unitPrice(), net, 0, order.getExpectedDeliveryDate(), null, tax);
+                orderLineId = insertDirectLine(actor.tenantId(), order.getId(), line.lineNo(), prepared).getId();
+            }
+            result.add(new OrderOpeningDtos.ImportedLine(orderLineId, line, net.toPlainString()));
+        }
+        return result;
+    }
 
     /** {@inheritDoc} */
     @Override
@@ -132,10 +361,15 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
                     rfq, quotation, prepared, terms);
             return loadVisibleDetail(tenantId, existing.getId());
         }
+        if (rfq.getLegalEntityCode() != null && !pilotLegalEntity.equals(rfq.getLegalEntityCode())) {
+            throw new BusinessException(403, "询价来源法人与当前采购授权法人不一致");
+        }
 
         ProcPurchaseOrder order = new ProcPurchaseOrder();
         order.setTenantId(tenantId);
         order.setPoNo("TMP-" + UUID.randomUUID());
+        order.setSourceType("RFQ");
+        order.setLegalEntityCode(pilotLegalEntity);
         order.setRfqId(rfq.getId());
         order.setSupplierId(quotation.getSupplierId());
         order.setSupplierNameSnapshot(requiredText(
@@ -159,18 +393,579 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         order.setUpdateTime(awardTime);
         orderMapper.insert(order);
 
-        String poNo = "PO-" + tenantId + "-" + order.getId();
+        assignOrderNumber(order);
+        List<ProcPurchaseOrderLine> lines = insertAwardLines(tenantId, order.getId(), prepared.lines());
+        publishCreated(order, lines);
+        return toDetail(order, lines, Map.of(), Map.of());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void createClosedOrderReplacement(ProcPurchaseOrder original, ProcPurchaseReturn returned) {
+        Long tenantId = original.getTenantId();
+        if (!PurchaseOrderStateMachine.CLOSED.equals(original.getStatus())
+                || !"REPLACEMENT".equals(returned.getReturnType())
+                || !"CONFIRMED".equals(returned.getStatus())
+                || !tenantId.equals(returned.getTenantId()) || !original.getId().equals(returned.getPoId())) {
+            throw new BusinessException(409, "补货单缺少原关单及已确认换货依据");
+        }
+        ProcPurchaseOrderLine originalLine = lineMapper.selectOne(new LambdaQueryWrapper<ProcPurchaseOrderLine>()
+                .eq(ProcPurchaseOrderLine::getTenantId, tenantId)
+                .eq(ProcPurchaseOrderLine::getPoId, original.getId())
+                .eq(ProcPurchaseOrderLine::getId, returned.getPoLineId()));
+        if (originalLine == null || !originalLine.getMaterialId().equals(returned.getMaterialId())) {
+            throw new BusinessException(409, "补货来源与原采购行不一致");
+        }
+        BigDecimal total = originalLine.getUnitPrice().multiply(returned.getQuantity()).setScale(4, RoundingMode.HALF_UP);
+        ProcPurchaseOrder order = new ProcPurchaseOrder();
+        order.setTenantId(tenantId);
+        order.setPoNo("TMP-" + UUID.randomUUID());
+        order.setSourceType("REPLACEMENT");
+        order.setReplacementReturnId(returned.getId());
+        order.setLegalEntityCode(original.getLegalEntityCode());
+        order.setSupplierId(original.getSupplierId());
+        order.setSupplierNameSnapshot(original.getSupplierNameSnapshot());
+        order.setTitle("换货补发 " + returned.getReturnNo());
+        order.setTotalAmount(total);
+        order.setCurrencyCode(original.getCurrencyCode());
+        order.setStatus(PurchaseOrderStateMachine.DRAFT);
+        order.setDeliveryAddress(original.getDeliveryAddress());
+        order.setContactName(original.getContactName());
+        order.setContactPhone(original.getContactPhone());
+        order.setOwnerUserId(original.getOwnerUserId());
+        order.setOwnerUnitId(original.getOwnerUnitId());
+        order.setVersion(0);
+        order.setDeleted(0);
+        ProcAuditSupport.created(order);
+        orderMapper.insert(order);
+        assignOrderNumber(order);
+
+        ProcPurchaseOrderLine line = new ProcPurchaseOrderLine();
+        line.setTenantId(tenantId);
+        line.setPoId(order.getId());
+        line.setLineNo(1);
+        line.setMaterialId(originalLine.getMaterialId());
+        line.setProjectId(originalLine.getProjectId());
+        line.setMaterialCode(originalLine.getMaterialCode());
+        line.setMaterialName(originalLine.getMaterialName());
+        line.setCategoryCode(originalLine.getCategoryCode());
+        line.setUnit(originalLine.getUnit());
+        line.setQuantity(returned.getQuantity());
+        line.setUnitPrice(originalLine.getUnitPrice());
+        line.setTotalPrice(total);
+        line.setTaxSnapshotJson(taxes.inherit(originalLine.getTaxSnapshotJson(), total));
+        line.setDeliveryDays(originalLine.getDeliveryDays());
+        line.setVersion(0);
+        line.setDeleted(0);
+        ProcAuditSupport.created(line);
+        lineMapper.insert(line);
+        publishCreated(order, List.of(line));
+    }
+
+    private void assignOrderNumber(ProcPurchaseOrder order) {
+        String poNo = "PO-" + order.getTenantId() + "-" + order.getId();
         int numbered = orderMapper.update(null, new LambdaUpdateWrapper<ProcPurchaseOrder>()
-                .eq(ProcPurchaseOrder::getTenantId, tenantId)
+                .eq(ProcPurchaseOrder::getTenantId, order.getTenantId())
                 .eq(ProcPurchaseOrder::getId, order.getId())
                 .eq(ProcPurchaseOrder::getDeleted, 0)
                 .set(ProcPurchaseOrder::getPoNo, poNo));
         accessGuard.requireAffected(numbered, "生成采购订单号失败");
         order.setPoNo(poNo);
-        List<ProcPurchaseOrderLine> lines = insertAwardLines(
-                tenantId, order.getId(), prepared.lines());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional
+    public PurchaseOrderViews.Detail createDirect(
+            PurchaseOrderRequests.DirectCreateRequest request) {
+        Long tenantId = ServiceIdentityContext.requireTenantId();
+        String legalEntityCode = requiredText(request.getLegalEntityCode(), "法人编码", 64);
+        if (!pilotLegalEntity.equals(legalEntityCode)) {
+            throw new BusinessException(403, "法人不在当前试点授权范围");
+        }
+        String requestId = requiredText(request.getRequestId(), "请求 ID", 128);
+        String fingerprint = directFingerprint(request);
+        ProcPurchaseOrder existing = orderMapper.selectOne(
+                new LambdaQueryWrapper<ProcPurchaseOrder>()
+                        .eq(ProcPurchaseOrder::getTenantId, tenantId)
+                        .eq(ProcPurchaseOrder::getRequestId, requestId)
+                        .last("LIMIT 1"));
+        if (existing != null) {
+            return replayDirect(tenantId, existing, fingerprint);
+        }
+        SrmSupplierContracts.Summary supplier =
+                requireSupplier(tenantId, request.getSupplierId());
+        List<PreparedDirectLine> prepared = prepareDirectLines(tenantId, request, legalEntityCode);
+        BigDecimal totalAmount = prepared.stream()
+                .map(PreparedDirectLine::totalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(4, RoundingMode.HALF_UP);
+        ProcContract contract = requireContract(tenantId, request.getContractId(),
+                request.getSupplierId(), legalEntityCode, request.getCurrencyCode(), totalAmount);
+        ServiceRequestIdentity identity = ServiceIdentityContext.require();
+        Long ownerUnitId = requireOwnerUnit(tenantId, identity.userId());
+
+        ProcPurchaseOrder order = new ProcPurchaseOrder();
+        order.setTenantId(tenantId);
+        order.setPoNo("TMP-" + UUID.randomUUID());
+        order.setSourceType("DIRECT");
+        order.setLegalEntityCode(legalEntityCode);
+        order.setRequestId(requestId);
+        order.setRequestFingerprint(fingerprint);
+        order.setSupplierId(supplier.getId());
+        order.setSupplierNameSnapshot(requiredText(supplier.getName(), "供应商名称", 200));
+        if (contract != null) {
+            order.setContractId(contract.getId());
+            order.setContractNoSnapshot(contract.getContractNo());
+            order.setContractTermsSnapshot(contract.getTerms());
+        }
+        order.setTitle(requiredText(request.getTitle(), "订单标题", 200));
+        order.setTotalAmount(totalAmount);
+        order.setCurrencyCode(request.getCurrencyCode());
+        order.setStatus(PurchaseOrderStateMachine.DRAFT);
+        order.setExpectedDeliveryDate(request.getExpectedDeliveryDate());
+        order.setDeliveryAddress(requiredText(request.getDeliveryAddress(), "收货地址", 500));
+        order.setContactName(requiredText(request.getContactName(), "收货联系人", 100));
+        order.setContactPhone(requiredText(request.getContactPhone(), "收货联系电话", 50));
+        order.setOwnerUserId(identity.userId());
+        order.setOwnerUnitId(ownerUnitId);
+        order.setVersion(0);
+        order.setDeleted(0);
+        ProcAuditSupport.created(order);
+        try {
+            orderMapper.insert(order);
+        } catch (DuplicateKeyException exception) {
+            ProcPurchaseOrder concurrent = orderMapper.selectOne(
+                    new LambdaQueryWrapper<ProcPurchaseOrder>()
+                            .eq(ProcPurchaseOrder::getTenantId, tenantId)
+                            .eq(ProcPurchaseOrder::getRequestId, requestId)
+                            .last("LIMIT 1"));
+            if (concurrent == null) {
+                throw exception;
+            }
+            return replayDirect(tenantId, concurrent, fingerprint);
+        }
+
+        assignOrderNumber(order);
+        List<ProcPurchaseOrderLine> lines = insertDirectLines(tenantId, order.getId(), prepared);
         publishCreated(order, lines);
-        return toDetail(order, lines, Map.of());
+        return toDetail(order, lines, Map.of(), Map.of());
+    }
+
+    private PurchaseOrderViews.Detail replayDirect(
+            Long tenantId, ProcPurchaseOrder existing, String fingerprint) {
+        if (!Objects.equals(existing.getRequestFingerprint(), fingerprint)) {
+            throw new BusinessException(409, "相同请求 ID 提交了不同内容");
+        }
+        return loadVisibleDetail(tenantId, existing.getId());
+    }
+
+    private ProcContract requireContract(
+            Long tenantId, Long contractId, Long supplierId, String legalEntityCode,
+            String currencyCode, BigDecimal amount) {
+        if (contractId == null) {
+            return null;
+        }
+        ProcContract contract = contractMapper.selectOne(new LambdaQueryWrapper<ProcContract>()
+                .eq(ProcContract::getTenantId, tenantId)
+                .eq(ProcContract::getId, contractId)
+                .eq(ProcContract::getStatus, "ACTIVE")
+                .last("LIMIT 1"));
+        if (contract == null) {
+            throw new BusinessException(409, "合同不存在或未生效");
+        }
+        LocalDate today = LocalDate.now();
+        if (today.isBefore(contract.getValidFrom()) || today.isAfter(contract.getValidTo())) {
+            throw new BusinessException(409, "合同不在有效期内");
+        }
+        if (!supplierId.equals(contract.getSupplierId())
+                || !legalEntityCode.equals(contract.getLegalEntityCode())
+                || !currencyCode.equals(contract.getCurrencyCode())) {
+            throw new BusinessException(409, "合同与订单供应商、法人或币种不一致");
+        }
+        BigDecimal consumed = orderMapper.selectList(new LambdaQueryWrapper<ProcPurchaseOrder>()
+                        .eq(ProcPurchaseOrder::getTenantId, tenantId)
+                        .eq(ProcPurchaseOrder::getContractId, contractId)
+                        .in(ProcPurchaseOrder::getStatus,
+                                List.of("CONFIRMED", "PARTIAL_RECEIVED", "RECEIVED", "CLOSED")))
+                .stream().map(ProcPurchaseOrder::getTotalAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (consumed.add(amount).compareTo(contract.getTotalLimit()) > 0) {
+            throw new BusinessException(409, "订单金额超过合同剩余额度");
+        }
+        return contract;
+    }
+
+    private void commitBudget(Long tenantId, ProcPurchaseOrder order) {
+        FinanceBudgetClient.CommitCommand command = new FinanceBudgetClient.CommitCommand();
+        command.setLedgerCode(budgetLedger);
+        command.setBudgetCode(budgetCode);
+        command.setPeriodCode(YearMonth.now().toString());
+        command.setSourceActionId("PO:" + order.getPoNo());
+        command.setAmount(order.getTotalAmount().setScale(2, RoundingMode.HALF_UP));
+        try {
+            R<FinanceBudgetClient.Commitment> response =
+                    financeBudgetClient.commit(tenantId, tenantId, command);
+            if (response == null || response.getCode() != 200) {
+                throw new BusinessException(409,
+                        response == null || response.getMessage() == null
+                                ? "预算承诺失败" : response.getMessage());
+            }
+        } catch (FeignException exception) {
+            if (exception.status() == 409) {
+                throw new BusinessException(409, "预算余额不足或承诺冲突");
+            }
+            throw new BusinessException(503, "预算服务暂时不可用");
+        }
+    }
+
+    private void releaseBudget(Long tenantId, ProcPurchaseOrder order) {
+        try {
+            financeBudgetClient.release(tenantId, tenantId, "PO:" + order.getPoNo());
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "预算释放失败，请重试取消");
+        }
+    }
+
+    private SrmSupplierContracts.Summary requireSupplier(Long tenantId, Long supplierId) {
+        SrmSupplierContracts.BatchRequest batch = new SrmSupplierContracts.BatchRequest();
+        batch.setTenantId(tenantId);
+        batch.setSupplierIds(List.of(supplierId));
+        R<List<SrmSupplierContracts.Summary>> response;
+        try {
+            response = srmInternalClient.batch(tenantId, batch);
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "SRM 供应商校验服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            throw new BusinessException(503, "SRM 供应商校验服务暂时不可用");
+        }
+        SrmSupplierContracts.Summary supplier = response.getData().stream()
+                .filter(item -> item != null && supplierId.equals(item.getId()))
+                .findFirst()
+                .orElseThrow(() -> new BusinessException(409, "供应商不存在或不在当前租户"));
+        if (!"APPROVED".equals(supplier.getStatus())) {
+            throw new BusinessException(409, "供应商未通过准入，不能直接下单");
+        }
+        return supplier;
+    }
+
+    private Long requireOwnerUnit(Long tenantId, Long userId) {
+        R<InternalUserDTO> response;
+        try {
+            response = authInternalClient.getUser(userId, tenantId);
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "Auth 用户组织服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            throw new BusinessException(503, "Auth 用户组织服务暂时不可用");
+        }
+        Long unitId = response.getData().getPrimaryUnitId();
+        if (unitId == null) {
+            throw new BusinessException(409, "当前用户缺少主组织，无法直接下单");
+        }
+        return unitId;
+    }
+
+    private List<PreparedDirectLine> prepareDirectLines(
+            Long tenantId, PurchaseOrderRequests.DirectCreateRequest request, String legalEntityCode) {
+        List<PreparedDirectLine> result = new ArrayList<>();
+        Set<MaterialProject> lineKeys = new LinkedHashSet<>();
+        Set<Long> verifiedProjects = new LinkedHashSet<>();
+        LocalDate orderDate = LocalDate.now();
+        for (PurchaseOrderRequests.DirectLine line : request.getLines()) {
+            Long projectId = line.getProjectId();
+            if (!lineKeys.add(new MaterialProject(line.getMaterialId(), projectId))) {
+                throw new BusinessException(400, "同一物料不能重复出现在直接采购行中");
+            }
+            if (projectId != null && verifiedProjects.add(projectId)) {
+                projectAccess.require(ServiceIdentityContext.require(), legalEntityCode, projectId);
+            }
+            ProcMaterial material = requireDirectMaterial(line.getMaterialId(), trimToNull(line.getUnit()));
+            ProcMaterialCategory category = requireDirectCategory(material);
+            BigDecimal quantity = line.getQuantity().setScale(6, RoundingMode.HALF_UP);
+            BigDecimal unitPrice = line.getUnitPrice().setScale(6, RoundingMode.HALF_UP);
+            BigDecimal totalPrice = quantity.multiply(unitPrice).setScale(4, RoundingMode.HALF_UP);
+            if (totalPrice.signum() <= 0) {
+                throw new BusinessException(400, "采购行金额必须大于零");
+            }
+            LocalDate expectedDate = line.getExpectedDeliveryDate() != null
+                    ? line.getExpectedDeliveryDate() : request.getExpectedDeliveryDate();
+            String tax = taxes.freeze(tenantId, line.getTaxConfigurationId(), legalEntityCode,
+                    request.getCurrencyCode(), orderDate, totalPrice);
+            result.add(new PreparedDirectLine(material, category, projectId, quantity, unitPrice,
+                    totalPrice, line.getDeliveryDays() == null ? 0 : line.getDeliveryDays(),
+                    expectedDate, trimToNull(line.getRemark()), tax));
+        }
+        return result;
+    }
+
+    private ProcMaterial requireDirectMaterial(Long materialId, String unit) {
+        ProcMaterial material = materialMapper.selectById(materialId);
+        if (material == null) {
+            throw new BusinessException(409, "采购物料不存在");
+        }
+        if (!"ACTIVE".equals(material.getStatus())) {
+            throw new BusinessException(409, "采购物料已停用，不能直接下单");
+        }
+        if (unit != null && !unit.equals(material.getUnit())) {
+            throw new BusinessException(400, "采购单位与物料基本单位不一致");
+        }
+        return material;
+    }
+
+    private ProcMaterialCategory requireDirectCategory(ProcMaterial material) {
+        ProcMaterialCategory category = categoryMapper.selectById(material.getCategoryId());
+        if (category == null || !Integer.valueOf(1).equals(category.getStatus())) {
+            throw new BusinessException(409, "采购物料品类不存在或已停用");
+        }
+        return category;
+    }
+
+    private List<ProcPurchaseOrderLine> insertDirectLines(
+            Long tenantId, Long poId, List<PreparedDirectLine> prepared) {
+        List<ProcPurchaseOrderLine> result = new ArrayList<>();
+        int lineNo = 1;
+        for (PreparedDirectLine source : prepared) {
+            result.add(insertDirectLine(tenantId, poId, lineNo++, source));
+        }
+        return List.copyOf(result);
+    }
+
+    private ProcPurchaseOrderLine insertDirectLine(Long tenantId, Long poId, int lineNo, PreparedDirectLine source) {
+        ProcPurchaseOrderLine line = new ProcPurchaseOrderLine();
+        line.setTenantId(tenantId);
+        line.setPoId(poId);
+        line.setLineNo(lineNo);
+        line.setMaterialId(source.material().getId());
+        line.setProjectId(source.projectId());
+        line.setMaterialCode(source.material().getMaterialCode());
+        line.setMaterialName(source.material().getMaterialName());
+        line.setCategoryCode(source.category().getCategoryCode());
+        line.setUnit(source.material().getUnit());
+        line.setQuantity(source.quantity());
+        line.setUnitPrice(source.unitPrice());
+        line.setTotalPrice(source.totalPrice());
+        line.setTaxSnapshotJson(source.taxSnapshot());
+        line.setDeliveryDays(source.deliveryDays());
+        line.setExpectedDeliveryDate(source.expectedDeliveryDate());
+        line.setRemark(source.remark());
+        line.setVersion(0);
+        line.setDeleted(0);
+        ProcAuditSupport.created(line);
+        lineMapper.insert(line);
+        return line;
+    }
+
+    private String directFingerprint(PurchaseOrderRequests.DirectCreateRequest request) {
+        StringBuilder canonical = new StringBuilder();
+        canonical.append(request.getRequestId()).append('|')
+                .append(request.getLegalEntityCode()).append('|')
+                .append(request.getSupplierId()).append('|')
+                .append(request.getContractId()).append('|')
+                .append(request.getTitle()).append('|')
+                .append(request.getCurrencyCode()).append('|')
+                .append(request.getExpectedDeliveryDate()).append('|')
+                .append(request.getDeliveryAddress()).append('|')
+                .append(request.getContactName()).append('|')
+                .append(request.getContactPhone());
+        for (PurchaseOrderRequests.DirectLine line : request.getLines()) {
+            canonical.append("||")
+                    .append(line.getMaterialId()).append('|')
+                    .append(line.getQuantity().stripTrailingZeros().toPlainString()).append('|')
+                    .append(line.getUnitPrice().stripTrailingZeros().toPlainString()).append('|')
+                    .append(line.getUnit()).append('|')
+                    .append(line.getDeliveryDays()).append('|')
+                    .append(line.getExpectedDeliveryDate()).append('|')
+                    .append(line.getRemark());
+            if (line.getProjectId() != null) {
+                canonical.append("|project:").append(line.getProjectId());
+            }
+            if (line.getTaxConfigurationId() != null) {
+                canonical.append("|tax:").append(line.getTaxConfigurationId());
+            }
+        }
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(
+                    digest.digest(canonical.toString().getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 不可用", exception);
+        }
+    }
+
+    private record MaterialProject(Long materialId, Long projectId) {
+    }
+
+    private record PreparedDirectLine(ProcMaterial material, ProcMaterialCategory category, Long projectId,
+                                      BigDecimal quantity, BigDecimal unitPrice,
+                                      BigDecimal totalPrice, Integer deliveryDays,
+                                      LocalDate expectedDeliveryDate, String remark, String taxSnapshot) {
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional
+    public PurchaseOrderViews.Detail close(
+            Long id, PurchaseOrderRequests.CloseRequest request) {
+        Long tenantId = ServiceIdentityContext.requireTenantId();
+        ProcPurchaseOrder current = requireLocked(tenantId, id);
+        if (!Set.of(PurchaseOrderStateMachine.CONFIRMED,
+                PurchaseOrderStateMachine.PARTIAL_RECEIVED,
+                PurchaseOrderStateMachine.RECEIVED).contains(current.getStatus())) {
+            throw new BusinessException(409, "当前订单状态不允许关单");
+        }
+        requireVersion(current, request.getVersion());
+        if (receiptMapper.countUnfinishedForOrder(tenantId, id) > 0) {
+            throw new BusinessException(409, "存在草稿收货或待质检收货，不能关单");
+        }
+        if (purchaseReturnMapper.countRequestedForOrder(tenantId, id) > 0) {
+            throw new BusinessException(409, "存在待确认退货，不能关单");
+        }
+        PurchaseReturnViews.MatchContextVO context = buildMatchContext(tenantId, current);
+        boolean hasRemaining = context.getLines().stream()
+                .anyMatch(line -> new BigDecimal(line.getRemainingQty()).signum() > 0);
+        if (hasRemaining && !Boolean.TRUE.equals(request.getWaiveRemaining())) {
+            throw new BusinessException(409, "仍有待交数量，请确认核销后关单");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        ProcPurchaseOrderClose close = new ProcPurchaseOrderClose();
+        close.setTenantId(tenantId);
+        close.setPoId(id);
+        close.setCloseNo("TMP-" + UUID.randomUUID());
+        close.setReason(requiredText(request.getReason(), "关单原因", 500));
+        close.setWaivedRemaining(Boolean.TRUE.equals(request.getWaiveRemaining()));
+        close.setClosedTime(now);
+        close.setClosedByUserId(ServiceIdentityContext.require().userId());
+        close.setOwnerUserId(current.getOwnerUserId());
+        close.setOwnerUnitId(current.getOwnerUnitId());
+        close.setVersion(0);
+        close.setDeleted(0);
+        ProcAuditSupport.created(close);
+        closeMapper.insert(close);
+        String closeNo = "PC-" + tenantId + "-" + close.getId();
+        closeMapper.update(null, new LambdaUpdateWrapper<ProcPurchaseOrderClose>()
+                .eq(ProcPurchaseOrderClose::getTenantId, tenantId)
+                .eq(ProcPurchaseOrderClose::getId, close.getId())
+                .set(ProcPurchaseOrderClose::getCloseNo, closeNo));
+        for (PurchaseReturnViews.MatchLineVO line : context.getLines()) {
+            ProcPurchaseOrderCloseLine snapshot = new ProcPurchaseOrderCloseLine();
+            snapshot.setTenantId(tenantId);
+            snapshot.setCloseId(close.getId());
+            snapshot.setPoLineId(line.getPoLineId());
+            snapshot.setOrderedQty(new BigDecimal(line.getOrderedQty()));
+            snapshot.setReceivedQty(new BigDecimal(line.getReceivedQty()));
+            snapshot.setReturnedQty(new BigDecimal(line.getReturnedQty()));
+            snapshot.setRemainingQty(new BigDecimal(line.getRemainingQty()));
+            snapshot.setInvoiceEligibleQty(new BigDecimal(line.getInvoiceEligibleQty()));
+            snapshot.setVersion(0);
+            snapshot.setDeleted(0);
+            ProcAuditSupport.created(snapshot);
+            closeLineMapper.insert(snapshot);
+        }
+        LambdaUpdateWrapper<ProcPurchaseOrder> update = versioned(current, request.getVersion())
+                .set(ProcPurchaseOrder::getStatus, PurchaseOrderStateMachine.CLOSED)
+                .set(ProcPurchaseOrder::getCloseId, close.getId())
+                .set(ProcPurchaseOrder::getClosedTime, now);
+        audit(update);
+        accessGuard.requireAffected(orderMapper.update(null, update), "采购订单已被其他请求修改");
+        return loadVisibleDetail(tenantId, id);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public PurchaseReturnViews.MatchContextVO matchContext(Long id) {
+        Long tenantId = ServiceIdentityContext.requireTenantId();
+        ProcPurchaseOrder order = accessGuard.requireVisible(orderMapper.selectOne(
+                new LambdaQueryWrapper<ProcPurchaseOrder>()
+                        .eq(ProcPurchaseOrder::getTenantId, tenantId)
+                        .eq(ProcPurchaseOrder::getId, id)
+                        .eq(ProcPurchaseOrder::getDeleted, 0)), "采购订单不存在");
+        return buildMatchContext(tenantId, order);
+    }
+
+    private PurchaseReturnViews.MatchContextVO buildMatchContext(
+            Long tenantId, ProcPurchaseOrder order) {
+        Map<Long, BigDecimal> received = passReceivedTotals(tenantId, order.getId());
+        Map<Long, BigDecimal> returned = returnedTotals(tenantId, order.getId());
+        Map<Long, BigDecimal> requested = new LinkedHashMap<>();
+        for (ReceivedTotal total : purchaseReturnMapper.selectRequestedTotals(tenantId, order.getId())) {
+            requested.put(total.getPoLineId(), total.getTotalQuantity());
+        }
+        Map<Long, BigDecimal> replacement = replacementReturnedTotals(tenantId, order.getId());
+        PurchaseReturnViews.MatchContextVO context = new PurchaseReturnViews.MatchContextVO();
+        context.setPoId(order.getId());
+        context.setPoNo(order.getPoNo());
+        context.setSupplierId(order.getSupplierId());
+        context.setCurrencyCode(order.getCurrencyCode());
+        context.setLegalEntityCode(order.getLegalEntityCode());
+        context.setOpeningDate(order.getOpeningDate());
+        context.setStatus(order.getStatus());
+        context.setLines(loadLines(tenantId, order.getId()).stream().map(line -> {
+            BigDecimal receivedQty = received.getOrDefault(line.getId(), ZERO_QUANTITY);
+            BigDecimal returnedQty = returned.getOrDefault(line.getId(), ZERO_QUANTITY);
+            BigDecimal replacementQty = replacement.getOrDefault(line.getId(), ZERO_QUANTITY);
+            BigDecimal remaining = PurchaseOrderStateMachine.CLOSED.equals(order.getStatus())
+                    ? BigDecimal.ZERO : line.getQuantity().subtract(receivedQty).add(replacementQty).max(BigDecimal.ZERO);
+            BigDecimal invoiceEligible = receivedQty.subtract(returnedQty);
+            if (invoiceEligible.signum() < 0) {
+                invoiceEligible = BigDecimal.ZERO;
+            }
+            PurchaseReturnViews.MatchLineVO view = new PurchaseReturnViews.MatchLineVO();
+            view.setPoLineId(line.getId());
+            view.setProjectId(line.getProjectId());
+            view.setTaxSnapshot(taxes.snapshot(line.getTaxSnapshotJson()));
+            view.setLineNo(line.getLineNo());
+            view.setMaterialCode(line.getMaterialCode());
+            view.setUnit(line.getUnit());
+            view.setUnitPrice(line.getUnitPrice().setScale(6, RoundingMode.UNNECESSARY)
+                    .toPlainString());
+            view.setOrderedQty(line.getQuantity().setScale(6, RoundingMode.UNNECESSARY).toPlainString());
+            view.setReceivedQty(receivedQty.setScale(6, RoundingMode.UNNECESSARY).toPlainString());
+            view.setReturnedQty(returnedQty.setScale(6, RoundingMode.UNNECESSARY).toPlainString());
+            view.setRequestedReturnQty(requested.getOrDefault(line.getId(), ZERO_QUANTITY)
+                    .setScale(6, RoundingMode.UNNECESSARY).toPlainString());
+            view.setReplacementReturnedQty(
+                    replacementQty.setScale(6, RoundingMode.UNNECESSARY).toPlainString());
+            view.setRemainingQty(remaining.setScale(6, RoundingMode.UNNECESSARY).toPlainString());
+            view.setInvoiceEligibleQty(
+                    invoiceEligible.setScale(6, RoundingMode.UNNECESSARY).toPlainString());
+            return view;
+        }).toList());
+        return context;
+    }
+
+    private Map<Long, BigDecimal> passReceivedTotals(Long tenantId, Long poId) {
+        Map<Long, BigDecimal> result = new LinkedHashMap<>();
+        for (ReceivedTotal total : receiptLineMapper.selectConfirmedPassTotals(tenantId, poId)) {
+            if (total != null && total.getPoLineId() != null && total.getTotalQuantity() != null) {
+                result.put(total.getPoLineId(), total.getTotalQuantity());
+            }
+        }
+        return result;
+    }
+
+    private Map<Long, BigDecimal> returnedTotals(Long tenantId, Long poId) {
+        Map<Long, BigDecimal> result = new LinkedHashMap<>();
+        for (ReceivedTotal total : purchaseReturnMapper.selectConfirmedTotals(tenantId, poId)) {
+            if (total != null && total.getPoLineId() != null && total.getTotalQuantity() != null) {
+                result.put(total.getPoLineId(), total.getTotalQuantity());
+            }
+        }
+        return result;
+    }
+
+    private Map<Long, BigDecimal> replacementReturnedTotals(Long tenantId, Long poId) {
+        Map<Long, BigDecimal> result = new LinkedHashMap<>();
+        for (ReceivedTotal total :
+                purchaseReturnMapper.selectConfirmedReplacementTotals(tenantId, poId)) {
+            if (total != null && total.getPoLineId() != null && total.getTotalQuantity() != null) {
+                result.put(total.getPoLineId(), total.getTotalQuantity());
+            }
+        }
+        return result;
     }
 
     /** {@inheritDoc} */
@@ -181,6 +976,9 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         ProcPurchaseOrder current = requireLocked(tenantId, id);
         PurchaseOrderStateMachine.requireEditable(current.getStatus());
         requireVersion(current, request.getVersion());
+        if (request.getTaxSelections() != null && !request.getTaxSelections().isEmpty()) {
+            updateDraftTaxes(current, request.getTaxSelections());
+        }
         LambdaUpdateWrapper<ProcPurchaseOrder> update = versioned(current, request.getVersion())
                 .set(ProcPurchaseOrder::getTitle,
                         requiredText(request.getTitle(), "订单标题", 200))
@@ -199,11 +997,47 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
     /** {@inheritDoc} */
     @Override
+    public List<TaxConfigurationContracts.Version> availableTaxConfigurations(String currency) {
+        return taxes.active(ServiceIdentityContext.requireTenantId(), pilotLegalEntity, currency, LocalDate.now());
+    }
+
+    private void updateDraftTaxes(ProcPurchaseOrder order, List<PurchaseOrderRequests.TaxSelection> selections) {
+        if (!PurchaseOrderStateMachine.DRAFT.equals(order.getStatus())) {
+            throw new BusinessException(409, "仅允许在采购草稿中变更税务配置");
+        }
+        Map<Long, ProcPurchaseOrderLine> lines = new LinkedHashMap<>();
+        for (ProcPurchaseOrderLine line : loadLines(order.getTenantId(), order.getId())) {
+            lines.put(line.getId(), line);
+        }
+        LocalDate today = LocalDate.now();
+        for (PurchaseOrderRequests.TaxSelection selection : selections) {
+            ProcPurchaseOrderLine line = lines.remove(selection.poLineId());
+            if (line == null) {
+                throw new BusinessException(400, "订单行不存在于本单或重复选择税务配置");
+            }
+            String snapshot = taxes.freeze(order.getTenantId(), selection.taxConfigurationId(),
+                    order.getLegalEntityCode(), order.getCurrencyCode(), today, line.getTotalPrice());
+            accessGuard.requireAffected(lineMapper.update(null, new LambdaUpdateWrapper<ProcPurchaseOrderLine>()
+                    .eq(ProcPurchaseOrderLine::getTenantId, order.getTenantId())
+                    .eq(ProcPurchaseOrderLine::getPoId, order.getId())
+                    .eq(ProcPurchaseOrderLine::getId, line.getId())
+                    .set(ProcPurchaseOrderLine::getTaxSnapshotJson, snapshot)
+                    .set(ProcPurchaseOrderLine::getUpdateTime, LocalDateTime.now())
+                    .set(ProcPurchaseOrderLine::getUpdateBy, operator())
+                    .setSql("version = version + 1")), "采购行已被其他请求修改");
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
     @Transactional
     public void delete(Long id, Integer version) {
         Long tenantId = ServiceIdentityContext.requireTenantId();
         ProcPurchaseOrder current = requireLocked(tenantId, id);
         PurchaseOrderStateMachine.requireDeletable(current.getStatus());
+        if (current.getReplacementReturnId() != null) {
+            throw new BusinessException(409, "退货补货草稿应通过取消保留来源记录");
+        }
         requireVersion(current, version);
         lineMapper.update(null, new LambdaUpdateWrapper<ProcPurchaseOrderLine>()
                 .eq(ProcPurchaseOrderLine::getTenantId, tenantId)
@@ -227,9 +1061,11 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         ProcPurchaseOrder current = requireLocked(tenantId, id);
         PurchaseOrderStateMachine.requireSendable(current.getStatus());
         requireVersion(current, version);
+        LocalDateTime now = LocalDateTime.now();
+        requireEffectiveTaxes(current, now.toLocalDate());
         LambdaUpdateWrapper<ProcPurchaseOrder> update = versioned(current, version)
                 .set(ProcPurchaseOrder::getStatus, PurchaseOrderStateMachine.SENT)
-                .set(ProcPurchaseOrder::getOrderTime, LocalDateTime.now());
+                .set(ProcPurchaseOrder::getOrderTime, now);
         audit(update);
         accessGuard.requireAffected(orderMapper.update(null, update), "采购订单已被其他请求修改");
         return loadVisibleDetail(tenantId, id);
@@ -244,12 +1080,27 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         PurchaseOrderStateMachine.requireConfirmable(current.getStatus());
         requireVersion(current, version);
         LocalDateTime now = LocalDateTime.now();
+        requireEffectiveTaxes(current, current.getOrderTime() == null
+                ? now.toLocalDate() : current.getOrderTime().toLocalDate());
+        if (current.getContractId() != null) {
+            requireContract(tenantId, current.getContractId(), current.getSupplierId(),
+                    current.getLegalEntityCode(), current.getCurrencyCode(), current.getTotalAmount());
+        }
+        if (current.getReplacementReturnId() == null) {
+            commitBudget(tenantId, current);
+        }
         LambdaUpdateWrapper<ProcPurchaseOrder> update = versioned(current, version)
                 .set(ProcPurchaseOrder::getStatus, PurchaseOrderStateMachine.CONFIRMED);
         audit(update);
         accessGuard.requireAffected(orderMapper.update(null, update), "采购订单已被其他请求修改");
         publishConfirmed(current, now);
         return loadVisibleDetail(tenantId, id);
+    }
+
+    private void requireEffectiveTaxes(ProcPurchaseOrder order, LocalDate date) {
+        for (ProcPurchaseOrderLine line : loadLines(order.getTenantId(), order.getId())) {
+            taxes.requireEffective(line.getTaxSnapshotJson(), date);
+        }
     }
 
     /** {@inheritDoc} */
@@ -260,10 +1111,14 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         ProcPurchaseOrder current = requireLocked(tenantId, id);
         PurchaseOrderStateMachine.requireCancellable(current.getStatus());
         requireVersion(current, version);
+        boolean confirmed = "CONFIRMED".equals(current.getStatus());
         LambdaUpdateWrapper<ProcPurchaseOrder> update = versioned(current, version)
                 .set(ProcPurchaseOrder::getStatus, PurchaseOrderStateMachine.CANCELLED);
         audit(update);
         accessGuard.requireAffected(orderMapper.update(null, update), "采购订单已被其他请求修改");
+        if (confirmed && current.getReplacementReturnId() == null) {
+            releaseBudget(tenantId, current);
+        }
         return loadVisibleDetail(tenantId, id);
     }
 
@@ -449,6 +1304,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
             if (actual == null
                     || !Objects.equals(actual.getLineNo(), source.getLineNo())
                     || !Objects.equals(actual.getMaterialId(), source.getMaterialId())
+                    || !Objects.equals(actual.getProjectId(), source.getProjectId())
                     || !Objects.equals(actual.getMaterialCode(), source.getMaterialCode())
                     || !Objects.equals(actual.getMaterialName(), source.getMaterialName())
                     || !Objects.equals(actual.getCategoryCode(), source.getCategoryCode())
@@ -475,6 +1331,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
             line.setPoId(poId);
             line.setLineNo(source.getLineNo());
             line.setRfqLineId(source.getId());
+            line.setProjectId(source.getProjectId());
             line.setMaterialId(source.getMaterialId());
             line.setMaterialCode(source.getMaterialCode());
             line.setMaterialName(source.getMaterialName());
@@ -502,7 +1359,41 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
                         .eq(ProcPurchaseOrder::getId, id)), "采购订单不存在");
         List<ProcPurchaseOrderLine> lines = loadLines(tenantId, id);
         Map<Long, BigDecimal> received = receivedTotals(tenantId, id);
-        return toDetail(order, lines, received);
+        Map<Long, BigDecimal> replacements = replacementReturnedTotals(tenantId, id);
+        PurchaseOrderViews.Detail detail = toDetail(order, lines, received, replacements);
+        if (order.getCloseId() != null) {
+            detail.setClose(closeSnapshot(tenantId, order.getCloseId()));
+        }
+        if (order.getReplacementReturnId() != null) {
+            ProcPurchaseReturn origin = purchaseReturnMapper.selectOne(new LambdaQueryWrapper<ProcPurchaseReturn>()
+                    .eq(ProcPurchaseReturn::getTenantId, tenantId)
+                    .eq(ProcPurchaseReturn::getId, order.getReplacementReturnId()));
+            if (origin != null) {
+                detail.setReplacementSource(new PurchaseOrderViews.ReplacementSource(origin.getPoId(),
+                        origin.getPoLineId(), origin.getId(), origin.getReturnNo(), origin.getQuantity().toPlainString()));
+            }
+        }
+        return detail;
+    }
+
+    private PurchaseOrderViews.CloseSnapshot closeSnapshot(Long tenantId, Long closeId) {
+        ProcPurchaseOrderClose header = closeMapper.selectOne(new LambdaQueryWrapper<ProcPurchaseOrderClose>()
+                .eq(ProcPurchaseOrderClose::getTenantId, tenantId).eq(ProcPurchaseOrderClose::getId, closeId));
+        if (header == null) {
+            return null;
+        }
+        List<PurchaseOrderViews.CloseLine> lines = closeLineMapper.selectList(
+                        new LambdaQueryWrapper<ProcPurchaseOrderCloseLine>()
+                                .eq(ProcPurchaseOrderCloseLine::getTenantId, tenantId)
+                                .eq(ProcPurchaseOrderCloseLine::getCloseId, closeId)
+                                .orderByAsc(ProcPurchaseOrderCloseLine::getPoLineId))
+                .stream().map(line -> new PurchaseOrderViews.CloseLine(line.getPoLineId(),
+                        line.getOrderedQty().toPlainString(), line.getReceivedQty().toPlainString(),
+                        line.getReturnedQty().toPlainString(), line.getRemainingQty().toPlainString(),
+                        line.getInvoiceEligibleQty().toPlainString())).toList();
+        return new PurchaseOrderViews.CloseSnapshot(header.getCloseNo(), header.getReason(),
+                Boolean.TRUE.equals(header.getWaivedRemaining()), header.getClosedTime(),
+                header.getClosedByUserId(), header.getCreateBy(), lines);
     }
 
     private ProcPurchaseOrder requireLocked(Long tenantId, Long id) {
@@ -536,7 +1427,8 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     private PurchaseOrderViews.Detail toDetail(
             ProcPurchaseOrder order,
             List<ProcPurchaseOrderLine> lines,
-            Map<Long, BigDecimal> receivedTotals) {
+            Map<Long, BigDecimal> receivedTotals,
+            Map<Long, BigDecimal> replacements) {
         PurchaseOrderViews.Detail result = new PurchaseOrderViews.Detail();
         fillSummary(result, order);
         result.setQuotationId(order.getQuotationId());
@@ -544,13 +1436,20 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         result.setDeliveryAddress(order.getDeliveryAddress());
         result.setContactName(order.getContactName());
         result.setContactPhone(order.getContactPhone());
-        result.setLines(lines.stream().map(line -> toLine(line, receivedTotals)).toList());
+        boolean closed = PurchaseOrderStateMachine.CLOSED.equals(order.getStatus());
+        result.setLines(lines.stream().map(line -> toLine(line,
+                receivedTotals.getOrDefault(line.getId(), ZERO_QUANTITY),
+                replacements.getOrDefault(line.getId(), ZERO_QUANTITY), closed)).toList());
         return result;
     }
 
     private void fillSummary(PurchaseOrderViews.Summary result, ProcPurchaseOrder order) {
         result.setId(order.getId());
         result.setPoNo(order.getPoNo());
+        result.setSourceType(order.getSourceType());
+        result.setOpeningSourceKey(order.getOpeningSourceKey());
+        result.setOpeningDate(order.getOpeningDate());
+        result.setLegalEntityCode(order.getLegalEntityCode());
         result.setRfqId(order.getRfqId());
         result.setSupplierId(order.getSupplierId());
         result.setSupplierNameSnapshot(order.getSupplierNameSnapshot());
@@ -572,11 +1471,12 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     }
 
     private PurchaseOrderViews.Line toLine(
-            ProcPurchaseOrderLine line, Map<Long, BigDecimal> receivedTotals) {
+            ProcPurchaseOrderLine line, BigDecimal received, BigDecimal replacement, boolean closed) {
         PurchaseOrderViews.Line result = new PurchaseOrderViews.Line();
         result.setId(line.getId());
         result.setLineNo(line.getLineNo());
         result.setRfqLineId(line.getRfqLineId());
+        result.setProjectId(line.getProjectId());
         result.setMaterialId(line.getMaterialId());
         result.setMaterialCode(line.getMaterialCode());
         result.setMaterialName(line.getMaterialName());
@@ -585,14 +1485,12 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         result.setQuantity(line.getQuantity());
         result.setUnitPrice(line.getUnitPrice());
         result.setTotalPrice(line.getTotalPrice());
+        result.setTaxSnapshot(taxes.snapshot(line.getTaxSnapshotJson()));
         result.setDeliveryDays(line.getDeliveryDays());
         result.setExpectedDeliveryDate(line.getExpectedDeliveryDate());
-        BigDecimal received = receivedTotals.getOrDefault(line.getId(), ZERO_QUANTITY);
         result.setReceivedQuantity(received.setScale(6, RoundingMode.UNNECESSARY));
-        BigDecimal remaining = line.getQuantity().subtract(received);
-        if (remaining.signum() < 0) {
-            remaining = BigDecimal.ZERO;
-        }
+        BigDecimal remaining = closed ? BigDecimal.ZERO
+                : line.getQuantity().subtract(received).add(replacement).max(BigDecimal.ZERO);
         result.setRemainingQuantity(remaining.setScale(6, RoundingMode.UNNECESSARY));
         result.setRemark(line.getRemark());
         result.setVersion(line.getVersion());
@@ -605,6 +1503,8 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("purchaseOrderId", order.getId());
         payload.put("poNo", order.getPoNo());
+        payload.put("sourceType", order.getSourceType());
+        payload.put("legalEntityCode", order.getLegalEntityCode());
         payload.put("rfqId", order.getRfqId());
         payload.put("supplierId", order.getSupplierId());
         payload.put("quotationId", order.getQuotationId());
@@ -623,6 +1523,8 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("purchaseOrderId", order.getId());
         payload.put("poNo", order.getPoNo());
+        payload.put("sourceType", order.getSourceType());
+        payload.put("legalEntityCode", order.getLegalEntityCode());
         payload.put("rfqId", order.getRfqId());
         payload.put("supplierId", order.getSupplierId());
         payload.put("status", PurchaseOrderStateMachine.CONFIRMED);

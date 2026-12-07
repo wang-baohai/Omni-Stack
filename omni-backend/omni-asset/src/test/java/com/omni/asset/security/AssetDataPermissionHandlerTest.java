@@ -87,7 +87,7 @@ class AssetDataPermissionHandlerTest {
                 .doesNotContain("ast_asset_history.owner_unit_id");
     }
 
-    /** 调拨与处置子表必须通过资产根继承 owner 范围。 */
+    /** 调拨、处置与盘点子表通过资产根继承管理范围。 */
     @Test
     void shouldInheritOwnerForOperationChildren() {
         ServiceDataScopeContext.set(scope("asset:transfer:list", "DEPT", Set.of()));
@@ -97,6 +97,10 @@ class AssetDataPermissionHandlerTest {
         ServiceDataScopeContext.set(scope("asset:disposal:list", "SELF", Set.of()));
         assertThat(handler.getSqlSegment(new Table("ast_disposal"), null, "mapper.select").toString())
                 .contains("ast_asset", "asset_id", "owner_user_id = 12");
+
+        ServiceDataScopeContext.set(scope("asset:disposal:approve", "DEPT", Set.of()));
+        assertThat(handler.getSqlSegment(new Table("ast_stocktake"), null, "mapper.select").toString())
+                .contains("ast_asset", "asset_id", "tenant_id = 3", "owner_unit_id = 8");
     }
 
     /** Inbox 与 Outbox 是内部基础设施表，不追加用户数据权限。 */

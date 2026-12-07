@@ -62,13 +62,21 @@ class WorkflowApprovalServiceImplTest {
     @Mock
     private ProcessInstance runningProcess;
 
+    @Mock
+    private com.omni.workflow.service.PaymentApprovalPolicy paymentApprovalPolicy;
+    @Mock
+    private com.omni.workflow.service.HrLeaveApprovalPolicy hrLeaveApprovalPolicy;
+    @Mock
+    private com.omni.workflow.service.StocktakeResolutionPolicy stocktakeResolutionPolicy;
+
     private WorkflowApprovalServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new WorkflowApprovalServiceImpl(
                 approvalService, taskService, runtimeService, processInstanceExtMapper,
-                completionEventService, todoSyncService);
+                completionEventService, todoSyncService, paymentApprovalPolicy, hrLeaveApprovalPolicy,
+                stocktakeResolutionPolicy);
         TransactionSynchronizationManager.initSynchronization();
         mockCurrentTask();
     }

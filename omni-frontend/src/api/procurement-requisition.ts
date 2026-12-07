@@ -28,6 +28,7 @@ export interface ProcurementRequisitionSummary {
   primaryCategoryCode: string
   totalAmount: string
   currencyCode: string
+  legalEntityCode?: string | null
   status: ProcurementRequisitionStatus
   workflowStartStatus: ProcurementWorkflowStartStatus
   approvalAttempt: number
@@ -40,6 +41,7 @@ export interface ProcurementRequisitionLine {
   id: number
   lineNo: number
   materialId: number
+  projectId?: string | null
   materialCode: string
   materialName: string
   categoryCode: string
@@ -76,6 +78,7 @@ export interface ProcurementRequisitionQuery {
 
 export interface ProcurementRequisitionLineInput {
   materialId: number
+  projectId?: string
   quantity: string
   estimatedUnitPrice: string
   remark?: string

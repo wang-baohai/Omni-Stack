@@ -1,0 +1,91 @@
+# 由 @omni-stack/cli 0.6.1 生成；模板 1.5.1。
+server:
+  port: 8112
+
+spring:
+  application:
+    name: omni-manufacturing
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import:
+      - optional:nacos:${spring.application.name}.yml?group=DEFAULT_GROUP&refreshEnabled=true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/omni_manufacturing?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:19912}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.0}
+    export:
+      otlp:
+        enabled: ${OTLP_EXPORT_ENABLED:false}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        http.client.requests: true
+    tags:
+      service.name: ${spring.application.name}
+      environment: ${OMNI_ENVIRONMENT:local}
+      instance: ${HOSTNAME:local}
+
+omni:
+  # Gateway HMAC 断言共享密钥：仅从环境变量注入，无默认弱值；缺失时 SecurityConfig 启动即拒绝（fail-closed）。
+  gateway:
+    assertion-secret: ${GATEWAY_ASSERTION_SECRET:}
+  service:
+    name: omni-manufacturing
+    display-name: Manufacturing
+    gateway-preauth:
+      enabled: true
+    internal-api:
+      enabled: true
+      token: ${OMNI_INTERNAL_API_TOKEN:}
+    tenant:
+      enabled: true
+    data-scope:
+      enabled: false
+    xss:
+      enabled: true
+  manufacturing:
+    ledger-code: ${OMNI_MANUFACTURING_LEDGER_CODE:LEDGER-PILOT-01}
+    currency-code: ${OMNI_MANUFACTURING_CURRENCY:CNY}
+    independent-quality-tenant-id: ${OMNI_INDEPENDENT_MANUFACTURING_QUALITY_TENANT_ID:0}
+
+logging:
+  level:
+    com.omni.manufacturing: info

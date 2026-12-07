@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0038-closing-reconciliation-snapshot
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_closing_batch
+                ADD COLUMN reconciliation_snapshot JSON NULL COMMENT '关账通过时的跨域对账明细与凭证水位';

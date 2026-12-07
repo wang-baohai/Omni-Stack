@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-project-finance-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-501-S02 项目费控与盈利权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/project-finance-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

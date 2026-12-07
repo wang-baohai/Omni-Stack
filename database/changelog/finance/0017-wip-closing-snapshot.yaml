@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0017-wip-closing-snapshot
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_closing_batch
+                ADD COLUMN wip_snapshot JSON NULL COMMENT '同账簿法人及截止的在制来源与金额快照';

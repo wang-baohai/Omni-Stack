@@ -1,0 +1,84 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0003-valuation-structure
+      author: omni-erp
+      labels: adoption-upgrade
+      runInTransaction: false
+      comment: 库存估值、预留、盘点与调拨结构
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE inv_stock_movement
+                ADD COLUMN `unit_cost` decimal(19,6) DEFAULT NULL,
+                ADD COLUMN `value` decimal(19,2) DEFAULT NULL;
+              ALTER TABLE inv_stock_balance
+                ADD COLUMN `reserved_qty` decimal(19,6) NOT NULL DEFAULT '0',
+                ADD COLUMN `avg_cost` decimal(19,6) NOT NULL DEFAULT '0';
+              CREATE TABLE `inv_reservation` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `warehouse_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `source_domain` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `business_date` datetime DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_inv_reservation_source` (`tenant_id`,`source_action_id`),
+                KEY `idx_inv_reservation_sku` (`tenant_id`,`warehouse_id`,`sku_code`,`status`),
+                CONSTRAINT `chk_inv_reservation_qty` CHECK ((`quantity` > 0)),
+                CONSTRAINT `chk_inv_reservation_status` CHECK ((`status` in ('ACTIVE','RELEASED','CONSUMED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='库存预留';
+              CREATE TABLE `inv_stocktake` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `warehouse_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `book_qty` decimal(19,6) NOT NULL,
+                `actual_qty` decimal(19,6) NOT NULL,
+                `difference_qty` decimal(19,6) NOT NULL,
+                `reason` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'APPROVED',
+                `source_document_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `business_date` datetime DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                KEY `idx_inv_stocktake_sku` (`tenant_id`,`warehouse_id`,`sku_code`),
+                CONSTRAINT `chk_inv_stocktake_status` CHECK ((`status` in ('PENDING','APPROVED','REJECTED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='库存盘点差异';
+              CREATE TABLE `inv_transfer` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `from_warehouse_id` bigint NOT NULL,
+                `to_warehouse_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `unit_cost` decimal(19,6) NOT NULL,
+                `value` decimal(19,2) NOT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `business_date` datetime DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_inv_transfer_source` (`tenant_id`,`source_action_id`),
+                CONSTRAINT `chk_inv_transfer_qty` CHECK ((`quantity` > 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='库存内部调拨';
+  - changeSet:
+      id: inventory-0004-movement-types
+      author: omni-erp
+      labels: adoption-upgrade
+      comment: 扩展出库、调拨与盘点移动类型
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE inv_stock_movement DROP CHECK chk_inv_movement_type;
+              ALTER TABLE inv_stock_movement ADD CONSTRAINT chk_inv_movement_type
+                CHECK ((`movement_type` in ('RECEIPT_PENDING','RECEIPT_AVAILABLE','RECEIPT_REJECTED','RELEASE','REJECT','REVERSAL','ISSUE','TRANSFER_OUT','TRANSFER_IN','ADJUST')));

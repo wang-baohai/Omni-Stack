@@ -81,7 +81,6 @@ const collapseLabel = computed(() =>
           <h1 v-show="!appStore.sidebarCollapsed">{{ t('common.appName') }}</h1>
           <h1 v-show="appStore.sidebarCollapsed">O</h1>
         </div>
-        <div class="logo-accent"></div>
         <el-menu :key="menuKey" :default-active="route.path" :collapse="appStore.sidebarCollapsed" router>
           <!-- 仅管理首页本身显示此项；未知模块及无权限页面保持空菜单。 -->
           <el-menu-item v-if="currentAppId === null && route.name === 'Dashboard'" :index="DASHBOARD_PATH">
@@ -134,10 +133,20 @@ const collapseLabel = computed(() =>
   max-width: 100%;
 }
 
-/* 面包屑只占一行，与页面主体之间留一级间距，避免贴住标题。 */
+/* 面包屑只占一行，与页面主体之间留一级间距，采用柔和次级文字层级。 */
 .module-breadcrumb {
-  margin-bottom: var(--omni-space-md);
+  margin-bottom: 14px;
   font-size: 13px;
+
+  :deep(.el-breadcrumb__inner) {
+    color: var(--omni-text-secondary);
+    font-weight: 500;
+  }
+
+  :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
+    color: var(--omni-text-primary);
+    font-weight: 600;
+  }
 }
 
 /* 平板断点：顶栏内边距压缩已收进 ConsoleHeader，这里不再重复一份头部断点规则。 */

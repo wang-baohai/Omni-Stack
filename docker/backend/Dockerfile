@@ -40,6 +40,13 @@ COPY omni-backend/omni-crm/pom.xml omni-crm/
 COPY omni-backend/omni-srm/pom.xml omni-srm/
 COPY omni-backend/omni-procurement/pom.xml omni-procurement/
 COPY omni-backend/omni-asset/pom.xml omni-asset/
+COPY omni-backend/omni-master/pom.xml omni-master/
+COPY omni-backend/omni-inventory/pom.xml omni-inventory/
+COPY omni-backend/omni-finance/pom.xml omni-finance/
+COPY omni-backend/omni-sales/pom.xml omni-sales/
+COPY omni-backend/omni-manufacturing/pom.xml omni-manufacturing/
+COPY omni-backend/omni-project/pom.xml omni-project/
+COPY omni-backend/omni-hr/pom.xml omni-hr/
 
 RUN --mount=type=cache,id=omni-maven-repository,target=/root/.m2,sharing=locked \
     sh ./mvnw -s docker-settings.xml dependency:go-offline -B -q -Dmaven.wagon.http.retryHandler.count=5 || true
@@ -66,8 +73,8 @@ COPY --from=build /build/${SERVICE_NAME}/target/*.jar /app/app.jar
 ENV SERVER_PORT=8080
 # Actuator 管理端口（各服务通过 docker-compose 环境变量覆盖）
 ENV MANAGEMENT_PORT=8080
-# 增大 HTTP 请求头限制，JWT + X-User-Scopes 等头部可能超过 Tomcat 默认 8KB
-ENV SERVER_MAX_HTTP_HEADER_SIZE=32768
+# 使用 Spring Boot 的请求头大小属性，容纳网关转发的 ERP 权限范围。
+ENV SERVER_MAXHTTPREQUESTHEADERSIZE=32768
 # 额外的 JVM 参数（可通过 docker-compose environment 覆盖）
 ENV JAVA_OPTS=""
 EXPOSE 8080

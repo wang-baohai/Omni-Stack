@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-finance-bank-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-202-S02 银行对账权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-bank-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

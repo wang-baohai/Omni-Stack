@@ -1,0 +1,5 @@
+id: erp-full
+version: "1.0.0"
+displayName: Omni-Stack 全栈 ERP 平台
+description: 包含核心平台、工作流、CRM、供应链、资产、主数据、库存、财务、销售、制造、项目与人力的完整 ERP 组合。
+modules: [crm, asset, master, inventory, finance, sales, manufacturing, project, hr, gateway, mysql, redis, nacos, rocketmq, xxl-job]

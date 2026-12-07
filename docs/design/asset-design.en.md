@@ -59,6 +59,8 @@ The MVP should be able to answer: how many assets the company has and where they
 | `omni-auth` | Identity, organizations, permissions, data scope, XSS | Internal user options, user/organization reference checks and shared security; IDs and the original Workflow starter username snapshot are stored |
 | `omni-srm` | Suppliers | Current client searches this tenant's `APPROVED` supplier options; the ledger displays a local name snapshot |
 | `omni-procurement` | POs, receipts, asset candidates | Consume receipt events; internal candidate API supports controlled backfill, not current realtime source-detail lookup |
+| `omni-master` | Legal entity, base currency and legal entity access scope | Verify the authoritative legal entity and handling scope during ERP physical opening registration |
+| `omni-finance` | Fixed asset subledger, continuing depreciation and posting | Finance queries the physical opening source through internal read-only APIs. Physical cards, original card traceability and usage status are managed by Asset. [Fixed asset opening contract](../plans/erp/contracts.md#20-wp-203-s01-固定资产期初及接续折旧) |
 | `omni-base` | Dictionaries, operation logs | Dictionary authority and log aggregation; Asset's own provisioner has no default tenant business data |
 | `omni-workflow` | BPMN, instances, tasks, Flowable | Resolve published versions by business category, start idempotently, validate assignments and receive completion events |
 | `omni-asset` | Assets, history, transfers, disposals, consumer Inbox | Sole writer of this service's asset business data |
@@ -347,6 +349,7 @@ The asset dataScope has a management dimension and a usage dimension; a broad OR
 | Endpoint/permission | Scope column | Rule |
 |---|---|---|
 | `/api/asset/asset/list`, detail, management history; `asset:asset:list` | `owner_user_id/owner_unit_id` | For asset management staff, filtered by management ownership |
+| `/api/asset/stocktake` list, register, approve and confirm | Inherit `owner_user_id/owner_unit_id` of the same-tenant asset through `asset_id` | Stocktake operations on the asset ledger use the existing asset view, update and disposal approval permissions |
 | `/api/asset/asset/my`; `asset:asset:self` | `current_user_id` | Fixed to equal the current user, not widened by a broader dataScope of another role |
 | accept/return; corresponding command permission | `current_user_id` | RecordAccessGuard enforces that the target asset is currently allocated to currentUserId |
 | Transfer/Disposal list/detail | The management dimension of the associated Asset | Child tables inherit through the asset_id of the same tenant, without directly concatenating non-existent owner columns |

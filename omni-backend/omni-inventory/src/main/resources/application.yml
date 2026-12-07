@@ -1,0 +1,133 @@
+# 由 @omni-stack/cli 0.6.1 生成；模板 1.5.1。
+server:
+  port: 8109
+
+spring:
+  application:
+    name: omni-inventory
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import:
+      - optional:nacos:${spring.application.name}.yml?group=DEFAULT_GROUP&refreshEnabled=true
+  cloud:
+    openfeign:
+      client:
+        config:
+          inventoryMasterIdentity:
+            connectTimeout: 1500
+            readTimeout: 2500
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+    stream:
+      rocketmq:
+        binder:
+          name-server: ${ROCKETMQ_NAME_SERVER:localhost:9876}
+      bindings:
+        operlog-out-0:
+          destination: operlog-topic
+          content-type: application/json
+        procurementWarehouseReceiptFunction-in-0:
+          destination: procurement-warehouse-receipt-event
+          group: omni-inventory-warehouse-receipt
+          content-type: application/json
+        procurementWarehouseReturnFunction-in-0:
+          destination: procurement-warehouse-return-event
+          group: omni-inventory-warehouse-return
+          content-type: application/json
+        inventory-supplier-return-out-0:
+          destination: inventory-supplier-return-event
+          content-type: application/json
+        inventory-stock-movement-out-0:
+          destination: inventory-stock-movement-event
+          content-type: application/json
+    function:
+      definition: procurementWarehouseReceiptFunction;procurementWarehouseReturnFunction
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/omni_inventory?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:19909}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.0}
+    export:
+      otlp:
+        enabled: ${OTLP_EXPORT_ENABLED:false}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        http.client.requests: true
+    tags:
+      service.name: ${spring.application.name}
+      environment: ${OMNI_ENVIRONMENT:local}
+      instance: ${HOSTNAME:local}
+
+omni:
+  # Gateway HMAC 断言共享密钥：仅从环境变量注入，无默认弱值；缺失时 SecurityConfig 启动即拒绝（fail-closed）。
+  gateway:
+    assertion-secret: ${GATEWAY_ASSERTION_SECRET:}
+  service:
+    name: omni-inventory
+    display-name: 库存服务
+    gateway-preauth:
+      enabled: true
+    internal-api:
+      enabled: true
+      token: ${OMNI_INTERNAL_API_TOKEN:}
+    tenant:
+      enabled: true
+    data-scope:
+      enabled: false
+    xss:
+      enabled: true
+
+xxl:
+  job:
+    access-token: ${XXL_JOB_ACCESS_TOKEN:}
+    admin:
+      addresses: ${XXL_JOB_ADMIN_ADDRESSES:http://localhost:8088/xxl-job-admin}
+      username: ${XXL_JOB_ADMIN_USERNAME:admin}
+      password: ${XXL_JOB_ADMIN_PASSWORD:123456}
+    executor:
+      enabled: ${XXL_JOB_ENABLED:true}
+      appname: omni-inventory
+      address: ${XXL_JOB_EXECUTOR_ADDRESS:}
+      ip: ${XXL_JOB_EXECUTOR_IP:}
+      port: ${XXL_JOB_EXECUTOR_PORT:9909}
+      log-path: ${XXL_JOB_LOG_PATH:./logs/xxl-job}
+      log-retention-days: ${XXL_JOB_LOG_RETENTION_DAYS:30}
+
+logging:
+  level:
+    com.omni.inventory: info

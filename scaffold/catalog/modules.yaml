@@ -24,331 +24,397 @@ modules:
       viewGlobs: []
       componentGlobs: []
       apiGlobs: []
-      i18nGlobs: [omni-frontend/src/locales/*.ts]
-      i18nPrefixes: [common, theme, lang, home, errorPage, request, docTitle]
-    gatewayRoutes: [block-internal-api, block-internal-api-services]
-    composeServices: [omni-db-migrator, omni-frontend]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ common, theme, lang, home, errorPage, request, docTitle ]
+    gatewayRoutes: [ block-internal-api, block-internal-api-services ]
+    composeServices: [ omni-db-migrator, omni-frontend ]
     database:
-      changelogs: [database/changelog/db.changelog-root.yaml, database/changelog/platform/db.changelog-platform.yaml, database/changelog/common/db.changelog-common-mq.yaml]
+      changelogs: [ database/changelog/db.changelog-root.yaml, database/changelog/platform/db.changelog-platform.yaml, database/changelog/common/db.changelog-common-mq.yaml ]
       seedSourceIds: []
     tenantProvisioning: local
     permissionRoots: []
-    provisioningSeedIds: [platform-default-tenant]
-    nacosConfigs: [omni-common.yml]
-    ports: [80, 3000]
+    provisioningSeedIds: [ platform-default-tenant ]
+    nacosConfigs: [ omni-common.yml ]
+    ports: [ 80, 3000 ]
     mq: { producers: [], consumers: [] }
-    xxl: { handlers: [mqRelayHandler], appNames: [] }
-    docs: [docs/architecture.md, docs/api-contract.md, docs/backend-patterns.md, docs/frontend-patterns.md, docs/core-flows.md, docs/mq-reliability.md, docs/docker-deployment.md]
+    xxl: { handlers: [ mqRelayHandler ], appNames: [] }
+    docs: [ docs/architecture.md, docs/api-contract.md, docs/backend-patterns.md, docs/frontend-patterns.md, docs/core-flows.md, docs/mq-reliability.md, docs/docker-deployment.md ]
     resourceHints: { minimumMemoryMb: 768, recommendedMemoryMb: 1536 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [Spring Boot 4.0.6] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ Spring Boot 4.0.6 ] }
 
   - id: auth
     artifactId: omni-auth
     kind: foundation
     version: "1.0.0-SNAPSHOT"
-    dependencies: [platform]
-    optionalModules: [rocketmq, xxl-job]
+    dependencies: [ platform ]
+    optionalModules: [ rocketmq, xxl-job ]
     conflicts: []
-    backendModules: [omni-auth]
+    backendModules: [ omni-auth ]
     frontend:
-      viewGlobs: [omni-frontend/src/views/system, omni-frontend/src/views/login, omni-frontend/src/views/register, omni-frontend/src/views/oauth2-client, omni-frontend/src/views/callback, omni-frontend/src/views/device, omni-frontend/src/views/consent]
-      componentGlobs: [omni-frontend/src/components/LoginForm.vue]
-      apiGlobs: [omni-frontend/src/api/auth.ts, omni-frontend/src/api/user.ts, omni-frontend/src/api/role.ts, omni-frontend/src/api/permission.ts, omni-frontend/src/api/tenant.ts, omni-frontend/src/api/org.ts, omni-frontend/src/api/oauth2-client.ts, omni-frontend/src/api/auth-record.ts, omni-frontend/src/api/audit-log.ts, omni-frontend/src/api/online.ts, omni-frontend/src/api/xss-config.ts]
-      i18nGlobs: [omni-frontend/src/locales/*.ts]
-      i18nPrefixes: [user, role, org, tenant, online, authRecord, auditLog, permission, oauth2Client, xssConfig, login, register, device, consent, loginRecord, oauthCallback, systemConfig, validation]
-    gatewayRoutes: [omni-auth-oauth2, omni-auth-wellknown, omni-auth]
-    composeServices: [omni-auth]
+      viewGlobs: [ omni-frontend/src/views/system, omni-frontend/src/views/login, omni-frontend/src/views/register, omni-frontend/src/views/oauth2-client, omni-frontend/src/views/callback, omni-frontend/src/views/device, omni-frontend/src/views/consent ]
+      componentGlobs: [ omni-frontend/src/components/LoginForm.vue ]
+      apiGlobs: [ omni-frontend/src/api/auth.ts, omni-frontend/src/api/user.ts, omni-frontend/src/api/role.ts, omni-frontend/src/api/permission.ts, omni-frontend/src/api/tenant.ts, omni-frontend/src/api/org.ts, omni-frontend/src/api/oauth2-client.ts, omni-frontend/src/api/auth-record.ts, omni-frontend/src/api/audit-log.ts, omni-frontend/src/api/online.ts, omni-frontend/src/api/xss-config.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ user, role, org, tenant, online, authRecord, auditLog, permission, oauth2Client, xssConfig, login, register, device, consent, loginRecord, oauthCallback, systemConfig, validation ]
+    gatewayRoutes: [ omni-auth-oauth2, omni-auth-wellknown, omni-auth ]
+    composeServices: [ omni-auth ]
     database:
-      changelogs: [database/changelog/auth/db.changelog-auth.yaml]
-      seedSourceIds: [auth-bootstrap]
+      changelogs: [ database/changelog/auth/db.changelog-auth.yaml ]
+      seedSourceIds: [ auth-bootstrap, auth-stocktake-permissions, auth-stocktake-resolution-roles, auth-sales-opening-permission, auth-erp-menu-ia-normalization ]
     tenantProvisioning: local
-    permissionRoots: [system]
-    provisioningSeedIds: [auth-default-root, auth-role-catalog, auth-permission-catalog, auth-xss-defaults]
-    nacosConfigs: [omni-auth.yml]
-    ports: [8100, 19900, 9900]
+    permissionRoots: [ system ]
+    provisioningSeedIds: [ auth-default-root, auth-role-catalog, auth-permission-catalog, auth-xss-defaults, auth-master-permission-catalog, auth-inventory-permission-catalog, auth-procurement-direct-purchase-permission, auth-finance-permission-catalog, auth-finance-invoice-rematch-grant, auth-project-profit-detail-grant, auth-sales-permission-catalog, auth-sales-opening-grant, auth-manufacturing-permission-catalog, auth-project-permission-catalog, auth-hr-permission-catalog, auth-manufacturing-execution-role-grants, auth-project-role-grants, auth-project-finance-role-grants, auth-hr-role-grants, auth-stocktake-role-grants, auth-stocktake-resolution-grants, auth-erp-menu-ia-normalization ]
+    nacosConfigs: [ omni-auth.yml ]
+    ports: [ 8100, 19900, 9900 ]
     mq:
-      producers: [auth-portal-role-result, tenant-provisioning]
-      consumers: [srm-domain-event, tenant-provision-result]
-    xxl: { handlers: [mqRelayHandler], appNames: [omni-auth] }
-    docs: [docs/core-flows.md]
+      producers: [ auth-portal-role-result, tenant-provisioning ]
+      consumers: [ srm-domain-event, tenant-provision-result ]
+    xxl: { handlers: [ mqRelayHandler ], appNames: [ omni-auth ] }
+    docs: [ docs/core-flows.md ]
     resourceHints: { minimumMemoryMb: 512, recommendedMemoryMb: 768 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [OAuth2 Authorization Server] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ OAuth2 Authorization Server ] }
 
   - id: base
     artifactId: omni-base
     kind: foundation
     version: "1.0.0-SNAPSHOT"
-    dependencies: [auth]
-    optionalModules: [rocketmq, xxl-job]
+    dependencies: [ auth ]
+    optionalModules: [ rocketmq, xxl-job, crm ]
     conflicts: []
-    backendModules: [omni-base]
+    backendModules: [ omni-base ]
     frontend:
-      viewGlobs: [omni-frontend/src/views/base, omni-frontend/src/views/job, omni-frontend/src/views/monitor, omni-frontend/src/views/home, omni-frontend/src/views/dashboard, omni-frontend/src/views/error, omni-frontend/src/views/workspace]
-      componentGlobs: [omni-frontend/src/components/CronGenerator.vue, omni-frontend/src/components/DynamicFormRenderer.vue, omni-frontend/src/components/SchemaFieldEditor.vue, omni-frontend/src/components/SidebarMenu.vue, omni-frontend/src/components/ApplicationDrawer.vue, omni-frontend/src/components/ConsoleHeader.vue, omni-frontend/src/components/workspace, omni-frontend/src/layout]
-      apiGlobs: [omni-frontend/src/api/dict.ts, omni-frontend/src/api/menu.ts, omni-frontend/src/api/mqMessage.ts, omni-frontend/src/api/myJob.ts, omni-frontend/src/api/oper-log.ts, omni-frontend/src/api/systemJob.ts, omni-frontend/src/api/userJobType.ts, omni-frontend/src/api/workflow.ts]
-      i18nGlobs: [omni-frontend/src/locales/*.ts]
-      i18nPrefixes: [dict, operLog, mqMessage, userJobType, userJob, userJobLog, workspace, cron, systemJob, dashboardPage, workspaceApproval]
-    gatewayRoutes: [omni-base, omni-base-job]
-    composeServices: [omni-base]
+      viewGlobs: [ omni-frontend/src/views/base, omni-frontend/src/views/job, omni-frontend/src/views/monitor, omni-frontend/src/views/home, omni-frontend/src/views/dashboard, omni-frontend/src/views/error, omni-frontend/src/views/workspace ]
+      componentGlobs: [ omni-frontend/src/components/CronGenerator.vue, omni-frontend/src/components/DynamicFormRenderer.vue, omni-frontend/src/components/SchemaFieldEditor.vue, omni-frontend/src/components/SidebarMenu.vue, omni-frontend/src/components/ApplicationDrawer.vue, omni-frontend/src/components/ConsoleHeader.vue, omni-frontend/src/components/workspace, omni-frontend/src/layout ]
+      apiGlobs: [ omni-frontend/src/api/dict.ts, omni-frontend/src/api/menu.ts, omni-frontend/src/api/mqMessage.ts, omni-frontend/src/api/myJob.ts, omni-frontend/src/api/oper-log.ts, omni-frontend/src/api/systemJob.ts, omni-frontend/src/api/userJobType.ts, omni-frontend/src/api/workflow.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ dict, operLog, mqMessage, userJobType, userJob, userJobLog, workspace, cron, systemJob, dashboardPage, workspaceApproval ]
+    gatewayRoutes: [ omni-base, omni-base-job ]
+    composeServices: [ omni-base ]
     database:
-      changelogs: [database/changelog/base/db.changelog-base.yaml]
-      seedSourceIds: [base-bootstrap]
+      changelogs: [ database/changelog/base/db.changelog-base.yaml ]
+      seedSourceIds: [ base-bootstrap ]
     tenantProvisioning: event
-    permissionRoots: [base, dict, job, monitor]
-    provisioningSeedIds: [base-permission-catalog, base-dictionary-catalog, base-job-type-catalog]
-    nacosConfigs: [omni-base.yml]
-    ports: [8101, 19901, 9901]
+    permissionRoots: [ base, dict, job, monitor ]
+    provisioningSeedIds: [ base-permission-catalog, base-dictionary-catalog, base-job-type-catalog ]
+    nacosConfigs: [ omni-base.yml ]
+    ports: [ 8101, 19901, 9901 ]
     mq:
-      producers: [operlog-topic, tenant-provision-result]
-      consumers: [operlog-topic, tenant-provisioning]
-    xxl: { handlers: [operLogArchiveHandler, userJobExecuteHandler, mqRelayHandler], appNames: [omni-base] }
-    docs: [docs/scheduling.md]
+      producers: [ operlog-topic, tenant-provision-result ]
+      consumers: [ operlog-topic, tenant-provisioning ]
+    xxl: { handlers: [ operLogArchiveHandler, userJobExecuteHandler, mqRelayHandler ], appNames: [ omni-base ] }
+    docs: [ docs/scheduling.md ]
     resourceHints: { minimumMemoryMb: 512, recommendedMemoryMb: 768 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [XXL-JOB 可由功能开关关闭] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ XXL-JOB 可由功能开关关闭 ] }
 
   - id: workflow
     artifactId: omni-workflow
     kind: capability
     version: "1.0.0-SNAPSHOT"
-    dependencies: [base]
-    optionalModules: [rocketmq, xxl-job]
+    dependencies: [ base ]
+    optionalModules: [ rocketmq, xxl-job, master ]
     conflicts: []
-    backendModules: [omni-common-workflow, omni-workflow]
+    backendModules: [ omni-common-workflow, omni-workflow ]
     frontend:
-      viewGlobs: [omni-frontend/src/views/workflow, omni-frontend/src/views/workspace/approvals]
-      componentGlobs: [omni-frontend/src/components/workflow]
-      apiGlobs: [omni-frontend/src/api/workflow-model.ts]
-      i18nGlobs: [omni-frontend/src/locales/*.ts]
-      i18nPrefixes: [workflow]
-    gatewayRoutes: [omni-workflow]
-    composeServices: [omni-workflow]
+      viewGlobs: [ omni-frontend/src/views/workflow, omni-frontend/src/views/workspace/approvals ]
+      componentGlobs: [ omni-frontend/src/components/workflow ]
+      apiGlobs: [ omni-frontend/src/api/workflow-model.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ workflow ]
+    gatewayRoutes: [ omni-workflow ]
+    composeServices: [ omni-workflow ]
     database:
-      changelogs: [database/changelog/workflow/db.changelog-workflow.yaml, database/changelog/vendor/flowable/0001-flowable-8.0.0-schema.yaml, database/changelog/vendor/flowable/0002-flowable-8.0.0-properties.yaml]
-      seedSourceIds: [workflow-bootstrap]
+      changelogs: [ database/changelog/workflow/db.changelog-workflow.yaml, database/changelog/vendor/flowable/0001-flowable-8.0.0-schema.yaml, database/changelog/vendor/flowable/0002-flowable-8.0.0-properties.yaml ]
+      seedSourceIds: [ workflow-bootstrap, workflow-payment-model-seed, workflow-payment-role-seed, workflow-hr-leave-model-seed, workflow-hr-leave-role-seed, workflow-stocktake-resolution-model ]
     tenantProvisioning: event
-    permissionRoots: [workflow]
-    provisioningSeedIds: [workflow-permission-catalog, workflow-role-catalog, workflow-model-catalog]
-    nacosConfigs: [omni-workflow.yml]
-    ports: [8103, 19903, 9903]
+    permissionRoots: [ workflow ]
+    provisioningSeedIds: [ workflow-permission-catalog, workflow-role-catalog, workflow-model-catalog, workflow-payment-approver-catalog, workflow-payment-model-catalog, workflow-hr-leave-roles, workflow-hr-leave-model-catalog, workflow-stocktake-resolution-model-catalog ]
+    nacosConfigs: [ omni-workflow.yml ]
+    ports: [ 8103, 19903, 9903 ]
     mq:
-      producers: [workflow-domain-event, tenant-provision-result, operlog-topic]
-      consumers: [tenant-provisioning]
-    xxl: { handlers: [mqRelayHandler], appNames: [omni-workflow] }
-    docs: [docs/workflow.md]
+      producers: [ workflow-domain-event, tenant-provision-result, operlog-topic ]
+      consumers: [ tenant-provisioning ]
+    xxl: { handlers: [ mqRelayHandler ], appNames: [ omni-workflow ] }
+    docs: [ docs/workflow.md ]
     resourceHints: { minimumMemoryMb: 768, recommendedMemoryMb: 1024 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [Flowable 8.0.0] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ Flowable 8.0.0 ] }
 
   - id: crm
     artifactId: omni-crm
     kind: business
     version: "1.0.0-SNAPSHOT"
-    dependencies: [base]
-    optionalModules: [rocketmq, xxl-job]
+    dependencies: [ base ]
+    optionalModules: [ rocketmq, xxl-job, master ]
     conflicts: []
-    backendModules: [omni-crm]
+    backendModules: [ omni-crm ]
     frontend:
-      viewGlobs: [omni-frontend/src/views/crm]
-      componentGlobs: [omni-frontend/src/components/crm]
-      apiGlobs: [omni-frontend/src/api/crm-*.ts]
-      i18nGlobs: [omni-frontend/src/locales/*.ts]
-      i18nPrefixes: [crmUi, crmActivity, crmContact, crmCustomer, crmCustomerOverview, crmLead, crmOpportunity, crmOverviewPage, validation]
-    gatewayRoutes: [omni-crm]
-    composeServices: [omni-crm]
+      viewGlobs: [ omni-frontend/src/views/crm ]
+      componentGlobs: [ omni-frontend/src/components/crm ]
+      apiGlobs: [ omni-frontend/src/api/crm-*.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ crmUi, crmActivity, crmContact, crmCustomer, crmCustomerOverview, crmLead, crmOpportunity, crmOverviewPage, validation ]
+    gatewayRoutes: [ omni-crm ]
+    composeServices: [ omni-crm ]
     database:
-      changelogs: [database/changelog/crm/db.changelog-crm.yaml]
-      seedSourceIds: [crm-bootstrap]
+      changelogs: [ database/changelog/crm/db.changelog-crm.yaml ]
+      seedSourceIds: [ crm-bootstrap ]
     tenantProvisioning: event
-    permissionRoots: [crm]
-    provisioningSeedIds: [crm-role-catalog, crm-permission-catalog, crm-default-config]
-    nacosConfigs: [omni-crm.yml]
-    ports: [8104, 19904, 9904]
+    permissionRoots: [ crm ]
+    provisioningSeedIds: [ crm-role-catalog, crm-permission-catalog, crm-default-config ]
+    nacosConfigs: [ omni-crm.yml ]
+    ports: [ 8104, 19904, 9904 ]
     mq:
-      producers: [crm-domain-event, tenant-provision-result, operlog-topic]
-      consumers: [tenant-provisioning]
-    xxl: { handlers: [mqRelayHandler], appNames: [omni-crm] }
-    docs: [docs/crm.md, docs/design/crm-design.md]
+      producers: [ crm-domain-event, tenant-provision-result, operlog-topic ]
+      consumers: [ tenant-provisioning ]
+    xxl: { handlers: [ mqRelayHandler ], appNames: [ omni-crm ] }
+    docs: [ docs/crm.md, docs/design/crm-design.md ]
     resourceHints: { minimumMemoryMb: 512, recommendedMemoryMb: 768 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [CRM 与 Workflow 无强依赖] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ CRM 与 Workflow 无强依赖 ] }
 
   - id: srm
     artifactId: omni-srm
     kind: business
     version: "1.0.0-SNAPSHOT"
-    dependencies: [workflow]
-    optionalModules: [rocketmq, xxl-job]
+    dependencies: [ workflow ]
+    optionalModules: [ rocketmq, xxl-job, procurement ]
     conflicts: []
-    backendModules: [omni-srm]
+    backendModules: [ omni-srm ]
     frontend:
-      viewGlobs: [omni-frontend/src/views/srm, omni-frontend/src/views/supplier-portal, omni-frontend/src/views/portal-login, omni-frontend/src/views/portal-register]
-      componentGlobs: [omni-frontend/src/components/srm]
-      apiGlobs: [omni-frontend/src/api/srm-*.ts]
-      i18nGlobs: [omni-frontend/src/locales/*.ts]
-      i18nPrefixes: [portalLogin, portalRegister, portal, supplierPortal, srmCommon, srmResources, srmResourcesMessages, srmRiskCommon, srmRiskConfig, srmRiskConfigMessages, srmRiskMessages, srmRiskPage, srmSupplierOverview, srmSupplierPage, srmSupplierMessages, srmEvaluationCommon, srmEvaluationMessages, srmEvaluationPage, srmInvitePage, srmOverviewPage, procurementMaterialPage, procurementRequisitionPage, procurementRfqPage, procurementGoodsReceiptForm, validation]
-    gatewayRoutes: [omni-srm]
-    composeServices: [omni-srm]
+      viewGlobs: [ omni-frontend/src/views/srm, omni-frontend/src/views/supplier-portal, omni-frontend/src/views/portal-login, omni-frontend/src/views/portal-register ]
+      componentGlobs: [ omni-frontend/src/components/srm ]
+      apiGlobs: [ omni-frontend/src/api/srm-*.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ portalLogin, portalRegister, portal, supplierPortal, srmCommon, srmResources, srmResourcesMessages, srmRiskCommon, srmRiskConfig, srmRiskConfigMessages, srmRiskMessages, srmRiskPage, srmSupplierOverview, srmSupplierPage, srmSupplierMessages, srmEvaluationCommon, srmEvaluationMessages, srmEvaluationPage, srmInvitePage, srmOverviewPage, procurementMaterialPage, procurementRequisitionPage, procurementRfqPage, procurementGoodsReceiptForm, validation ]
+    gatewayRoutes: [ omni-srm ]
+    composeServices: [ omni-srm ]
     database:
-      changelogs: [database/changelog/srm/db.changelog-srm.yaml]
-      seedSourceIds: [srm-bootstrap]
+      changelogs: [ database/changelog/srm/db.changelog-srm.yaml ]
+      seedSourceIds: [ srm-bootstrap ]
     tenantProvisioning: event
-    permissionRoots: [srm]
-    provisioningSeedIds: [srm-role-catalog, srm-permission-catalog, srm-default-config]
-    nacosConfigs: [omni-srm.yml]
-    ports: [8105, 19905, 9905]
+    permissionRoots: [ srm ]
+    provisioningSeedIds: [ srm-role-catalog, srm-permission-catalog, srm-default-config ]
+    nacosConfigs: [ omni-srm.yml ]
+    ports: [ 8105, 19905, 9905 ]
     mq:
-      producers: [srm-domain-event, tenant-provision-result, operlog-topic]
-      consumers: [auth-portal-role-result, workflow-domain-event, tenant-provisioning]
-    xxl: { handlers: [mqRelayHandler], appNames: [omni-srm] }
-    docs: [docs/srm.md, docs/design/srm-design.md]
+      producers: [ srm-domain-event, tenant-provision-result, operlog-topic ]
+      consumers: [ auth-portal-role-result, workflow-domain-event, tenant-provisioning ]
+    xxl: { handlers: [ mqRelayHandler ], appNames: [ omni-srm ] }
+    docs: [ docs/srm.md, docs/design/srm-design.md ]
     resourceHints: { minimumMemoryMb: 512, recommendedMemoryMb: 768 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [供应商准入依赖 Workflow] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ 供应商准入依赖 Workflow ] }
+
+  - id: master
+    artifactId: omni-master
+    kind: business
+    version: 1.0.0-SNAPSHOT
+    dependencies:
+      - auth
+      - base
+    optionalModules: []
+    conflicts: []
+    backendModules:
+      - omni-master
+    frontend:
+      viewGlobs:
+        - omni-frontend/src/views/master
+      componentGlobs: []
+      apiGlobs:
+        - omni-frontend/src/api/master.ts
+      i18nGlobs:
+        - omni-frontend/src/locales/*.ts
+      i18nPrefixes:
+        - master
+    gatewayRoutes:
+      - omni-master
+      - block-internal-master
+    composeServices:
+      - omni-master
+    database:
+      changelogs:
+        - database/changelog/master/db.changelog-master.yaml
+      seedSourceIds: [ master-bootstrap, master-sku-partner ]
+    tenantProvisioning: none
+    permissionRoots:
+      - master
+    provisioningSeedIds: [ master-pilot-entity, master-sku-catalog, master-partner-catalog, master-source-mapping-catalog, master-partner-role-catalog ]
+    nacosConfigs:
+      - omni-master.yml
+    ports:
+      - 8108
+      - 19908
+    mq:
+      producers:
+        - operlog-topic
+      consumers:
+        - crm-domain-event
+        - srm-domain-event
+        - procurement-domain-event
+    xxl:
+      handlers: []
+      appNames: []
+    docs:
+      - docs/master.md
+      - docs/master.en.md
+      - docs/master.jp.md
+      - docs/master.kr.md
+      - docs/master-i18n-status.yaml
+    resourceHints:
+      minimumMemoryMb: 512
+      recommendedMemoryMb: 768
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes:
+        - 主数据治理权威中心
 
   - id: procurement
     artifactId: omni-procurement
     kind: business
     version: "1.0.0-SNAPSHOT"
-    dependencies: [srm]
-    optionalModules: [rocketmq, xxl-job]
+    dependencies: [ srm, master ]
+    optionalModules: [ rocketmq, xxl-job, finance, workflow ]
     conflicts: []
-    backendModules: [omni-procurement]
+    backendModules: [ omni-procurement ]
     frontend:
-      viewGlobs: [omni-frontend/src/views/procurement]
-      componentGlobs: [omni-frontend/src/components/procurement]
-      apiGlobs: [omni-frontend/src/api/procurement-*.ts]
-      i18nGlobs: [omni-frontend/src/locales/*.ts]
-      i18nPrefixes: [procurementApprovalRules, procurementCategoryMessages, procurementMaterialMessages, procurementMaterialPage, procurementRequisitionFormMessages, procurementRequisitionMessages, procurementRequisitionPage, procurementRfqCompare, procurementRfqCompareMessages, procurementRfqMessages, procurementRfqPage, procurementPurchaseOrderMessages, procurementPurchaseOrderPage, procurementPurchaseOrderTracker, procurementGoodsReceiptForm, procurementGoodsReceiptMessages, procurementGoodsReceiptPage, procurementOverviewPage, srmResources, srmRiskPage]
-    gatewayRoutes: [omni-procurement]
-    composeServices: [omni-procurement]
+      viewGlobs: [ omni-frontend/src/views/procurement ]
+      componentGlobs: [ omni-frontend/src/components/procurement ]
+      apiGlobs: [ omni-frontend/src/api/procurement-*.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ procurementApprovalRules, procurementCategoryMessages, procurementMaterialMessages, procurementMaterialPage, procurementRequisitionFormMessages, procurementRequisitionMessages, procurementRequisitionPage, procurementReturnPage, procurementRfqCompare, procurementRfqCompareMessages, procurementRfqMessages, procurementRfqPage, procurementPurchaseOrderMessages, procurementPurchaseOrderPage, procurementPurchaseOrderTracker, procurementGoodsReceiptForm, procurementGoodsReceiptMessages, procurementGoodsReceiptPage, procurementOverviewPage, srmResources, srmRiskPage ]
+    gatewayRoutes: [ omni-procurement ]
+    composeServices: [ omni-procurement ]
     database:
-      changelogs: [database/changelog/procurement/db.changelog-procurement.yaml]
-      seedSourceIds: [procurement-bootstrap]
+      changelogs: [ database/changelog/procurement/db.changelog-procurement.yaml ]
+      seedSourceIds: [ procurement-bootstrap, auth-procurement-receipt-quality-permission, auth-procurement-opening-permission ]
     tenantProvisioning: event
-    permissionRoots: [procurement]
-    provisioningSeedIds: [procurement-role-catalog, procurement-permission-catalog, procurement-default-config, procurement-admin-approval-candidate]
-    nacosConfigs: [omni-procurement.yml]
-    ports: [8106, 19906, 9906]
+    permissionRoots: [ procurement ]
+    provisioningSeedIds: [ procurement-role-catalog, procurement-permission-catalog, procurement-default-config, procurement-admin-approval-candidate, auth-procurement-receipt-quality-grant, auth-procurement-opening-grant ]
+    nacosConfigs: [ omni-procurement.yml ]
+    ports: [ 8106, 19906, 9906 ]
     mq:
-      producers: [procurement-domain-event, tenant-provision-result, operlog-topic]
-      consumers: [workflow-domain-event, srm-domain-event, tenant-provisioning]
-    xxl: { handlers: [mqRelayHandler], appNames: [omni-procurement] }
-    docs: [docs/design/procurement-design.md]
+      producers: [ procurement-domain-event, procurement-warehouse-receipt-event, procurement-warehouse-return-event, tenant-provision-result, operlog-topic ]
+      consumers: [ workflow-domain-event, srm-domain-event, tenant-provisioning, inventory-supplier-return-event, inventory-stock-movement-event, finance-posting-result-event, finance-tax-configuration-event ]
+    xxl: { handlers: [ mqRelayHandler ], appNames: [ omni-procurement ] }
+    docs: [ docs/design/procurement-design.md ]
     resourceHints: { minimumMemoryMb: 512, recommendedMemoryMb: 768 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [审批运行时保留在 Workflow] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ 审批运行时保留在 Workflow ] }
 
   - id: asset
     artifactId: omni-asset
     kind: business
     version: "1.0.0-SNAPSHOT"
-    dependencies: [procurement, srm]
-    optionalModules: [rocketmq, xxl-job]
+    dependencies: [ procurement, srm ]
+    optionalModules: [ rocketmq, xxl-job, master, finance, workflow ]
     conflicts: []
-    backendModules: [omni-asset]
+    backendModules: [ omni-asset ]
     frontend:
-      viewGlobs: [omni-frontend/src/views/asset]
+      viewGlobs: [ omni-frontend/src/views/asset ]
       componentGlobs: []
-      apiGlobs: [omni-frontend/src/api/asset-*.ts]
-      i18nGlobs: [omni-frontend/src/locales/*.ts]
-      i18nPrefixes: [assetLedger, assetOverviewPage, assetTransfer, assetDisposal, crmOpportunity, srmCommon]
-    gatewayRoutes: [omni-asset]
-    composeServices: [omni-asset]
+      apiGlobs: [ omni-frontend/src/api/asset-*.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ assetLedger, assetOverviewPage, assetStocktakePage, assetTransfer, assetDisposal, crmOpportunity, srmCommon ]
+    gatewayRoutes: [ omni-asset ]
+    composeServices: [ omni-asset ]
     database:
-      changelogs: [database/changelog/asset/db.changelog-asset.yaml]
-      seedSourceIds: []
+      changelogs: [ database/changelog/asset/db.changelog-asset.yaml ]
+      seedSourceIds: [ auth-asset-opening-permission ]
     tenantProvisioning: event
-    permissionRoots: [asset]
-    provisioningSeedIds: [asset-role-catalog, asset-permission-catalog]
-    nacosConfigs: [omni-asset.yml]
-    ports: [8107, 19907, 9907]
+    permissionRoots: [ asset ]
+    provisioningSeedIds: [ asset-role-catalog, asset-permission-catalog, auth-asset-opening-grant ]
+    nacosConfigs: [ omni-asset.yml ]
+    ports: [ 8107, 19907, 9907 ]
     mq:
-      producers: [asset-domain-event, tenant-provision-result, operlog-topic]
-      consumers: [procurement-domain-event, workflow-domain-event, tenant-provisioning]
-    xxl: { handlers: [mqRelayHandler], appNames: [omni-asset] }
-    docs: [docs/design/asset-design.md]
+      producers: [ asset-domain-event, tenant-provision-result, operlog-topic ]
+      consumers: [ procurement-domain-event, workflow-domain-event, tenant-provisioning ]
+    xxl: { handlers: [ mqRelayHandler ], appNames: [ omni-asset ] }
+    docs: [ docs/design/asset-design.md ]
     resourceHints: { minimumMemoryMb: 512, recommendedMemoryMb: 768 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [资产入账依赖采购与 SRM 契约] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ 资产入账依赖采购与 SRM 契约 ] }
 
   - id: nacos
     artifactId: nacos-server
     kind: infrastructure
     version: "3.1.1"
-    dependencies: [platform]
-    optionalModules: [mysql]
+    dependencies: [ platform ]
+    optionalModules: [ mysql ]
     conflicts: []
     backendModules: []
     frontend: { viewGlobs: [], componentGlobs: [], apiGlobs: [], i18nGlobs: [], i18nPrefixes: [] }
     gatewayRoutes: []
-    composeServices: [nacos]
+    composeServices: [ nacos ]
     database:
-      changelogs: [database/changelog/nacos/db.changelog-nacos.yaml, database/changelog/vendor/nacos/0001-nacos-3.1.1-schema.yaml]
-      seedSourceIds: [nacos-bootstrap]
+      changelogs: [ database/changelog/nacos/db.changelog-nacos.yaml, database/changelog/vendor/nacos/0001-nacos-3.1.1-schema.yaml ]
+      seedSourceIds: [ nacos-bootstrap ]
     tenantProvisioning: none
     permissionRoots: []
-    provisioningSeedIds: [nacos-security-catalog]
+    provisioningSeedIds: [ nacos-security-catalog ]
     nacosConfigs: []
-    ports: [8080, 8848, 9848]
+    ports: [ 8080, 8848, 9848 ]
     mq: { producers: [], consumers: [] }
     xxl: { handlers: [], appNames: [] }
-    docs: [docs/docker-deployment.md]
+    docs: [ docs/docker-deployment.md ]
     resourceHints: { minimumMemoryMb: 512, recommendedMemoryMb: 768 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [MySQL 外部存储] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ MySQL 外部存储 ] }
 
   - id: xxl-job
     artifactId: xxl-job-admin
     kind: infrastructure
     version: "3.3.1"
-    dependencies: [platform]
-    optionalModules: [mysql, nacos]
+    dependencies: [ platform ]
+    optionalModules: [ mysql, nacos ]
     conflicts: []
     backendModules: []
     frontend: { viewGlobs: [], componentGlobs: [], apiGlobs: [], i18nGlobs: [], i18nPrefixes: [] }
     gatewayRoutes: []
-    composeServices: [xxl-job-admin]
+    composeServices: [ xxl-job-admin ]
     database:
-      changelogs: [database/changelog/xxl-job/db.changelog-xxl-job.yaml, database/changelog/vendor/xxl-job/0001-xxl-job-3.3.1-schema.yaml]
-      seedSourceIds: [xxl-job-bootstrap]
+      changelogs: [ database/changelog/xxl-job/db.changelog-xxl-job.yaml, database/changelog/vendor/xxl-job/0001-xxl-job-3.3.1-schema.yaml ]
+      seedSourceIds: [ xxl-job-bootstrap ]
     tenantProvisioning: none
     permissionRoots: []
-    provisioningSeedIds: [xxl-job-catalog]
+    provisioningSeedIds: [ xxl-job-catalog ]
     nacosConfigs: []
-    ports: [8080]
+    ports: [ 8080 ]
     mq: { producers: [], consumers: [] }
-    xxl: { handlers: [], appNames: [xxl-job-admin] }
-    docs: [docs/scheduling.md, docs/docker-deployment.md]
+    xxl: { handlers: [], appNames: [ xxl-job-admin ] }
+    docs: [ docs/scheduling.md, docs/docker-deployment.md ]
     resourceHints: { minimumMemoryMb: 384, recommendedMemoryMb: 512 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [执行器按服务隔离] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ 执行器按服务隔离 ] }
 
   - id: gateway
     artifactId: omni-gateway
     kind: foundation
     version: "1.0.0-SNAPSHOT"
-    dependencies: [base]
+    dependencies: [ base ]
     optionalModules: []
     conflicts: []
-    backendModules: [omni-gateway]
+    backendModules: [ omni-gateway ]
     frontend: { viewGlobs: [], componentGlobs: [], apiGlobs: [], i18nGlobs: [], i18nPrefixes: [] }
     gatewayRoutes: []
-    composeServices: [omni-gateway]
+    composeServices: [ omni-gateway ]
     database: { changelogs: [], seedSourceIds: [] }
     tenantProvisioning: none
     permissionRoots: []
     provisioningSeedIds: []
-    nacosConfigs: [omni-gateway.yml]
-    ports: [8102, 19902]
+    nacosConfigs: [ omni-gateway.yml ]
+    ports: [ 8102, 19902 ]
     mq: { producers: [], consumers: [] }
     xxl: { handlers: [], appNames: [] }
-    docs: [docs/architecture.md, docs/core-flows.md]
+    docs: [ docs/architecture.md, docs/core-flows.md ]
     resourceHints: { minimumMemoryMb: 384, recommendedMemoryMb: 512 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [仅依赖响应式 Redis Starter] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ 仅依赖响应式 Redis Starter ] }
 
   - id: mysql
     artifactId: mysql
@@ -360,19 +426,19 @@ modules:
     backendModules: []
     frontend: { viewGlobs: [], componentGlobs: [], apiGlobs: [], i18nGlobs: [], i18nPrefixes: [] }
     gatewayRoutes: []
-    composeServices: [mysql]
+    composeServices: [ mysql ]
     database: { changelogs: [], seedSourceIds: [] }
     tenantProvisioning: none
     permissionRoots: []
     provisioningSeedIds: []
     nacosConfigs: []
-    ports: [3306]
+    ports: [ 3306 ]
     mq: { producers: [], consumers: [] }
     xxl: { handlers: [], appNames: [] }
-    docs: [docs/docker-deployment.md]
+    docs: [ docs/docker-deployment.md ]
     resourceHints: { minimumMemoryMb: 512, recommendedMemoryMb: 1024 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [utf8mb4_unicode_ci] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ utf8mb4_unicode_ci ] }
 
   - id: redis
     artifactId: redis
@@ -384,19 +450,19 @@ modules:
     backendModules: []
     frontend: { viewGlobs: [], componentGlobs: [], apiGlobs: [], i18nGlobs: [], i18nPrefixes: [] }
     gatewayRoutes: []
-    composeServices: [redis]
+    composeServices: [ redis ]
     database: { changelogs: [], seedSourceIds: [] }
     tenantProvisioning: none
     permissionRoots: []
     provisioningSeedIds: []
     nacosConfigs: []
-    ports: [6379]
+    ports: [ 6379 ]
     mq: { producers: [], consumers: [] }
     xxl: { handlers: [], appNames: [] }
-    docs: [docs/docker-deployment.md]
+    docs: [ docs/docker-deployment.md ]
     resourceHints: { minimumMemoryMb: 128, recommendedMemoryMb: 256 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [Gateway 使用 reactive client] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ Gateway 使用 reactive client ] }
 
   - id: rocketmq
     artifactId: rocketmq
@@ -408,16 +474,400 @@ modules:
     backendModules: []
     frontend: { viewGlobs: [], componentGlobs: [], apiGlobs: [], i18nGlobs: [], i18nPrefixes: [] }
     gatewayRoutes: []
-    composeServices: [rocketmq-namesrv, rocketmq-broker]
+    composeServices: [ rocketmq-namesrv, rocketmq-broker ]
     database: { changelogs: [], seedSourceIds: [] }
     tenantProvisioning: none
     permissionRoots: []
     provisioningSeedIds: []
     nacosConfigs: []
-    ports: [9876, 10909, 10911, 10912]
+    ports: [ 9876, 10909, 10911, 10912 ]
     mq: { producers: [], consumers: [] }
     xxl: { handlers: [], appNames: [] }
-    docs: [docs/mq-reliability.md, docs/docker-deployment.md]
+    docs: [ docs/mq-reliability.md, docs/docker-deployment.md ]
     resourceHints: { minimumMemoryMb: 768, recommendedMemoryMb: 1536 }
     deprecation: { status: active }
-    compatibility: { java: "25", node: ">=22.12.0", notes: [Transactional Outbox] }
+    compatibility: { java: "25", node: ">=22.12.0", notes: [ Transactional Outbox ] }
+  - id: inventory
+    artifactId: omni-inventory
+    kind: business
+    version: 1.0.0-SNAPSHOT
+    dependencies:
+      - auth
+      - base
+      - master
+    optionalModules: []
+    conflicts: []
+    backendModules:
+      - omni-inventory
+    frontend:
+      viewGlobs:
+        - omni-frontend/src/views/inventory
+      componentGlobs: []
+      apiGlobs:
+        - omni-frontend/src/api/inventory.ts
+      i18nGlobs:
+        - omni-frontend/src/locales/*.ts
+      i18nPrefixes:
+        - inventory
+        - stockPosting
+        - stocktakeResolution
+        - warehouseStocktake
+    gatewayRoutes:
+      - omni-inventory
+      - block-internal-inventory
+    composeServices:
+      - omni-inventory
+    database:
+      changelogs:
+        - database/changelog/inventory/db.changelog-inventory.yaml
+      seedSourceIds: []
+    tenantProvisioning: none
+    permissionRoots:
+      - inventory
+    provisioningSeedIds: []
+    nacosConfigs:
+      - omni-inventory.yml
+    ports:
+      - 8109
+      - 19909
+    mq:
+      producers:
+        - operlog-topic
+        - inventory-supplier-return-event
+        - inventory-stock-movement-event
+      consumers:
+        - procurement-warehouse-receipt-event
+        - procurement-warehouse-return-event
+    xxl:
+      handlers: []
+      appNames: []
+    docs:
+      - docs/inventory.md
+      - docs/inventory.en.md
+      - docs/inventory.jp.md
+      - docs/inventory.kr.md
+      - docs/inventory-i18n-status.yaml
+    resourceHints:
+      minimumMemoryMb: 512
+      recommendedMemoryMb: 768
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes:
+        - 由 create-service 生成
+  - id: finance
+    artifactId: omni-finance
+    kind: business
+    version: 1.0.0-SNAPSHOT
+    dependencies:
+      - auth
+      - base
+      - master
+    optionalModules:
+      - rocketmq
+      - xxl-job
+      - asset
+      - inventory
+      - manufacturing
+      - procurement
+      - project
+      - sales
+      - srm
+      - workflow
+    conflicts: []
+    backendModules:
+      - omni-finance
+    frontend:
+      viewGlobs:
+        - omni-frontend/src/views/finance
+      componentGlobs: []
+      apiGlobs:
+        - omni-frontend/src/api/finance.ts
+        - omni-frontend/src/api/tax.ts
+      i18nGlobs:
+        - omni-frontend/src/locales/*.ts
+      i18nPrefixes:
+        - finance
+        - financeBank
+        - financePage
+        - financePayroll
+        - financeStatements
+        - financeTax
+        - payrollInputs
+    gatewayRoutes:
+      - omni-finance
+      - block-internal-finance
+    composeServices:
+      - omni-finance
+    database:
+      changelogs:
+        - database/changelog/finance/db.changelog-finance.yaml
+      seedSourceIds: [ finance-bootstrap, auth-finance-invoice-rematch-permission, auth-project-finance-permissions, auth-project-profit-detail-permission, auth-finance-payment-approval-permissions, auth-project-payment-permissions, auth-payroll-payment-permissions, auth-bank-account-control-permission, auth-finance-tax-configuration-permissions, auth-finance-tax-posting-permission, auth-finance-tax-recovery-permission, auth-inventory-opening-permission, auth-subledger-opening-permission, auth-finance-asset-opening-permission, auth-finance-opening-cutover-permission, finance-stocktake-accounting, finance-stocktake-resolution-accounting ]
+    tenantProvisioning: none
+    permissionRoots:
+      - finance
+    provisioningSeedIds: [ finance-pilot-ledger, auth-finance-payment-approval-grants, auth-project-payment-grants, auth-payroll-payment-grants, auth-bank-account-control-grant, auth-finance-tax-configuration-grants, auth-finance-tax-posting-grant, auth-finance-tax-recovery-grant, auth-inventory-opening-grant, auth-subledger-opening-grant, auth-finance-asset-opening-grant, auth-finance-opening-cutover-grant, finance-stocktake-pilot-rule, finance-stocktake-resolution-pilot-rule, finance-manufacturing-operation-pilot-rule ]
+    nacosConfigs:
+      - omni-finance.yml
+    ports:
+      - 8110
+      - 19910
+      - 9910
+    mq:
+      producers:
+        - operlog-topic
+        - finance-domain-event
+        - finance-posting-result-event
+        - finance-tax-configuration-event
+      consumers:
+        - inventory-stock-movement-event
+        - inventory-supplier-return-event
+        - workflow-domain-event
+    xxl:
+      handlers:
+        - mqRelayHandler
+      appNames:
+        - omni-finance
+    docs:
+      - docs/finance.md
+      - docs/finance.en.md
+      - docs/finance.jp.md
+      - docs/finance.kr.md
+      - docs/finance-i18n-status.yaml
+    resourceHints:
+      minimumMemoryMb: 512
+      recommendedMemoryMb: 768
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes:
+        - 由 create-service 生成
+  - id: sales
+    artifactId: omni-sales
+    kind: business
+    version: 1.0.0-SNAPSHOT
+    dependencies:
+      - auth
+      - base
+      - crm
+      - master
+      - inventory
+    optionalModules:
+      - rocketmq
+      - xxl-job
+    conflicts: []
+    backendModules:
+      - omni-sales
+    frontend:
+      viewGlobs:
+        - omni-frontend/src/views/sales
+      componentGlobs: []
+      apiGlobs:
+        - omni-frontend/src/api/sales.ts
+      i18nGlobs:
+        - omni-frontend/src/locales/*.ts
+      i18nPrefixes:
+        - sales
+        - salesPage
+    gatewayRoutes:
+      - omni-sales
+      - block-internal-sales
+    composeServices:
+      - omni-sales
+    database:
+      changelogs:
+        - database/changelog/sales/db.changelog-sales.yaml
+      seedSourceIds: []
+    tenantProvisioning: none
+    permissionRoots:
+      - sales
+    provisioningSeedIds: []
+    nacosConfigs:
+      - omni-sales.yml
+    ports:
+      - 8111
+      - 19911
+      - 9911
+    mq:
+      producers:
+        - operlog-topic
+        - sales-domain-event
+      consumers:
+        - inventory-stock-movement-event
+        - finance-posting-result-event
+        - finance-tax-configuration-event
+    xxl:
+      handlers:
+        - mqRelayHandler
+      appNames:
+        - omni-sales
+    docs:
+      - docs/sales.md
+      - docs/sales.en.md
+      - docs/sales.jp.md
+      - docs/sales.kr.md
+      - docs/sales-i18n-status.yaml
+    resourceHints:
+      minimumMemoryMb: 512
+      recommendedMemoryMb: 768
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes:
+        - 由 create-service 生成
+
+  - id: manufacturing
+    artifactId: omni-manufacturing
+    kind: business
+    version: "1.0.0-SNAPSHOT"
+    dependencies:
+      - platform
+      - auth
+      - base
+      - master
+      - inventory
+      - procurement
+    optionalModules:
+      - finance
+      - sales
+    conflicts: []
+    backendModules:
+      - omni-manufacturing
+    frontend:
+      viewGlobs:
+        - omni-frontend/src/views/manufacturing
+      componentGlobs: []
+      apiGlobs:
+        - omni-frontend/src/api/manufacturing.ts
+      i18nGlobs:
+        - omni-frontend/src/locales/*.ts
+      i18nPrefixes:
+        - manufacturingPage
+    gatewayRoutes:
+      - omni-manufacturing
+      - block-internal-manufacturing
+    composeServices:
+      - omni-manufacturing
+    database:
+      changelogs:
+        - database/changelog/manufacturing/db.changelog-manufacturing.yaml
+      seedSourceIds: [ auth-manufacturing-permissions, auth-manufacturing-execution-permissions ]
+    tenantProvisioning: none
+    permissionRoots:
+      - manufacturing
+    provisioningSeedIds: []
+    nacosConfigs:
+      - omni-manufacturing.yml
+    ports:
+      - 8112
+      - 19912
+    mq:
+      producers: []
+      consumers: []
+    xxl:
+      handlers: []
+      appNames: []
+    docs:
+      - docs/manufacturing.md
+      - docs/manufacturing.en.md
+      - docs/manufacturing.jp.md
+      - docs/manufacturing.kr.md
+      - docs/manufacturing-i18n-status.yaml
+    resourceHints:
+      minimumMemoryMb: 512
+      recommendedMemoryMb: 768
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes:
+        - 由 create-service 生成
+
+  - id: project
+    artifactId: omni-project
+    kind: business
+    version: "1.0.0-SNAPSHOT"
+    dependencies: [ platform, auth, base ]
+    optionalModules: []
+    conflicts: []
+    backendModules: [ omni-project ]
+    frontend:
+      viewGlobs: [ omni-frontend/src/views/project ]
+      componentGlobs: []
+      apiGlobs: [ omni-frontend/src/api/project.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ projectPage ]
+    gatewayRoutes: [ omni-project, block-internal-project ]
+    composeServices: [ omni-project ]
+    database:
+      changelogs: [ database/changelog/project/db.changelog-project.yaml ]
+      seedSourceIds: [ auth-project-permissions ]
+    tenantProvisioning: none
+    permissionRoots: [ project ]
+    provisioningSeedIds: []
+    nacosConfigs: [ omni-project.yml ]
+    ports: [ 8113, 19913 ]
+    mq:
+      producers: []
+      consumers: []
+    xxl:
+      handlers: []
+      appNames: []
+    docs: []
+    resourceHints:
+      minimumMemoryMb: 512
+      recommendedMemoryMb: 768
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes: []
+
+  - id: hr
+    artifactId: omni-hr
+    kind: business
+    version: "1.0.0-SNAPSHOT"
+    dependencies: [ platform, auth, base, workflow ]
+    optionalModules: [ finance ]
+    conflicts: []
+    backendModules: [ omni-hr ]
+    frontend:
+      viewGlobs: [ omni-frontend/src/views/hr ]
+      componentGlobs: []
+      apiGlobs: [ omni-frontend/src/api/hr.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ hrPage ]
+    gatewayRoutes: [ omni-hr, block-internal-hr ]
+    composeServices: [ omni-hr ]
+    database:
+      changelogs: [ database/changelog/hr/db.changelog-hr.yaml ]
+      seedSourceIds: [ auth-hr-permissions ]
+    tenantProvisioning: none
+    permissionRoots: [ hr ]
+    provisioningSeedIds: []
+    nacosConfigs: [ omni-hr.yml ]
+    ports: [ 8114, 19914 ]
+    mq:
+      producers: []
+      consumers: [ workflow-domain-event ]
+    xxl:
+      handlers: []
+      appNames: []
+    docs: []
+    resourceHints:
+      minimumMemoryMb: 512
+      recommendedMemoryMb: 768
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes: []

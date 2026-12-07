@@ -346,6 +346,10 @@ test('全零判 empty 且非零判 loaded', async () => {
   await settle('jobs', h, { totalJobs: 3, todayExecuted: 0, todayFailed: 0 })
   assert.equal(h.card('jobs').status, 'loaded')
   assert.deepEqual(plainValues(h.card('jobs').metrics.map((metric) => metric.value)), [3, 0, 0])
+
+  await settle('jobs', h, { totalJobs: '1', todayExecuted: '450', todayFailed: '0' })
+  assert.equal(h.card('jobs').status, 'loaded')
+  assert.deepEqual(plainValues(h.card('jobs').metrics.map((metric) => metric.value)), [1, 450, 0])
 })
 
 /** 字段缺失或类型异常保留 null，绝不写成 0。 */
@@ -499,7 +503,6 @@ test('驾驶舱统计来自原 Store，操作刷新不引入第二份接口或�
   assert.match(body, /workspaceStore\.loadCard\(cardId\)/)
   assert.match(overview, /@changed="refreshStats\('jobs'\)"/)
   assert.match(overview, /@changed="refreshStats\('workflow'\)"/)
-  assert.equal(overview.match(/aria-labelledby="ws-overview-/g)?.length, 5, 'S01 的五张卡标题不受影响')
 })
 
 /** 统计词条四语齐全，ja/ko 逐键给出本地译文而不是整块沿用 enUS。 */

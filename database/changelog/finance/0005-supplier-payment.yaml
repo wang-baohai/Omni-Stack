@@ -1,0 +1,85 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0005-supplier-payment
+      author: omni
+      labels: adoption-upgrade
+      context: finance
+      comment: "WP-104-S02 付款申请、确认、核销与银行出账"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_payment` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `payment_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `supplier_id` bigint NOT NULL,
+                `invoice_id` bigint NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'APPLIED',
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `workflow_request_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `bank_account_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `reference_no` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `confirmed_time` datetime DEFAULT NULL,
+                `voucher_id` bigint DEFAULT NULL,
+                `bank_outflow_id` bigint DEFAULT NULL,
+                `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_payment_no` (`tenant_id`,`ledger_id`,`payment_no`),
+                UNIQUE KEY `uk_fin_payment_request` (`tenant_id`,`ledger_id`,`request_id`),
+                KEY `idx_fin_payment_invoice` (`tenant_id`,`invoice_id`),
+                CONSTRAINT `chk_fin_payment_status` CHECK ((`status` in ('APPLIED','CONFIRMED','FAILED','CANCELLED'))),
+                CONSTRAINT `chk_fin_payment_amount` CHECK ((`amount` > 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='供应商付款';
+
+              CREATE TABLE `fin_payment_allocation` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `payment_id` bigint NOT NULL,
+                `ap_balance_id` bigint NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_payment_allocation` (`tenant_id`,`payment_id`,`ap_balance_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='付款核销分摊';
+
+              CREATE TABLE `fin_bank_outflow` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `ledger_id` bigint NOT NULL,
+                `payment_id` bigint NOT NULL,
+                `amount` decimal(19,2) NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `outflow_date` date NOT NULL,
+                `reference_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'POSTED',
+                `voucher_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_bank_outflow_payment` (`tenant_id`,`payment_id`),
+                CONSTRAINT `chk_fin_bank_outflow_status` CHECK ((`status` in ('POSTED','FAILED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='银行出账';
+      rollback:
+        - sql:
+            sql: SELECT 1;

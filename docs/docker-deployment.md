@@ -131,7 +131,7 @@ EXPOSE 3000
 
 ### 5.1 MySQL 8.4
 
-MySQL 8.4 使用显式命名数据卷，标准名为 `omni-stack_omni-mysql-data`。entrypoint 不再挂载聚合 SQL。迁移管理员建库和迁移；应用账号 `omni_app` 只获得七个应用库权限。Nacos/XXL-JOB 的当前厂商数据库连接仍使用 root，不能据此声称全部基础设施都是最小权限连接。既有业务表且无 Liquibase 历史时，直接 migrate 会拒绝。
+MySQL 8.4 使用显式命名数据卷，标准名为 `omni-stack_omni-mysql-data`。entrypoint 不再挂载聚合 SQL。迁移管理员建库和迁移；每个应用使用独立的 `omni_<service>_app` 账号，仅获得本服务 Schema 权限；切换完成后撤销共享 `omni_app` 的跨库授权。Nacos/XXL-JOB 的当前厂商数据库连接仍使用 root，不能据此声称全部基础设施都是最小权限连接。既有业务表且无 Liquibase 历史时，直接 migrate 会拒绝。
 
 源码: [compose.infra.yaml](../compose.infra.yaml)、[LiquibaseMigrationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/LiquibaseMigrationService.java).
 
@@ -222,6 +222,8 @@ NO_PROXY: localhost,127.0.0.1,mysql,redis,nacos
 
 ## 7. Nginx 反代配置要点
 
+标准 Compose 的 Servlet 服务使用 Spring Boot `server.max-http-request-header-size` 对应环境变量 `SERVER_MAXHTTPREQUESTHEADERSIZE`。共享后端镜像同样设置 32 KiB，供网关转发完整的 ERP 权限范围。
+
 正式配置为 `docker/frontend/nginx.conf`。容器内部反代目标是 Gateway 8080；当前规则还包含 Docker DNS、请求头缓冲、安全头与缓存策略，不能把简化的静态 proxy_pass 示例称为完整现行配置。
 
 源码: [nginx.conf](../docker/frontend/nginx.conf).
@@ -254,7 +256,9 @@ Docker 网络内使用 `omni-gateway:8080`，8102 是宿主映射，容器 local
 
 ### 8.1 数据库初始化链
 
-主仓库目录声明九个目标库；当前正式清单有 8 个 seed source、25 项断言，生成工程以自身清单为准。实际 migrate 顺序为结构/种子迁移、XXL-JOB/Nacos 条件引导、种子校验，再成功退出。已有业务表且没有 Liquibase 历史时会拒绝直接 migrate。adopt-current 先核对结构指纹、种子与备份恢复证据，再要求精确匹配本次报告的 `ADOPT:<sha256>` 二阶段确认后才同步 baseline；文档 AI 复核不免除这项高风险确认。 迁移器支持 seed-accept-ids 覆盖，正式 Compose 默认未声明该覆盖。另行配置 `DB_MIGRATOR_SEED_ACCEPT_IDS` 时，列出的不一致断言可按 WARN 接受，SQL 执行异常仍失败。验收须记录 acceptedOverrides，不能把有覆盖的退出 0 称作原断言全部通过；本页不设置该覆盖。
+主仓库迁移目录声明 14 个业务目标和 2 个厂商目标。种子清单 `1.0.3-erp-repair` 登记 33 个来源和 44 项断言。生成工程以自身清单为准。正式迁移器使用独立管理员账号进行平台建库、结构与种子迁移、XXL-JOB/Nacos 条件引导和种子校验。已有业务表且没有 Liquibase 历史时会拒绝直接 migrate。adopt-current 先核对结构指纹、种子与备份恢复证据，再要求精确匹配本次报告的 `ADOPT:<sha256>` 二阶段确认后才同步 baseline。迁移器支持 seed-accept-ids 记录已批准的断言差异。正式 Compose 默认未声明该覆盖，修复计划的正式种子验收以 `acceptedOverrides=0` 为准。
+
+受管 `omni_<服务>_app` 账号用独立的本服务 Schema，运行权限为 SELECT、INSERT、UPDATE、DELETE。迁移器先确认账号的作用域并补齐字面 Schema 的权限，然后撤销该账号在原同名范围内的旧授权。MySQL 关闭 `partial_revokes` 时使用转义的下划线限定 Schema。独立的厂商账号按原有引导路径运行。全局、跨库、表级或角色授权需要在正式迁移前核对归属。Workflow 使用正式迁移器创建的 Flowable 表，运行时 `database-schema-update: false`。
 
 源码: [MigrationTargetCatalog.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java)、[MigrationCommandRunner.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/command/MigrationCommandRunner.java)、[AdoptionService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/AdoptionService.java)、[BackupEvidenceService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/BackupEvidenceService.java)、[SeedVerificationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/seed/SeedVerificationService.java)、[manifest.yaml](../database/seed/manifest.yaml).
 

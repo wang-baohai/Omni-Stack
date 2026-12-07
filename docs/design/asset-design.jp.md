@@ -59,6 +59,8 @@ MVP は次に答えられるべきである：会社に資産がどれだけあ�
 | `omni-auth` | ID、組織、権限、データ範囲、XSS | 内部ユーザー候補、ユーザー/組織参照の検証、共通セキュリティ。ID と元の Workflow 起案者名を保存 |
 | `omni-srm` | 仕入先 | 現在のクライアントは同一テナントの `APPROVED` 候補を検索。台帳はローカル名称スナップショットを表示 |
 | `omni-procurement` | PO、入庫、資産候補 | 入庫イベントを購読。内部候補 API は制御された補完用で、現在のリアルタイム出典詳細照会ではない |
+| `omni-master` | 法人、基準通貨と法人アクセス範囲 | ERP 実物期首登録時に権威法人と処理範囲を照合 |
+| `omni-finance` | 固定資産補助元帳、継続減価償却と計上 | Finance は内部読み取り専用 API で実物期首出典を照会します。実物カード、元カード追跡と使用状態は Asset が管理します。 [固定資産期首契約](../plans/erp/contracts.md#20-wp-203-s01-固定资产期初及接续折旧) |
 | `omni-base` | 辞書、操作ログ | 辞書の正式な管理元とログ集約。Asset 独自初期化器にテナント既定業務データはない |
 | `omni-workflow` | BPMN、インスタンス、タスク、Flowable | 業務分類で公開版を解決し、冪等に開始、担当資格を検証、完了イベントを受信 |
 | `omni-asset` | 資産、履歴、移管、処分、消費 Inbox | 本サービスの資産業務データの唯一の書込元 |
@@ -347,6 +349,7 @@ API 権限：
 | エンドポイント/権限 | 範囲列 | ルール |
 |---|---|---|
 | `/api/asset/asset/list`、詳細、管理履歴；`asset:asset:list` | `owner_user_id/owner_unit_id` | 資産管理担当向け、管理帰属でフィルタ |
+| `/api/asset/stocktake` の一覧、登録、承認と確認 | `asset_id` 経由で同一テナント資産の `owner_user_id/owner_unit_id` を継承 | 資産台帳の棚卸操作は既存の資産照会、更新、廃棄承認権限を使用 |
 | `/api/asset/asset/my`；`asset:asset:self` | `current_user_id` | 固定して現在ユーザーに等しく、他ロールのより広い dataScope によって拡大しない |
 | accept/return；対応するコマンド権限 | `current_user_id` | RecordAccessGuard が対象資産の現在割当先が currentUserId であることを強制 |
 | Transfer/Disposal list/detail | 関連 Asset の管理次元 | 子テーブルは同一テナントの asset_id で継承し、存在しない owner 列を直接連結しない |

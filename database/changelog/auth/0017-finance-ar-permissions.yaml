@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-finance-ar-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-202-S01 应收、收款与贷项权限"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/finance-ar-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

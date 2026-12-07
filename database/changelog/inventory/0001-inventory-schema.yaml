@@ -1,0 +1,130 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0001-schema
+      author: omni-erp
+      labels: adoption-baseline
+      runInTransaction: false
+      comment: omni_inventory 仓库、库位、库存移动、余额与 Inbox
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `inv_warehouse` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `warehouse_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `warehouse_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_inv_warehouse_code` (`tenant_id`,`warehouse_code`),
+                UNIQUE KEY `uk_inv_warehouse_id` (`tenant_id`,`id`),
+                CONSTRAINT `chk_inv_warehouse_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='ERP 仓库';
+              CREATE TABLE `inv_location` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `warehouse_id` bigint NOT NULL,
+                `location_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `location_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_inv_location_code` (`tenant_id`,`warehouse_id`,`location_code`),
+                CONSTRAINT `fk_inv_location_warehouse` FOREIGN KEY (`tenant_id`, `warehouse_id`) REFERENCES `inv_warehouse` (`tenant_id`, `id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='仓库库位';
+              CREATE TABLE `inv_stock_movement` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `warehouse_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `movement_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `movement_status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'POSTED',
+                `source_domain` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_document_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_line_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `business_date` datetime DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_inv_movement_source` (`tenant_id`,`source_action_id`),
+                KEY `idx_inv_movement_line` (`tenant_id`,`source_domain`,`source_line_id`),
+                KEY `idx_inv_movement_sku` (`tenant_id`,`warehouse_id`,`sku_code`,`movement_type`),
+                CONSTRAINT `fk_inv_movement_warehouse` FOREIGN KEY (`tenant_id`, `warehouse_id`) REFERENCES `inv_warehouse` (`tenant_id`, `id`),
+                CONSTRAINT `chk_inv_movement_qty` CHECK ((`quantity` > 0)),
+                CONSTRAINT `chk_inv_movement_type` CHECK ((`movement_type` in ('RECEIPT_PENDING','RECEIPT_AVAILABLE','RECEIPT_REJECTED','RELEASE','REJECT','REVERSAL')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='库存移动流水';
+              CREATE TABLE `inv_stock_balance` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `warehouse_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `pending_qty` decimal(19,6) NOT NULL DEFAULT '0',
+                `available_qty` decimal(19,6) NOT NULL DEFAULT '0',
+                `rejected_qty` decimal(19,6) NOT NULL DEFAULT '0',
+                `value` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `version` int NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_inv_balance_scope` (`tenant_id`,`legal_entity_code`,`warehouse_id`,`sku_code`),
+                KEY `idx_inv_balance_sku` (`tenant_id`,`sku_code`),
+                CONSTRAINT `fk_inv_balance_warehouse` FOREIGN KEY (`tenant_id`, `warehouse_id`) REFERENCES `inv_warehouse` (`tenant_id`, `id`),
+                CONSTRAINT `chk_inv_balance_qty` CHECK ((`pending_qty` >= 0 and `available_qty` >= 0 and `rejected_qty` >= 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='库存余额';
+              CREATE TABLE `inv_inbox_event` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `consumer_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `event_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `event_type` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `payload_sha256` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PROCESSED',
+                `error_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_inv_inbox_consumer_event` (`consumer_name`,`event_id`),
+                KEY `idx_inv_inbox_status` (`tenant_id`,`status`,`create_time`),
+                CONSTRAINT `chk_inv_inbox_status` CHECK ((`status` in ('PROCESSED','FAILED','IGNORED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='库存跨服务事件收件箱';
+  - changeSet:
+      id: inventory-0002-pilot-warehouse
+      author: omni-erp
+      labels: adoption-upgrade
+      comment: 试点仓库与默认库位
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              INSERT INTO inv_warehouse (tenant_id, warehouse_code, warehouse_name, legal_entity_code, status, create_by)
+              SELECT 1, 'WH-PILOT-01', '试点仓', 'LE-PILOT-01', 1, 'system'
+              WHERE NOT EXISTS (
+                  SELECT 1 FROM inv_warehouse WHERE tenant_id = 1 AND warehouse_code = 'WH-PILOT-01'
+              );
+              INSERT INTO inv_location (tenant_id, warehouse_id, location_code, location_name, status, create_by)
+              SELECT 1, warehouse.id, 'DEFAULT', '默认库位', 1, 'system'
+              FROM inv_warehouse warehouse
+              WHERE warehouse.tenant_id = 1 AND warehouse.warehouse_code = 'WH-PILOT-01'
+                AND NOT EXISTS (
+                    SELECT 1 FROM inv_location existing
+                    WHERE existing.tenant_id = 1 AND existing.warehouse_id = warehouse.id
+                      AND existing.location_code = 'DEFAULT'
+                );

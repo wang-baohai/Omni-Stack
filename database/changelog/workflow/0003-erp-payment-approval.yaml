@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0003-payment-start-intent
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      changes:
+        - addColumn:
+            tableName: wf_process_start_request
+            columns:
+              - column:
+                  name: intent_hash
+                  type: CHAR(64)
+                  remarks: 固定付款流程的规范化审批快照摘要
+  - changeSet:
+      id: workflow-0003-payment-model
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/workflow-payment-approval.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

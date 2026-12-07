@@ -1,0 +1,270 @@
+databaseChangeLog:
+  - changeSet:
+      id: manufacturing-0001-bom-routing
+      author: omni
+      labels: adoption-upgrade
+      context: manufacturing
+      comment: "WP-401 工作中心、版本化 BOM、工艺与 MRP"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `manufacturing_work_center` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `work_center_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `work_center_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `capacity_per_day` decimal(19,6) NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_work_center` (`tenant_id`,`legal_entity_code`,`work_center_code`),
+                CONSTRAINT `chk_mfg_work_center_capacity` CHECK ((`capacity_per_day` >= 0)),
+                CONSTRAINT `chk_mfg_work_center_status` CHECK ((`status` in ('ACTIVE','INACTIVE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='制造工作中心';
+
+              CREATE TABLE `manufacturing_bom` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `bom_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `product_sku_id` bigint NOT NULL,
+                `product_sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `product_sku_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version_no` int NOT NULL,
+                `output_qty` decimal(19,6) NOT NULL,
+                `unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `effective_from` date NOT NULL,
+                `effective_to` date DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `published_time` datetime DEFAULT NULL,
+                `published_by` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_bom_version` (`tenant_id`,`legal_entity_code`,`product_sku_id`,`version_no`),
+                UNIQUE KEY `uk_mfg_bom_request` (`tenant_id`,`request_id`),
+                KEY `idx_mfg_bom_effective` (`tenant_id`,`product_sku_id`,`status`,`effective_from`),
+                CONSTRAINT `chk_mfg_bom_output` CHECK ((`output_qty` > 0)),
+                CONSTRAINT `chk_mfg_bom_version` CHECK ((`version_no` > 0)),
+                CONSTRAINT `chk_mfg_bom_dates` CHECK ((`effective_to` is null or `effective_to` >= `effective_from`)),
+                CONSTRAINT `chk_mfg_bom_status` CHECK ((`status` in ('DRAFT','PUBLISHED','INACTIVE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='BOM 版本';
+
+              CREATE TABLE `manufacturing_bom_line` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `bom_id` bigint NOT NULL,
+                `line_no` int NOT NULL,
+                `component_sku_id` bigint NOT NULL,
+                `component_sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `component_sku_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `loss_rate` decimal(9,6) NOT NULL DEFAULT '0.000000',
+                `unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_bom_line` (`tenant_id`,`bom_id`,`line_no`),
+                CONSTRAINT `chk_mfg_bom_line_qty` CHECK ((`quantity` > 0 and `loss_rate` >= 0 and `loss_rate` < 1))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='BOM 组成件';
+
+              CREATE TABLE `manufacturing_routing` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `bom_id` bigint NOT NULL,
+                `routing_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_routing_bom` (`tenant_id`,`bom_id`),
+                CONSTRAINT `chk_mfg_routing_status` CHECK ((`status` in ('DRAFT','PUBLISHED','INACTIVE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工艺路线';
+
+              CREATE TABLE `manufacturing_routing_operation` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `routing_id` bigint NOT NULL,
+                `operation_no` int NOT NULL,
+                `operation_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `work_center_id` bigint NOT NULL,
+                `setup_minutes` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `run_minutes_per_unit` decimal(19,6) NOT NULL DEFAULT '0.000000',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_operation` (`tenant_id`,`routing_id`,`operation_no`),
+                CONSTRAINT `chk_mfg_operation_minutes` CHECK ((`setup_minutes` >= 0 and `run_minutes_per_unit` >= 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工艺工序';
+
+              CREATE TABLE `manufacturing_plan_run` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `run_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `request_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `demand_from` date NOT NULL,
+                `demand_to` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'COMPLETED',
+                `input_watermark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_plan_request` (`tenant_id`,`request_id`),
+                CONSTRAINT `chk_mfg_plan_dates` CHECK ((`demand_to` >= `demand_from`)),
+                CONSTRAINT `chk_mfg_plan_status` CHECK ((`status` in ('RUNNING','COMPLETED','BLOCKED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='物料计划运行';
+
+              CREATE TABLE `manufacturing_plan_line` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `plan_run_id` bigint NOT NULL,
+                `line_no` int NOT NULL,
+                `suggestion_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `sku_id` bigint NOT NULL,
+                `sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `sku_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `demand_qty` decimal(19,6) NOT NULL,
+                `available_qty` decimal(19,6) NOT NULL,
+                `in_transit_qty` decimal(19,6) NOT NULL,
+                `shortage_qty` decimal(19,6) NOT NULL,
+                `suggested_qty` decimal(19,6) NOT NULL,
+                `due_date` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SUGGESTED',
+                `confirmed_action_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `bom_version_id` bigint DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_plan_line` (`tenant_id`,`plan_run_id`,`line_no`),
+                CONSTRAINT `chk_mfg_plan_line_type` CHECK ((`suggestion_type` in ('WORK_ORDER','PURCHASE','TRANSFER'))),
+                CONSTRAINT `chk_mfg_plan_line_status` CHECK ((`status` in ('SUGGESTED','CONFIRMED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='物料计划建议';
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: manufacturing-0002-work-order
+      author: omni
+      labels: adoption-upgrade
+      context: manufacturing
+      comment: "WP-401-S02 确认计划生成工单"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `manufacturing_work_order` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `work_order_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_plan_line_id` bigint NOT NULL,
+                `product_sku_id` bigint NOT NULL,
+                `product_sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `product_sku_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `bom_version_id` bigint DEFAULT NULL,
+                `quantity` decimal(19,6) NOT NULL,
+                `due_date` date NOT NULL,
+                `status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CREATED',
+                `confirmed_action_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_work_order_no` (`tenant_id`,`work_order_no`),
+                UNIQUE KEY `uk_mfg_work_order_plan_line` (`tenant_id`,`source_plan_line_id`),
+                KEY `idx_mfg_work_order_status` (`tenant_id`,`status`,`due_date`),
+                CONSTRAINT `chk_mfg_work_order_qty` CHECK ((`quantity` > 0)),
+                CONSTRAINT `chk_mfg_work_order_status` CHECK ((`status` in ('CREATED','RELEASED','IN_PROGRESS','COMPLETED','CLOSED','CANCELLED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='制造工单';
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: manufacturing-0003-issue-plan
+      author: omni
+      labels: adoption-upgrade
+      context: manufacturing
+      comment: "WP-401 残留：确认计划持久化领料计划"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `manufacturing_issue_plan` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `work_order_id` bigint NOT NULL,
+                `bom_version_id` bigint NOT NULL,
+                `component_sku_id` bigint NOT NULL,
+                `component_sku_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `component_sku_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `planned_qty` decimal(19,6) NOT NULL,
+                `unit` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `action_key` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_mfg_issue_plan_wo_sku` (`tenant_id`,`work_order_id`,`component_sku_id`),
+                UNIQUE KEY `uk_mfg_issue_plan_action` (`tenant_id`,`action_key`),
+                CONSTRAINT `chk_mfg_issue_plan_qty` CHECK ((`planned_qty` > 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工单领料计划';
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - include:
+      file: database/changelog/manufacturing/0004-execution.yaml
+  - include:
+      file: database/changelog/manufacturing/0005-cost.yaml
+  - include:
+      file: database/changelog/manufacturing/0006-material-allocation-trace.yaml
+  - include:
+      file: database/changelog/manufacturing/0007-wip-business-dates.yaml
+  - include:
+      file: database/changelog/manufacturing/0008-work-order-quality-actors.yaml
+  - include:
+      file: database/changelog/manufacturing/0009-operation-cost-posting.yaml

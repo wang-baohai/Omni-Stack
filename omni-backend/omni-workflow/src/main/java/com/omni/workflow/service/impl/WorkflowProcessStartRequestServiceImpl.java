@@ -55,6 +55,7 @@ public class WorkflowProcessStartRequestServiceImpl implements WorkflowProcessSt
         candidate.setBusinessKey(normalizedBusinessKey);
         candidate.setModelVersionId(request.modelVersionId());
         candidate.setStartUserId(request.startUserId());
+        candidate.setIntentHash(request.intentHash());
         candidate.setStatus(WfProcessStartRequest.STATUS_RESERVED);
         candidate.setRetryCount(0);
         candidate.setCreateTime(now);
@@ -171,6 +172,9 @@ public class WorkflowProcessStartRequestServiceImpl implements WorkflowProcessSt
             return reserveFailedReplay(byRequest);
         }
         if (byBusiness != null) {
+            if (candidate.getIntentHash() != null && !Objects.equals(byBusiness.getRequestId(), candidate.getRequestId())) {
+                throw new BusinessException(409, "付款审批必须使用原请求 ID 接续");
+            }
             requireSameProcessIntent(byBusiness, candidate);
             return new Reservation(byBusiness, false, false);
         }
@@ -202,6 +206,9 @@ public class WorkflowProcessStartRequestServiceImpl implements WorkflowProcessSt
         if (!Objects.equals(existing.getModelVersionId(), candidate.getModelVersionId())
                 || !Objects.equals(existing.getStartUserId(), candidate.getStartUserId())) {
             throw new BusinessException(409, "幂等重放的流程模型或发起人与原请求不一致");
+        }
+        if (!Objects.equals(existing.getIntentHash(), candidate.getIntentHash())) {
+            throw new BusinessException(409, "幂等重放的付款审批快照与原请求不一致");
         }
         requireKnownStatus(existing);
     }

@@ -31,6 +31,9 @@ public class ProcRequisitionLine extends ProcTenantEntity {
     /** 物料 ID。 */
     private Long materialId;
 
+    /** 行级项目，可空。 */
+    private Long projectId;
+
     /** 物料编码快照。 */
     private String materialCode;
 

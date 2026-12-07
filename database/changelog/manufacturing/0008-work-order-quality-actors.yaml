@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: manufacturing-0008-operation-confirmation-actor
+      author: omni-stack
+      context: manufacturing
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: ALTER TABLE manufacturing_wo_operation ADD COLUMN confirmed_by_user_id bigint DEFAULT NULL COMMENT '认证工序确认人';
+  - changeSet:
+      id: manufacturing-0008-material-action-actor
+      author: omni-stack
+      context: manufacturing
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: ALTER TABLE manufacturing_material_action ADD COLUMN applied_by_user_id bigint DEFAULT NULL COMMENT '认证领退料生效人';
+  - changeSet:
+      id: manufacturing-0008-quality-inspector
+      author: omni-stack
+      context: manufacturing
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: ALTER TABLE manufacturing_qc_result ADD COLUMN inspector_user_id bigint DEFAULT NULL COMMENT '认证质检人';
+  - changeSet:
+      id: manufacturing-0008-completion-actor
+      author: omni-stack
+      context: manufacturing
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: ALTER TABLE manufacturing_completion ADD COLUMN completed_by_user_id bigint DEFAULT NULL COMMENT '认证完工人';

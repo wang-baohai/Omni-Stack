@@ -1,6 +1,9 @@
 package com.omni.workflow.service;
 
 import com.omni.common.core.result.PageResult;
+import com.omni.common.core.workflow.HrLeaveApprovalIntent;
+import com.omni.common.core.workflow.PaymentApprovalIntent;
+import com.omni.common.core.workflow.StocktakeResolutionIntent;
 import com.omni.workflow.dto.ApprovalRecord;
 import com.omni.workflow.dto.ProcessProgressResponse;
 import com.omni.workflow.dto.StartProcessRequest;
@@ -31,6 +34,27 @@ public interface ProcessInstanceService {
      * @return 流程实例 ID
      */
     String start(StartProcessRequest request, Long userId, String userName, Long tenantId);
+
+    /**
+     * 从已保留幂等键且核验法人角色的内部请求启动固定付款流程。
+     *
+     * @param request 流程启动请求
+     * @param userId 可信发起人
+     * @param userName 发起人姓名
+     * @param tenantId 租户
+     * @param payment 不可变付款快照
+     * @return 流程实例 ID
+     */
+    String startPaymentApproval(StartProcessRequest request, Long userId, String userName,
+                                Long tenantId, PaymentApprovalIntent payment);
+
+    /** 从 HR 已保留幂等键与归属的内部请求启动专用休假流程。 */
+    String startLeaveApproval(StartProcessRequest request, Long userId, String userName,
+                              Long tenantId, HrLeaveApprovalIntent leave);
+
+    /** 按已冻结的盘点处置申请启动固定流程。 */
+    String startStocktakeResolution(StartProcessRequest request, Long userId, String userName,
+                                    Long tenantId, StocktakeResolutionIntent intent);
 
     /**
      * 查询"我发起的"流程实例列表（分页）。

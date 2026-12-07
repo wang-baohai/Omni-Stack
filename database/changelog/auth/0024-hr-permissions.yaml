@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-hr-permissions
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-502 HR 权限与角色"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/hr-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

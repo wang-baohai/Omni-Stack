@@ -54,6 +54,7 @@ class PurchaseOrderServiceImplTest {
     @Mock private ProcPurchaseOrderLineMapper lineMapper;
     @Mock private ProcGoodsReceiptLineMapper receiptLineMapper;
     @Mock private ReliableMessageRelay reliableMessageRelay;
+    @Mock private com.omni.procurement.client.FinanceBudgetClient financeBudgetClient;
 
     private PurchaseOrderServiceImpl service;
 
@@ -71,7 +72,22 @@ class PurchaseOrderServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new PurchaseOrderServiceImpl(orderMapper, lineMapper,
-                receiptLineMapper, reliableMessageRelay, new ProcRecordAccessGuard());
+                receiptLineMapper,
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcGoodsReceiptMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcPurchaseReturnMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcPurchaseOrderCloseMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcPurchaseOrderCloseLineMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcMaterialMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcMaterialCategoryMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcContractMapper.class),
+                org.mockito.Mockito.mock(com.omni.procurement.client.SrmInternalClient.class),
+                financeBudgetClient,
+                org.mockito.Mockito.mock(com.omni.procurement.client.AuthInternalClient.class),
+                reliableMessageRelay, new ProcRecordAccessGuard(),
+                org.mockito.Mockito.mock(com.omni.common.service.internal.ProjectOrderAccess.class),
+                org.mockito.Mockito.mock(com.omni.common.service.finance.ApprovedTaxProjection.class),
+                org.mockito.Mockito.mock(com.omni.common.service.erp.OrderOpeningStore.class),
+                org.mockito.Mockito.mock(com.omni.procurement.client.OpeningStockClient.class));
         ServiceIdentityContext.set(new ServiceRequestIdentity(7L, 41L, "buyer"));
         ServiceDataScopeContext.set(new ServiceDataScopeContext.ScopeInfo(
                 7L, 41L, "procurement:rfq:award", 12L, "SELF", Set.of(12L), null));
@@ -99,8 +115,10 @@ class PurchaseOrderServiceImplTest {
         }).when(lineMapper).insert(any(ProcPurchaseOrderLine.class));
         when(orderMapper.update(any(), any())).thenReturn(1);
 
+        ProcRfqLine sourceLine = rfqLine();
+        sourceLine.setProjectId(2124683567984513025L);
         PurchaseOrderViews.Detail result = service.createFromAward(
-                rfq(), List.of(rfqLine()), quotation(), terms());
+                rfq(), List.of(sourceLine), quotation(), terms());
 
         assertThat(result.getPoNo()).isEqualTo("PO-41-801");
         assertThat(result.getSupplierId()).isEqualTo(501L);
@@ -110,6 +128,7 @@ class PurchaseOrderServiceImplTest {
         assertThat(result.getTotalAmount()).isEqualByComparingTo("12800.0000");
         assertThat(result.getLines()).singleElement().satisfies(line -> {
             assertThat(line.getRfqLineId()).isEqualTo(101L);
+            assertThat(line.getProjectId()).isEqualTo(sourceLine.getProjectId());
             assertThat(line.getUnitPrice()).isEqualByComparingTo("6400.000000");
             assertThat(line.getQuantity()).isEqualByComparingTo("2.000000");
             assertThat(line.getDeliveryDays()).isEqualTo(7);
@@ -198,6 +217,9 @@ class PurchaseOrderServiceImplTest {
         when(orderMapper.selectOne(any())).thenReturn(confirmed);
         when(lineMapper.selectList(any())).thenReturn(List.of(orderLine()));
         when(receiptLineMapper.selectConfirmedTotals(41L, 801L)).thenReturn(List.of());
+        when(financeBudgetClient.commit(any(), any(), any()))
+                .thenReturn(com.omni.common.core.result.R.ok(
+                        new com.omni.procurement.client.FinanceBudgetClient.Commitment()));
 
         PurchaseOrderViews.Detail result = service.confirm(801L, 0);
 

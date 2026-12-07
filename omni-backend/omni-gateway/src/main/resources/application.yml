@@ -93,6 +93,76 @@ spring:
               uri: lb://omni-asset
               predicates:
                 - Path=/api/asset/**
+            - id: block-internal-master
+              uri: no://op
+              predicates:
+                - Path=/omni-master/internal/**,/omni-master/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-master
+              uri: lb://omni-master
+              predicates:
+                - Path=/api/master/**
+            - id: block-internal-inventory
+              uri: no://op
+              predicates:
+                - Path=/omni-inventory/internal/**,/omni-inventory/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-inventory
+              uri: lb://omni-inventory
+              predicates:
+                - Path=/api/inventory/**
+            - id: block-internal-finance
+              uri: no://op
+              predicates:
+                - Path=/omni-finance/internal/**,/omni-finance/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-finance
+              uri: lb://omni-finance
+              predicates:
+                - Path=/api/finance/**
+            - id: block-internal-sales
+              uri: no://op
+              predicates:
+                - Path=/omni-sales/internal/**,/omni-sales/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-sales
+              uri: lb://omni-sales
+              predicates:
+                - Path=/api/sales/**
+            - id: block-internal-manufacturing
+              uri: no://op
+              predicates:
+                - Path=/omni-manufacturing/internal/**,/omni-manufacturing/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-manufacturing
+              uri: lb://omni-manufacturing
+              predicates:
+                - Path=/api/manufacturing/**
+            - id: block-internal-project
+              uri: no://op
+              predicates:
+                - Path=/omni-project/internal/**,/omni-project/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-project
+              uri: lb://omni-project
+              predicates:
+                - Path=/api/project/**
+            - id: block-internal-hr
+              uri: no://op
+              predicates:
+                - Path=/omni-hr/internal/**,/omni-hr/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-hr
+              uri: lb://omni-hr
+              predicates:
+                - Path=/api/hr/**
   data:
     redis:
       host: 127.0.0.1

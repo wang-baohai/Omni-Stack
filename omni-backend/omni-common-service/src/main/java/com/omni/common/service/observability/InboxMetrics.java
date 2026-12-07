@@ -9,7 +9,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 业务事件 Inbox 低基数指标。
  *
- * <p>destination 必须由代码中的固定绑定名提供，result 只允许 success/retry/dead_letter。
+ * <p>destination 和 result 使用代码中的固定值。通用结果为 success、retry、dead_letter。
+ * 仓储质检收件另记录 waiting_receipt、recovered 和 failed。
  * 事件、租户、用户、业务键和载荷不得作为标签。</p>
  */
 public final class InboxMetrics {
@@ -23,7 +24,7 @@ public final class InboxMetrics {
      * 记录 Inbox 消费结果。
      *
      * @param destination 固定消息目的地
-     * @param result success/retry/dead_letter
+     * @param result 收件协议定义的固定处理结果
      */
     public static void record(String destination, String result) {
         String key = destination + ':' + result;

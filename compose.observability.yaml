@@ -114,12 +114,21 @@ services:
       - loki
     profiles: [observability]
 
+  grafana-image-renderer:
+    image: grafana/grafana-image-renderer:latest
+    environment:
+      AUTH_TOKEN: ${GRAFANA_RENDERER_TOKEN:-omni-renderer-token-203}
+    profiles: [observability]
+
   grafana:
     image: grafana/grafana:13.1.0
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-omni-local-admin}
       GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_RENDERING_SERVER_URL: http://grafana-image-renderer:8081/render
+      GF_RENDERING_CALLBACK_URL: http://grafana:3000/
+      GF_RENDERING_RENDERER_TOKEN: ${GRAFANA_RENDERER_TOKEN:-omni-renderer-token-203}
     volumes:
       - ${OMNI_DOCKER_BIND_ROOT:-.}/observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ${OMNI_DOCKER_BIND_ROOT:-.}/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro

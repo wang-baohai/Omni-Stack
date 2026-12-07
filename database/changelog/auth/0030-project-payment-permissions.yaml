@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0030-project-payment-permissions
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/project-payment-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

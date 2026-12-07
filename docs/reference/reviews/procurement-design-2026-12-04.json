@@ -1,0 +1,77 @@
+{
+  "schema": "omni-translation-review/1",
+  "review_type": "AI_REVIEW",
+  "reviewer": "WorkBuddy AI",
+  "document_id": "procurement-design",
+  "source": "docs/design/procurement-design.md",
+  "source_sha256": "89f651c3ed5ba2bb7e01d70f1003e97f82029a78f2902794927ed23d343fe8d6",
+  "authorization": "docs/adr/0004-authorized-workbuddy-translation-review.md",
+  "authorization_sha256": "9bddce7a27af856ff48c3651fc28b7fc0585ed874e47b97c4da1bae84036e018",
+  "reviewed_at": "2026-12-04 16:07:17",
+  "method": "逐篇对照中文事实源通读三语译文，按 ADR-0003 五项检查维度核对；发现问题先修正译文再记录结论。",
+  "translations": {
+    "en-US": {
+      "path": "docs/design/procurement-design.en.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "e2de20f7238c1adb69c4bd9fc227f1704aa247d135989c4f31086ebedb33fecf",
+      "checks": {
+        "coverage_and_meaning": "逐段对照中文源核对独立质检试点的确认顺序、草稿回到待检、可用量解锁、历史待检查证与补录方式，三语均完整覆盖且表格行位置一致。",
+        "technical_literals": "OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID、confirmed_by_user_id、procurement:goods-receipt:quality、GET /api/procurement/goods-receipt/quality-separation、POST /api/procurement/goods-receipt/{id}/quality-result、InternalOpenSupplyController、C-01/C-02/C-02b 均逐字保留。",
+        "security_and_failure_semantics": "制单人或确认人对同单登记质检返回业务拒绝、新权限须在 Auth 正式执行前向种子并由岗位负责人按职责授权等边界语义均按源保留，未被弱化。",
+        "language_and_terminology": "术语与既有译文一致（quality inspection/品質検査/품질 검사、pending inspection/検査待ち/검사 대기、data scope/データ範囲/데이터 범위），正文无中文残留。",
+        "images_and_links": "本节无图片；计划供给契约链接保持中文路径与中文锚点，目标仅有中文版本，站点转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源在 5.5 收货确认新增独立质检试点三段（试点租户确认顺序、职责校验拒绝、策略查询接口），并在内部接口表新增「内部采购在途」一行，三种译文均未同步。",
+          "resolution": "按中文源补译三段与表格行，插入三语对应位置，补译后四语行数一致（760 行）。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ja-JP": {
+      "path": "docs/design/procurement-design.jp.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "9c368bdb676b4781905bb0955a893f81ccf16ed3e3b26348ec10771d57aa0509",
+      "checks": {
+        "coverage_and_meaning": "逐段对照中文源核对独立质检试点的确认顺序、草稿回到待检、可用量解锁、历史待检查证与补录方式，三语均完整覆盖且表格行位置一致。",
+        "technical_literals": "OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID、confirmed_by_user_id、procurement:goods-receipt:quality、GET /api/procurement/goods-receipt/quality-separation、POST /api/procurement/goods-receipt/{id}/quality-result、InternalOpenSupplyController、C-01/C-02/C-02b 均逐字保留。",
+        "security_and_failure_semantics": "制单人或确认人对同单登记质检返回业务拒绝、新权限须在 Auth 正式执行前向种子并由岗位负责人按职责授权等边界语义均按源保留，未被弱化。",
+        "language_and_terminology": "术语与既有译文一致（quality inspection/品質検査/품질 검사、pending inspection/検査待ち/검사 대기、data scope/データ範囲/데이터 범위），正文无中文残留。",
+        "images_and_links": "本节无图片；计划供给契约链接保持中文路径与中文锚点，目标仅有中文版本，站点转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源在 5.5 收货确认新增独立质检试点三段（试点租户确认顺序、职责校验拒绝、策略查询接口），并在内部接口表新增「内部采购在途」一行，三种译文均未同步。",
+          "resolution": "按中文源补译三段与表格行，插入三语对应位置，补译后四语行数一致（760 行）。",
+          "status": "resolved"
+        }
+      ]
+    },
+    "ko-KR": {
+      "path": "docs/design/procurement-design.kr.md",
+      "reviewer": "WorkBuddy AI",
+      "reviewed_at": "2026-12-04 16:07:17",
+      "result": "approved",
+      "translation_sha256": "4126a821fcd9a760efe21f193a96c75090a5cce4ab7e0667ca52b8792daf143d",
+      "checks": {
+        "coverage_and_meaning": "逐段对照中文源核对独立质检试点的确认顺序、草稿回到待检、可用量解锁、历史待检查证与补录方式，三语均完整覆盖且表格行位置一致。",
+        "technical_literals": "OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID、confirmed_by_user_id、procurement:goods-receipt:quality、GET /api/procurement/goods-receipt/quality-separation、POST /api/procurement/goods-receipt/{id}/quality-result、InternalOpenSupplyController、C-01/C-02/C-02b 均逐字保留。",
+        "security_and_failure_semantics": "制单人或确认人对同单登记质检返回业务拒绝、新权限须在 Auth 正式执行前向种子并由岗位负责人按职责授权等边界语义均按源保留，未被弱化。",
+        "language_and_terminology": "术语与既有译文一致（quality inspection/品質検査/품질 검사、pending inspection/検査待ち/검사 대기、data scope/データ範囲/데이터 범위），正文无中文残留。",
+        "images_and_links": "本节无图片；计划供给契约链接保持中文路径与中文锚点，目标仅有中文版本，站点转为仓库源码链接而不产生 404。"
+      },
+      "findings": [
+        {
+          "issue": "中文源在 5.5 收货确认新增独立质检试点三段（试点租户确认顺序、职责校验拒绝、策略查询接口），并在内部接口表新增「内部采购在途」一行，三种译文均未同步。",
+          "resolution": "按中文源补译三段与表格行，插入三语对应位置，补译后四语行数一致（760 行）。",
+          "status": "resolved"
+        }
+      ]
+    }
+  }
+}

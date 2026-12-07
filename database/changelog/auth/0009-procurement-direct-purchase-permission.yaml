@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-procurement-direct-purchase-permission
+      author: omni
+      labels: adoption-upgrade
+      context: auth
+      comment: "WP-102-S01 直接采购下单权限与既有采购角色授权"
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/procurement-direct-purchase-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

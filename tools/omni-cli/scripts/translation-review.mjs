@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto'
 
 export const translationLocales = ['en-US', 'ja-JP', 'ko-KR']
-export const contentDigest = (content) => createHash('sha256').update(content).digest('hex')
+/**
+ * 文本摘要统一按 LF 计算。仓库以 LF 存储规范文档，而 Windows 在 core.autocrlf 下检出为 CRLF；
+ * 换行符属于平台编码而非内容，必须在摘要前归一化，否则同一份文档在两类平台上得出不同摘要。
+ */
+export const normalizeText = (content) => String(content).replace(/\r\n?/g, '\n')
+export const contentDigest = (content) => createHash('sha256').update(normalizeText(content)).digest('hex')
 export const aiReviewTopics = ['coverage_and_meaning', 'technical_literals',
   'security_and_failure_semantics', 'language_and_terminology', 'images_and_links']
 
@@ -25,11 +30,15 @@ export function reviewErrors(document, locale, translation, sourceContent, trans
   }
 
   const policy = context.policy || {}
-  const authorization = policy.ai_review_authorization
+  // 允许多条并列授权：每条绑定各自的 ADR 与审校工具，按译文登记的 reviewer 精确匹配。
+  // 历史授权保持原样有效，新授权只覆盖新增记录，避免改写既有签核署名。
+  const authorizations = policy.ai_review_authorizations
+    ?? (policy.ai_review_authorization ? [policy.ai_review_authorization] : [])
+  const authorization = authorizations.find((candidate) => candidate?.reviewer?.trim()
+    && candidate.reviewer.trim() === String(translation.reviewer ?? '').trim())
   if (policy.require_human_review !== false || !authorization?.reference
       || !authorization.approved_by?.trim() || Number.isNaN(Date.parse(authorization.approved_at || ''))
-      || !/^[a-f0-9]{64}$/.test(authorization.reference_sha256 || '')
-      || !authorization.reviewer?.trim() || translation.reviewer !== authorization.reviewer) {
+      || !/^[a-f0-9]{64}$/.test(authorization.reference_sha256 || '')) {
     fail('缺少所有者明确授权的 AI_REVIEW 策略')
     return errors
   }

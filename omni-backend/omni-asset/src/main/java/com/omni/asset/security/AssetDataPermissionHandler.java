@@ -37,7 +37,8 @@ public class AssetDataPermissionHandler implements MultiDataPermissionHandler, D
     private static final Map<String, ParentRelation> CHILD_TABLES = Map.of(
             "ast_asset_history", new ParentRelation("ast_asset", "asset_id", "id"),
             "ast_transfer", new ParentRelation("ast_asset", "asset_id", "id"),
-            "ast_disposal", new ParentRelation("ast_asset", "asset_id", "id"));
+            "ast_disposal", new ParentRelation("ast_asset", "asset_id", "id"),
+            "ast_stocktake", new ParentRelation("ast_asset", "asset_id", "id"));
 
     /** {@inheritDoc} */
     @Override

@@ -3,10 +3,10 @@
 > 本文件由 `node tools/omni-cli/scripts/docs-review-queue.mjs --generate` 自动生成，
 > 请勿手工编辑条目；复核人必须在 manifest 中更新 status/reviewed_at 后重新生成本文件。
 
-- 生成时间：2026-11-04
-- 中文事实源：122 篇（Chinese-only 3 篇；需翻译 119 篇）
+- 生成时间：2026-12-04
+- 中文事实源：126 篇（Chinese-only 3 篇；需翻译 123 篇）
 - 译文待复核：0 篇（en-US/ja-JP/ko-KR）
-- 已完成复核：357 篇（HUMAN_REVIEW 0；AI_REVIEW 357）
+- 已完成复核：369 篇（HUMAN_REVIEW 0；AI_REVIEW 369）
 - Chinese-only 文档（不生成译文行）：repository-governance, adr-wiki-ai-assets, curated-changelog
 
 ## 复核流程
@@ -24,29 +24,33 @@
 | api-contract | docs/api-contract.md | 63bb7c8c879a | synchronized@2026-10-16 16:52:27 | synchronized@2026-10-16 16:52:27 | synchronized@2026-10-16 16:52:27 |
 | core-flows | docs/core-flows.md | 6d2086c21f81 | synchronized@2026-10-30 06:50:01 | synchronized@2026-10-30 06:50:01 | synchronized@2026-10-30 06:50:01 |
 
-## P1 开发/模块指南（8 篇 × 3 语言）
+## P1 开发/模块指南（12 篇 × 3 语言）
 
 | 文档 | 中文事实源 | 源摘要(前12) | en-US | ja-JP | ko-KR |
 | --- | --- | --- | --- | --- | --- |
-| backend-patterns | docs/backend-patterns.md | 809c62fe362c | synchronized@2026-10-18 02:26:17 | synchronized@2026-10-18 02:26:17 | synchronized@2026-10-18 02:26:17 |
+| backend-patterns | docs/backend-patterns.md | 4b7f82df1d6a | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 |
 | frontend-patterns | docs/frontend-patterns.md | e3cac58e39fe | synchronized@2026-10-31 08:24:03 | synchronized@2026-10-31 08:24:03 | synchronized@2026-10-31 08:24:03 |
 | scheduling | docs/scheduling.md | 6f9d96f8c3b9 | synchronized@2026-10-25 20:15:03 | synchronized@2026-10-25 20:15:03 | synchronized@2026-10-25 20:15:03 |
-| workflow | docs/workflow.md | 4cc1e13aff69 | synchronized@2026-10-16 15:16:52 | synchronized@2026-10-16 15:16:52 | synchronized@2026-10-16 15:16:52 |
+| workflow | docs/workflow.md | e77e9f726da9 | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 |
 | crm | docs/crm.md | dbb748468d43 | synchronized@2026-10-15 11:38:58 | synchronized@2026-10-15 11:38:58 | synchronized@2026-10-15 11:38:58 |
 | srm | docs/srm.md | 533ce7c0afe3 | synchronized@2026-11-04 15:20:11 | synchronized@2026-11-04 15:20:11 | synchronized@2026-11-04 15:20:11 |
 | mq-reliability | docs/mq-reliability.md | 98aae48046ef | synchronized@2026-10-13 12:26:49 | synchronized@2026-10-13 12:26:49 | synchronized@2026-10-13 12:26:49 |
 | guide-scaffold-development | docs/guides/scaffold-development.md | 6777bfff1f5d | synchronized@2026-10-17 09:58:40 | synchronized@2026-10-17 09:58:40 | synchronized@2026-10-17 09:58:40 |
+| service-master | docs/master.md | 42143a1f944b | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 |
+| service-inventory | docs/inventory.md | a87dbec36145 | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 |
+| service-finance | docs/finance.md | 90a42311933b | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 |
+| service-sales | docs/sales.md | 3f2a499878de | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 | synchronized@2026-12-04 15:53:17 |
 
 ## P2 其他（108 篇 × 3 语言）
 
 | 文档 | 中文事实源 | 源摘要(前12) | en-US | ja-JP | ko-KR |
 | --- | --- | --- | --- | --- | --- |
-| docker-deployment | docs/docker-deployment.md | eb4864921621 | synchronized@2026-10-17 13:52:35 | synchronized@2026-10-17 13:52:35 | synchronized@2026-10-17 13:52:35 |
-| observability | docs/observability.md | a75d50b24e5a | synchronized@2026-10-25 22:44:58 | synchronized@2026-10-25 22:44:58 | synchronized@2026-10-25 22:44:58 |
+| docker-deployment | docs/docker-deployment.md | f8dad6857f49 | synchronized@2026-12-04 16:07:17 | synchronized@2026-12-04 16:07:17 | synchronized@2026-12-04 16:07:17 |
+| observability | docs/observability.md | f0754c4ee85b | synchronized@2026-12-04 16:07:17 | synchronized@2026-12-04 16:07:17 | synchronized@2026-12-04 16:07:17 |
 | crm-design | docs/design/crm-design.md | 07a28829eedf | synchronized@2026-10-18 08:04:41 | synchronized@2026-10-17 08:24:10 | synchronized@2026-10-17 08:24:10 |
 | srm-design | docs/design/srm-design.md | 84d9d8b32687 | synchronized@2026-10-18 08:04:41 | synchronized@2026-10-18 01:31:44 | synchronized@2026-10-18 01:31:44 |
-| procurement-design | docs/design/procurement-design.md | 57521465bcd8 | synchronized@2026-10-18 02:13:05 | synchronized@2026-10-18 02:13:05 | synchronized@2026-10-18 02:13:05 |
-| asset-design | docs/design/asset-design.md | 65697478af3c | synchronized@2026-10-18 08:04:41 | synchronized@2026-10-16 09:22:57 | synchronized@2026-10-16 09:22:57 |
+| procurement-design | docs/design/procurement-design.md | 89f651c3ed5b | synchronized@2026-12-04 16:07:17 | synchronized@2026-12-04 16:07:17 | synchronized@2026-12-04 16:07:17 |
+| asset-design | docs/design/asset-design.md | 06380cddadb2 | synchronized@2026-12-04 16:07:17 | synchronized@2026-12-04 16:07:17 | synchronized@2026-12-04 16:07:17 |
 | preset-quick-selection | docs/preset-quick-selection.md | 4b3af45e9711 | synchronized@2026-10-13 12:17:37 | synchronized@2026-10-13 12:17:37 | synchronized@2026-10-13 12:17:37 |
 | preset-maintenance | docs/preset-maintenance.md | d174bfe252ae | synchronized@2026-10-13 12:17:37 | synchronized@2026-10-13 12:17:37 | synchronized@2026-10-13 12:17:37 |
 | preset-dependency-matrix | docs/preset-dependency-matrix.md | 6b63121f029a | synchronized@2026-10-13 12:17:37 | synchronized@2026-10-13 12:17:37 | synchronized@2026-10-13 12:17:37 |
@@ -99,12 +103,12 @@
 | authentication-oauth2 | docs/wiki/authentication-oauth2.md | f3845d29829a | synchronized@2026-10-24 12:40:16 | synchronized@2026-10-24 12:40:16 | synchronized@2026-10-24 12:40:16 |
 | authentication-device-social | docs/wiki/authentication-device-social.md | 56c414170ab9 | synchronized@2026-10-24 18:05:27 | synchronized@2026-10-24 12:40:16 | synchronized@2026-10-24 12:40:16 |
 | authentication-security | docs/wiki/authentication-security.md | 8a34e268a2e2 | synchronized@2026-10-24 12:36:37 | synchronized@2026-10-24 12:36:37 | synchronized@2026-10-24 12:36:37 |
-| tenancy-principles | docs/wiki/tenancy-principles.md | ed8ad4f4172a | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
-| tenancy-design | docs/wiki/tenancy-design.md | cd7f3ac3f1e2 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
-| tenancy-framework | docs/wiki/tenancy-framework.md | 25d35bcced4b | synchronized@2026-10-24 17:12:40 | synchronized@2026-10-24 17:12:40 | synchronized@2026-10-24 17:12:40 |
-| tenancy-request | docs/wiki/tenancy-request.md | 029ccbb8aec6 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
-| tenancy-permissions | docs/wiki/tenancy-permissions.md | 2efff5c2448f | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
-| tenancy-background | docs/wiki/tenancy-background.md | c4c1a2ceed37 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
+| tenancy-principles | docs/wiki/tenancy-principles.md | b3f3fc101085 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
+| tenancy-design | docs/wiki/tenancy-design.md | 0062edb5a0e0 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
+| tenancy-framework | docs/wiki/tenancy-framework.md | cd46333e64d4 | synchronized@2026-10-24 17:12:40 | synchronized@2026-10-24 17:12:40 | synchronized@2026-10-24 17:12:40 |
+| tenancy-request | docs/wiki/tenancy-request.md | 1bc645ecfe52 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
+| tenancy-permissions | docs/wiki/tenancy-permissions.md | f80c1cfa909a | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
+| tenancy-background | docs/wiki/tenancy-background.md | 65121c173cb1 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 | synchronized@2026-10-24 13:29:40 |
 | workflow-principles | docs/wiki/workflow-principles.md | f9fff9b99b56 | synchronized@2026-10-24 14:08:55 | synchronized@2026-10-24 14:08:55 | synchronized@2026-10-24 14:08:55 |
 | workflow-design | docs/wiki/workflow-design.md | cfc3d74c9aaa | synchronized@2026-10-24 14:08:55 | synchronized@2026-10-24 14:08:55 | synchronized@2026-10-24 14:08:55 |
 | workflow-framework | docs/wiki/workflow-framework.md | 86d0413ebdcc | synchronized@2026-10-24 14:08:55 | synchronized@2026-10-24 14:08:55 | synchronized@2026-10-24 14:08:55 |

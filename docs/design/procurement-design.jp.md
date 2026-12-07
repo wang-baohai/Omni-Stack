@@ -333,6 +333,12 @@ PO は RFQ 選定でのみ生成します。確認は管理権限/行範囲を�
 
 ### 5.5 入庫確認（Goods Receipt）
 
+`OMNI_INDEPENDENT_RECEIPT_QUALITY_TENANT_ID` を有効化した試行テナントは、まず検査待ち入庫を確認します。確認者はサーバー側で `confirmed_by_user_id` を書き込み、品質検査登録には独立した `procurement:goods-receipt:quality` とその入庫伝票のデータ範囲が必要です。伝票作成者または確認者が同一伝票に品質検査を登録すると業務拒否を返します。他テナントは元の入庫確認権限下の品質検査入口を継続利用でき、認可済みの新しい品質検査権限も使用できます。
+
+試行の下書きで提出された品質検査結論は検査待ちに分類されます。有効化前に保存された下書きは確認トランザクション内で検査待ちに戻り、在庫が入庫事実を確認した後に独立した品質検査結果が利用可能量を解放します。確認済みの過去検査待ち行は元の入庫操作者を追跡できる必要があります。操作履歴を権限を持って確認した後、承認された補記方式で処理します。
+
+`GET /api/procurement/goods-receipt/quality-separation` は現在のテナントの方針を返します。品質検査は元の `POST /api/procurement/goods-receipt/{id}/quality-result` で办理します。状態遷移と C-01/C-02/C-02b、資産候補イベントの範囲は各契約を維持します。新権限は Auth で正式適用前にシードされ、崗位責任者が実際の職責に応じて認可します。
+
 ```mermaid
 sequenceDiagram
     participant R as 受取人
@@ -444,6 +450,7 @@ Overview のサマリは固定で次を返す：承認中の購買申請数、�
 | Controller | メソッドとパス |
 |---|---|
 | 内部資産候補 (InternalAssetCandidateController) | `GET /api/internal/procurement/goods-receipt/asset-candidates` |
+| 内部購買途上 (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`、テナントと法人ごとに有効未納量を計算、詳細は [計画供給契約](../plans/erp/contracts.md#9-wp-401-采购未交供给与计划物料) |
 | 内部招待 (InternalRfqInvitationController) | `GET /api/internal/procurement/rfq/invitations` · `GET /api/internal/procurement/rfq/{rfqId}/invitation` |
 
 ### 7.3 エンドポイントと DataScope permission のマッピング

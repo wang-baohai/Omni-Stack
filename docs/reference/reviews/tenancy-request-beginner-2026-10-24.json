@@ -5,7 +5,7 @@
   "HUMAN_REVIEW": 0,
   "document_id": "tenancy-request",
   "source": "docs/wiki/tenancy-request.md",
-  "source_sha256": "029ccbb8aec694c0d1348868ea1a9cf14dc1aa3742b07bcff51233c95bb8003a",
+  "source_sha256": "1bc645ecfe52a1f22ac4e5acb77fc0343bbb8683b627aee9d27a68bf6bd8eb3d",
   "authorization": "docs/adr/0003-authorized-ai-translation-review.md",
   "authorization_sha256": "5558acf3f514574b8cdb506b298f21f2d3f7bcd9c50b2be7b75410196b62eaed",
   "source_baseline": "dbb3e2156a2afe38829cdb2a779ab0914f6f8d2b",
@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "76121bbfb17278725406ddaf2c81d0c235bb6d491c5b430c510f128e2a334d08",
+      "translation_sha256": "ab0c22042342387b7734f46b2789ea5ce7a41ca7cb9bb469c152f679380cad07",
       "checks": {
         "coverage_and_meaning": "四阶段登录到数据库、五工程原文、三种服务/内部路径表、Workflow默认分支和写操作条件完整对应。",
         "technical_literals": "tenant_id/username/status=1、JWT/claims、X-Tenant-Id/断言/上下文、crm_/srm_/proc_/ast_/wf_/ACT_*、sys_mq_message、模块块workflow保持。",
@@ -32,7 +32,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "2a08ee4183e7110921ca0c96253c415c8b875c24d7bada60f6322fd13e901eee",
+      "translation_sha256": "b799c7a575a7de42a65f4d2a257e6b51b246ca2b22bd582d499fecb606f768f0",
       "checks": {
         "coverage_and_meaning": "四阶段登录到数据库、五工程原文、三种服务/内部路径表、Workflow默认分支和写操作条件完整对应。",
         "technical_literals": "tenant_id/username/status=1、JWT/claims、X-Tenant-Id/断言/上下文、crm_/srm_/proc_/ast_/wf_/ACT_*、sys_mq_message、模块块workflow保持。",
@@ -47,7 +47,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "898ea97eb136416160fd6d7a86df63a42c42f4a56d9fec720d37a49d6e87ff29",
+      "translation_sha256": "c10b8edfe9dbcf2b2355d92aaa1c0af06fdfa992685ca4791d3e0eabf8bce5e3",
       "checks": {
         "coverage_and_meaning": "四阶段登录到数据库、五工程原文、三种服务/内部路径表、Workflow默认分支和写操作条件完整对应。",
         "technical_literals": "tenant_id/username/status=1、JWT/claims、X-Tenant-Id/断言/上下文、crm_/srm_/proc_/ast_/wf_/ACT_*、sys_mq_message、模块块workflow保持。",

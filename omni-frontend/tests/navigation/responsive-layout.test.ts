@@ -74,13 +74,13 @@ function has(body: string, declaration: string, where: string): void {
 }
 
 test('F1 顶栏在 1024px 以下改为可换行的自适应高度，消除整页横向溢出', () => {
-  // 全局 .header 保持固定 64px（本步不改共享样式），由顶栏组件在断点内自身覆盖。
-  has(ruleBody(globalStyles, '.header'), 'height: 64px', '全局 .header')
+  // 全局 .header 保持紧凑 52px，由顶栏组件在断点内自身覆盖为自适应换行。
+  has(ruleBody(globalStyles, '.header'), 'height: 52px', '全局 .header')
   const compact = mediaBlock(headerCss, 1024)
   const body = ruleBody(compact, '.console-header')
   has(body, 'flex-wrap: wrap', '1024 断点 .console-header')
   has(body, 'height: auto', '1024 断点 .console-header')
-  has(body, 'min-height: 56px', '1024 断点 .console-header')
+  has(body, 'min-height: 52px', '1024 断点 .console-header')
   assert.doesNotMatch(body, /overflow:\s*hidden/, '顶栏不得用 overflow:hidden 掩盖外溢')
   assert.doesNotMatch(ruleBody(headerCss, '.console-header'), /overflow:\s*hidden/, '基础 .console-header 不应裁剪内容')
 })

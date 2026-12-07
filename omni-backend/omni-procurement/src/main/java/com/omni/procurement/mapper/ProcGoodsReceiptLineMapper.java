@@ -56,6 +56,26 @@ public interface ProcGoodsReceiptLineMapper extends BaseMapper<ProcGoodsReceiptL
             @Param("tenantId") Long tenantId, @Param("poId") Long poId);
 
     /**
+     * 汇总指定采购订单的已确认合格收货数量。
+     *
+     * @param tenantId 租户 ID
+     * @param poId 采购订单 ID
+     * @return 订单行合格收货数量
+     */
+    @InterceptorIgnore(dataPermission = "true")
+    @Select("SELECT line.po_line_id AS poLineId, SUM(line.received_quantity) AS totalQuantity "
+            + "FROM proc_goods_receipt_line line "
+            + "INNER JOIN proc_goods_receipt receipt "
+            + "ON receipt.tenant_id = line.tenant_id "
+            + "AND receipt.id = line.goods_receipt_id "
+            + "AND receipt.deleted = 0 "
+            + "WHERE line.tenant_id = #{tenantId} AND receipt.po_id = #{poId} "
+            + "AND receipt.status = 'CONFIRMED' AND line.quality_status = 'PASS' "
+            + "AND line.deleted = 0 GROUP BY line.po_line_id")
+    List<GoodsReceiptContracts.ReceivedTotal> selectConfirmedPassTotals(
+            @Param("tenantId") Long tenantId, @Param("poId") Long poId);
+
+    /**
      * 游标查询历史资产候选收货行。
      *
      * @param tenantId 租户 ID

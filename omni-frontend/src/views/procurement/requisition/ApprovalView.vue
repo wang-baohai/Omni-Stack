@@ -78,6 +78,7 @@ onMounted(async () => {
   >
     <el-table-column prop="lineNo" label="#" width="50" />
     <el-table-column prop="materialCode" :label="t('workspaceApproval.materialCode')" min-width="120" />
+    <el-table-column prop="projectId" :label="t('projectPage.project')" min-width="165" />
     <el-table-column prop="materialName" :label="t('workspaceApproval.materialName')" min-width="150" />
     <el-table-column prop="quantity" :label="t('workspaceApproval.quantity')" min-width="105" align="right" />
     <el-table-column prop="unit" :label="t('workspaceApproval.unit')" width="70" />

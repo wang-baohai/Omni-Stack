@@ -70,6 +70,27 @@ public class AstAsset extends BaseEntity {
     /** 来源收货单号快照。 */
     private String sourceGrNo;
 
+    /** 实物切换时核定的法人编码。 */
+    private String openingLegalEntityCode;
+
+    /** 实物开账生效日期。 */
+    private LocalDate openingDate;
+
+    /** 旧卡来源系统。 */
+    private String openingSourceSystem;
+
+    /** 旧卡唯一键。 */
+    private String openingSourceCardId;
+
+    /** 供核对的旧卡编号。 */
+    private String openingSourceCardNo;
+
+    /** 旧资产清单或交接材料引用。 */
+    private String openingLegacyRef;
+
+    /** 原开账命令摘要。 */
+    private String openingSha256;
+
     /** 采购日期。 */
     private LocalDate purchaseDate;
 

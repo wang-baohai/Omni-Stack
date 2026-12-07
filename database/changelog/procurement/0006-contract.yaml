@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: procurement-0006-contract
+      author: omni
+      labels: adoption-upgrade
+      context: procurement
+      comment: "WP-302 采购合同与订单快照"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `proc_contract` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `contract_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `contract_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `supplier_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `total_limit` decimal(19,2) NOT NULL,
+                `valid_from` date NOT NULL,
+                `valid_to` date NOT NULL,
+                `terms` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `owner_user_id` bigint NOT NULL,
+                `owner_unit_id` bigint NOT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_proc_contract_no` (`tenant_id`,`contract_no`),
+                KEY `idx_proc_contract_supplier` (`tenant_id`,`supplier_id`,`status`),
+                CONSTRAINT `chk_proc_contract_limit` CHECK ((`total_limit` > 0)),
+                CONSTRAINT `chk_proc_contract_dates` CHECK ((`valid_to` >= `valid_from`)),
+                CONSTRAINT `chk_proc_contract_status` CHECK ((`status` in ('ACTIVE','INACTIVE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='采购合同';
+
+              ALTER TABLE proc_purchase_order
+                  ADD COLUMN contract_id bigint DEFAULT NULL AFTER supplier_name_snapshot,
+                  ADD COLUMN contract_no_snapshot varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL
+                      AFTER contract_id,
+                  ADD COLUMN contract_terms_snapshot varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL
+                      AFTER contract_no_snapshot,
+                  ADD KEY idx_proc_po_contract (`tenant_id`,`contract_id`);
+      rollback:
+        - sql:
+            sql: SELECT 1;

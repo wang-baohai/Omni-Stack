@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import StockPostingResults from '@/components/StockPostingResults.vue'
 /** 采购收货页面，支持分批收货、确认占量和待定质检转。 */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
+  getProcurementReceiptQualitySeparation,
   confirmProcurementGoodsReceipt,
   getProcurementGoodsReceipt,
   listProcurementGoodsReceipts,
@@ -14,8 +16,16 @@ import {
   type ProcurementGoodsReceiptSummary,
 } from '@/api/procurement-goods-receipt'
 import GoodsReceiptForm from '@/components/procurement/GoodsReceiptForm.vue'
+import { usePermissionStore } from '@/stores/permission'
 
 const { t } = useI18n()
+const permissionStore = usePermissionStore()
+const independentQualityRequired = ref(true)
+const qualityPermission = computed(() =>
+  independentQualityRequired.value || permissionStore.hasPermission('procurement:goods-receipt:quality')
+    ? 'procurement:goods-receipt:quality'
+    : 'procurement:goods-receipt:confirm',
+)
 const loading = ref(false)
 const rows = ref<ProcurementGoodsReceiptSummary[]>([])
 const total = ref(0)
@@ -163,7 +173,14 @@ async function submitQualityResult() {
   await loadRows()
 }
 
-onMounted(loadRows)
+onMounted(async () => {
+  await Promise.all([
+    loadRows(),
+    getProcurementReceiptQualitySeparation().then((response) => {
+      independentQualityRequired.value = response.data.data
+    }),
+  ])
+})
 </script>
 
 <template>
@@ -252,7 +269,7 @@ onMounted(loadRows)
             </el-button>
             <el-button
               v-if="row.status === 'CONFIRMED'"
-              v-permission="'procurement:goods-receipt:confirm'"
+              v-permission="qualityPermission"
               link
               type="warning"
               @click="openQualityResult(row)"
@@ -299,6 +316,7 @@ onMounted(loadRows)
           <el-table :data="detail.lines" border>
             <el-table-column prop="lineNo" :label="t('procurementPurchaseOrderTracker.lineNo')" width="70" />
             <el-table-column prop="materialCode" :label="t('procurementGoodsReceiptForm.materialCode')" min-width="130" />
+            <el-table-column prop="projectId" :label="t('projectPage.project')" min-width="165" />
             <el-table-column prop="materialName" :label="t('procurementGoodsReceiptForm.materialName')" min-width="180" />
             <el-table-column prop="orderedQuantity" :label="t('procurementPurchaseOrderTracker.orderQuantity')" min-width="110" align="right" />
             <el-table-column prop="receivedQuantity" :label="t('procurementGoodsReceiptForm.receivedQuantity')" min-width="110" align="right" />
@@ -314,6 +332,11 @@ onMounted(loadRows)
               <template #default="{ row }">{{ row.assetManaged ? t('srmResources.yes') : t('procurementMaterialPage.no') }}</template>
             </el-table-column>
             <el-table-column prop="remark" :label="t('procurementGoodsReceiptForm.remark')" min-width="150" show-overflow-tooltip />
+            <el-table-column :label="t('stockPosting.title')" min-width="220">
+              <template #default="{ row }">
+                <StockPostingResults :results="row.postingResults" />
+              </template>
+            </el-table-column>
           </el-table>
         </template>
       </div>

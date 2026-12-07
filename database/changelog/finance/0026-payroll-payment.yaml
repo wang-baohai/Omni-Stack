@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0026-payroll-payment
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE fin_payroll_handoff
+                ADD COLUMN payment_status VARCHAR(24) NULL,
+                ADD COLUMN payment_version INT NOT NULL DEFAULT 0,
+                ADD COLUMN workflow_request_id VARCHAR(64) NULL,
+                ADD COLUMN cashier_user_id BIGINT NULL,
+                ADD COLUMN execution_action_id VARCHAR(128) NULL,
+                ADD COLUMN bank_outflow_id BIGINT NULL,
+                ADD COLUMN payment_voucher_id BIGINT NULL,
+                ADD COLUMN settlement_reference VARCHAR(128) NULL,
+                ADD UNIQUE KEY uk_fin_payroll_pay_request (tenant_id, workflow_request_id),
+                ADD UNIQUE KEY uk_fin_payroll_pay_execution (tenant_id, execution_action_id),
+                ADD UNIQUE KEY uk_fin_payroll_pay_reference (tenant_id, ledger_id, settlement_reference),
+                ADD CONSTRAINT chk_fin_payroll_pay_status CHECK (payment_status IS NULL OR payment_status IN
+                  ('PENDING_APPROVAL','START_FAILED','APPROVED','REJECTED','CANCELLED','CONFIRMED')),
+                ADD CONSTRAINT chk_fin_payroll_pay_confirmed CHECK (payment_status IS NULL OR payment_status <> 'CONFIRMED'
+                  OR (cashier_user_id IS NOT NULL AND execution_action_id IS NOT NULL AND bank_outflow_id IS NOT NULL
+                    AND payment_voucher_id IS NOT NULL AND settlement_reference IS NOT NULL));
+              ALTER TABLE fin_bank_outflow DROP CHECK chk_fin_bank_outflow_source,
+                ADD CONSTRAINT chk_fin_bank_outflow_source CHECK (payment_source IN ('SUPPLIER_PAYMENT','PROJECT_PAYMENT','PAYROLL_PAYMENT'));
+              INSERT INTO fin_rule_version
+                (tenant_id, ledger_id, rule_code, version_no, effective_from, status, version, deleted, create_by)
+              SELECT tenant_id, id, 'PAYROLL-PAYMENT-v2', 1, '2026-11-01', 'DRAFT', 0, 0, 'system'
+              FROM fin_ledger WHERE tenant_id = 1 AND ledger_code = 'LEDGER-PILOT-01' AND legal_entity_code = 'LE-PILOT-01';

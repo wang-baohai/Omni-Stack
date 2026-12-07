@@ -36,6 +36,7 @@ public final class RequisitionViews {
                 using = tools.jackson.databind.ser.std.ToStringSerializer.class)
         private BigDecimal totalAmount;
         /** 币种。 */ private String currencyCode;
+        /** 业务法人。 */ private String legalEntityCode;
         /** 状态。 */ private String status;
         /** Workflow 启动状态。 */ private String workflowStartStatus;
         /** 审批轮次。 */ private Integer approvalAttempt;
@@ -65,6 +66,7 @@ public final class RequisitionViews {
         /** 主键。 */ private Long id;
         /** 行号。 */ private Integer lineNo;
         /** 物料 ID。 */ private Long materialId;
+        /** 行级项目 ID。 */ private Long projectId;
         /** 物料编码快照。 */ private String materialCode;
         /** 物料名称快照。 */ private String materialName;
         /** 品类编码快照。 */ private String categoryCode;

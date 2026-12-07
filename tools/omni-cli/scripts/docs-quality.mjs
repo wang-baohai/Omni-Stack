@@ -3,7 +3,7 @@ import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
 import { dirname, extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import YAML from 'yaml'
-import { translationLocales, reviewErrors } from './translation-review.mjs'
+import { translationLocales, reviewErrors, contentDigest } from './translation-review.mjs'
 import { markdownAnchors } from '../../../docs/scripts/markdown-anchors.mjs'
 import { pngErrors, supportsTerminalEvidence, terminalErrors } from './documentation-evidence.mjs'
 
@@ -103,7 +103,8 @@ function checkTranslations(checkReview = true) {
       fail(`${document.id}: 中文事实源不存在：${document.source}`)
       continue
     }
-    const digest = sha256(read(document.source))
+    // 文本摘要按 LF 归一化，与 translation-review 及站点判定保持同一基准。
+    const digest = contentDigest(read(document.source))
     if (digest !== document.source_sha256) {
       fail(`${document.id}: 中文事实源摘要已变化，请同步翻译并刷新 manifest`)
     }

@@ -2,7 +2,7 @@
 /**
  * 工作台审批子页。
  * 归属 workflow 模块：待我审批 / 我发起的 / 我已办的三个标签页 + 审批弹窗与提交。
- * 业务审批详情（采购请购 / 资产调拨 / 资产处置）按模块归属隔离，经 import.meta.glob 动态装载，
+ * 业务审批详情按模块归属隔离，经 import.meta.glob 动态装载，
  * 核心页不静态导入 procurement/asset，以便被裁剪预设移除对应模块时不残留缺失模块的导入入口。
  */
 import { ref, reactive, computed, shallowRef, defineAsyncComponent, onMounted, type Component } from 'vue'
@@ -32,6 +32,7 @@ const businessViewPaths: Record<string, string> = {
   PROCUREMENT_REQUISITION: '/src/views/procurement/requisition/ApprovalView.vue',
   ASSET_TRANSFER: '/src/views/asset/transfer/ApprovalView.vue',
   ASSET_DISPOSAL: '/src/views/asset/disposal/ApprovalView.vue',
+  ERP_STOCKTAKE_RESOLUTION: '/src/views/finance/stocktake/ApprovalView.vue',
 }
 
 // ─── 工作流标签页状态 ───

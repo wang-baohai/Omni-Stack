@@ -32,6 +32,9 @@ public class ProcGoodsReceiptLine extends ProcTenantEntity {
     /** 采购订单行 ID。 */
     private Long poLineId;
 
+    /** 采购订单行的项目快照。 */
+    private Long projectId;
+
     /** 物料 ID。 */
     private Long materialId;
 
@@ -61,6 +64,9 @@ public class ProcGoodsReceiptLine extends ProcTenantEntity {
 
     /** 质检结果时间。 */
     private LocalDateTime qualityResultTime;
+
+    /** 实际登记质检结果的用户 ID。 */
+    private Long qualityUserId;
 
     /** 收货确认事件 ID。 */
     private String confirmedEventId;

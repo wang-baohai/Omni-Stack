@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0026-procurement-receipt-quality-permission
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/procurement-receipt-quality-permission.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

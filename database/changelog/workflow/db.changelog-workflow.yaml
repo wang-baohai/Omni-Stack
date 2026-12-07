@@ -9,3 +9,9 @@ databaseChangeLog:
       file: database/changelog/common/db.changelog-common-mq.yaml
   - include:
       file: database/changelog/workflow/0002-workflow-seed.yaml
+  - include:
+      file: database/changelog/workflow/0003-erp-payment-approval.yaml
+  - include:
+      file: database/changelog/workflow/0004-hr-leave-approval.yaml
+  - include:
+      file: database/changelog/workflow/0005-stocktake-resolution.yaml

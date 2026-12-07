@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0024-manufacturing-operation-cost
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_manufacturing_operation_rule (
+                rule_version_id BIGINT NOT NULL,
+                wip_account_code VARCHAR(32) NOT NULL,
+                absorption_account_code VARCHAR(32) NOT NULL,
+                approval_ref VARCHAR(128) NOT NULL,
+                PRIMARY KEY (rule_version_id),
+                CONSTRAINT chk_fin_mfg_operation_accounts CHECK (wip_account_code <> absorption_account_code)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工序吸收成本过账规则';
+              INSERT INTO fin_account
+                (tenant_id, ledger_id, account_code, account_name, account_type, status, version, deleted, create_by)
+              SELECT l.tenant_id, l.id, '5101', '制造费用—工序吸收', 'EXPENSE', 1, 0, 0, 'system'
+              FROM fin_ledger l
+              WHERE l.tenant_id = 1 AND l.ledger_code = 'LEDGER-PILOT-01' AND l.legal_entity_code = 'LE-PILOT-01'
+                AND NOT EXISTS (SELECT 1 FROM fin_account a
+                  WHERE a.tenant_id = l.tenant_id AND a.ledger_id = l.id AND a.account_code = '5101');
+              INSERT INTO fin_rule_version
+                (tenant_id, ledger_id, rule_code, version_no, effective_from, status, version, deleted, create_by)
+              SELECT l.tenant_id, l.id, 'MFG-OPERATION-COST-v1', 1, '2026-11-01', 'DRAFT', 0, 0, 'system'
+              FROM fin_ledger l
+              WHERE l.tenant_id = 1 AND l.ledger_code = 'LEDGER-PILOT-01' AND l.legal_entity_code = 'LE-PILOT-01';
+              INSERT INTO fin_manufacturing_operation_rule
+                (rule_version_id, wip_account_code, absorption_account_code, approval_ref)
+              SELECT v.id, '5001', '5101', 'Q13-PILOT-MFG-COST-v1'
+              FROM fin_rule_version v
+              JOIN fin_ledger l ON l.id = v.ledger_id AND l.tenant_id = v.tenant_id
+              WHERE l.tenant_id = 1 AND l.ledger_code = 'LEDGER-PILOT-01'
+                AND v.rule_code = 'MFG-OPERATION-COST-v1' AND v.version_no = 1;

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { loadCatalog, resolveModuleClosure, validateCatalogGraph, validateCatalogResources, validateClosureRuntimeDependencies } from '../src/catalog.js';
@@ -31,8 +32,10 @@ describe('module catalog', () => {
   it('resolves dependencies in catalog order', () => {
     const catalog = loadCatalog(workspaceRoot);
     assert.deepEqual(resolveModuleClosure(catalog, ['asset']), [
-      'platform', 'auth', 'base', 'workflow', 'srm', 'procurement', 'asset',
+      'platform', 'auth', 'base', 'workflow', 'srm', 'master', 'procurement', 'asset',
     ]);
+    assert.ok(resolveModuleClosure(catalog, ['sales']).includes('master'));
+    assert.ok(resolveModuleClosure(catalog, ['manufacturing']).includes('master'));
   });
 
   it('rejects duplicate and forward dependencies', () => {
@@ -119,6 +122,54 @@ describe('module catalog', () => {
     const workflow = hiddenMq.modules.find((module) => module.id === 'workflow')!;
     workflow.mq.producers = workflow.mq.producers.filter((destination) => destination !== 'operlog-topic');
     assert.throws(() => validateCatalogResources(workspaceRoot, hiddenMq), /未声明的 MQ producer/);
+  });
+
+  it('prevents Feign dependency drift between backend clients and modules.yaml', () => {
+    const catalog = loadCatalog(workspaceRoot);
+    const moduleByBackend = new Map<string, ModuleDefinition>();
+    for (const module of catalog.modules) {
+      for (const backendModule of module.backendModules) {
+        moduleByBackend.set(backendModule, module);
+      }
+    }
+    const clientFiles = globSync('omni-backend/omni-*/src/main/**/*Client*.java', { cwd: workspaceRoot })
+      .map((path) => path.replaceAll('\\', '/'));
+    const missing: string[] = [];
+    for (const relativePath of clientFiles) {
+      const backendModule = relativePath.split('/')[1]!;
+      if (backendModule.startsWith('omni-common-')) continue;
+      const owner = moduleByBackend.get(backendModule);
+      if (!owner) continue;
+      const content = readFileSync(resolve(workspaceRoot, ...relativePath.split('/')), 'utf8');
+      for (const match of content.matchAll(/@FeignClient\([^)]*name\s*=\s*"omni-([a-z0-9-]+)"/g)) {
+        const targetId = match[1]!;
+        if (targetId === owner.id || targetId === 'auth' || targetId === 'base') continue;
+        const declared = new Set([...owner.dependencies, ...owner.optionalModules]);
+        if (!declared.has(targetId)) {
+          missing.push(`${owner.id} -> ${targetId} (${relativePath})`);
+        }
+      }
+    }
+    assert.deepEqual(missing, [], `存在未在 modules.yaml 声明的 Feign 服务依赖:\n${missing.join('\n')}`);
+  });
+
+  it('prevents empty frontend viewGlobs or apiGlobs for business modules with real view files', () => {
+    const catalog = loadCatalog(workspaceRoot);
+    const violations: string[] = [];
+    for (const module of catalog.modules) {
+      if (module.kind !== 'business') continue;
+      const viewDir = resolve(workspaceRoot, 'omni-frontend', 'src', 'views', module.id);
+      if (!existsSync(viewDir)) continue;
+      const realViews = globSync(`omni-frontend/src/views/${module.id}/**/*.vue`, { cwd: workspaceRoot });
+      if (realViews.length === 0) continue;
+      if (module.frontend.viewGlobs.length === 0) {
+        violations.push(`${module.id}: frontend.viewGlobs 不得为空`);
+      }
+      if (module.frontend.apiGlobs.length === 0) {
+        violations.push(`${module.id}: frontend.apiGlobs 不得为空`);
+      }
+    }
+    assert.deepEqual(violations, [], `业务模块前端 glob 存在漂移:\n${violations.join('\n')}`);
   });
 });
 

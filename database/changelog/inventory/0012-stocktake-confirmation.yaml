@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0012-stocktake-confirmation
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE inv_stocktake
+                ADD COLUMN confirmation_action_id VARCHAR(128) NULL COMMENT '本次盘点确认动作',
+                ADD COLUMN batch_id BIGINT NULL COMMENT '实际盘点的批次',
+                ADD COLUMN batch_no VARCHAR(64) NULL COMMENT '实际盘点批次号',
+                ADD COLUMN confirmed_by_user_id BIGINT NULL COMMENT '实际确认人',
+                ADD COLUMN confirmed_by VARCHAR(128) NULL COMMENT '可信确认用户或服务',
+                ADD COLUMN confirmed_at DATETIME NULL COMMENT '实际确认时间',
+                ADD COLUMN book_value DECIMAL(19,2) NULL COMMENT '调整前仓库 SKU 账面价值',
+                ADD COLUMN unit_cost DECIMAL(19,6) NULL COMMENT '调整时原库存移动加权单位成本',
+                ADD COLUMN adjustment_value DECIMAL(19,2) NULL COMMENT '本次调整金额绝对值',
+                ADD COLUMN currency_code CHAR(3) NULL COMMENT '金额本位币',
+                ADD COLUMN movement_id BIGINT NULL COMMENT '已生效的调整移动',
+                ADD UNIQUE INDEX uk_inv_stocktake_action (tenant_id, confirmation_action_id);

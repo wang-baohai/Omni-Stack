@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import com.omni.common.core.mq.ReliableMessageRelay;
 import com.omni.common.core.result.BusinessException;
 import com.omni.procurement.domain.MaterialDomainPolicy;
 import com.omni.procurement.dto.MaterialRequests;
@@ -43,6 +44,7 @@ class MaterialServiceImplTest {
     @Mock private ProcTenantInitializer tenantInitializer;
     @Mock private ProcMaterialCategoryMapper categoryMapper;
     @Mock private ProcMaterialMapper materialMapper;
+    @Mock private ReliableMessageRelay reliableMessageRelay;
 
     /** 初始化 MyBatis-Plus Lambda 元数据。 */
     @BeforeAll
@@ -66,7 +68,8 @@ class MaterialServiceImplTest {
         when(materialMapper.selectOne(any())).thenReturn(null);
         doThrow(new DuplicateKeyException("duplicate material code"))
                 .when(materialMapper).insert(any(ProcMaterial.class));
-        MaterialServiceImpl service = new MaterialServiceImpl(tenantInitializer, categoryMapper, materialMapper);
+        MaterialServiceImpl service = new MaterialServiceImpl(
+                tenantInitializer, categoryMapper, materialMapper, reliableMessageRelay);
 
         BusinessException exception = org.junit.jupiter.api.Assertions.assertThrows(
                 BusinessException.class, () -> service.create(createMaterialRequest()));
@@ -96,7 +99,8 @@ class MaterialServiceImplTest {
         material.setCategoryId(100L);
         material.setStatus(MaterialDomainPolicy.INACTIVE);
         when(materialMapper.selectOne(any())).thenReturn(material);
-        MaterialServiceImpl service = new MaterialServiceImpl(tenantInitializer, categoryMapper, materialMapper);
+        MaterialServiceImpl service = new MaterialServiceImpl(
+                tenantInitializer, categoryMapper, materialMapper, reliableMessageRelay);
 
         assertThatThrownBy(() -> service.requireActiveForRequisition(1L))
                 .isInstanceOf(BusinessException.class)
@@ -122,7 +126,8 @@ class MaterialServiceImplTest {
                     assertThat(update.getSqlSet()).contains("version = version + 1").contains("deleted");
                     return 1;
                 });
-        MaterialServiceImpl service = new MaterialServiceImpl(tenantInitializer, categoryMapper, materialMapper);
+        MaterialServiceImpl service = new MaterialServiceImpl(
+                tenantInitializer, categoryMapper, materialMapper, reliableMessageRelay);
 
         service.deleteCategory(100L, 4);
 
@@ -148,7 +153,8 @@ class MaterialServiceImplTest {
         when(categoryMapper.update(
                 org.mockito.ArgumentMatchers.<ProcMaterialCategory>isNull(),
                 org.mockito.ArgumentMatchers.<Wrapper<ProcMaterialCategory>>any())).thenReturn(1);
-        MaterialServiceImpl service = new MaterialServiceImpl(tenantInitializer, categoryMapper, materialMapper);
+        MaterialServiceImpl service = new MaterialServiceImpl(
+                tenantInitializer, categoryMapper, materialMapper, reliableMessageRelay);
         MaterialRequests.UpdateCategoryRequest request = updateCategoryRequest(10L, 2);
 
         service.updateCategory(50L, request);
@@ -173,8 +179,8 @@ class MaterialServiceImplTest {
         when(materialMapper.update(
                 org.mockito.ArgumentMatchers.<ProcMaterial>isNull(),
                 org.mockito.ArgumentMatchers.<Wrapper<ProcMaterial>>any())).thenReturn(1);
-        when(categoryMapper.selectOne(any())).thenReturn(newCategory);
-        MaterialServiceImpl service = new MaterialServiceImpl(tenantInitializer, categoryMapper, materialMapper);
+        MaterialServiceImpl service = new MaterialServiceImpl(
+                tenantInitializer, categoryMapper, materialMapper, reliableMessageRelay);
 
         service.update(1L, updateMaterialRequest(20L, 4));
 
@@ -182,6 +188,11 @@ class MaterialServiceImplTest {
         order.verify(categoryMapper).selectForUpdate(31L, 20L);
         order.verify(categoryMapper).selectForUpdate(31L, 30L);
         order.verify(materialMapper).selectForUpdate(31L, 1L);
+        verify(reliableMessageRelay).send(
+                org.mockito.ArgumentMatchers.eq("procurement-domain-out-0"),
+                any(),
+                org.mockito.ArgumentMatchers.eq(31L),
+                any());
     }
 
     private MaterialRequests.CreateMaterialRequest createMaterialRequest() {

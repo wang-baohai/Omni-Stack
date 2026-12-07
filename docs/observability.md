@@ -41,7 +41,27 @@ Alloy 用 Docker 标签 `com.docker.compose.project` 筛选日志目标，只采
 - `omni_workflow_start_operations_total{result}`、`omni_workflow_approval_operations_total{result}`：流程启动与审批结果。
 - `omni_workflow_approval_backlog`、`omni_workflow_approval_duration_seconds`、`omni_workflow_process_duration_seconds`：待办积压、单次审批处理和流程端到端耗时。
 - `omni_procurement_workflow_start_retries_total{result}`：请购 Workflow 启动重试结果。
+- `omni_procurement_receipt_quality_lines_total{status}`：提交后的质检状态变化。独立质检收货确认记录 `pending`，质检结论记录 `released` 或 `rejected`。Service RED 的采购收货质检面板展示累计行数。
+- `omni_procurement_receipt_quality_denials_total{result}`：独立质检的职责校验拒绝次数，原因是 `actor_unverified` 或 `same_actor`。按请求 TraceId 查询对应结构化日志。
+- `omni_inventory_issue_rounding_total{result}`：归零出库已提交的尾差吸收 `absorbed` 和估值拒绝 `rejected` 次数。Service RED 的库存归零出库尾差面板展示两类结果。
+- 库存期初复用 Service RED 的 HTTP 指标。在 Grafana 用 `omni-prometheus` 按 Finance `/api/finance/opening/inventory` 和 Inventory `/api/internal/inventory/openings` 筛选 `POST` 流量。期初回执保留源行和凭证，Loki 以“库存期初已导入”和 Trace 查询库存回执。 [期初契约](plans/erp/contracts.md#17-wp-203-s01-库存期初导入与控制核对)
+- 往来期初用 Service RED 的 Finance `/api/finance/opening/subledger` 查看实际流量和延迟。在 Tempo 查询同一请求的 Master 客户与 SRM 供应商校验。应收应付差额和无明细阻塞由财务对账入口显示，具体原单从批次回执查询。 [往来期初契约](plans/erp/contracts.md#18-wp-203-s01-未清往来导入)
+- 固定资产期初用 Service RED 查看 Asset `/api/asset/asset/opening`、Finance `/api/finance/fixed-assets/opening` 的实际流量和延迟。用 Tempo 定位实物卡及法人核对，差异和原凭证从 Finance 的期初回执回查。 [固定资产期初契约](plans/erp/contracts.md#20-wp-203-s01-固定资产期初及接续折旧)
+- 整体切换在 Service RED 查看 `/api/finance/opening/cutover/{cutoverKey}/verify` 和 `/activate`。Tempo 用同一切换请求关联 Finance、Inventory、Procurement 与 Sales。账簿阻塞原因、核对人、来源键及凭证水位从 Finance 切换结果读取。 [整体切换契约](plans/erp/contracts.md#21-wp-203-s01-账簿期初切换控制)
+- 未结采购和销售分别使用 Service RED 的 `/api/procurement/purchase-order/opening`、`/api/sales/order/opening` 查看导入流量与延迟。凭批次回执定位原订单、实际新单及剩余数量，使用同请求的 Tempo Trace 查询供应商、主数据和授权核对。 [未结订单契约](plans/erp/contracts.md#19-wp-203-s01-未结采购与销售订单)
+- `omni_finance_stocktake_pending_items{direction}` 与 `omni_finance_stocktake_pending_amount{direction,currency}` 分别统计当前待处理笔数和各币种余额。Service RED 的盘点待处理面板按 `GAIN`、`LOSS` 展示，币种由 Finance 的 `omni.finance.stocktake-observation-currencies` 配置，默认 CNY。用财务工作台的盘点待处理页查询单笔记录，用过账异常页的来源动作定位迟到或科目未启用的事件。
+- `omni_finance_stocktake_resolutions_total{result}` 在次证提交或待恢复异常登记后记录，Service RED 的盘点处置面板显示 `posted` 和 `posting_failed`。工作台处置详情保留原请求和故障，Loki 中用 `omni-finance` 服务及请求 ID 查询“盘点次证待处理”。[盘点处置工作包](plans/erp/business/WP-B05.md)
+- `omni_manufacturing_quality_decisions_total{result}`：独立质检试点已提交结论 `recorded`、同工单操作人冲突 `same_actor` 和缺少可信操作人 `actor_unverified`。Service RED 的制造工单独立质检面板展示结果计数。
+- `omni_manufacturing_operation_cost_total{result}` 在制造工序成本的实际状态提交后记录 `pending_cost`、`posted` 与 `posting_failed`。Service RED 的制造工序成本面板展示结果。工单成本页保留费率快照和凭证。Loki 使用 `omni-manufacturing` 服务、来源动作及“工序过账待处理”定位失败。
+- `omni_finance_payroll_payment_total{result}` 在工资付款审批回执或实际出账提交后记录 `approved`、`rejected`、`cancelled`、`confirmed`，另记录过账拒绝 `execution_failed`。Service RED 的工资付款结果面板可查询。财务工作台保留原批次与凭证，Loki 使用 `omni-finance` 服务及“工资付款”定位对应批次或 Trace。
+- `omni_finance_bank_reconciliation_total{operation,result}` 统计银行文件的导入、复用、冲突与拒绝，以及匹配、撤销和冲突处理的提交结果。`omni_finance_bank_reconciliation_pending{status}` 表示当前的未达与待处理差异。Service RED 的银行对账与未达面板可查。Loki 以 `omni-finance` 和“银行对账动作”查询批次号或流水记录 ID。
+- `omni_hr_payroll_input_batches_total{result}` 记录工资输入的封存 `frozen`、原批次复用 `reused`、原预览失效 `stale` 和同键冲突 `conflict`。Service RED 的工资输入批次面板显示结果。HR 工作台保存法人、期间、批准依据与来源摘要，Loki 以 `omni-hr` 和“工资输入批次已封存”查询原批次 ID。
+- Service RED 的“外部税务配置和票据核对”面板使用 `omni_finance_tax_configuration_total{result}`、`omni_finance_tax_receipt_total{result}` 及 `omni_erp_tax_snapshot_total{direction,result}`。财务发布、来源快照和回执状态均按低基数字段显示。Loki 用 `omni-finance` 和“外部票据核对已记录”下钻原票据 ID、冲突 ID 与 Trace。单据批次、外部票号和原件引用不作为指标标签。
+- 同一面板的批次对账使用 `omni_finance_tax_reconciliation_total{result}`，显示 `aligned` 与 `review_required`。Loki 可按报告 `inputSha256` 定位 ERP 核对时点、结果和 Trace。
+- Service RED 的“外部票据过账”读取 `omni_finance_tax_posting_total{result}`。`recovery_pending` 记录已付款待追回贷项登记，`recovery_refund` 和 `recovery_offset` 记录实际入账的退款与抵扣，`settlement_reused` 和 `settlement_rejected` 分别记录相同结算动作复用和业务校验拒绝。待收余额、原付款和实际结算从财务对账及票据明细查询。在 Loki 以 `omni-finance` 服务的过账确认或拒绝日志查询票据 ID、凭证 ID 和 Trace。
+- Service RED 的“项目盈利归集”读取 `omni_finance_project_profit_accounting_total{result}` 的 `read`、`review`、`unavailable`。Loki 使用 `omni-finance` 的归属待核或来源暂不可用日志定位项目、期间及 Trace。
 - `omni_inbox_operations_total{destination,result}`：SRM、采购和资产 Inbox 成功或触发 Broker 重试。
+- MQ and Outbox 的“Inventory receipt processing”使用 `omni_inbox_operations_total{destination="inventory-warehouse-receipt",result}`，展示待收货 `waiting_receipt`、自动接续 `recovered`、失败 `failed` 和重试 `retry`。用 Inventory 本地收件记录及 `warehouseReceiptRetryHandler` 调度回执核对原始事件，Loki 可按 `omni-inventory` 和“仓储质检接续”定位处理结果。
 - `omni_db_migration_operations_total{result}`、`omni_db_migration_duration_seconds`、`omni_db_schema_version_info{version}`：一次性迁移器退出时推送的结果、耗时和受控清单版本。
 
 Outbox 创建时把真实 traceId 保存为 `producer_trace_id`，发送时通过 `omniProducerTraceId` 和 `omniMessageId` 消息头传给消费者；历史记录缺少生产 traceId 时仍可正常投递。中继为每次投递建立新的 relay span，日志只输出 `msgId`、`producerTraceId`、`relayTraceId` 与固定 destination/result；Asset Consumer 从消息头取出关联字段，并记录 `msgId`、`producerTraceId` 和自己的 `consumerTraceId`。任何一侧都不输出 payload、租户或业务键。通过 `msgId` 可从生产日志跳转到中继和消费日志，再分别查询对应 Trace。

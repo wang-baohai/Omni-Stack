@@ -1,0 +1,79 @@
+databaseChangeLog:
+  - changeSet:
+      id: finance-0022-stocktake-account-rule
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_stocktake_account_rule (
+                rule_version_id BIGINT NOT NULL,
+                inventory_account_code VARCHAR(64) NOT NULL,
+                pending_account_code VARCHAR(64) NOT NULL,
+                approval_ref VARCHAR(128) NOT NULL,
+                PRIMARY KEY (rule_version_id),
+                CONSTRAINT chk_fin_stocktake_distinct_accounts CHECK (inventory_account_code <> pending_account_code)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='盘点第一阶段适用的版本化科目映射';
+  - changeSet:
+      id: finance-0022-stocktake-pending
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE fin_stocktake_pending (
+                id BIGINT NOT NULL AUTO_INCREMENT,
+                tenant_id BIGINT NOT NULL,
+                ledger_id BIGINT NOT NULL,
+                legal_entity_code VARCHAR(64) NOT NULL,
+                currency_code CHAR(3) NOT NULL,
+                stocktake_id BIGINT NOT NULL,
+                movement_id BIGINT NOT NULL,
+                warehouse_code VARCHAR(64) NOT NULL,
+                sku_code VARCHAR(64) NOT NULL,
+                batch_no VARCHAR(64) NULL,
+                source_action_id VARCHAR(128) NOT NULL,
+                source_document_id VARCHAR(64) NOT NULL,
+                business_date DATE NOT NULL,
+                period_code CHAR(7) NOT NULL,
+                direction VARCHAR(8) NOT NULL,
+                book_qty DECIMAL(19,6) NOT NULL,
+                actual_qty DECIMAL(19,6) NOT NULL,
+                reason VARCHAR(200) NOT NULL,
+                confirmed_by_user_id BIGINT NULL,
+                confirmed_by VARCHAR(128) NOT NULL,
+                confirmed_at DATETIME NOT NULL,
+                inventory_account_code VARCHAR(64) NOT NULL,
+                pending_account_code VARCHAR(64) NOT NULL,
+                rule_version VARCHAR(64) NOT NULL,
+                approval_ref VARCHAR(128) NOT NULL,
+                amount DECIMAL(19,2) NOT NULL,
+                pending_amount DECIMAL(19,2) NOT NULL,
+                voucher_id BIGINT NOT NULL,
+                status VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+                version INT NOT NULL DEFAULT 0,
+                create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_fin_stocktake_action (tenant_id, source_action_id),
+                UNIQUE KEY uk_fin_stocktake_movement (tenant_id, movement_id),
+                UNIQUE KEY uk_fin_stocktake_voucher (tenant_id, voucher_id),
+                KEY idx_fin_stocktake_period (tenant_id, ledger_id, period_code, id),
+                KEY idx_fin_stocktake_pending (status, currency_code, direction),
+                CONSTRAINT chk_fin_stocktake_direction CHECK (direction IN ('GAIN','LOSS')),
+                CONSTRAINT chk_fin_stocktake_status CHECK (status IN ('PENDING','RESOLVED')),
+                CONSTRAINT chk_fin_stocktake_amount CHECK (amount > 0 AND pending_amount >= 0 AND pending_amount <= amount)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='已过账的仓库盘点差异及待处理子账';
+  - changeSet:
+      id: finance-0022-stocktake-pending-seed
+      author: omni-stack
+      context: finance
+      labels: adoption-upgrade
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/stocktake-accounting.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

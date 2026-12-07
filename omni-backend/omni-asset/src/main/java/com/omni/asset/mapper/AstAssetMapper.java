@@ -1,5 +1,6 @@
 package com.omni.asset.mapper;
 
+import com.baomidou.mybatisplus.annotation.InterceptorIgnore;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.omni.asset.entity.AstAsset;
 import org.apache.ibatis.annotations.Param;
@@ -29,6 +30,15 @@ public interface AstAssetMapper extends BaseMapper<AstAsset> {
             FOR UPDATE
             """)
     AstAsset selectForUpdate(@Param("tenantId") Long tenantId, @Param("id") Long id);
+
+    /** Finance 内部开账只读查询，必须明确租户与主键。 */
+    @InterceptorIgnore(tenantLine = "true", dataPermission = "true")
+    @Select("""
+            SELECT * FROM ast_asset
+            WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted = 0
+              AND opening_date IS NOT NULL AND status IN ('IN_STOCK','IN_USE','ALLOCATED','MAINTENANCE')
+            """)
+    AstAsset readActiveOpeningCard(@Param("tenantId") Long tenantId, @Param("id") Long id);
 
     /**
      * 以版本和空活动槽为条件原子占用资产。

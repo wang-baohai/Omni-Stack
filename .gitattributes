@@ -1,0 +1,13 @@
+# 文本统一 LF。
+# 文档与证据摘要按 LF 归一化计算（见 tools/omni-cli/scripts/translation-review.mjs 的 normalizeText）；
+# 若放任 Windows 的 core.autocrlf 把规范文档检出为 CRLF，同一份内容会在不同平台得出不同摘要，
+# 导致翻译复核与哈希校验出现整片误判。固定 eol 可从源头消除这类漂移。
+* text=auto eol=lf
+
+# Windows 批处理与 PowerShell 脚本必须保留 CRLF，否则解析可能失败。
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制资源不做任何转换。
+*.png binary

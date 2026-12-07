@@ -5,7 +5,7 @@
   "HUMAN_REVIEW": 0,
   "document_id": "tenancy-principles",
   "source": "docs/wiki/tenancy-principles.md",
-  "source_sha256": "ed8ad4f4172a3dd5858444eacc4576e05b93af49dd538684aa0cc56f2bad1693",
+  "source_sha256": "b3f3fc10108594e805e2db3810e1ec1d186fc7448154167f01ea6d9453791ef5",
   "authorization": "docs/adr/0003-authorized-ai-translation-review.md",
   "authorization_sha256": "5558acf3f514574b8cdb506b298f21f2d3f7bcd9c50b2be7b75410196b62eaed",
   "source_baseline": "dbb3e2156a2afe38829cdb2a779ab0914f6f8d2b",
@@ -17,7 +17,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "e6caf286a9096f123a77039980d9b3abc2e8746647009e622901c5a5293c2dff",
+      "translation_sha256": "aaf666e1442c9712718538048afaed127860b1047f01a497f9f88184c426c073",
       "checks": {
         "coverage_and_meaning": "两公司同名员工故事、四问题、界面/服务端保护、ALL例外提示和六篇阅读入口完整对应中文。",
         "technical_literals": "无源码块；五个相邻篇均使用对应语言后缀，SELF/ALL等技术名没有改写。",
@@ -32,7 +32,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "efac3321c9be85f8549ad55acb4bbc23cda8af303f11a39b7f131ae0c3b2ceca",
+      "translation_sha256": "d3688d6888f3f9f2ff4a88fd0fab0b024137fd586b19e0254475c10c6652887a",
       "checks": {
         "coverage_and_meaning": "两公司同名员工故事、四问题、界面/服务端保护、ALL例外提示和六篇阅读入口完整对应中文。",
         "technical_literals": "无源码块；五个相邻篇均使用对应语言后缀，SELF/ALL等技术名没有改写。",
@@ -47,7 +47,7 @@
       "reviewer": "Codex",
       "reviewed_at": "2026-10-24 13:29:40",
       "result": "approved",
-      "translation_sha256": "ca3413a1253136a31032f5edbccc9e8649944e609e20a12ef4feca99cdc8648a",
+      "translation_sha256": "cfc7c1f61724c0e785eaa5e9c20383c5e2ef3c48b60d789ae1b949511c2eaddb",
       "checks": {
         "coverage_and_meaning": "两公司同名员工故事、四问题、界面/服务端保护、ALL例外提示和六篇阅读入口完整对应中文。",
         "technical_literals": "无源码块；五个相邻篇均使用对应语言后缀，SELF/ALL等技术名没有改写。",

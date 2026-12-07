@@ -64,6 +64,7 @@ public final class RequisitionRequests {
     public static class LineInput implements Serializable {
         @Serial private static final long serialVersionUID = 1L;
         /** 物料 ID。 */ @NotNull @Positive private Long materialId;
+        /** 项目 ID。 */ @Positive private Long projectId;
         /** 数量。 */
         @NotNull @DecimalMin(value = "0", inclusive = false) @Digits(integer = 13, fraction = 6)
         @com.fasterxml.jackson.databind.annotation.JsonDeserialize(

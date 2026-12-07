@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: sales-0006-project-movement-index
+      author: omni-stack
+      context: sales
+      labels: adoption-upgrade
+      changes:
+        - sql:
+            sql: ALTER TABLE sal_fulfillment ADD INDEX idx_sal_fulfillment_project (tenant_id,project_id,id);

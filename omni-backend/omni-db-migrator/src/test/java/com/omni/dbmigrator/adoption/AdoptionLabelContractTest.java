@@ -24,26 +24,30 @@ class AdoptionLabelContractTest {
      */
     @Test
     void should_separate_baseline_from_upgrade_for_every_target() throws Exception {
-        Map<String, Integer> expectedBaseline = Map.of(
-                "auth", 2,
-                "base", 2,
-                "workflow", 3,
-                "crm", 2,
-                "srm", 2,
-                "procurement", 2,
-                "asset", 2,
-                "nacos", 1,
-                "xxl-job", 1);
-        Map<String, Integer> expectedUpgrade = Map.of(
-                "auth", 3,
-                "base", 1,
-                "workflow", 2,
-                "crm", 1,
-                "srm", 1,
-                "procurement", 2,
-                "asset", 1,
-                "nacos", 0,
-                "xxl-job", 0);
+        Map<String, Integer> expectedBaseline = Map.ofEntries(
+                Map.entry("auth", 2),
+                Map.entry("base", 2),
+                Map.entry("workflow", 3),
+                Map.entry("crm", 2),
+                Map.entry("srm", 2),
+                Map.entry("procurement", 2),
+                Map.entry("asset", 2),
+                Map.entry("inventory", 2),
+                Map.entry("master", 2),
+                Map.entry("nacos", 1),
+                Map.entry("xxl-job", 1));
+        Map<String, Integer> expectedUpgrade = Map.ofEntries(
+                Map.entry("auth", 4),
+                Map.entry("base", 1),
+                Map.entry("workflow", 2),
+                Map.entry("crm", 1),
+                Map.entry("srm", 1),
+                Map.entry("procurement", 2),
+                Map.entry("asset", 1),
+                Map.entry("inventory", 1),
+                Map.entry("master", 2),
+                Map.entry("nacos", 0),
+                Map.entry("xxl-job", 0));
 
         try (ClassLoaderResourceAccessor accessor = new ClassLoaderResourceAccessor(
                 AdoptionLabelContractTest.class.getClassLoader())) {

@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: inventory-0010-production-allocations
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      comment: 记录生产移动的实际批次分摊和原领料分摊引用
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE inv_production_allocation (
+                id bigint NOT NULL AUTO_INCREMENT,
+                tenant_id bigint NOT NULL,
+                movement_id bigint NOT NULL,
+                line_no int NOT NULL,
+                batch_id bigint DEFAULT NULL,
+                batch_no varchar(64) DEFAULT NULL,
+                batch_source_action_id varchar(128) DEFAULT NULL,
+                quantity decimal(19,6) NOT NULL,
+                value decimal(19,2) NOT NULL,
+                batch_value decimal(19,2) DEFAULT NULL,
+                original_issue_allocation_id bigint DEFAULT NULL,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_inv_prod_allocation_movement (tenant_id, movement_id, line_no),
+                KEY idx_inv_prod_allocation_original (tenant_id, original_issue_allocation_id),
+                CONSTRAINT chk_inv_prod_allocation_amount CHECK (line_no > 0 AND quantity > 0 AND value >= 0),
+                CONSTRAINT chk_inv_prod_allocation_batch CHECK (
+                  (batch_id IS NULL AND batch_no IS NULL AND batch_source_action_id IS NULL AND batch_value IS NULL)
+                  OR (batch_id IS NOT NULL AND batch_no IS NOT NULL AND batch_source_action_id IS NOT NULL
+                      AND batch_value IS NOT NULL AND batch_value >= 0)
+                )
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='生产移动批次分摊';
+  - changeSet:
+      id: inventory-0010-production-movement-source-line
+      author: omni-stack
+      context: inventory
+      labels: adoption-upgrade
+      comment: 流水来源行可保存完整的生产动作键
+      changes:
+        - sql:
+            sql: ALTER TABLE inv_stock_movement MODIFY COLUMN source_line_id varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL;
