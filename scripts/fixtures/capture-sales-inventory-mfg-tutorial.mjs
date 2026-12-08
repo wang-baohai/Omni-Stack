@@ -1,0 +1,107 @@
+/**
+ * WP-WIKI-02-S03：采集销售、库存与制造全流程四语 1440x900 真实截图。
+ */
+import { runCaptureSuite } from './erp-wiki-capture-lib.mjs'
+
+await runCaptureSuite({
+  suiteName: 'sales-inventory-mfg',
+  scriptPath: 'scripts/fixtures/capture-sales-inventory-mfg-tutorial.mjs',
+  scenes: [
+    {
+      scene: 'sales-overview',
+      module: 'sales',
+      flow: 'sales-lifecycle',
+      step: 'overview',
+      route: '/admin/sales/overview',
+      purpose: '销售管理概览页',
+    },
+    {
+      scene: 'sales-quote-list',
+      module: 'sales',
+      flow: 'sales-lifecycle',
+      step: 'quote-list',
+      route: '/admin/sales/quote',
+      purpose: '销售报价单台账与转单入口',
+    },
+    {
+      scene: 'sales-order-fulfillment',
+      module: 'sales',
+      flow: 'sales-lifecycle',
+      step: 'order-fulfillment',
+      route: '/admin/sales/order',
+      purpose: '销售订单与出库履约/退货台账',
+    },
+    {
+      scene: 'inventory-overview',
+      module: 'inventory',
+      flow: 'inventory-lifecycle',
+      step: 'overview',
+      route: '/admin/inventory/overview',
+      purpose: '库存管理概览页',
+    },
+    {
+      scene: 'inventory-balance-avg-cost',
+      module: 'inventory',
+      flow: 'inventory-lifecycle',
+      step: 'balance',
+      route: '/admin/inventory/balance',
+      purpose: '实时库存余额与移动加权平均成本台账',
+    },
+    {
+      scene: 'inventory-receipt-status',
+      module: 'inventory',
+      flow: 'inventory-lifecycle',
+      step: 'receipt-status',
+      route: '/admin/inventory/receipt-status',
+      purpose: '采购收货入库过账状态查询页',
+    },
+    {
+      scene: 'inventory-stocktake',
+      module: 'inventory',
+      flow: 'inventory-lifecycle',
+      step: 'stocktake',
+      route: '/admin/inventory/stocktake',
+      purpose: '仓库库存盘点与差异确认台账',
+    },
+    {
+      scene: 'manufacturing-overview',
+      module: 'manufacturing',
+      flow: 'manufacturing-lifecycle',
+      step: 'overview',
+      route: '/admin/manufacturing/overview',
+      purpose: '制造执行概览页',
+    },
+    {
+      scene: 'manufacturing-rate',
+      module: 'manufacturing',
+      flow: 'manufacturing-lifecycle',
+      step: 'rate',
+      route: '/admin/manufacturing/rate',
+      purpose: '工作中心与人工/制造费率配置页',
+    },
+    {
+      scene: 'manufacturing-plan-list',
+      module: 'manufacturing',
+      flow: 'manufacturing-lifecycle',
+      step: 'plan',
+      route: '/admin/manufacturing/plan',
+      purpose: 'MRP 物料需求计划与供给缺口建议页',
+    },
+    {
+      scene: 'manufacturing-work-order',
+      module: 'manufacturing',
+      flow: 'manufacturing-lifecycle',
+      step: 'work-order',
+      route: '/admin/manufacturing/work-order',
+      purpose: '生产工单领料、报工与质检完工页',
+    },
+    {
+      scene: 'manufacturing-cost',
+      module: 'manufacturing',
+      flow: 'manufacturing-lifecycle',
+      step: 'cost',
+      route: '/admin/manufacturing/cost',
+      purpose: '工单成本归集与在制品（WIP）追溯页',
+    },
+  ],
+})

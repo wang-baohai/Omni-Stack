@@ -9,8 +9,9 @@
 | 登录、RBAC、组织、字典、日志和基础任务 | `core` | 不带工作流和业务域 |
 | 需要 BPMN、审批、待办和流程实例 | `workflow` | `core` + Workflow |
 | 建设销售、客户和商机系统 | `crm` | `core` + CRM，不带供应链 |
-| 建设供应商、采购、资产闭环 | `supply-chain` | Workflow + SRM + Procurement + Asset |
-| 需要当前仓库全部能力 | `full` | CRM、供应链、资产和完整基础设施 |
+| 建设供应商、采购、资产闭环 | `supply-chain` | Workflow + Master + SRM + Procurement + Asset |
+| 建设 CRM + 供应链 + 资产全套业务 | `full` | CRM + 供应链 + 资产 + Master 与完整基础设施 |
+| 建设全栈企业 ERP 业财一体化闭环 | `erp-full` | `full` + 主数据 + 库存 + 财务 + 销售 + 制造 + 项目 + 人力（21 模块 / 23 服务） |
 
 若仍不确定，从满足近期需求的最小预设开始。后续增加模块比从完整工程人工删除模块更安全。
 
@@ -40,7 +41,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run te
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run test:preset-smoke
 ~~~
 
-`test:preset-golden` 会执行全部五种预设的完整构建矩阵，适合夜间或发布前运行。数据库 fresh、真实启动和浏览器冒烟属于运行时验收，不能用结构检查替代。
+`test:preset-golden` 会执行全部六种预设的完整构建矩阵，适合夜间或发布前运行。数据库 fresh、真实启动和浏览器冒烟属于运行时验收，不能用结构检查替代。
 
 ## 重要边界
 

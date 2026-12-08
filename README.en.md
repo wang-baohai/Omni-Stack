@@ -75,7 +75,7 @@ Technology baseline: Spring Boot 4.0.6, JDK 25, Spring Cloud, Vue 3, TypeScript,
 To update a skill, edit `ai/skills/` first, then sync the tool entry points with the adapter. See the [AI tools guide](ai/README.en.md) for installation and verification.
 
 <!-- omni:preset-table:start -->
-`core` · `crm` · `full` · `supply-chain` · `workflow`
+`core` · `crm` · `erp-full` · `full` · `supply-chain` · `workflow`
 
 [Full Wiki: introduction, illustrated usage, startup, and development](docs/wiki/index.en.md)
 <!-- omni:preset-table:end -->

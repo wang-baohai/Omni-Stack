@@ -18,6 +18,17 @@
 
 실행 로그 경로는 앱 출력 → Docker 로그 → Alloy → Loki → Grafana입니다. 앱 Compose 설정은 ECS JSON을 기본으로 사용합니다. 선택 기능인 Alloy, Loki, Grafana가 실행되지 않아도 컨테이너 로그는 남을 수 있지만 통합 검색은 사용할 수 없습니다.
 
+```mermaid
+flowchart LR
+    APP["각 마이크로서비스<br/>ECS / @OperLog / Audit"] --> RUN["실행 로그<br/>Docker→Alloy→Loki→Grafana"]
+    APP --> OPER["업무 작업 로그<br/>Outbox→RocketMQ→Base DB"]
+    APP --> AUDIT["보안 감사 로그<br/>omni-auth→sys_audit_log"]
+```
+
+::: tip 장애 분석 선택 요령
+"코드가 왜 예외를 던졌는가"는 **실행 로그**, "누가 어떤 전표를 수정했는가"는 **작업 로그**, "누가 로그인에 실패했거나 역할 권한을 변경했는가"는 **보안 감사**에서 확인합니다(`omni-auth`는 `@OperLog`를 사용하지 않으며, 인증 행위는 모두 `sys_audit_log`에 기록됩니다).
+:::
+
 ## 이 장에서 배우는 것
 
 [설계와 도구 분담](logging-design.kr.md), [수집과 요청 연결](logging-pipeline.kr.md), [작업 기록과 보안](logging-audit.kr.md), [화면과 문제 해결 연습](logging-practice.kr.md), [확장과 유지보수](logging-extension.kr.md) 순서로 읽습니다. 필요한 설정과 소스는 본문에서 설명합니다.

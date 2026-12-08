@@ -4,9 +4,9 @@
 
 Business services (procurement, asset, SRM) **do not depend on it**: they call `omni-workflow` through `/api/internal/workflow` and never embed Flowable themselves.
 
-> Source scope: 8 Java files. For the object model, state machines and action boundaries see [workflow principles](workflow-principles.en.md). This article describes the library; source presence does not prove runtime behavior.
-
 ## 0. Three layers
+
+In Omni-Stack's approval architecture, business records, the approval runtime service, and the shared Flowable support library are separated into three distinct layers. Business services collaborate with `omni-workflow` strictly over internal APIs without embedding Flowable directly, while `omni-common-workflow` provides the reusable engine assembly, tenant context, and generic approval actions for the runtime service.
 
 ```mermaid
 flowchart LR
@@ -174,3 +174,10 @@ Therefore:
 - runtime approval chains belong to `omni-workflow` Fw* integration tests and must be accepted against their runtime records and reports, not this source description alone.
 
 Previous: [common-mqlog](common-mqlog.en.md); full workflow principles: [workflow-principles](workflow-principles.en.md).
+
+<details>
+<summary>Fact Boundary & Source Scope Notes</summary>
+
+Source scope: 8 Java files. For the object model, state machines and action boundaries see [workflow principles](workflow-principles.en.md). This article describes the library; source presence does not prove runtime behavior.
+
+</details>

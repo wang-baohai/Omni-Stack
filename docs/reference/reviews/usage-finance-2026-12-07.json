@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-finance",
+  "source": "docs/wiki/usage-finance.md",
+  "source_sha256": "f59ab7826d9f2278dea46ed65da40f709c3144f4513ee4d2bc66f9cb18bb4a79",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-finance.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "494fbfa3c1f57cd36f29857769d17621753276e521d98343e7c19c1e0835dd01",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (5 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (en-US) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-finance.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "454a58e633479a845f36b5a694cb4d993dc5baa0e501a84b458855ccb24f1e04",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (5 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ja-JP) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-finance.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "7855f35ebe5dd2f1b5b57ba70a98c30522939b131631b3d580b4bf4f08a15435",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (5 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ko-KR) and relative documentation links resolve cleanly without broken paths."
+      }
+    }
+  }
+}

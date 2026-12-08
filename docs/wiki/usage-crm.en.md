@@ -1,22 +1,46 @@
 # CRM tutorials in pictures: from lead to closed-won and follow-up
 
-This page is for salespeople and sales managers who use CRM. It only covers “how to move a sales opportunity forward in the interface”. Every screenshot comes from the real environment in local Docker (development tenant, shared data); page and button names follow what the interface shows. Deployment, APIs and databases are out of scope.
+CRM (Customer Relationship Management) is the pre-sales workbench for sales teams and sales managers, gathering scattered cold leads, customer profiles, key contacts, staged opportunities, and every call or visit into a single sales funnel — solving everyday issues of leads lost in personal spreadsheets, broken follow-up histories, and unclear pipeline amounts and conversion progress. This tutorial focuses purely on moving a sales opportunity step by step in the interface through closed-won and post-sale follow-up, without covering deployment, APIs, or databases.
 
-A lead is a potential sales opportunity that has not yet been qualified. A customer is the company or person you work with, and a contact is a particular person at that customer. An opportunity is a specific potential sale with an amount and an expected closing date. Activities record calls, visits, meetings and other interactions. One customer can have several contacts, opportunities and activities.
+### Five Core Concepts First
 
-## Before you start
+| Concept | What It Represents in Business |
+| --- | --- |
+| Lead | An initial sales opportunity whose intent to work together has not yet been confirmed |
+| Customer | A company or individual you plan to work with or already work with — the anchor of all sales relationships |
+| Contact | A specific point of contact belonging to a customer; each customer can designate at most one primary contact |
+| Opportunity | A formal potential sale with an expected amount, stage, and closing forecast |
+| Follow-up Activity | A log of each call, visit, or meeting; one customer can have multiple contacts, opportunities, and activities |
 
-- **Who uses it**: CRM administrators (maintain all customers and sales data), sales managers (their department and below), sales representatives (only the leads, customers and opportunities they own), and CRM viewers (read-only).
-- **Identity and access**: dedicated local accounts have been used to check a representative’s own records, a manager’s department scope and a viewer’s read-only access. Most existing illustrations use an administrator account. A representative may see fewer rows and no assignment or delete buttons. Keep the permissions appropriate to the job even when the page differs from the illustration.
-- **The data is shared**: the historical leads, customers and opportunities you see come from the same development data. The tutorial will not clear or rewrite existing business objects for a demo.
-- **One thread**: the examples follow “a lead → follow-up → conversion → opportunity → closed-won → follow-up visit” so you can read the pages in business order.
-- **Reading wide tables**: use the bottom scrollbar to reveal status, owner and time columns. The actions stay available on the right. The result images are scrolled to the columns being explained.
+### Who Uses It and What Each Role Sees
+
+| Role | Daily Responsibilities | Default Data Scope |
+| --- | --- | --- |
+| CRM Administrator | Maintain all customers, leads, and sales data across the tenant | All authorized data |
+| Sales Manager | Guide team conversion, assign leads, and transfer customers | Own department and sub-departments |
+| Sales Representative | Follow up and convert leads, customers, and opportunities they own | Only records owned by self |
+| CRM Viewer | Review sales progress and ledgers without creating or editing records | Read-only within authorized scope |
+
+The sections below follow one main thread: “create lead → first follow-up → qualify → one-click convert → close-won → post-sale follow-up”. For wide tables, drag the bottom horizontal scrollbar to view status, owner, and right-hand actions.
+
+```mermaid
+flowchart LR
+    LEAD["Create Lead<br/>Capture Opportunity"] --> ACT["First Follow-Up<br/>Auto: Following Up"]
+    ACT --> QUAL["Qualify Lead<br/>Mark as Qualified"]
+    QUAL --> CONV["One-Click Convert<br/>Customer / Contact / Opp"]
+    CONV --> WON["Advance Stages<br/>Won & Post-Sale Visit"]
+    WON -. "Fulfillment" .-> SALES["ERP Sales<br/>Quotation / Order"]
+```
+
+::: tip Integration with ERP Sales and Master Data
+After an opportunity is closed-won, proceed to [Sales Management Tutorial](usage-sales.en.md) for formal quotations, inventory shipments, and AR reconciliation. Cross-module standard codes for customer counterparties are centrally maintained in [Master Data Governance Tutorial](usage-master.en.md).
+:::
 
 ## 1. Start with the sales overview
 
 What you want to do: at the start of the day, see overall progress and the follow-ups that need attention.
 Who can see it: roles that include CRM menus.
-Where to start: left side “CRM” → “Sales Overview”.
+Where to start: My Workspace → Application Catalog → Supply Chain & Sales → CRM → Sales Overview (or click “Sales Overview” on the left in an already-open CRM tab).
 
 ![Sales overview: six metric cards, the sales funnel and follow-up reminders on the right](../images/en-US/crm-overview.png)
 
@@ -206,8 +230,11 @@ General recovery: a status error means the previous step is incomplete; missing 
 - **Opportunity cannot advance**: refresh and check whether it is closed, whether the target stage is enabled, and whether a backward-move or loss reason is missing. The customer’s blacklist marker is not a blanket block on stage changes.
 - **Reschedule fails**: only a cancelled activity can be rescheduled back to planned.
 
-## 9. Examples and verification boundaries
+<details>
+<summary>Verification Boundaries and Screenshot Notes</summary>
 
-- Dedicated local test accounts have been used to check representative, manager and viewer scopes, out-of-scope refusals, read-only write refusals and contact-detail masking. A representative also completed follow-up, qualification, conversion, winning and cancellation followed by rescheduling. These checks do not mean every deployment has assigned the same roles to all users.
-- The data is a shared development database; the numbers and names in the screenshots are one snapshot, not fixed seeds.
-- The system has no bulk import/export, customer merge or opportunity-delete recovery; this tutorial does not offer those operations.
+- Every screenshot comes from the real environment in local Docker (development tenant, shared data), and page and button names follow what the interface shows. The numbers and names in the examples are one business snapshot from the shared development database; the tutorial does not clear or rewrite existing business objects for demonstration and does not represent fixed seeds.
+- Dedicated local test accounts have completed independent scope checks for Sales Representative (self scope), Sales Manager (department and sub-department scope), and CRM Viewer (read-only), verifying out-of-scope access refusal, read-only write refusal, and contact-detail masking. A Sales Representative also completed follow-up, qualification, conversion, closed-won, and rescheduling after cancellation. Most illustrations here use an administrator identity; an ordinary representative may see shorter lists and no assignment or delete buttons — never expand account permissions just to make screens match the illustrations.
+- These results do not imply that every deployment has assigned the same roles to every user. The system currently has no bulk import/export, customer merge, or opportunity-delete recovery features, so this tutorial does not cover those operations.
+
+</details>

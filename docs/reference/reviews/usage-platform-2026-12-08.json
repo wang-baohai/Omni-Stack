@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-platform",
+  "source": "docs/wiki/usage-platform.md",
+  "source_sha256": "5d9fd0283a3d127a4aede2cda9a0d5e992230fd5c08e30eb16abfa148b97b7f7",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-platform.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-08 15:50:00",
+      "result": "approved",
+      "translation_sha256": "2b9a599369a3a2bb6784940067bca3258571c77ed16182a886ac86613403841b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section parity (9 H2 sections), restructured narrative-first opening, and collapsed verification boundaries against zh-CN source.",
+        "technical_literals": "Verified module codes, 5 workspace domain roots, 6 preset closures, API routes, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, moduleOnly drawer isolation, failure recovery guidance, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology and concise <=2-line <br/> Mermaid diagram labels with zero literal \\n.",
+        "images_and_links": "Verified localized image directories (en-US) and relative documentation links resolve cleanly with refreshed light-mode screenshots."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-platform.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-08 15:50:00",
+      "result": "approved",
+      "translation_sha256": "701e8a2fa25b3e7272ce422b30030027273b261753f035abc9db0b2842def403",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section parity (9 H2 sections), restructured narrative-first opening, and collapsed verification boundaries against zh-CN source.",
+        "technical_literals": "Verified module codes, 5 workspace domain roots, 6 preset closures, API routes, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, moduleOnly drawer isolation, failure recovery guidance, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology and concise <=2-line <br/> Mermaid diagram labels with zero literal \\n.",
+        "images_and_links": "Verified localized image directories (ja-JP) and relative documentation links resolve cleanly with refreshed light-mode screenshots."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-platform.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-08 15:50:00",
+      "result": "approved",
+      "translation_sha256": "df0b78500c18786e04ba649708edafeadc1a671d5e45829957b4df4436cf4115",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section parity (9 H2 sections), restructured narrative-first opening, and collapsed verification boundaries against zh-CN source.",
+        "technical_literals": "Verified module codes, 5 workspace domain roots, 6 preset closures, API routes, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, moduleOnly drawer isolation, failure recovery guidance, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology and concise <=2-line <br/> Mermaid diagram labels with zero literal \\n.",
+        "images_and_links": "Verified localized image directories (ko-KR) and relative documentation links resolve cleanly with refreshed light-mode screenshots."
+      }
+    }
+  }
+}

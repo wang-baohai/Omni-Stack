@@ -1,35 +1,27 @@
-# Manufacturing モジュールの保守
+# 製造実行サービス（omni-manufacturing）エンジニアリング事実
 
-<!-- @omni-stack/cli 0.6.1 により生成。テンプレート 1.5.1。 -->
+## 1. モジュール境界と実行プロパティ
 
-## モジュールの境界
+| プロパティ | 現在値 |
+|---|---|
+| サービス識別子 / ポート | `omni-manufacturing` / HTTP `8112`（内部ガバナンス `19912`） |
+| Java パッケージ / API プレフィックス | `com.omni.manufacturing` / `/api/manufacturing` |
+| データベース / テナントテーブル接頭辞 | `omni_manufacturing` / `mfg_`（`sys_mq_message` はテナントインターセプト対象外） |
+| 必須依存関係 | `platform`, `auth`, `base`, `master`, `inventory`, `procurement`, `sales`, `finance` |
+| サービス間連携 | マスターデータの SKU マッピング、販売需要、購買輸送中供給を参照し、イベント経由で在庫の払出/完成入庫および財務の仕掛品（WIP）原価振替と連携 |
+| 監査とセキュリティ | 書き込みエンドポイントに `@PreAuthorize` + `@OperLog` を宣言、`XssConfigProvider` SPI を組み込み、テナント分離 |
 
-- サービス：`omni-manufacturing`
-- Java パッケージ：`com.omni.manufacturing`
-- API 接頭辞：`/api/manufacturing`
-- データベース：`omni_manufacturing`
-- テナントテーブル接頭辞：`manufacturing_`
-- DataScope：`false`
-- OperLog / Job / MQ：`false / false / false`
+## 2. コアドメイン機能とガバナンス契約
 
-## 生成する範囲
+- **基礎エンジニアリングデータ**：複数バージョンの部品表（BOM）、工程ルート、および作業区労務費/製造間接費レート（`mfg_work_center_rate`）を管理。
+- **MRP 所要量計算と未マッピング明示警告**：販売受注需要、利用可能在庫、購買輸送中供給から正味所要量を算出して計画書を生成。ある購買品目が `omni-master` で未マッピングの場合でも計画実行全体をブロックせず、`ManufacturingPlanServiceImpl` が `@Slf4j` の `log.warn` を明示出力するとともに `PlanView.unmappedSupplyWarnings` に一覧を返却。フロントエンドの生産計画画面は閉じるボタン付きの `<el-alert type="warning">` として表示し、`/admin/master/source-mapping` へ直接リンク。
+- **製造指図実行と原価集計**：計画からの製造指図発行に対応し、材料払出/ピッキング、工程実績報告、品質検査後の完成入庫、不良・廃棄登録、さらに指図別の実績材料費・労務費・製造間接費の集計および仕掛品（WIP）の財務総勘定元帳への振替までを網羅。
 
-安全なサービス骨格と接続宣言を生成します。業務エンティティ、状態遷移、Saga、承認の補償やサービス間の冪等性は実装しません。`ModuleInfoController` は初回の接続確認用です。実際の業務 API が完成した後に削除できます。
+## 3. 権限とフロントエンドエントリ
 
-## 接続手順
+- 権限ルート：`manufacturing`。
+- フロントエンド独立ルート画面：`manufacturing:overview`（製造概要）、`manufacturing:plan`（生産計画）、`manufacturing:work-order`（製造指図）、`manufacturing:cost`（指図原価・トレーサビリティ）、`manufacturing:rate`（作業区レート）。
 
-1. `integration/` の親 POM、catalog、Gateway、Compose、権限とフロントエンドの断片を確認します。
-2. プロジェクトルートから `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate manufacturing --source generated/manufacturing` を実行します。計画を確認してから `--apply` を追加します。パッケージのパスは実際の生成先と一致させます。
-3. スキーマ変更には forward-only の Liquibase changeSet を追加します。SQL seed ディレクトリには正式な初期データを保存します。
-4. 業務の書き込み API を公開する前に、ドメイン規則、権限と DataScope を実装します。
-5. `compose.tools.yaml` の `backend` と `frontend` サービスで、ローカル Docker 内のビルドと lint を実行します。続いて Compose と 401/403/503 の動作を確認します。アプリケーションも Docker 内で起動します。
+## 4. 関連ドキュメント
 
-## 文書と受け入れの範囲
-
-接続トランザクションは四言語の文書、中国語原文の SHA-256 とレビュー一覧を登録します。生成はファイルと構造の検査のみを示し、業務受入や意味レビューを証明しません。訳文の初期状態は `present-unverified` です。対象プロジェクトの `docs/docs-manifest.yaml` にある `release_policy` に従います。本プロジェクトの所有者が承認した実際の `AI_REVIEW` で翻訳レビューを満たせるため、人手レビューは必須ではありません。確認者、日付、原文と訳文のハッシュ、文書ごとの `review_evidence` とそのハッシュを記録します。AI レビューを `HUMAN_REVIEW` として記録してはいけません。
-
-[スキャフォールドガイド](guides/scaffold-development.jp.md) と [バックエンドの規約](backend-patterns.jp.md) を参照してください。初回の受け入れでは独立した Docker プロジェクトと合成データを使用します。リクエスト、期待する結果と復旧手順を記録し、スクリーンショットからトークンと非公開の認証情報を除外します。
-
-## 手書きのコード
-
-生成器はドメインの Entity、DTO、Mapper、Service 実装と業務 Controller を管理しません。登録済みの生成ファイルを変更すると、`omni service validate` がハッシュの差異を報告します。新しい生成計画の確認時にも手書きの変更を保持してください。
+- マスターデータマッピングガバナンスは [マスターデータガバナンス仕様](design/mdm-governance.md)、在庫・財務との連携は [在庫サービス](inventory.jp.md) および [財務サービス](finance.jp.md) を参照。

@@ -20,6 +20,21 @@ Outbox는 Broker 내부의 큐가 아니며 관리 화면도 실제 전송 통�
 
 전제는 같은 데이터 소스, 유효한 트랜잭션, 올바른 프록시 호출입니다. send라는 메서드를 호출했다는 사실만으로 원자성이 증명되지 않습니다. 작업 로그 생산자는 전송 예외도 잡으므로 모든 업무 경로에 대한 보장으로 사용할 수 없습니다.
 
+```mermaid
+flowchart LR
+    subgraph TX["동일 로컬 DB 트랜잭션"]
+        BIZ["1. 업무 테이블 쓰기<br/>마스터 / 입고 전표 등"] --> OUTBOX["2. sys_mq_message<br/>상태 = PENDING"]
+    end
+    OUTBOX --> RELAY["3. mqRelayHandler<br/>XXL-JOB 스캔·백오프 재시도"]
+    RELAY --> BROKER["4. RocketMQ Broker"]
+    BROKER --> CONSUMER["5. 다운스트림 컨슈머<br/>Inbox 멱등 중복 제거"]
+    RELAY -. "max_retry 초과" .-> DLQ["DEAD_LETTER<br/>화면에서 수동 재발송/건너뛰기"]
+```
+
+::: tip 풀스택 ERP 실전 사례
+작업 로그 외에도 Omni-Stack의 [마스터 데이터 서비스 간 비동기 동기화](mdm-event-sync-inbox.kr.md)와 [구매 입고→고정자산 카드 자동 생성](erp-architecture-panorama.kr.md) 역시 모두 이 `omni-common-mqlog` Outbox 기반 위에 구축되어 있습니다.
+:::
+
 ## 읽는 순서
 
 [도구와 책임](mq-design.kr.md), [Outbox 저장](mq-outbox.kr.md), [중계와 멱등 소비](mq-relay.kr.md), [관리 화면과 복구](mq-practice.kr.md), [확장과 검증](mq-extension.kr.md)으로 이어집니다. 필요한 소스는 본문에 바로 싣습니다.

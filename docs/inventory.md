@@ -1,35 +1,29 @@
-# 库存服务模块维护说明
+# 库存服务（omni-inventory）工程事实
 
-<!-- 由 @omni-stack/cli 0.6.1 生成；模板 1.5.1。 -->
+## 1. 模块边界与运行属性
 
-## 模块边界
+| 属性 | 当前值 |
+|---|---|
+| 服务标识 / 端口 | `omni-inventory` / HTTP `8109`（内部治理 `19909`） |
+| Java 包 / API 前缀 | `com.omni.inventory` / `/api/inventory` |
+| 数据库 / 租户表前缀 | `omni_inventory` / `inv_`（`sys_mq_message` 不受租户拦截） |
+| 必选依赖 | `platform`, `auth`, `base`, `master` |
+| MQ 能力 | 生产者 `inventory-domain-event`（Transactional Outbox）；消费者对接采购收货、销售预留/出库与制造领料/完工事件 |
+| 审计与安全 | 写端点声明 `@PreAuthorize` + `@OperLog`；接入 `XssConfigProvider` SPI；租户隔离 |
 
-- 服务标识：`omni-inventory`
-- Java 包：`com.omni.inventory`
-- API 前缀：`/api/inventory`
-- 数据库：`omni_inventory`
-- 租户表前缀：`inv_`
-- DataScope：`false`
-- OperLog / Job / MQ：`true / false / false`
+## 2. 核心领域模型与不变量
 
-## 生成边界
+- **仓库与库位参照数据**：`inv_warehouse` 与 `inv_location`，由 `WarehouseController`（`GET/POST/PUT /api/inventory/warehouses` 及 `/locations`）提供受控治理接口与前端独立菜单 `inventory:warehouse`。
+- **库存余额与移动加权平均成本**：`inv_balance` 区分可用（`availableQty`）、待检（`pendingQty`）、预留（`reservedQty`）、拒收（`rejectedQty`）及库存金额/加权平均单价；任何余额变动必须伴随不可变流水 `inv_movement`（携带幂等键 `sourceActionId`）。
+- **禁止负库存**：出库与预留均通过行级锁与可用量校验防超卖，不允许将可用库存扣减为负数。
+- **库存盘点与差异处置**：`inv_stocktake` 记录实盘与账面差异，确认后生成盘点移动流水并发送事件至财务域（`fin_stocktake_pending`）走审批重分类。
+- **数值精度**：全部数量、单价、金额字段在数据库使用 `DECIMAL`，JSON 接口以十进制字符串传输。
 
-当前生成物只提供安全的服务骨架和接入声明，不包含虚假 Entity、业务状态机、Saga、审批补偿或跨服务幂等逻辑。`ModuleInfoController` 仅用于首次接入验证，真实领域接口完成后可删除。
+## 3. 权限与前端入口
 
-## 接入顺序
+- 权限根：`inventory`。
+- 前端独立路由页：`inventory:overview`（库存概览）、`inventory:balance`（库存余额）、`inventory:stocktake`（库存盘点）、`inventory:receipt-status`（入库过账状态）、`inventory:warehouse`（仓库与库位，接口权限 `inventory:warehouse:list` / `inventory:warehouse:manage`）。
 
-1. 审核 `integration/` 中的父 POM、catalog、Gateway、Compose、权限和前端片段。
-2. 在项目根目录先执行 `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate inventory --source generated/inventory`；确认计划后追加 `--apply`。包路径必须与实际生成位置一致。
-3. 为数据库增加 forward-only Liquibase changeSet；SQL 目录只保留正式种子数据。
-4. 实现领域模型、权限和 DataScope 后，再开放业务写接口。
-5. 用 `compose.tools.yaml` 的 `backend`、`frontend` 服务在本地 Docker 执行后端构建和前端 build/lint；再校验 Compose 配置与 401/403/503。不要在宿主机启动应用。
+## 4. 关联文档
 
-## 文档与验收边界
-
-接入事务同时登记四种语言正文、中文 SHA-256 和翻译复核队列。生成成功只证明文件和结构检查，不能代替真实业务验收或语义复核；译文初始保持 `present-unverified`。验收遵循目标工程 `docs/docs-manifest.yaml` 的 `release_policy`：本项目所有者已授权的真实 `AI_REVIEW` 即可满足翻译复核，无需人工复核。实际记录须包含复核者、日期、中文与译文摘要，以及逐文档 `review_evidence` 和证据摘要；AI 复核不得记作 `HUMAN_REVIEW`。
-
-运行说明见 [脚手架开发指南](guides/scaffold-development.md)，通用约束见 [后端模式](backend-patterns.md)。首次验收应在独立 Docker 项目中使用合成数据，记录请求、预期状态与失败恢复；截图不得包含令牌或私有凭据。
-
-## 手写区域
-
-生成器不会接管领域 Entity、DTO、Mapper、Service 实现和业务 Controller。修改已登记生成文件后，`omni service validate` 会报告哈希漂移；不要使用生成器覆盖手写改动。
+- 通用开发规范见 [后端模式](backend-patterns.md) 与 [API 契约](api-contract.md)；MQ 事务发件箱规范见 [MQ 可靠性](mq-reliability.md)。

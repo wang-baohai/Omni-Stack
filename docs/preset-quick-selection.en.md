@@ -1,22 +1,23 @@
 # Project Preset Quick Selection
 
-Presets generate a new, bounded Omni-Stack project without deleting content from the source repository. `scaffold/catalog/modules.yaml` is the source of truth for modules, dependencies, ports, and resources. See the [dependency matrix](preset-dependency-matrix.en.md) for the resolved facts.
+Presets generate a new project directory with clean boundaries from the Omni-Stack source repository. The commands never delete files in-place in the current repository. The source of truth for modules, dependencies, ports, and resource usage is `scaffold/catalog/modules.yaml`; see the complete matrix in [Preset Dependency Matrix](preset-dependency-matrix.en.md).
 
-## Which preset to choose
+## Selection Recommendations
 
-| Need | Preset | Business boundary |
+| Requirement | Preset | Included Business Boundaries |
 |---|---|---|
-| Login, RBAC, organization, dictionaries, logs, and basic jobs | `core` | No workflow or business domain |
-| BPMN, approvals, work queue, and process instances | `workflow` | `core` + Workflow |
-| Sales, customers, and opportunities | `crm` | `core` + CRM; no supply chain |
-| Supplier, procurement, and asset lifecycle | `supply-chain` | Workflow + SRM + Procurement + Asset |
-| Every capability in this repository | `full` | CRM, supply chain, assets, and full infrastructure |
+| Login, RBAC, organization, dictionaries, logs, and basic tasks | `core` | No workflow or business domains |
+| BPMN, approvals, to-dos, and process instances | `workflow` | `core` + Workflow |
+| Sales, customers, and opportunity management | `crm` | `core` + CRM, without supply chain |
+| Supplier, procurement, and asset closed loop | `supply-chain` | Workflow + Master + SRM + Procurement + Asset |
+| Full CRM + supply chain + asset suite | `full` | CRM + supply chain + Asset + Master and full infrastructure |
+| Full-stack enterprise ERP business-finance integration closed loop | `erp-full` | `full` + Master Data + Inventory + Finance + Sales + Manufacturing + Project + HR (21 modules / 23 services) |
 
-Start with the smallest preset that covers near-term requirements. Adding a catalog module later is safer than manually deleting modules from `full`.
+If you are still unsure, start with the smallest preset that satisfies your near-term needs. Adding modules later is safer than manually removing modules from a full project.
 
-## Commands
+## Usage Steps
 
-Run these commands at the source repository root. Dependency installation, CLI build and execution use the local Docker tooling container; learning output goes into the separate generated/my-workflow directory.
+Run the following commands from the source repository root. Dependency installation, CLI builds, and execution all run inside the local Docker tools container; learning outputs are written into an isolated `generated/my-workflow` directory under the repository.
 
 ~~~bash
 docker compose -p omni-stack-tools -f compose.tools.yaml build cli
@@ -29,22 +30,22 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node dist/
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node dist/src/cli.js preset validate workflow --output generated/my-workflow
 ~~~
 
-The preview reports the dependency closure, backend modules, Compose services, ports, databases, permission roots, and memory estimate. The output must be missing or empty. `scaffold.lock` records source, preset, module, and template versions.
+Before generation, the CLI displays the dependency closure, backend modules, Compose services, ports, databases, permission roots, and memory estimate. The output directory must not exist or must be empty. After generation completes, `scaffold.lock` records the source version, preset version, module versions, and template version.
 
-## Required verification
+## Required Verification After Generation
 
-First create `.env` in the generated project from its bundled `.env.example` and fill in self-generated random secrets (required items and the isolation project/ports/volume/image namespace are covered in the Custom Preset Tutorial §4; without `.env`, `docker compose config` fails with required variable missing). Then build the generated backend, and run frontend `npm ci`, lint/build, and `docker compose config --quiet`. Repository maintainers also run:
+First create `.env` in the generated project from its bundled `.env.example` and populate it with your own random secrets (see Section 4 of the Custom Preset Tutorial for required variables and isolated project/port/volume/image namespaces; without `.env`, `docker compose config` will fail with `required variable missing`), then run the backend build, `npm ci`, frontend lint/build, and `docker compose config --quiet`. Repository maintainers should also run:
 
 ~~~bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run test:preset-structure
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run test:preset-smoke
 ~~~
 
-`test:preset-golden` runs the full build matrix for all five presets, suitable for nightly or pre-release. Database fresh migration, real startup, and browser smoke tests are runtime acceptance and cannot be replaced by structure checks.
+`test:preset-golden` executes the full build matrix across all six presets and is suitable for nightly or pre-release runs. Fresh database initialization, live startup, and browser smoke tests are runtime acceptance checks and cannot be replaced by structural checks.
 
-## Boundaries
+## Important Boundaries
 
-- `core`, `workflow`, and `crm` do not start RocketMQ or XXL-JOB Admin; disable optional integrations or include the infrastructure in a custom preset.
-- `supply-chain` resolves Workflow, SRM, and Procurement transitively.
-- Custom YAML may only reference catalog IDs; see the [custom preset tutorial](custom-preset-tutorial.en.md).
-- In-place pruning and manual deletion of managed generated files are unsupported.
+- `core`, `workflow`, and `crm` do not start RocketMQ or XXL-JOB Admin; related capabilities must be disabled via configuration or added on demand in a custom preset.
+- `supply-chain` automatically includes Workflow, SRM, and Procurement through dependency closure; intermediate dependencies cannot be skipped.
+- Custom combinations must reference existing modules in the catalog; see [Custom Preset Tutorial](custom-preset-tutorial.en.md).
+- In-place trimming of the current repository is not supported, and managed files in a generated project must not be manually deleted.

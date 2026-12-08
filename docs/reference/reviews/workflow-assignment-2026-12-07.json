@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "workflow-assignment",
+  "source": "docs/wiki/workflow-assignment.md",
+  "source_sha256": "6da3e0bb28286ae874eb908cae51492bfed977c1c19b7eec9f294351693ccf67",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/workflow-assignment.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "a30ccfd7f8b48d484ea28c512bb42d94f211d8992b302f6b89535366decf98c4",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (6 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (en-US) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/workflow-assignment.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "3fe5580349acd6119c912317b7dedc38e0e0de7db82e7463ff94b5efbb5505bf",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (6 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ja-JP) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/workflow-assignment.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "3771c7c9d3e356568442e94267d58489c8bca3ed7888408a11aead3202163595",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (6 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ko-KR) and relative documentation links resolve cleanly without broken paths."
+      }
+    }
+  }
+}

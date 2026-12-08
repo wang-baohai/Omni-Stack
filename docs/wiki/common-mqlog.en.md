@@ -4,8 +4,6 @@
 
 It also provides idempotent receipts for tenant provisioning requests and an internal message query endpoint.
 
-> Source scope: 15 Java files; backoff and dead-letter logic come from `MqMessageRelayService`. Source and state descriptions alone do not prove runtime delivery.
-
 ## Problem
 
 The business database and MQ commit separately. Direct sending can deliver a message before the business rolls back, or the business can commit before sending fails. The Outbox separates "record the intent" from "deliver it": the former is stored with the business locally, the latter can be retried.
@@ -194,3 +192,10 @@ When Auth provisions a new tenant it publishes `tenant.provision-requested.v1`. 
 | SKIPPED | admin chose to skip | retain the record; not business success |
 
 Previous: [common-job](common-job.en.md); next: [common-workflow](common-workflow.en.md).
+
+<details>
+<summary>Fact Boundary & Source Scope Notes</summary>
+
+Source scope: 15 Java files; backoff and dead-letter logic come from `MqMessageRelayService`. Source and state descriptions alone do not prove runtime delivery.
+
+</details>

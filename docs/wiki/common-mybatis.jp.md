@@ -4,8 +4,6 @@
 
 「データベース機能の全部」ではありません。テナント分離とデータ権限は**このモジュールにありません**。`omni-common-service` にあり、ここの既定チェーンを丸ごと上書きします。本章で最も誤解されやすい点です。
 
-> 事実境界：以下の結論は `MybatisPlusAutoConfiguration` のソースに基づきます。今回はアプリを起動していません。
-
 ## 問題
 
 MyBatis-Plus のインターセプタはチェーンであり、順序を誤るとページングがデータ権限より先に実行されたり、楽観ロックがバージョンを取得できなかったりします。各サービスが `MybatisPlusInterceptor` を書くと、順序を逆にしたり 1 つ漏らしたりする人が出ます。
@@ -45,10 +43,10 @@ public class MybatisPlusAutoConfiguration {
 
 ```mermaid
 flowchart LR
-    S["SQL リクエスト"] --> O["OptimisticLockerInnerInterceptor"]
-    O --> P["PaginationInnerInterceptor(MySQL)"]
+    S["SQL リクエスト"] --> O["楽観ロック<br/>OptimisticLocker"]
+    O --> P["ページング (MySQL)<br/>PaginationInner"]
     P --> DB[("MySQL")]
-    SVC["サービス定義の MybatisPlusInterceptor"] -.->|"@ConditionalOnMissingBean で既定 Bean を無効化"| S
+    SVC["サービス独自インターセプタ<br/>既定 Bean を上書き"] -.->|"型で既定チェーンを上書き"| S
 ```
 
 ## テナント/データ権限との関係
@@ -79,3 +77,10 @@ flowchart LR
 - `omni-common-service` の `ServicePersistenceAutoConfigurationTest` がテナント/データ権限の組み込みと順序を断言。
 
 次章：[common-redis](common-redis.jp.md) と [common-redis-reactive](common-redis-reactive.jp.md)。
+
+<details>
+<summary>事実境界とソース範囲に関する注記</summary>
+
+事実境界：以下の結論は `MybatisPlusAutoConfiguration` のソースに基づきます。今回はアプリを起動していません。
+
+</details>

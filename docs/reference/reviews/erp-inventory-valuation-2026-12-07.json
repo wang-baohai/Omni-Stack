@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "erp-inventory-valuation",
+  "source": "docs/wiki/erp-inventory-valuation.md",
+  "source_sha256": "186d5c63a4c620a0c3fe0768aa3d3c159c78da18ba2f831cc8799bc91db3140f",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/erp-inventory-valuation.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "7e82a655c9a4c946487dc579d10f521c56ad76bbb742c3ed08ea9a95837f7a01",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (2 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (en-US) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/erp-inventory-valuation.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "cbd44723e8ac717c00cadf816a50320abdf55732e203525a29165ecef1b94ea1",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (2 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ja-JP) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/erp-inventory-valuation.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "dc81f3384cdf52644f8dfed4f65c353fa749d35170a9233685139055ac50be0b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (2 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ko-KR) and relative documentation links resolve cleanly without broken paths."
+      }
+    }
+  }
+}

@@ -809,16 +809,12 @@ export interface PublishTaxConfigurationPayload {
   approvalRef: string
 }
 
-/** 分页查询会计科目列表。 */
-export function listFinanceAccounts(params: {
-  ledgerId?: number
+/** 查询会计科目列表。 */
+export function listFinanceAccounts(params?: {
   accountType?: string
   keyword?: string
-  status?: number
-  page?: number
-  size?: number
 }) {
-  return request.get<ApiResponse<PageResult<FinanceAccountView>>>('/finance/accounts', { params })
+  return request.get<ApiResponse<FinanceAccountView[]>>('/finance/accounts', { params })
 }
 
 /** 新建会计科目。 */

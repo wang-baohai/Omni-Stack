@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "workspace-navigation-and-perf",
+  "source": "docs/wiki/workspace-navigation-and-perf.md",
+  "source_sha256": "df4d78c7e4c0839a025e6221aa2d88ebc42b35908c1ab15e43aeb948b44175ab",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/workspace-navigation-and-perf.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-08 15:50:00",
+      "result": "approved",
+      "translation_sha256": "8e203891a3e2a297c4ebe123e834608c0fd4fdbe2173da158c94dd4c994f0602",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section parity (3 H2 sections), restructured narrative-first opening, and collapsed verification boundaries against zh-CN source.",
+        "technical_literals": "Verified module codes, 5 workspace domain roots, 6 preset closures, API routes, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, moduleOnly drawer isolation, failure recovery guidance, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology and concise <=2-line <br/> Mermaid diagram labels with zero literal \\n.",
+        "images_and_links": "Verified localized image directories (en-US) and relative documentation links resolve cleanly with refreshed light-mode screenshots."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/workspace-navigation-and-perf.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-08 15:50:00",
+      "result": "approved",
+      "translation_sha256": "15bd59abc27f8dfb50af76d4ff9c072f2eec5a5af33808f58ccd10a98d011ae1",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section parity (3 H2 sections), restructured narrative-first opening, and collapsed verification boundaries against zh-CN source.",
+        "technical_literals": "Verified module codes, 5 workspace domain roots, 6 preset closures, API routes, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, moduleOnly drawer isolation, failure recovery guidance, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology and concise <=2-line <br/> Mermaid diagram labels with zero literal \\n.",
+        "images_and_links": "Verified localized image directories (ja-JP) and relative documentation links resolve cleanly with refreshed light-mode screenshots."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/workspace-navigation-and-perf.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-08 15:50:00",
+      "result": "approved",
+      "translation_sha256": "006e8840b509c31299d0a15884c92cd8244ec80a217ede5c507dc8a1da041cea",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section parity (3 H2 sections), restructured narrative-first opening, and collapsed verification boundaries against zh-CN source.",
+        "technical_literals": "Verified module codes, 5 workspace domain roots, 6 preset closures, API routes, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, moduleOnly drawer isolation, failure recovery guidance, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology and concise <=2-line <br/> Mermaid diagram labels with zero literal \\n.",
+        "images_and_links": "Verified localized image directories (ko-KR) and relative documentation links resolve cleanly with refreshed light-mode screenshots."
+      }
+    }
+  }
+}

@@ -51,7 +51,7 @@ test('links to removed Wiki pages resolve to preserved repository references, no
   const pages = sitePages({ documents: [guide, current] })
   assert.equal(rewriteLinks('[legacy guide](../guides/quick-start.md)', current.source, pages, 'https://github.com/example/project'),
     '[legacy guide](https://github.com/example/project/blob/main/docs/guides/quick-start.md)')
-  assert.throws(() => sitePages({ documents: [{ ...guide, wiki_section: 'WIKI-14' }] }), /invalid wiki_section/)
+  assert.throws(() => sitePages({ documents: [{ ...guide, wiki_section: 'WIKI-17' }] }), /invalid wiki_section/)
 })
 
 test('repository relative links become local pages or platform source links without rewriting commands', () => {
@@ -157,14 +157,14 @@ test('authorized logging and MQ chapters preserve the first ten IDs and old reco
     { id: 'nine', section: 'WIKI-09', order: 1 },
     { id: 'one', section: 'WIKI-01', order: 1 },
   ]).chapters.map(group => group.id), ['WIKI-01', 'WIKI-09', 'WIKI-10'])
-  for (const section of ['WIKI-11', 'WIKI-12', 'WIKI-13']) {
+  for (const section of ['WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16']) {
     const added = sitePages({ documents: [{ ...document, wiki_section: section, wiki_order: 1 }] })
     assert.equal(added.length, 4)
     assert.ok(added.every(page => page.section === section && page.order === 1))
   }
-  assert.throws(() => validateWikiMetadata({ id: 'bad', wiki_section: 'WIKI-14' }), /invalid wiki_section/)
+  assert.throws(() => validateWikiMetadata({ id: 'bad', wiki_section: 'WIKI-17' }), /invalid wiki_section/)
   assert.throws(() => validateWikiMetadata({ id: 'bad', wiki_order: -1 }), /invalid wiki_order/)
-  assert.throws(() => sitePages({ documents: [{ ...document, wiki_section: 'WIKI-14' }] }), /invalid wiki_section/)
+  assert.throws(() => sitePages({ documents: [{ ...document, wiki_section: 'WIKI-17' }] }), /invalid wiki_section/)
 })
 
 test('four locales keep the same chapter order', () => {
@@ -189,7 +189,7 @@ test('four locales keep the same chapter order', () => {
 })
 
 test('actual sidebar in all four locales follows the user reading order including engineering facts', () => {
-  const expected = ['WIKI-01', 'WIKI-03', 'WIKI-02', 'WIKI-04', 'engineering', 'WIKI-09', 'WIKI-08', 'WIKI-06', 'WIKI-07', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-05', 'WIKI-10']
+  const expected = ['WIKI-01', 'WIKI-03', 'WIKI-02', 'WIKI-04', 'engineering', 'WIKI-09', 'WIKI-08', 'WIKI-06', 'WIKI-07', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-05', 'WIKI-10', 'WIKI-14', 'WIKI-15', 'WIKI-16']
   const entries = expected.map((section, index) => ({ section: section === 'engineering' ? null : section, order: 1, id: 'registered-' + index, text: 'Registered body', link: '/registered-' + index }))
   for (const locale of ['zh-CN', 'en-US', 'ja-JP', 'ko-KR']) {
     const labels = JSON.parse(readFileSync(new URL('../.vitepress/locales/' + locale + '.json', import.meta.url), 'utf8'))
@@ -197,6 +197,7 @@ test('actual sidebar in all four locales follows the user reading order includin
     assert.deepEqual(groups.map(group => group.items[0].section ?? 'engineering'), expected)
     assert.equal(groups[4].text, labels.truth)
     assert.equal(groups[11].text, labels.chapters['WIKI-13'])
+    assert.equal(groups[16].text, labels.chapters['WIKI-16'])
   }
 })
 

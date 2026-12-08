@@ -4,8 +4,6 @@
 
 它还提供租户开通请求的幂等收据与内部消息查询接口。
 
-> 源码范围：模块 15 个 Java 文件；退避与死信逻辑来自 `MqMessageRelayService`。下文的源码与状态说明不能单独证明运行环境已经完成消息投递。
-
 ## 问题
 
 业务数据库与 MQ 各自提交，直接发送时可能出现消息先发出、业务却回滚，或业务先提交、消息却发送失败。Outbox 把“记录要发”与“真正发送”分开：前者与业务一起写本地数据库，后者可重试。
@@ -194,3 +192,10 @@ sequenceDiagram
 | SKIPPED | 管理端决定跳过 | 保留记录，不当作业务成功 |
 
 上一章：[common-job](common-job.md)；下一章：[common-workflow](common-workflow.md)。
+
+<details>
+<summary>事实边界与源码范围说明</summary>
+
+源码范围：模块 15 个 Java 文件；退避与死信逻辑来自 `MqMessageRelayService`。下文的源码与状态说明不能单独证明运行环境已经完成消息投递。
+
+</details>

@@ -75,7 +75,7 @@
 修改 Skill 时先更新 `ai/skills/`，再用适配脚本同步工具入口。安装与校验步骤见 [AI 工具说明](ai/README.md)。
 
 <!-- omni:preset-table:start -->
-`core` · `crm` · `full` · `supply-chain` · `workflow`
+`core` · `crm` · `erp-full` · `full` · `supply-chain` · `workflow`
 
 [完整 Wiki：项目介绍、图文使用、启动与开发](docs/wiki/index.md)
 <!-- omni:preset-table:end -->

@@ -16,6 +16,15 @@
 
 Harness는 또 하나의 프레임워크도, 모델을 "더 똑똑하게" 만드는 프롬프트도 아닙니다. 위 정보를 모델이 읽고 실행하고 검사받을 수 있는 위치에 두고, 실패가 다음으로 이어질 흔적을 남기는 엔지니어링 배치입니다.
 
+```mermaid
+flowchart LR
+    CTX["1. 엔지니어링 사실<br/>docs/ + AGENTS.md"] --> CONST["2. 하드 제약과 게이트<br/>단위 / Lint / 매니페스트"]
+    CONST --> TOOL["3. 통제된 도구<br/>Docker / 생성기 / 브라우저"]
+    TOOL --> VERIFY["4. 실환경 인수 검증<br/>API / DB / 스크린샷"]
+    VERIFY --> LEDGER["5. 진행 및 인계 원장<br/>progress.md / handoff.md"]
+    LEDGER -. "체크포인트 재개" .-> CTX
+```
+
 ## 실용적인 판단 기준
 
 Harness의 유무는 어떤 모델을 쓰는지가 아니라 세 질문으로 판단합니다.

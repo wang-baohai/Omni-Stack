@@ -4,8 +4,6 @@
 
 它不是安全审计：认证与登录安全审计走 Auth 的 `sys_audit_log`，**Auth 不依赖本模块**。
 
-> 源码范围：模块 5 个 Java 文件；当前 5 个业务服务共 28 个文件使用 `@OperLog`（asset 3、base 4、crm 5、procurement 6、srm 10），Auth 为 0。这些数量说明接入位置，不能代替运行与投递验证。
-
 ## 问题
 
 如果每个写接口都手写“记录日志”，会出现三种偏差：有人漏写、字段格式各不同、敏感信息被原样落库。切面化可以把采集与业务解耦，再用统一的脱敏与差异逻辑保证可读性。
@@ -142,3 +140,10 @@ flowchart LR
 - 端到端投递属于 MQ 中继（见 [common-mqlog](common-mqlog.md)），不能由本模块单测证明。
 
 下一章：[common-job](common-job.md)。
+
+<details>
+<summary>事实边界与源码范围说明</summary>
+
+源码范围：模块 5 个 Java 文件；当前 5 个业务服务共 28 个文件使用 `@OperLog`（asset 3、base 4、crm 5、procurement 6、srm 10），Auth 为 0。这些数量说明接入位置，不能代替运行与投递验证。
+
+</details>

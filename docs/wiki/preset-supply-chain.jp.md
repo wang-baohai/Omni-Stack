@@ -2,8 +2,6 @@
 
 supply-chain プリセットは、認証と基盤プラットフォームの上に SRM、購買、資産、ワークフロー、メッセージ、スケジューリングをまとめて追加します。「サプライヤ登録 → 購買申請と承認 → 見積/注文/入荷 → 資産カード作成 → 移動/廃棄」の協働チェーンを対象とし、複数ロールの業務フローを検証するチーム向けです。本リポジトリでも構成が多く、業務前提が重いプリセットでもあります。本ページのモジュール、サービス、ポート、リソースは現在の `scaffold/presets/supply-chain.yaml`、`scaffold/catalog/modules.yaml`、`preset explain supply-chain` の実際の解析結果です。実行結果は検証済み/未検証に分けて示します。
 
-本ページの実行結果はカバレッジ絞り込みの不具合修正前の段階別記録で、現行版の結果ではありません。初期の失敗や未完了は残し、その後の成功で過去の段階に遡って合格を付けません。旧 G7 の通過は現行版の全要件を証明できず、公開時は全適用要件を保持した G6/G7 と必要な G11 で再検証します。
-
 ## 誰に向くか
 
 - サプライヤ、購買、資産、承認を一本の実チェーンとしてつなぎたいチーム。
@@ -12,7 +10,7 @@ supply-chain プリセットは、認証と基盤プラットフォームの上�
 
 向かない場面：CRM だけが必要（CRM プリセット）、BPMN 承認だけが必要（workflow プリセット）、リソースが限られログインと RBAC だけを先に検証したい環境。supply-chain は「ページが数枚増える」ものではなく、複数サービス、複数身元域、複数段階の前提データを伴います。
 
-## 明示 7 から閉包 13 へ
+## 明示 7 から閉包 14 へ
 
 `scaffold/presets/supply-chain.yaml` の明示モジュール：
 
@@ -20,10 +18,10 @@ supply-chain プリセットは、認証と基盤プラットフォームの上�
 asset, gateway, mysql, redis, nacos, rocketmq, xxl-job
 ```
 
-`preset explain supply-chain` が現在解析する閉包：
+`preset explain supply-chain` が現在解析する閉包（マスタデータ `master` は `procurement` 依存により自動組み込み）：
 
 ```text
-platform, auth, base, workflow, srm, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
+platform, auth, base, workflow, srm, master, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
 ```
 
 依存チェーンが、`asset` だけでサプライチェーン全体が入る理由を説明します。
@@ -41,7 +39,7 @@ base → auth → platform
 
 ## 実際のサービスとポート
 
-13 モジュールは 15 の Compose サービスに対応します。
+14 モジュールは 16 の Compose サービスに対応します（`omni-master` を含む）：
 
 | サービス | 由来モジュール | 役割 |
 |---|---|---|
@@ -56,12 +54,13 @@ base → auth → platform
 | `omni-base` | base | 基盤管理、ログ、ワークベンチ、タスク API |
 | `omni-workflow` | workflow | BPMN モデル、タスク、承認、プロセスインスタンス |
 | `omni-srm` | srm | サプライヤ、登録、評価、リスク、ポータル |
+| `omni-master` | master | マスタデータガバナンス権威センター（法人、資材、取引先、倉庫など） |
 | `omni-procurement` | procurement | 資材、申請、承認ルート、見積、注文、入荷 |
 | `omni-asset` | asset | 資産台帳、カード作成、受領/返却、移動、廃棄 |
 | `omni-gateway` | gateway | 統一入口とルーティング |
 | `omni-frontend` | platform | Vue フロントエンド |
 
-catalog は 32 件のポート宣言、31 個の一意ポートを持ちます（`8080` は nacos と xxl-job の両方が宣言）。
+catalog は 34 件のポート宣言、33 個の一意ポートを持ちます（`8080` は nacos と xxl-job の両方が宣言）。
 
 | モジュール | 宣言ポート |
 |---|---|
@@ -70,6 +69,7 @@ catalog は 32 件のポート宣言、31 個の一意ポートを持ちます�
 | base | 8101, 19901, 9901 |
 | workflow | 8103, 19903, 9903 |
 | srm | 8105, 19905, 9905 |
+| master | 8108, 19908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -87,7 +87,7 @@ catalog は 32 件のポート宣言、31 個の一意ポートを持ちます�
 
 コストはリソースと業務前提が多いことです。
 
-- catalog の `resourceHints` を合計すると、最小メモリ目安は 6784 MB、推奨は 11008 MB です。これは計画上の目安で実測上限ではありません。ビルドピーク、MySQL/RocketMQ のキャッシュ、JVM ヒープが加算されます。実測は `docker stats` とビルドログで確認してください。
+- catalog の `resourceHints` を合計すると、最小メモリ目安は 7296 MB、推奨は 11776 MB（`master` 依存閉包を含む）です。これは計画上の目安で実測上限ではありません。ビルドピーク、MySQL/RocketMQ のキャッシュ、JVM ヒープが加算されます。実測は `docker stats` とビルドログで確認してください。
 - ワークフローランタイム、メッセージミドルウェア（NameServer + Broker）、スケジューリングセンターが増え、ポート、資格情報、ヘルスチェック、ログの面が大きく増えます。
 - 業務は「ログインすれば動く」ものではありません。サプライヤは登録/招待とポータル関連、購買申請は承認ルートとワークフローモデル、入荷は権限のある注文と品質結果、資産カード作成は数量と資産管理フラグの条件を満たす必要があります。
 - 身元は内部ユーザーとサプライヤポータルユーザーに分かれます。ログインできても `SUPPLIER` ロールと有効なポータル関連がなければ ポータルのプロフィールと評価（`srm:portal:profile` / `srm:portal:evaluation`）にアクセスできません。通常の `USER` は登録申請のみ可能です。
@@ -209,4 +209,11 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 > サプライヤポータルのシード関連（`SUPPLIER` ロールとサプライヤ 1/2）は存在しますが、「関連が存在する」は「実際のポータルログインを完了した」ではありません。本ページは制御されたテスト身元を実ログインとして書きません。
 
-[プリセット概要](presets-overview.jp.md)、[SRM 事実ドキュメント](../srm.jp.md)、[購買設計](../design/procurement-design.md) に進んでください。
+[プリセット概要](presets-overview.jp.md)、[SRM 事実ドキュメント](../srm.jp.md)、[購買設計](../design/procurement-design.jp.md) に進んでください。
+
+<details>
+<summary>過去の検収基準とカバレッジ境界に関する補足</summary>
+
+本ページの実行結果はカバレッジ絞り込みの不具合修正前の段階別記録で、現行版の結果ではありません。初期の失敗や未完了は残し、その後の成功で過去の段階に遡って合格を付けません。旧 G7 の通過は現行版の全要件を証明できず、公開時は全適用要件を保持した G6/G7 と必要な G11 で再検証します。
+
+</details>

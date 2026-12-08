@@ -1,35 +1,31 @@
-# omni-finance 모듈 유지 관리
+# 재무 서비스(omni-finance) 엔지니어링 사실
 
-<!-- @omni-stack/cli 0.6.1에서 생성. 템플릿 1.5.1. -->
+## 1. 모듈 경계 및 런타임 속성
 
-## 모듈 경계
+| 속성 | 현재 값 |
+|---|---|
+| 서비스 식별자 / 포트 | `omni-finance` / HTTP `8110`(내부 거버넌스 `19910`) |
+| Java 패키지 / API 접두사 | `com.omni.finance` / `/api/finance` |
+| 데이터베이스 / 테넌트 테이블 접두사 | `omni_finance` / `fin_`(`sys_mq_message`는 테넌트 인터셉트 제외) |
+| 필수 의존성 | `platform`, `auth`, `base`, `master`, `workflow` |
+| MQ 기능 | 구매·재고·판매·제조·프로젝트·인사의 업무 전기 이벤트를 소비하고, 세무 설정 배포 및 재무 마감 이벤트를 생성 |
+| 감사 및 보안 | 쓰기 엔드포인트에 `@PreAuthorize` + `@OperLog` 선언, `XssConfigProvider` SPI 연동, 테넌트 및 원장 격리 |
 
-- 서비스: `omni-finance`
-- Java 패키지: `com.omni.finance`
-- API 접두사: `/api/finance`
-- 데이터베이스: `omni_finance`
-- 테넌트 테이블 접두사: `fin_`
-- DataScope: `false`
-- OperLog / Job / MQ: `true / true / true`
+## 2. 핵심 도메인 모델 및 업무-재무 불변식
 
-## 생성 범위
+- **다중 원장 및 기초 참조 데이터**: `fin_ledger`, `fin_account`(`AccountController`: `/api/finance/accounts`), `fin_exchange_rate`(`MultiLedgerController`: `/api/finance/multibook/rates`), `fin_tax_configuration`(`TaxConfigurationController`: `/api/finance/tax/configurations`).
+- **불변 전표 및 역분개**: `fin_voucher`와 `fin_voucher_line`은 대차 평균(`totalDebit == totalCredit`)을 강제하며, 전기 완료된 전표의 직접 수정이나 물리 삭제는 엄격히 금지됩니다. 오류 정정은 `/api/finance/voucher/{id}/reverse`를 통해 역분개 전표를 생성하는 방식으로만 수행합니다.
+- **전표 기반 자동 전기 및 예외 재처리**: 각 업무 도메인 이벤트는 전기 규칙 버전과 멱등 키 `sourceActionId`에 따라 자동으로 전표를 생성합니다. 검증 실패 또는 마감 기간 지연 도착 이벤트는 `fin_posting_exception` 예외 큐로 들어가 원인 분석 후 멱등 재처리(Replay)할 수 있습니다.
+- **3자 대조, 채권/채무 정산 및 은행 대사**: 구매 송장 3자 대조(무허용 오차 차단 및 승인 후 재매칭), 공급업체 지급(Flowable 결재 연동), 고객 매출채권 원장 및 수금 반제, 은행 거래내역 임포트 및 현금 흐름 자동/수동 매칭, 외부 세무 영수증 대사.
+- **재고 실사 차이 회계 및 월말 마감**: 실사 차이는 먼저 미결 보조원장에 계상한 뒤 승인을 거쳐 재분류합니다. 월말 마감 전 보조원장-총계정원장 자동 대사 및 미결 항목 차단 검사를 수행하며, 마감 후 불변 스냅샷·시산표·3대 재무제표를 생성하고 기간을 잠급니다.
 
-안전한 서비스 골격과 통합 선언만 제공합니다. 가짜 엔터티, 업무 상태 머신, Saga, 승인 보상 또는 서비스 간 멱등성은 구현하지 않습니다. `ModuleInfoController`는 최초 통합 확인용이며 실제 업무 API가 완성되면 삭제할 수 있습니다.
+## 3. 권한 및 프론트엔드 3그룹 진입점
 
-## 통합 순서
+- 권한 루트: `finance`(최상위 개요 `finance:overview`), 하위에 3개 2차 그룹 디렉터리와 14개 독립 업무 페이지로 구성:
+  - **총계정원장 및 회계(`finance:gl`)**: `finance:voucher`, `finance:exception`, `finance:closing`, `finance:stocktake`, `finance:account`(`finance:account:list` / `finance:account:manage`).
+  - **채권/채무 및 정산(`finance:ap-ar`)**: `finance:invoice-match`, `finance:supplier-payment`, `finance:ar`, `finance:payroll-payment`, `finance:project-finance`.
+  - **자금 및 세무(`finance:treasury-tax`)**: `finance:bank-statement`, `finance:tax-receipt`, `finance:exchange-rate`, `finance:tax-config`.
 
-1. `integration/`의 상위 POM, catalog, Gateway, Compose, 권한 및 프런트엔드 조각을 검토합니다.
-2. 프로젝트 루트에서 `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate finance --source generated/finance`을 실행합니다. 계획을 확인한 뒤 `--apply`를 추가합니다. 패키지 경로는 실제 생성 위치와 일치해야 합니다.
-3. 스키마 변경에는 forward-only Liquibase changeSet을 추가합니다. SQL seed 디렉터리에는 정식 초기 데이터를 보관합니다.
-4. 업무 쓰기 API를 공개하기 전에 도메인 모델, 권한 및 DataScope를 구현합니다.
-5. `compose.tools.yaml`의 `backend`와 `frontend` 서비스로 로컬 Docker 안에서 빌드와 lint를 실행합니다. 이어서 Compose와 401/403/503 동작을 검증합니다. 호스트에서 애플리케이션을 실행하지 마세요.
+## 4. 관련 문서
 
-## 문서 및 인수 검증 범위
-
-통합 트랜잭션은 네 언어 문서, 중국어 원문의 SHA-256과 검토 대기열을 등록합니다. 생성은 파일·구조 검사만 증명하며 업무 인수 검증이나 의미 검토를 대신하지 않습니다. 번역의 초기 상태는 `present-unverified`입니다. 대상 프로젝트의 `docs/docs-manifest.yaml`에 있는 `release_policy`를 따릅니다. 이 프로젝트 소유자가 승인한 실제 `AI_REVIEW`로 번역 검토를 충족할 수 있으므로 사람의 검토는 필수가 아닙니다. 검토자·날짜·원문 및 번역 해시, 문서별 `review_evidence`와 그 해시를 기록합니다. AI 검토를 `HUMAN_REVIEW`로 기록해서는 안 됩니다.
-
-[스캐폴드 가이드](guides/scaffold-development.kr.md)와 [백엔드 규칙](backend-patterns.kr.md)을 참고하세요. 최초 인수 검증에는 독립 Docker 프로젝트와 합성 데이터를 사용합니다. 요청, 예상 결과와 복구 절차를 기록하고 스크린샷에서 토큰과 비공개 자격 증명을 제외합니다.
-
-## 직접 작성한 코드
-
-생성기는 도메인 Entity, DTO, Mapper, Service 구현 및 업무 Controller를 소유하지 않습니다. 등록된 생성 파일을 수정하면 `omni service validate`가 해시 차이를 보고합니다. 생성기로 직접 작성한 변경을 덮어쓰지 마세요.
+- 공통 규범은 [백엔드 패턴](backend-patterns.kr.md), [API 계약](api-contract.kr.md) 및 [워크플로 엔진](workflow.kr.md)을 참조하십시오.

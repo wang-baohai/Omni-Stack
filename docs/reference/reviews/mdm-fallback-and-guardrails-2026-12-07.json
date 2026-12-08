@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "mdm-fallback-and-guardrails",
+  "source": "docs/wiki/mdm-fallback-and-guardrails.md",
+  "source_sha256": "955248334f5471e13162b102625a37165db8990614d213cf11ddb22738bc884b",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/mdm-fallback-and-guardrails.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "62caf8d8f153129179d7b0013c863d9a5cdc026592d16d8888e3c949c21a328b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (4 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (en-US) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/mdm-fallback-and-guardrails.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "8c88cea4745cbf0a81df0efcb47bbbe94d1e714a134b5bf540a3ebc6e9c9ce00",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (4 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ja-JP) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/mdm-fallback-and-guardrails.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "4673fed7dc67982ba7cce967fc3e0eaaec0b0593d7b7f715bc761faa6fd81707",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (4 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ko-KR) and relative documentation links resolve cleanly without broken paths."
+      }
+    }
+  }
+}

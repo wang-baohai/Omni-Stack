@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-crm",
+  "source": "docs/wiki/usage-crm.md",
+  "source_sha256": "ee2d3d256e093dc3adedf30c1acb9b112f3038c4f625352dc2f9211f75546608",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-crm.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "b20ef5a1d5efbaca7833b6f1127d59860a0a8449d91ce3daf62b2e32ae36755f",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (10 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (en-US) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-crm.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "b7cb885ffba7be5bdc688dcbb66b7ece0087d7776daca6c43948cbe936455de6",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (10 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ja-JP) and relative documentation links resolve cleanly without broken paths."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-crm.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-07 17:40:00",
+      "result": "approved",
+      "translation_sha256": "a1c0520b74298c6f4616b41f090f52e9cf3adcdbec85cfdc4d773ad46d7f155f",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section coverage (10 H2 sections) and accurate business/engineering semantics against zh-CN source.",
+        "technical_literals": "Verified module codes, API routes, permission strings, preset names, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, tenant isolation, failure recovery steps, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology, consistent glossary usage, and localized Mermaid labels.",
+        "images_and_links": "Verified localized image directories (ko-KR) and relative documentation links resolve cleanly without broken paths."
+      }
+    }
+  }
+}

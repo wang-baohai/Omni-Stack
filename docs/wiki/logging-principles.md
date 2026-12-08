@@ -18,6 +18,17 @@
 
 当前运行日志经过这条路径：应用输出 → Docker 日志 → Alloy 采集 → Loki 存储 → Grafana 查询。应用默认按 Compose 配置输出 ECS JSON；可选的 Alloy、Loki、Grafana 没启动时，容器日志仍然存在，但集中检索尚不可用。
 
+```mermaid
+flowchart LR
+    APP["各微服务应用<br/>ECS / @OperLog / Audit"] --> RUN["运行日志<br/>Docker→Alloy→Loki→Grafana"]
+    APP --> OPER["业务操作日志<br/>Outbox→RocketMQ→Base 落库"]
+    APP --> AUDIT["安全审计日志<br/>omni-auth → sys_audit_log"]
+```
+
+::: tip 排障选型口诀
+看“代码为什么抛异常”查**运行日志**；看“谁改了哪张单据”查**操作日志**；看“谁登录失败或改了角色权限”查**安全审计**（`omni-auth` 不使用 `@OperLog`，认证行为统一落入 `sys_audit_log`）。
+:::
+
 ## 学完这一章能做什么
 
 先读[方案与工具分工](logging-design.md)，再看[采集与请求关联](logging-pipeline.md)、[操作日志和安全边界](logging-audit.md)，最后完成[页面与排查练习](logging-practice.md)和[扩展维护](logging-extension.md)。每篇都在正文展示必要配置或源码，不要求先跳进仓库读代码。

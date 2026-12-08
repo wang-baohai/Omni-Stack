@@ -2,8 +2,6 @@
 
 The CRM preset adds customer relationship management on top of the core authentication and foundation platform. It suits teams that need leads, customers, contacts, opportunities and follow-up records but do not yet need SRM, procurement, assets or approval flows. The modules, services and ports on this page come from the current `scaffold/presets/crm.yaml`, `scaffold/catalog/modules.yaml` and the actual `preset explain crm` output. Results are marked as verified or unverified; structural resolution does not mean the stack started successfully.
 
-Runtime results here are staged historical records from before the coverage-trimming fix, not current-version results. Early failures remain recorded; later success cannot retroactively sign off an earlier stage. An old G7 pass cannot prove current complete coverage. Current release requires G6/G7 with every applicable requirement preserved, plus necessary G11 checks.
-
 ## Who it is for
 
 - Teams that want to exercise the sales chain "lead → follow-up → customer/contact → opportunity → won/lost" first.
@@ -170,3 +168,10 @@ Early historical stage: G6 structure passed (8 modules/9 services at the fixed a
 - **Unverified**: generated frontend `npm run build` (native binding missing, then a Maven TLS handshake interruption), delivery-role isolation, in-place replacement with the generated image, first installation on a clean database, browser visual rendering and a complete CRM business write flow, and scheduling/asynchronous relay (this preset does not include `xxl-job` or RocketMQ).
 
 Continue with the [preset overview](presets-overview.en.md) or the [CRM fact document](../crm.en.md).
+
+<details>
+<summary>Historical acceptance criteria and coverage boundary notes</summary>
+
+Runtime results here are staged historical records from before the coverage-trimming fix, not current-version results. Early failures remain recorded; later success cannot retroactively sign off an earlier stage. An old G7 pass cannot prove current complete coverage. Current release requires G6/G7 with every applicable requirement preserved, plus necessary G11 checks.
+
+</details>

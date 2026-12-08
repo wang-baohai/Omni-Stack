@@ -2,8 +2,6 @@
 
 `omni-common-redis` 面向 **Servlet** 服务：它提供一个已配置好序列化的 `RedisTemplate`，以及一个可选的 `RedisUtils` 工具类。它不是响应式方案——WebFlux 服务必须使用 [common-redis-reactive](common-redis-reactive.md)，两者不可混用。
 
-> 事实边界：模块 2 个 Java 文件；`RedisUtils` 当前**没有业务调用方**（全仓检索只命中定义与自动配置），本文如实标注，不编造使用者。
-
 ## 问题
 
 同一套 Redis 里，如果各服务用不同的序列化器，一个服务写入的 key 另一个服务可能读不出来；Key 用 JSON 序列化还会让 `keys` 模式与运维排查变得难读。另一个问题是连接与超时配置分散，容易各配一套。
@@ -118,3 +116,10 @@ redisUtils.setIfAbsent("lock:order:1001", "1", 30, TimeUnit.SECONDS);
 | 混用后果 | 在事件循环上阻塞，吞吐骤降 | — |
 
 下一章：[common-redis-reactive](common-redis-reactive.md)。
+
+<details>
+<summary>事实边界与源码范围说明</summary>
+
+事实边界：模块 2 个 Java 文件；`RedisUtils` 当前**没有业务调用方**（全仓检索只命中定义与自动配置），本文如实标注，不编造使用者。
+
+</details>

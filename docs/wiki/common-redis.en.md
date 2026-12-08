@@ -2,8 +2,6 @@
 
 `omni-common-redis` targets **Servlet** services: it provides a `RedisTemplate` with configured serializers and an optional `RedisUtils` helper. It is not a reactive solution — WebFlux services must use [common-redis-reactive](common-redis-reactive.en.md); the two must not be mixed.
 
-> Evidence boundary: the module has 2 Java files. `RedisUtils` currently has **no business callers** (a repository-wide search only finds its definition and the auto-configuration); this article states that honestly and does not invent users.
-
 ## Problem
 
 In one Redis instance, if services use different serializers, a key written by one service may be unreadable by another; JSON-serialized keys also make `keys` patterns and operations troubleshooting hard to read. Connection and timeout settings scattered per service are another source of drift.
@@ -118,3 +116,10 @@ New methods should keep `RedisTemplate` semantics. Reentrancy, renewal or fairne
 | Mixing consequence | blocking the event loop, throughput collapse | — |
 
 Next: [common-redis-reactive](common-redis-reactive.en.md).
+
+<details>
+<summary>Fact Boundary & Source Scope Notes</summary>
+
+Evidence boundary: the module has 2 Java files. `RedisUtils` currently has **no business callers** (a repository-wide search only finds its definition and the auto-configuration); this article states that honestly and does not invent users.
+
+</details>

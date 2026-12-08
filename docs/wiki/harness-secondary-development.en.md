@@ -1,8 +1,24 @@
 # Secondary development with a harness: one small task end to end
 
-This page uses one task to connect the five parts of a harness: **in a supply-chain learning project, use the CRUD generator to create a runnable "material brand" feature, then verify permissions, menus and builds.** The task is small, but the pattern applies to other business objects.
+This page uses one task to connect the five parts of a harness: **in a supply-chain learning project, use the CRUD generator to create a runnable "material brand" feature, then verify permissions, menus and builds.** The task is small, but the pattern applies to other business objects; the commands below come from the [scaffold development guide](../guides/scaffold-development.en.md).
 
-The commands below come from the [scaffold development guide](../guides/scaffold-development.en.md). This page does not claim the steps were executed in your environment; each step states the expected result and what to record on failure.
+## End-to-End Walkthrough Overview & Preset Selection
+
+The secondary-development closed loop progresses across 7 stages, each with explicit input facts, expected outputs, and failure-recording rules:
+
+```mermaid
+flowchart LR
+    S0["Step 0<br/>Preset & Boundaries"] --> S1["Step 1<br/>Read Eng Facts"]
+    S1 --> S2["Step 2<br/>Generate Learning App"]
+    S2 --> S3["Step 3<br/>check + dry-run"]
+    S3 --> S4["Step 4<br/>apply + Docker Build"]
+    S4 --> S5["Step 5<br/>Verify Perms & Entry"]
+    S5 --> S6["Step 6<br/>Save Handoff Ledger"]
+```
+
+::: tip Choosing among the six presets
+The repository currently offers 6 official presets (`core`, `workflow`, `crm`, `supply-chain`, `full`, and `erp-full` covering all 7 full-stack ERP business domains). This example uses the lightweight `supply-chain` preset to demonstrate the secondary-development closed loop; if your work involves master data synchronization, inventory, finance, or manufacturing extensions, switch directly to `erp-full` and read [ERP Business-Finance Integration Architecture Panorama](erp-architecture-panorama.en.md) first.
+:::
 
 ## Step 0: set the boundaries
 
@@ -164,7 +180,7 @@ Every step keeps "input → command → output → judgment". **A step without o
 | --- | --- | --- |
 | Build/static | `npm run build`, `npm run lint` | stop on failure, never skip |
 | Unit/types | `npm run test:unit`, `npm run typecheck:e2e` | cover navigation derivation and page behavior |
-| Structure | five-preset structure gate | proves no dead links after trimming |
+| Structure | six-preset structure gate | proves no dead links after trimming |
 | Runtime | real login + container screenshots | proves what users actually see |
 | Existing defect | G3 README negative case | registered separately, not folded into this step's PASS |
 
@@ -193,3 +209,10 @@ Stating "this change did not happen" is as important as stating what was done.
 You should be able to answer three questions: which facts, tools and checks the task needs; where the evidence is on failure; how the next run continues. Only then have you used a harness, rather than merely run a generator.
 
 Return to [what a harness is](harness-what-and-why.en.md) or [fact maintenance](harness-fact-maintenance.en.md) to fill in concepts.
+
+<details>
+<summary>Execution prerequisites and verification boundaries</summary>
+
+This page does not claim the steps were executed in your environment; each step states the expected result and what to record on failure. Verify each step in your local Docker environment and retain the actual command outputs.
+
+</details>

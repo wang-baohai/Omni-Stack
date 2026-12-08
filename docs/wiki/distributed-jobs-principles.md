@@ -38,6 +38,14 @@ Cron 用几个位置描述秒、分钟、小时和日期。先用页面的时间
 
 两条轨道共用 XXL-JOB，但入口、归属和日志不同。不要在原生 Admin 中随意改个人任务来绕过工作台的归属校验。
 
+```mermaid
+flowchart TD
+    ADMIN["XXL-JOB Admin 调度中心<br/>定时触发与路由派单"] --> SYS["系统任务轨道<br/>@XxlJob + @SystemJobMeta"]
+    ADMIN --> USER["个人任务 · 统一入口路由<br/>userJobExecuteHandler"]
+    SYS --> MGR["管理员在系统调度页维护<br/>@PreAuthorize 权限控制"]
+    USER --> WS["工作台「个人任务」维护<br/>createBy 行级归属校验"]
+```
+
 ## 接下来怎样读
 
 依次阅读[工具选择与边界](distributed-jobs-design.md)、[框架内部怎样工作](distributed-jobs-framework.md)、[工程中的两条任务链](distributed-jobs-project.md)、[原生调度中心图解](distributed-jobs-admin.md)、[工作台操作](distributed-jobs-usage.md)，最后用[失败恢复与扩展](distributed-jobs-recovery.md)检查理解。源码只在原理和工程篇直接展示，操作篇不需要代码。

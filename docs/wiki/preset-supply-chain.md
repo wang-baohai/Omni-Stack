@@ -2,8 +2,6 @@
 
 supply-chain 预设在认证与基础平台之上，一次加入 SRM、采购、资产、工作流、消息与调度，覆盖“供应商准入 → 采购申请与审批 → 询价/订单/收货 → 资产建卡 → 调拨/处置”的协作链路。它适合需要验证跨角色业务闭环的团队，也是本仓库组件较多、业务前置复杂的预设。本页的模块、服务、端口与资源来自当前 `scaffold/presets/supply-chain.yaml`、`scaffold/catalog/modules.yaml` 与 `preset explain supply-chain` 的实际解析；运行结果按“已验证/未验证”分开标注。
 
-本页运行结果是覆盖裁剪缺陷修复前的分阶段历史记录，不代表当前版本。早期失败或未完成不抹去，后续成功也不倒签早期记录。旧 G7 绿灯不能证明当前完整覆盖；当前发布必须用保留全部适用要求的 G6/G7 和必要的 G11 重新验收。
-
 ## 它适合谁
 
 - 需要把供应商、采购、资产和审批串成一条真实链路的团队，而不是只看单个模块的列表页。
@@ -12,7 +10,7 @@ supply-chain 预设在认证与基础平台之上，一次加入 SRM、采购、
 
 它不适合：只需要客户关系管理（请用 CRM 预设）、只需要 BPMN 审批（workflow 预设），或资源受限、只想先验证登录与 RBAC 的环境。supply-chain 不是“多几张页面”，而是多套服务、多个身份域和多段前置数据。
 
-## 从 7 个显式模块到 13 个闭包模块
+## 从 7 个显式模块到 14 个闭包模块
 
 `scaffold/presets/supply-chain.yaml` 的显式模块：
 
@@ -20,10 +18,10 @@ supply-chain 预设在认证与基础平台之上，一次加入 SRM、采购、
 asset, gateway, mysql, redis, nacos, rocketmq, xxl-job
 ```
 
-`preset explain supply-chain` 当前解析出的闭包：
+`preset explain supply-chain` 当前解析出的闭包（主数据 `master` 随 `procurement` 依赖自动纳入）：
 
 ```text
-platform, auth, base, workflow, srm, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
+platform, auth, base, workflow, srm, master, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
 ```
 
 依赖链解释了为什么只写 `asset` 也会带入整条供应链：
@@ -41,7 +39,7 @@ base → auth → platform
 
 ## 实际服务与端口
 
-13 个模块映射到 15 个 Compose 服务：
+14 个模块映射到 16 个 Compose 服务（含 omni-master）：
 
 | 服务 | 来源模块 | 作用 |
 |---|---|---|
@@ -56,12 +54,13 @@ base → auth → platform
 | `omni-base` | base | 基础管理、日志、工作台与任务接口 |
 | `omni-workflow` | workflow | BPMN 模型、待办、审批与流程实例 |
 | `omni-srm` | srm | 供应商、准入、评估、风险与门户 |
+| `omni-master` | master | 主数据治理权威中心（法人、物料、往来单位、仓库等） |
 | `omni-procurement` | procurement | 物料、申请、审批路由、RFQ、订单与收货 |
 | `omni-asset` | asset | 资产台账、建卡、领用/退回、调拨与处置 |
 | `omni-gateway` | gateway | 统一入口与路由 |
 | `omni-frontend` | platform | Vue 前端 |
 
-catalog 共声明 32 条端口记录、31 个唯一端口（`8080` 同时由 nacos 与 xxl-job 声明）：
+catalog 共声明 34 条端口记录、33 个唯一端口（`8080` 同时由 nacos 与 xxl-job 声明）：
 
 | 模块 | 声明端口 |
 |---|---|
@@ -70,6 +69,7 @@ catalog 共声明 32 条端口记录、31 个唯一端口（`8080` 同时由 nac
 | base | 8101, 19901, 9901 |
 | workflow | 8103, 19903, 9903 |
 | srm | 8105, 19905, 9905 |
+| master | 8108, 19908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -87,7 +87,7 @@ catalog 共声明 32 条端口记录、31 个唯一端口（`8080` 同时由 nac
 
 代价是资源与业务前置较多：
 
-- 按 catalog 的 `resourceHints` 求和，闭包的最低内存提示是 6784 MB、推荐 11008 MB。这是规划提示，不是实测上限；构建峰值、MySQL/RocketMQ 缓存与 JVM 堆还会叠加，实际以本机 `docker stats` 和构建日志为准。
+- 按 catalog 的 `resourceHints` 求和，闭包的最低内存提示是 7296 MB、推荐 11776 MB（含 `master` 依赖闭包）。这是规划提示，不是实测上限；构建峰值、MySQL/RocketMQ 缓存与 JVM 堆还会叠加，实际以本机 `docker stats` 和构建日志为准。
 - 多一个工作流运行时、一个消息中间件（NameServer + Broker）和一个调度中心，端口、凭据、健康检查与日志面都显著增加。
 - 业务不是“登录就能跑”：供应商需要准入/邀请与门户关联，采购申请需要审批路由与工作流模型，收货需要有权限的订单与质检结果，资产建卡还要求数量与资产管理标记满足条件。
 - 身份分为内部用户与供应商门户用户。供应商账号即使能登录，也必须具备 `SUPPLIER` 角色与有效的供应商门户关联，才能访问门户档案和评估（`srm:portal:profile` / `srm:portal:evaluation`）；普通 `USER` 只能申请入驻。
@@ -210,3 +210,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 > 供应商门户的 seed 关联（`SUPPLIER` 角色与供应商 1/2）已确认存在，但“关联存在”不等于“已完成一次真实门户登录”。本页不把受控测试身份写成真实登录。
 
 继续阅读[预设总览](presets-overview.md)、[SRM 事实文档](../srm.md)或[采购设计](../design/procurement-design.md)。
+
+<details>
+<summary>历史验收口径与覆盖边界说明</summary>
+
+本页运行结果是覆盖裁剪缺陷修复前的分阶段历史记录，不代表当前版本。早期失败或未完成不抹去，后续成功也不倒签早期记录。旧 G7 绿灯不能证明当前完整覆盖；当前发布必须用保留全部适用要求的 G6/G7 和必要的 G11 重新验收。
+
+</details>

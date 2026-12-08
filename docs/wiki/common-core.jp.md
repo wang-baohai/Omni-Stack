@@ -4,8 +4,6 @@
 
 本稿は「問題 → 使い方 → 原理 → 実装原文 → 拡張と失敗復旧」の順に機能族ごとに説明します。コードは現行ソースの原文です。今回はアプリを起動していないため、実行時の組み込み結論はソース条件に基づくものです。
 
-> 事実境界：`omni-common-core/src/main/java` には現在 18 個の Java ファイルがあります。本稿は 9 つの機能族にまとめ、getter・Lombok 生成メソッド・単一 DTO フィールドを独立した能力としては数えません。
-
 ## まず core と common を分ける
 
 | | `omni-common-core` | `omni-common` |
@@ -19,11 +17,11 @@
 
 ```mermaid
 flowchart LR
-    CORE["omni-common-core<br/>契約：R/例外/実体/メッセージ/ジョブ/ログ/テナント/XSS/DTO"] --> COMMON["omni-common<br/>実行時：JSON/例外マッピング/追跡/Feign/CORS/XSS/OTLP"]
+    CORE["omni-common-core<br/>共有契約と基底モデル"] --> COMMON["omni-common<br/>Servlet 実行時設定"]
     COMMON --> SVC["Servlet 業務サービス"]
     CORE --> SVC
     CORE --> WF["omni-workflow"]
-    CORE --> GW["omni-gateway（契約のみ、Servlet 実行時なし）"]
+    CORE --> GW["omni-gateway<br/>契約のみ参照"]
 ```
 
 ## 統一レスポンスとページング
@@ -400,3 +398,10 @@ public class XssConfigProviderImpl implements XssConfigProvider {
 | 内部身元 DTO | 9 | AssetIdentityGuardTest |
 
 次の章 [common](common.jp.md) では、これらの契約が Servlet サービスでどのように自動設定されるかを説明します。
+
+<details>
+<summary>事実境界とソース範囲に関する注記</summary>
+
+事実境界：`omni-common-core/src/main/java` には現在 18 個の Java ファイルがあります。本稿は 9 つの機能族にまとめ、getter・Lombok 生成メソッド・単一 DTO フィールドを独立した能力としては数えません。
+
+</details>

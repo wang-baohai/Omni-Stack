@@ -4,9 +4,9 @@
 
 **Servlet 専用**です。Gateway は WebFlux であり、ここのフィルタやアスペクトを組み込みしません。
 
-> 事実境界：29 個の Java ファイルを 8 つの機能族にまとめます。今回はアプリを起動しておらず、組み込み結論はソース条件に基づきます。
-
 ## 0. 1 リクエストの流れ
+
+外部リクエストがゲートウェイ経由で Servlet 業務サービスに入ると、ゲートウェイ断言の事前検証、身元ヘッダ解析、データ範囲アスペクト、MyBatis インターセプタチェーンを順に通過し、すべての DB アクセスに信頼できる身元・テナント分離・データ権限条件が付与されます。リクエスト終了時にはフィルタが `finally` でスレッドコンテキストを一括クリアし、スレッド再利用による身元の混線を防ぎます。
 
 ```mermaid
 sequenceDiagram
@@ -346,3 +346,10 @@ Consumer は処理後に `InboxMetrics.record(destination, result)` を呼びま
 | Inbox メトリクス | InboxMetricsTest |
 
 4 モジュールの他章：[common-mybatis](common-mybatis.jp.md)、[common-redis](common-redis.jp.md)、[common-redis-reactive](common-redis-reactive.jp.md)。
+
+<details>
+<summary>事実境界とソース範囲に関する注記</summary>
+
+事実境界：29 個の Java ファイルを 8 つの機能族にまとめます。今回はアプリを起動しておらず、組み込み結論はソース条件に基づきます。
+
+</details>

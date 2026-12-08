@@ -1,35 +1,31 @@
-# 财务服务模块维护说明
+# 财务服务（omni-finance）工程事实
 
-<!-- 由 @omni-stack/cli 0.6.1 生成；模板 1.5.1。 -->
+## 1. 模块边界与运行属性
 
-## 模块边界
+| 属性 | 当前值 |
+|---|---|
+| 服务标识 / 端口 | `omni-finance` / HTTP `8110`（内部治理 `19910`） |
+| Java 包 / API 前缀 | `com.omni.finance` / `/api/finance` |
+| 数据库 / 租户表前缀 | `omni_finance` / `fin_`（`sys_mq_message` 不受租户拦截） |
+| 必选依赖 | `platform`, `auth`, `base`, `master`, `workflow` |
+| MQ 能力 | 消费来自采购、库存、销售、制造、项目、人力的业务过账事件，生产税务配置发布与财务闭环事件 |
+| 审计与安全 | 写端点声明 `@PreAuthorize` + `@OperLog`；接入 `XssConfigProvider` SPI；租户与账簿隔离 |
 
-- 服务标识：`omni-finance`
-- Java 包：`com.omni.finance`
-- API 前缀：`/api/finance`
-- 数据库：`omni_finance`
-- 租户表前缀：`fin_`
-- DataScope：`false`
-- OperLog / Job / MQ：`true / true / true`
+## 2. 核心领域模型与业财不变量
 
-## 生成边界
+- **多账簿与基础参照数据**：`fin_ledger`、`fin_account`（`AccountController`：`/api/finance/accounts`）、`fin_exchange_rate`（`MultiLedgerController`：`/api/finance/multibook/rates`）、`fin_tax_configuration`（`TaxConfigurationController`：`/api/finance/tax/configurations`）。
+- **不可变凭证与反向冲销**：`fin_voucher` 与 `fin_voucher_line` 强制借贷平衡（`totalDebit == totalCredit`），已过账凭证严禁直接修改或物理删除，纠错只能通过 `/api/finance/voucher/{id}/reverse` 生成红字冲销凭证。
+- **单据驱动自动过账与异常重放**：各业务域事件按过账规则版本与幂等键 `sourceActionId` 自动生成凭证；校验失败或锁期迟到事件进入 `fin_posting_exception` 异常队列，支持排查后幂等重放。
+- **三单匹配、往来结算与银行对账**：采购发票三单匹配（零容差差异拦截与核准重配）、供应商付款（接入 Flowable 审批）、客户应收台账与回款核销、银行回单导入与现金流水自动/手工匹配、外部税务回执对账。
+- **盘点差异核算与月结关账**：盘点差异先入暂挂子账并经审批重分类；月结前执行子账与总账自动对账、未清项阻塞检查，关账后生成不可变快照、试算平衡与三大财务报表并锁定期间。
 
-当前生成物只提供安全的服务骨架和接入声明，不包含虚假 Entity、业务状态机、Saga、审批补偿或跨服务幂等逻辑。`ModuleInfoController` 仅用于首次接入验证，真实领域接口完成后可删除。
+## 3. 权限与前端三分组入口
 
-## 接入顺序
+- 权限根：`finance`（顶层概览 `finance:overview`），下设 3 个二级分组目录与 14 个独立业务页：
+  - **总账与核算（`finance:gl`）**：`finance:voucher`、`finance:exception`、`finance:closing`、`finance:stocktake`、`finance:account`（`finance:account:list` / `finance:account:manage`）。
+  - **往来与结算（`finance:ap-ar`）**：`finance:invoice-match`、`finance:supplier-payment`、`finance:ar`、`finance:payroll-payment`、`finance:project-finance`。
+  - **资金与税务（`finance:treasury-tax`）**：`finance:bank-statement`、`finance:tax-receipt`、`finance:exchange-rate`、`finance:tax-config`。
 
-1. 审核 `integration/` 中的父 POM、catalog、Gateway、Compose、权限和前端片段。
-2. 在项目根目录先执行 `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate finance --source generated/finance`；确认计划后追加 `--apply`。包路径必须与实际生成位置一致。
-3. 为数据库增加 forward-only Liquibase changeSet；SQL 目录只保留正式种子数据。
-4. 实现领域模型、权限和 DataScope 后，再开放业务写接口。
-5. 用 `compose.tools.yaml` 的 `backend`、`frontend` 服务在本地 Docker 执行后端构建和前端 build/lint；再校验 Compose 配置与 401/403/503。不要在宿主机启动应用。
+## 4. 关联文档
 
-## 文档与验收边界
-
-接入事务同时登记四种语言正文、中文 SHA-256 和翻译复核队列。生成成功只证明文件和结构检查，不能代替真实业务验收或语义复核；译文初始保持 `present-unverified`。验收遵循目标工程 `docs/docs-manifest.yaml` 的 `release_policy`：本项目所有者已授权的真实 `AI_REVIEW` 即可满足翻译复核，无需人工复核。实际记录须包含复核者、日期、中文与译文摘要，以及逐文档 `review_evidence` 和证据摘要；AI 复核不得记作 `HUMAN_REVIEW`。
-
-运行说明见 [脚手架开发指南](guides/scaffold-development.md)，通用约束见 [后端模式](backend-patterns.md)。首次验收应在独立 Docker 项目中使用合成数据，记录请求、预期状态与失败恢复；截图不得包含令牌或私有凭据。
-
-## 手写区域
-
-生成器不会接管领域 Entity、DTO、Mapper、Service 实现和业务 Controller。修改已登记生成文件后，`omni service validate` 会报告哈希漂移；不要使用生成器覆盖手写改动。
+- 通用规范见 [后端模式](backend-patterns.md)、[API 契约](api-contract.md) 与 [工作流引擎](workflow.md)。

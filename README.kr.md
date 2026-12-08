@@ -75,7 +75,7 @@ Spring Boot 4 + Vue 3 기반의 마이크로서비스 스캐폴드입니다. 테
 스킬을 변경할 때는 먼저 `ai/skills/`를 수정한 뒤 어댑터로 도구별 파일을 동기화합니다. 설치와 검증 절차는 [AI 도구 안내서](ai/README.kr.md)를 참고하세요.
 
 <!-- omni:preset-table:start -->
-`core` · `crm` · `full` · `supply-chain` · `workflow`
+`core` · `crm` · `erp-full` · `full` · `supply-chain` · `workflow`
 
 [전체 Wiki: 소개, 그림 사용법, 기동, 개발](docs/wiki/index.kr.md)
 <!-- omni:preset-table:end -->

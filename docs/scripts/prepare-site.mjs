@@ -7,10 +7,10 @@ import { copyReferencedUpstreamAssets, upstreamAssetRoute } from './publish-upst
 
 export const locales = ['zh-CN', 'en-US', 'ja-JP', 'ko-KR']
 
-/** 章节标识保持稳定；XXL-JOB 使用用户追加的第十三个内容标识。 */
-export const WIKI_SECTIONS = ['WIKI-01', 'WIKI-02', 'WIKI-03', 'WIKI-04', 'WIKI-05', 'WIKI-06', 'WIKI-07', 'WIKI-08', 'WIKI-09', 'WIKI-10', 'WIKI-11', 'WIKI-12', 'WIKI-13']
+/** 章节标识保持稳定；WIKI-14..16 为 ERP 业财闭环、主数据治理与工作台 IA 专题。 */
+export const WIKI_SECTIONS = ['WIKI-01', 'WIKI-02', 'WIKI-03', 'WIKI-04', 'WIKI-05', 'WIKI-06', 'WIKI-07', 'WIKI-08', 'WIKI-09', 'WIKI-10', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16']
 /** 阅读顺序只组织现有条目，不改变 WP/S 或原章节标识；工程事实穿插在启动之后。 */
-export const WIKI_DISPLAY_ORDER = ['WIKI-01', 'WIKI-03', 'WIKI-02', 'WIKI-04', 'engineering', 'WIKI-09', 'WIKI-08', 'WIKI-06', 'WIKI-07', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-05', 'WIKI-10']
+export const WIKI_DISPLAY_ORDER = ['WIKI-01', 'WIKI-03', 'WIKI-02', 'WIKI-04', 'engineering', 'WIKI-09', 'WIKI-08', 'WIKI-06', 'WIKI-07', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-05', 'WIKI-10', 'WIKI-14', 'WIKI-15', 'WIKI-16']
 
 /** 校验登记的章节元数据；工程事实可以不标章节。 */
 export function validateWikiMetadata(document) {

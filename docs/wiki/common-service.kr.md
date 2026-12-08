@@ -4,9 +4,9 @@
 
 **Servlet 전용**입니다. Gateway는 WebFlux이며 이 필터나 aspect를 조립하지 않습니다.
 
-> 사실 경계: Java 파일 29개를 8개 기능군으로 묶습니다. 이번 라운드에 애플리케이션을 기동하지 않았고 조립 결론은 소스 조건에 근거합니다.
-
 ## 0. 요청 한 번의 흐름
+
+외부 요청이 게이트웨이를 거쳐 Servlet 업무 서비스에 진입하면 게이트웨이 단언 사전 검증, 신원 헤더 해석, 데이터 범위 aspect, MyBatis 인터셉터 체인을 차례로 통과해 모든 데이터베이스 접근에 신뢰 가능한 신원·테넌트 격리·데이터 권한 조건이 적용됩니다. 요청이 끝나면 필터가 `finally`에서 스레드 컨텍스트를 일괄 정리해 스레드 재사용으로 인한 신원 혼선을 방지합니다.
 
 ```mermaid
 sequenceDiagram
@@ -346,3 +346,10 @@ Consumer는 처리 후 `InboxMetrics.record(destination, result)`를 호출합�
 | Inbox 메트릭 | InboxMetricsTest |
 
 네 모듈의 다른 장: [common-mybatis](common-mybatis.kr.md), [common-redis](common-redis.kr.md), [common-redis-reactive](common-redis-reactive.kr.md).
+
+<details>
+<summary>사실 경계 및 소스 범위 안내</summary>
+
+사실 경계: Java 파일 29개를 8개 기능군으로 묶습니다. 이번 라운드에 애플리케이션을 기동하지 않았고 조립 결론은 소스 조건에 근거합니다.
+
+</details>

@@ -4,10 +4,6 @@
 
 引入依赖与能力生效是两件事：每条自动配置都有自己的条件（类是否存在、是否有某个 Provider Bean、属性是否为某值）。本文逐项写清条件与失败后的表现。
 
-> 事实边界：以下结论来自当前源码条件；本轮未启动应用，未验证任何一个 Bean 在真实运行时的装配结果。
->
-> 适用边界：**只面向 Servlet**。Gateway 是 WebFlux，不装配 `WebMvcConfig` 与 `GlobalExceptionHandler`，时间格式、异常信封与过滤器行为都不能直接套用。
-
 ## 七条自动配置
 
 `omni-common/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 当前内容：
@@ -360,3 +356,12 @@ public class OtlpTracingExporterAutoConfiguration {
 | 查内部用户/范围 | core 内部 DTO | 必须带内部令牌 |
 
 十个 common 模块中的其余八个见后续章节；本章只覆盖 `omni-common-core` 与 `omni-common`。
+
+<details>
+<summary>事实边界与源码范围说明</summary>
+
+事实边界：以下结论来自当前源码条件；本轮未启动应用，未验证任何一个 Bean 在真实运行时的装配结果。
+
+适用边界：**只面向 Servlet**。Gateway 是 WebFlux，不装配 `WebMvcConfig` 与 `GlobalExceptionHandler`，时间格式、异常信封与过滤器行为都不能直接套用。
+
+</details>

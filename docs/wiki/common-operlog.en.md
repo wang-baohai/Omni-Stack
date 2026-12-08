@@ -4,8 +4,6 @@
 
 It is not security auditing: authentication and login auditing go to Auth's `sys_audit_log`, and **Auth does not depend on this module**.
 
-> Source scope: 5 Java files; 28 files across 5 business services currently use `@OperLog` (asset 3, base 4, crm 5, procurement 6, srm 10), Auth 0. These counts locate integrations; they do not prove runtime delivery.
-
 ## Problem
 
 Hand-writing "record a log" in every write endpoint produces three kinds of drift: omissions, inconsistent fields, and sensitive values persisted as-is. An aspect decouples collection from business code; unified diff and sanitization keep the output readable.
@@ -142,3 +140,10 @@ Conflating them leads to false conclusions such as "why is there no operation lo
 - end-to-end delivery belongs to the MQ relay (see [common-mqlog](common-mqlog.en.md)); this module's unit tests cannot prove it.
 
 Next: [common-job](common-job.en.md).
+
+<details>
+<summary>Fact Boundary & Source Scope Notes</summary>
+
+Source scope: 5 Java files; 28 files across 5 business services currently use `@OperLog` (asset 3, base 4, crm 5, procurement 6, srm 10), Auth 0. These counts locate integrations; they do not prove runtime delivery.
+
+</details>

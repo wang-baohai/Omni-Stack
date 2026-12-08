@@ -18,6 +18,17 @@
 
 実行ログの経路は、アプリ出力 → Dockerログ → Alloy → Loki → Grafanaです。アプリのCompose設定はECS JSONを既定にします。任意のAlloy、Loki、Grafanaが停止中でもコンテナログは残り得ますが、集中検索は利用できません。
 
+```mermaid
+flowchart LR
+    APP["各マイクロサービス<br/>ECS / @OperLog / Audit"] --> RUN["実行ログ<br/>Docker→Alloy→Loki→Grafana"]
+    APP --> OPER["業務操作ログ<br/>Outbox→RocketMQ→Base DB"]
+    APP --> AUDIT["セキュリティ監査<br/>omni-auth→sys_audit_log"]
+```
+
+::: tip トラブルシューティング選定の目安
+「なぜコードが例外を投げたか」は**実行ログ**、「誰がどの伝票を変更したか」は**操作ログ**、「誰がログインに失敗したか、ロール権限を変更したか」は**セキュリティ監査**を確認します（`omni-auth` は `@OperLog` を使用せず、認証イベントは `sys_audit_log` に統一記録されます）。
+:::
+
 ## この章でできるようになること
 
 [設計とツール分担](logging-design.jp.md)、[収集とリクエストの関連付け](logging-pipeline.jp.md)、[操作記録と安全性](logging-audit.jp.md)、[画面と調査の練習](logging-practice.jp.md)、[拡張と保守](logging-extension.jp.md)の順に読みます。必要な設定やソースは本文中で説明します。

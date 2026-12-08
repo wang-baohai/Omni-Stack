@@ -4,10 +4,6 @@
 
 依存の導入と能力の有効化は別であり、各自動設定に条件（クラスの有無、Provider Bean、プロパティ値）があります。本稿は条件と失敗時の挙動を項目ごとに示します。
 
-> 事実境界：以下の結論は現行ソースの条件に基づきます。今回はアプリを起動せず、実行時の Bean 組み込みも検証していません。
->
-> 適用境界：**Servlet のみ**。Gateway は WebFlux であり、`WebMvcConfig` と `GlobalExceptionHandler` を組み込みしません。時刻形式・例外封筒・フィルタ挙動をそのまま当てはめてはいけません。
-
 ## 7 つの自動設定
 
 `omni-common/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` の現行内容です。
@@ -356,3 +352,12 @@ gRPC へ切り替える場合は gRPC exporter Bean を提供するか条件を�
 | 内部ユーザー/範囲照会 | core 内部 DTO | 内部トークン必須 |
 
 10 個の common モジュールのうち残り 8 個は後続章で扱います。本章は `omni-common-core` と `omni-common` のみです。
+
+<details>
+<summary>事実境界とソース範囲に関する注記</summary>
+
+事実境界：以下の結論は現行ソースの条件に基づきます。今回はアプリを起動せず、実行時の Bean 組み込みも検証していません。
+
+適用境界：**Servlet のみ**。Gateway は WebFlux であり、`WebMvcConfig` と `GlobalExceptionHandler` を組み込みしません。時刻形式・例外封筒・フィルタ挙動をそのまま当てはめてはいけません。
+
+</details>

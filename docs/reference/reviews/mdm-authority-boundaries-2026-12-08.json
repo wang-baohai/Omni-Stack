@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "mdm-authority-boundaries",
+  "source": "docs/wiki/mdm-authority-boundaries.md",
+  "source_sha256": "657efd4fecda0ca9e487c27fee8a0984aa236e445e8ed25fdfc4f087527d6e99",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/mdm-authority-boundaries.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-08 15:50:00",
+      "result": "approved",
+      "translation_sha256": "5b02bccb077f08a63683167adc6f7d9b6b741bedd88e32af57a350a086c9bddc",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section parity (3 H2 sections), restructured narrative-first opening, and collapsed verification boundaries against zh-CN source.",
+        "technical_literals": "Verified module codes, 5 workspace domain roots, 6 preset closures, API routes, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, moduleOnly drawer isolation, failure recovery guidance, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology and concise <=2-line <br/> Mermaid diagram labels with zero literal \\n.",
+        "images_and_links": "Verified localized image directories (en-US) and relative documentation links resolve cleanly with refreshed light-mode screenshots."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/mdm-authority-boundaries.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-08 15:50:00",
+      "result": "approved",
+      "translation_sha256": "f3365ce460f4cf634808033f54472ef5473c900693d1b375312f794ade49c91c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section parity (3 H2 sections), restructured narrative-first opening, and collapsed verification boundaries against zh-CN source.",
+        "technical_literals": "Verified module codes, 5 workspace domain roots, 6 preset closures, API routes, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, moduleOnly drawer isolation, failure recovery guidance, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology and concise <=2-line <br/> Mermaid diagram labels with zero literal \\n.",
+        "images_and_links": "Verified localized image directories (ja-JP) and relative documentation links resolve cleanly with refreshed light-mode screenshots."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/mdm-authority-boundaries.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-08 15:50:00",
+      "result": "approved",
+      "translation_sha256": "8d6d824dc9888e096873afbc721ac312ca3689d250feecc539e2933d901b4f2a",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full section parity (3 H2 sections), restructured narrative-first opening, and collapsed verification boundaries against zh-CN source.",
+        "technical_literals": "Verified module codes, 5 workspace domain roots, 6 preset closures, API routes, and verbatim omni:source excerpts remain intact.",
+        "security_and_failure_semantics": "Verified RBAC boundaries, moduleOnly drawer isolation, failure recovery guidance, and zero-PII/non-secret hygiene remain accurate.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology and concise <=2-line <br/> Mermaid diagram labels with zero literal \\n.",
+        "images_and_links": "Verified localized image directories (ko-KR) and relative documentation links resolve cleanly with refreshed light-mode screenshots."
+      }
+    }
+  }
+}

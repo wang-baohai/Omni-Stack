@@ -820,7 +820,8 @@ modules:
     xxl:
       handlers: []
       appNames: []
-    docs: []
+    docs:
+      - docs/project.md
     resourceHints:
       minimumMemoryMb: 512
       recommendedMemoryMb: 768
@@ -861,7 +862,8 @@ modules:
     xxl:
       handlers: []
       appNames: []
-    docs: []
+    docs:
+      - docs/hr.md
     resourceHints:
       minimumMemoryMb: 512
       recommendedMemoryMb: 768

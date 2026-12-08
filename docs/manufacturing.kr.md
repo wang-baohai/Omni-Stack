@@ -1,35 +1,27 @@
-# Manufacturing 모듈 유지 관리
+# 제조 실행 서비스(omni-manufacturing) 엔지니어링 사실
 
-<!-- @omni-stack/cli 0.6.1에서 생성. 템플릿 1.5.1. -->
+## 1. 모듈 경계 및 런타임 속성
 
-## 모듈 경계
+| 속성 | 현재 값 |
+|---|---|
+| 서비스 식별자 / 포트 | `omni-manufacturing` / HTTP `8112`(내부 거버넌스 `19912`) |
+| Java 패키지 / API 접두사 | `com.omni.manufacturing` / `/api/manufacturing` |
+| 데이터베이스 / 테넌트 테이블 접두사 | `omni_manufacturing` / `mfg_`(`sys_mq_message`는 테넌트 인터셉트 제외) |
+| 필수 의존성 | `platform`, `auth`, `base`, `master`, `inventory`, `procurement`, `sales`, `finance` |
+| 서비스 간 연동 | 마스터 데이터 SKU 매핑, 판매 수요 및 구매 운송 중 공급을 조회하고, 이벤트를 통해 재고 출고/완공 입고 및 재무 재공품(WIP) 원가 결산과 연동 |
+| 감사 및 보안 | 쓰기 엔드포인트에 `@PreAuthorize` + `@OperLog` 선언, `XssConfigProvider` SPI 연동, 테넌트 격리 |
 
-- 서비스: `omni-manufacturing`
-- Java 패키지: `com.omni.manufacturing`
-- API 접두사: `/api/manufacturing`
-- 데이터베이스: `omni_manufacturing`
-- 테넌트 테이블 접두사: `manufacturing_`
-- DataScope: `false`
-- OperLog / Job / MQ: `false / false / false`
+## 2. 핵심 도메인 역량 및 거버넌스 계약
 
-## 생성 범위
+- **기초 엔지니어링 데이터**: 다중 버전 자재명세서(BOM), 공정 라우팅 및 작업장 노무비/제조간접비 임률(`mfg_work_center_rate`)을 관리합니다.
+- **MRP 자재소요계획 및 미매핑 명시 경고**: 판매 주문 수요, 가용 재고 및 구매 운송 중 공급을 기준으로 순소요량을 산출해 계획서를 생성합니다. 특정 구매 자재가 `omni-master`에 SKU 매핑이 없는 경우에도 전체 계획 실행을 차단하지 않으며, `ManufacturingPlanServiceImpl`이 `@Slf4j` `log.warn`을 명시 출력하고 `PlanView.unmappedSupplyWarnings`에 목록을 반환하여 프론트엔드 생산 계획 페이지가 닫기 가능한 `<el-alert type="warning">`과 `/admin/master/source-mapping` 직접 링크로 표시합니다.
+- **작업지시 실행 및 원가 집계**: 계획에서 생산 작업지시를 발행하고 자재 불출/출고, 공정 실적 보고, 품질검사 완공 입고, 불량/폐기 등록, 작업지시별 실제 재료비·노무비·제조간접비 집계 및 재공품(WIP) 재무 총계정원장 결산까지 지원합니다.
 
-안전한 서비스 골격과 통합 선언을 제공합니다. 도메인 엔터티, 상태 머신, Saga, 승인 보상 또는 서비스 간 멱등성은 구현하지 않습니다. `ModuleInfoController`는 최초 통합 확인용이며 실제 업무 API가 완성되면 삭제할 수 있습니다.
+## 3. 권한 및 프론트엔드 진입점
 
-## 통합 순서
+- 권한 루트: `manufacturing`.
+- 프론트엔드 독립 라우트 페이지: `manufacturing:overview`(제조 개요), `manufacturing:plan`(생산 계획), `manufacturing:work-order`(생산 작업지시), `manufacturing:cost`(작업지시 원가 및 추적), `manufacturing:rate`(작업장 임률).
 
-1. `integration/`의 상위 POM, catalog, Gateway, Compose, 권한 및 프런트엔드 조각을 검토합니다.
-2. 프로젝트 루트에서 `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate manufacturing --source generated/manufacturing`을 실행합니다. 계획을 확인한 뒤 `--apply`를 추가합니다. 패키지 경로는 실제 생성 위치와 일치해야 합니다.
-3. 스키마 변경에는 forward-only Liquibase changeSet을 추가합니다. SQL seed 디렉터리에는 정식 초기 데이터를 보관합니다.
-4. 업무 쓰기 API를 공개하기 전에 도메인 규칙, 권한 및 DataScope를 구현합니다.
-5. `compose.tools.yaml`의 `backend`와 `frontend` 서비스로 로컬 Docker 안에서 빌드와 lint를 실행합니다. 이어서 Compose와 401/403/503 동작을 검증합니다. 애플리케이션도 Docker 안에서 실행합니다.
+## 4. 관련 문서
 
-## 문서 및 인수 검증 범위
-
-통합 트랜잭션은 네 언어 문서, 중국어 원문의 SHA-256과 검토 대기열을 등록합니다. 생성은 파일·구조 검사만 증명하며 업무 인수 검증이나 의미 검토를 대신하지 않습니다. 번역의 초기 상태는 `present-unverified`입니다. 대상 프로젝트의 `docs/docs-manifest.yaml`에 있는 `release_policy`를 따릅니다. 이 프로젝트 소유자가 승인한 실제 `AI_REVIEW`로 번역 검토를 충족할 수 있으므로 사람의 검토는 필수가 아닙니다. 검토자·날짜·원문 및 번역 해시, 문서별 `review_evidence`와 그 해시를 기록합니다. AI 검토를 `HUMAN_REVIEW`로 기록해서는 안 됩니다.
-
-[스캐폴드 가이드](guides/scaffold-development.kr.md)와 [백엔드 규칙](backend-patterns.kr.md)을 참고하세요. 최초 인수 검증에는 독립 Docker 프로젝트와 합성 데이터를 사용합니다. 요청, 예상 결과와 복구 절차를 기록하고 스크린샷에서 토큰과 비공개 자격 증명을 제외합니다.
-
-## 직접 작성한 코드
-
-생성기는 도메인 Entity, DTO, Mapper, Service 구현 및 업무 Controller를 소유하지 않습니다. 등록된 생성 파일을 수정하면 `omni service validate`가 해시 차이를 보고합니다. 새 생성 계획을 검토할 때 직접 작성한 변경을 보존해야 합니다.
+- 마스터 데이터 매핑 거버넌스는 [마스터 데이터 거버넌스 규범](design/mdm-governance.md), 재고 및 재무 연계는 [재고 서비스](inventory.kr.md) 및 [재무 서비스](finance.kr.md)를 참조하십시오.

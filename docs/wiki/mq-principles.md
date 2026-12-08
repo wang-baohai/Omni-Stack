@@ -20,6 +20,21 @@ Outbox不是Broker里的队列，管理页面也不是消息真正流动的通�
 
 这个前提很关键：必须是同一数据源、同一有效事务和正确的代理调用。仅仅调用一个名叫send的方法，不能证明业务和消息原子提交。操作日志生产者还会捕获发送异常，不能用它为所有业务路径作保证。
 
+```mermaid
+flowchart LR
+    subgraph TX["同一本地数据库事务"]
+        BIZ["1. 业务表写入<br/>主数据 / 收货单等"] --> OUTBOX["2. sys_mq_message<br/>状态 = PENDING"]
+    end
+    OUTBOX --> RELAY["3. mqRelayHandler<br/>XXL-JOB 扫描与退避重试"]
+    RELAY --> BROKER["4. RocketMQ Broker"]
+    BROKER --> CONSUMER["5. 下游消费者<br/>Inbox 幂等去重"]
+    RELAY -. "超过 max_retry" .-> DLQ["DEAD_LETTER<br/>管理界面手工重发/跳过"]
+```
+
+::: tip 全栈 ERP 实战案例
+除了操作日志外，Omni-Stack 的 [主数据跨服务异步同步](mdm-event-sync-inbox.md) 与 [采购收货→固定资产自动建卡](erp-architecture-panorama.md) 也全部建立在这套 `omni-common-mqlog` Outbox 底座之上。
+:::
+
 ## 本章怎样读
 
 接着读[工具选择与职责](mq-design.md)、[Outbox落库](mq-outbox.md)、[中继与幂等消费](mq-relay.md)、[管理页面与恢复](mq-practice.md)，最后看[扩展与验证](mq-extension.md)。必要原文直接放在本章，不要求先懂消息框架。

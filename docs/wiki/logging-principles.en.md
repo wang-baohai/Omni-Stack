@@ -18,6 +18,17 @@ For a failed supplier update, runtime logs help locate the exception, operation 
 
 The runtime path is application output → Docker logs → Alloy → Loki → Grafana. The application Compose configuration defaults to ECS JSON. When optional Alloy, Loki, and Grafana services are not running, container logs can still exist, but centralized search is unavailable.
 
+```mermaid
+flowchart LR
+    APP["Microservices<br/>ECS / @OperLog / Audit"] --> RUN["Runtime Logs<br/>Docker→Alloy→Loki→Grafana"]
+    APP --> OPER["Operation Logs<br/>Outbox→RocketMQ→Base DB"]
+    APP --> AUDIT["Security Audit<br/>omni-auth→sys_audit_log"]
+```
+
+::: tip Troubleshooting Selection Rule of Thumb
+Check **runtime logs** to see why code threw an exception; check **operation logs** to see who modified which business document; check **security audit** to see who failed to log in or changed role permissions (`omni-auth` does not use `@OperLog`—authentication events are uniformly recorded in `sys_audit_log`).
+:::
+
 ## What you will learn
 
 Read [tool choices](logging-design.en.md), then [collection and request correlation](logging-pipeline.en.md), [operation records and security](logging-audit.en.md), [page and troubleshooting practice](logging-practice.en.md), and [extension and maintenance](logging-extension.en.md). Necessary configuration and source excerpts are included in the text.

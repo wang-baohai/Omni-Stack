@@ -4,8 +4,6 @@
 
 실제 반응형 Redis 능력은 Spring Boot의 `ReactiveRedisTemplate` / `ReactiveStringRedisTemplate` 자동 설정에서 오며, 이 프로젝트는 다시 감싸지 않았습니다.
 
-> 사실 경계: 모듈에는 `pom.xml`과 `src/main/resources/application.yml`만 있고 `src/main/java`도 `AutoConfiguration.imports`도 없습니다. 존재하지 않는 래퍼를 쓰면 안 됩니다.
-
 ## 문제
 
 Gateway는 Netty 이벤트 루프에서 도는 WebFlux 서비스입니다. 이벤트 루프 스레드에서 블로킹 Redis 클라이언트를 호출하면 스레드가 묶여 처리량이 급락하고 타임아웃 연쇄가 생깁니다. 따라서 WebFlux 서비스는 반응형 클라이언트를 써야 하며 `omni-common-redis`에 의존하면 안 됩니다.
@@ -75,3 +73,10 @@ flowchart LR
 | WebFlux(gateway) | `omni-common-redis-reactive` | 이벤트 루프를 막을 수 없음 |
 
 이전: [common-redis](common-redis.kr.md). 다음: [common-service](common-service.kr.md).
+
+<details>
+<summary>사실 경계 및 소스 범위 안내</summary>
+
+사실 경계: 모듈에는 `pom.xml`과 `src/main/resources/application.yml`만 있고 `src/main/java`도 `AutoConfiguration.imports`도 없습니다. 존재하지 않는 래퍼를 쓰면 안 됩니다.
+
+</details>

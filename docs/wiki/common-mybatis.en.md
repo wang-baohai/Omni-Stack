@@ -4,8 +4,6 @@
 
 It is not "all database capabilities": tenant isolation and data permission are **not in this module**. They live in `omni-common-service` and override this default chain entirely. That is the easiest misunderstanding in this chapter.
 
-> Evidence boundary: conclusions come from `MybatisPlusAutoConfiguration`; no application was started this round.
-
 ## Problem
 
 MyBatis-Plus interceptors form a chain: with the wrong order, pagination may run before data permission, or optimistic locking may miss its version. If every service writes its own `MybatisPlusInterceptor`, someone will reverse the order or omit one.
@@ -45,10 +43,10 @@ Fixed order: **optimistic lock → pagination**; the dialect is fixed to MySQL.
 
 ```mermaid
 flowchart LR
-    S["SQL request"] --> O["OptimisticLockerInnerInterceptor"]
-    O --> P["PaginationInnerInterceptor(MySQL)"]
+    S["SQL request"] --> O["Optimistic Lock<br/>OptimisticLocker"]
+    O --> P["Pagination (MySQL)<br/>PaginationInner"]
     P --> DB[("MySQL")]
-    SVC["Service-defined MybatisPlusInterceptor"] -.->|"@ConditionalOnMissingBean disables the default bean"| S
+    SVC["Service custom interceptor<br/>Overrides default bean"] -.->|"Overrides chain by type"| S
 ```
 
 ## Relation to tenant/data permission
@@ -79,3 +77,10 @@ A new built-in interceptor (for example, blocking full-table updates) belongs in
 - `ServicePersistenceAutoConfigurationTest` in `omni-common-service` asserts tenant/data-permission assembly and order.
 
 Next: [common-redis](common-redis.en.md) and [common-redis-reactive](common-redis-reactive.en.md) cover the blocking and reactive Redis paths.
+
+<details>
+<summary>Fact Boundary & Source Scope Notes</summary>
+
+Evidence boundary: conclusions come from `MybatisPlusAutoConfiguration`; no application was started this round.
+
+</details>

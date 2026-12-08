@@ -4,8 +4,6 @@
 
 它不是“数据库能力全集”：租户隔离与数据权限**不在这个模块**，而在 `omni-common-service`，并且会整体覆盖这里的默认链。这一点是本章最容易误解的地方。
 
-> 事实边界：以下结论来自 `MybatisPlusAutoConfiguration` 源码；本轮未启动应用。
-
 ## 问题
 
 MyBatis-Plus 的拦截器是链式的：顺序错了，分页可能先于数据权限执行，乐观锁也可能拿不到版本。每个服务各写一份 `MybatisPlusInterceptor`，就会有人把顺序写反，或者漏掉其中一个。
@@ -45,10 +43,10 @@ public class MybatisPlusAutoConfiguration {
 
 ```mermaid
 flowchart LR
-    S["SQL 请求"] --> O["OptimisticLockerInnerInterceptor"]
-    O --> P["PaginationInnerInterceptor(MySQL)"]
+    S["SQL 请求"] --> O["乐观锁拦截器<br/>OptimisticLocker"]
+    O --> P["分页拦截器 (MySQL)<br/>PaginationInner"]
     P --> DB[("MySQL")]
-    SVC["服务自定义 MybatisPlusInterceptor"] -.->|"@ConditionalOnMissingBean 使默认 Bean 不生效"| S
+    SVC["服务自定义拦截器<br/>覆盖默认 Bean"] -.->|"按类型覆盖默认链"| S
 ```
 
 ## 与租户/数据权限的关系
@@ -79,3 +77,10 @@ flowchart LR
 - `omni-common-service` 的 `ServicePersistenceAutoConfigurationTest` 断言租户/数据权限的装配与顺序。
 
 下一章：[common-redis](common-redis.md) 与 [common-redis-reactive](common-redis-reactive.md) 分别讲阻塞与响应式两条 Redis 路径。
+
+<details>
+<summary>事实边界与源码范围说明</summary>
+
+事实边界：以下结论来自 `MybatisPlusAutoConfiguration` 源码；本轮未启动应用。
+
+</details>

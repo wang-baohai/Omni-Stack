@@ -4,9 +4,9 @@
 
 업무 서비스(procurement/asset/srm)는 **여기에 의존하지 않습니다**. `/api/internal/workflow`로 `omni-workflow`를 호출하며 Flowable을 내장하지 않습니다.
 
-> 소스 범위: Java 파일 8개. 객체 모델과 상태기는 [워크플로 원리](workflow-principles.kr.md)를 참고하십시오. 이 글은 라이브러리의 역할을 설명하며 소스 존재만으로 실제 실행을 증명하지 않습니다.
-
 ## 0. 세 계층
+
+Omni-Stack의 승인 아키텍처에서는 업무 문서, 승인 실행 서비스, Flowable 공용 지원 라이브러리를 세 개의 명확한 계층으로 분리합니다. 각 업무 서비스는 Flowable을 직접 내장하지 않고 내부 API로만 `omni-workflow`와 협업하며, `omni-common-workflow`는 승인 실행 서비스가 재사용하는 엔진 조립·테넌트 컨텍스트·범용 승인 동작을 제공합니다.
 
 ```mermaid
 flowchart LR
@@ -174,3 +174,10 @@ Flowable 조회와 배포에는 테넌트 ID가 필요하지만 엔진 API는 �
 - 실제 승인 경로는 `omni-workflow`의 Fw* 통합 테스트에 속하며 실행 기록과 보고서로 확인해야 합니다. 이 글의 소스 설명만으로 대체할 수 없습니다.
 
 이전: [common-mqlog](common-mqlog.kr.md). 전체 원리: [workflow-principles](workflow-principles.kr.md).
+
+<details>
+<summary>사실 경계 및 소스 범위 안내</summary>
+
+소스 범위: Java 파일 8개. 객체 모델과 상태기는 [워크플로 원리](workflow-principles.kr.md)를 참고하십시오. 이 글은 라이브러리의 역할을 설명하며 소스 존재만으로 실제 실행을 증명하지 않습니다.
+
+</details>

@@ -2,8 +2,6 @@
 
 core is for "I need something that can log in, manage tenants and permissions, and do no business process for now." Its value is not many features but a small closure and clear boundaries. The components, ports and resources on this page come from the current preset file and catalog; runtime results are split into verified/unverified and structural resolution is never presented as a successful start.
 
-Runtime results on this page are a historical snapshot from before the coverage-trimming fix. Menu and pending-review counts describe that snapshot. Old G7 and delivery-gate passes cannot prove current complete coverage. The current version needs G6/G7 with every applicable requirement retained, plus necessary G11 checks. Build, startup and role-isolation evidence may be reused only against still-valid input digests.
-
 ## Who it is for
 
 - Teams that want to verify login, tenants, RBAC, organization, dictionary and logs first.
@@ -155,3 +153,10 @@ Historical record: G6 structure (7 modules/8 services), generated backend build 
 - **Unverified**: first install on a clean empty database; runtime measurement of "no business menus" under core seeds (mechanism and seed tailoring proven, runtime pending an independent empty-database environment); release readiness (`release_ready=false`, translations pending designated review); scheduled job execution (core has no scheduler).
 
 Continue with [the preset overview](presets-overview.en.md) or the [first-start guide](../guides/quick-start.en.md).
+
+<details>
+<summary>Historical acceptance criteria and coverage boundary notes</summary>
+
+Runtime results on this page are a historical snapshot from before the coverage-trimming fix. Menu and pending-review counts describe that snapshot. Old G7 and delivery-gate passes cannot prove current complete coverage. The current version needs G6/G7 with every applicable requirement retained, plus necessary G11 checks. Build, startup and role-isolation evidence may be reused only against still-valid input digests.
+
+</details>

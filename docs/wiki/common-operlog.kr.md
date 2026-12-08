@@ -4,8 +4,6 @@
 
 보안 감사가 아닙니다. 인증·로그인 감사는 Auth의 `sys_audit_log`에 기록되며 **Auth는 이 모듈에 의존하지 않습니다**.
 
-> 소스 범위: Java 파일 5개. 현재 5개 업무 서비스의 28개 파일이 `@OperLog`를 사용합니다(asset 3, base 4, crm 5, procurement 6, srm 10). Auth는 0입니다. 이 수는 도입 위치를 나타내며 실제 실행이나 전달 성공의 증거는 아닙니다.
-
 ## 문제
 
 모든 쓰기 엔드포인트에 로그를 직접 작성하면 누락, 필드 불일치, 민감 값 그대로 저장이라는 세 가지 편차가 생깁니다. aspect로 수집과 업무를 분리하고, 통일된 차이·마스킹으로 가독성을 유지합니다.
@@ -142,3 +140,10 @@ flowchart LR
 - 종단 전달은 MQ 릴레이([common-mqlog](common-mqlog.kr.md))에 속하며 이 모듈 단위 테스트로 증명할 수 없습니다.
 
 다음: [common-job](common-job.kr.md).
+
+<details>
+<summary>사실 경계 및 소스 범위 안내</summary>
+
+소스 범위: Java 파일 5개. 현재 5개 업무 서비스의 28개 파일이 `@OperLog`를 사용합니다(asset 3, base 4, crm 5, procurement 6, srm 10). Auth는 0입니다. 이 수는 도입 위치를 나타내며 실제 실행이나 전달 성공의 증거는 아닙니다.
+
+</details>

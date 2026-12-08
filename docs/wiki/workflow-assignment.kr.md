@@ -19,8 +19,11 @@
         safeVariables.remove("startUserId");
         safeVariables.remove("authenticatedUserId");
         safeVariables.remove("START_USER_ID");
-        // 启动会同步执行首个节点，候选人解析必须在此时已能读取可信发起人。
-        safeVariables.put("initiator", String.valueOf(effectiveUserId));
+        safeVariables.remove(PaymentApprovalPolicy.ENTITY_ID_VARIABLE);
+        safeVariables.remove(PaymentApprovalPolicy.ENTITY_CODE_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.ORGANIZATION_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.EMPLOYEE_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.MANAGER_VARIABLE);
 ```
 
 첫 노드에서 사람을 찾을 때 신뢰할 신청자를 읽을 수 있습니다. Flowable 인증 문맥은 finally에서 지워 같은 스레드의 다음 요청으로 신원이 이어지지 않게 합니다. 이는 시작 단계의 정리이며 이후 승인 변수의 모든 예약 필드까지 필터링했다는 뜻은 아닙니다.

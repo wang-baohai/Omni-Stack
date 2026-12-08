@@ -19,8 +19,11 @@ Ordinary starts reject simulation as another user and remove reserved initiator 
         safeVariables.remove("startUserId");
         safeVariables.remove("authenticatedUserId");
         safeVariables.remove("START_USER_ID");
-        // 启动会同步执行首个节点，候选人解析必须在此时已能读取可信发起人。
-        safeVariables.put("initiator", String.valueOf(effectiveUserId));
+        safeVariables.remove(PaymentApprovalPolicy.ENTITY_ID_VARIABLE);
+        safeVariables.remove(PaymentApprovalPolicy.ENTITY_CODE_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.ORGANIZATION_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.EMPLOYEE_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.MANAGER_VARIABLE);
 ```
 
 This makes the trusted initiator available when the first node resolves people. Flowable's authentication context is cleared in finally so the next request on the thread does not inherit it. This startup cleanup does not imply reserved fields in later approval variables are filtered.

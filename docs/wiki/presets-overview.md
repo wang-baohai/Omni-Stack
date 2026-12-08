@@ -56,21 +56,22 @@ platform, auth, base, nacos, gateway, mysql, redis
 - 资源不是零。catalog 为每个模块给出最小/建议内存提示；core 的七个模块合计为最小 3328 MB、建议 5632 MB。这是**配置提示的算术和，不是实测占用**，实际值取决于 JVM、数据库缓存、构建和宿主环境。
 - 组件减少不等于复杂度归零：Nacos 配置、网关断言、数据库连接和日志仍要理解。
 
-## 五种预设的定位
+## 六种预设的定位
 
 | 预设 | 一句话 | 详细页面 |
 |---|---|---|
 | `core` | 认证、RBAC、组织、字典、日志与基础平台 | [core 预设](preset-core.md) |
 | `workflow` | 在基础上加入独立审批服务 | [workflow 预设](preset-workflow.md) |
 | `crm` | 加入 CRM 销售链路 | [crm 预设](preset-crm.md) |
-| `supply-chain` | 加入 SRM、采购与资产 | [supply-chain 预设](preset-supply-chain.md) |
-| `full` | 五个业务方向的并集 | [full 预设](preset-full.md) |
+| `supply-chain` | 加入主数据、SRM、采购与资产 | [supply-chain 预设](preset-supply-chain.md) |
+| `full` | 核心平台、工作流、CRM、供应链与主数据并集 | [full 预设](preset-full.md) |
+| `erp-full` | 完整 7 大 ERP 业务域（主数据、库存、财务、销售、制造、项目、人力）全栈组合 | [erp-full 预设](preset-erp-full.md) |
 
 本表只给定位，不复制依赖矩阵；横向对照见[预设选择指南](../preset-quick-selection.md)与[依赖矩阵](../preset-dependency-matrix.md)。选择前应同时看显式模块、闭包、服务、端口和资源提示，而不是只看预设名字。
 
-## 五预设 × 两路径：历史实测矩阵
+## 历史五预设 × 两路径：历史实测矩阵（引入 erp-full 前快照）
 
-下表保留覆盖裁剪缺陷修复前的执行快照，其中的容器数、菜单数和待审数量均为当时数据，不代表当前版本。旧生成器曾因缺少证据而裁掉覆盖要求，因此旧 G7 和 `automated-delivery-pass` **不能作为当前完整验收依据**。构建、启动和交付角色隔离的历史证据可在输入仍有效时复用；当前发布必须重新通过未删减适用要求的 G6/G7 和必要的 G11。
+下表保留引入 `erp-full` 之前、覆盖裁剪缺陷修复前的五预设执行快照，其中的容器数、菜单数和待审数量均为当时数据，不代表当前版本（`erp-full` 见 [erp-full 预设](preset-erp-full.md)）。旧生成器曾因缺少证据而裁掉覆盖要求，因此旧 G7 和 `automated-delivery-pass` **不能作为当前完整验收依据**。构建、启动和交付角色隔离的历史证据可在输入仍有效时复用；当前发布必须重新通过未删减适用要求的 G6/G7 和必要的 G11。
 
 | 预设 | 源码路径：同一 `omni-stack` 环境原位替换 | 生成路径：固定产物位 + 交付角色 |
 |---|---|---|
@@ -82,7 +83,7 @@ platform, auth, base, nacos, gateway, mysql, redis
 
 三点共同边界：
 
-- **空库首次安装五预设均未实测**：验证环境是 full 已初始化的共享库，且不允许第二环境、新库或清库；共享库结果不能当作空库安装结果。
+- **历史五预设空库首次安装均未实测**：当时验证环境是 full 已初始化的共享库，且不允许第二环境、新库或清库；共享库结果不能当作空库安装结果。
 - **发布就绪不能只看待审数**：表中 `release_ready=false` 和 18 项绿灯属于历史结果；还必须核对当前译文审校、完整覆盖及实际门禁，不能把旧通过记录直接继承到新生成物。
 - **healthy 与登录成功不等于业务闭环**：表中历史窗口没有验证跨模块深度链路；后续完成的链路只能由对应版本的真实业务证据支持，不能从本表推断。
 
@@ -97,4 +98,4 @@ platform, auth, base, nacos, gateway, mysql, redis
 
 core 的描述包含“基础任务”，但当前 core 闭包**不包含 xxl-job**。`platform` 带有任务公共模块，`base` 也包含任务相关代码与接口，但调度中心服务不在 core 的 Compose 服务集合中。需要实际运行系统/个人定时任务时，应选择包含 `xxl-job` 的预设，或明确接受“任务代码存在、调度中心缺席”的限制。不要把模块代码的存在写成调度已可用。
 
-下一步阅读 [core 预设的实际组件](preset-core.md)或 [full 预设的全部能力](preset-full.md)，或回到[预设选择指南](../preset-quick-selection.md)。
+下一步阅读 [core 预设的实际组件](preset-core.md)、[full 预设的组合能力](preset-full.md)或 [erp-full 预设](preset-erp-full.md)，也可回到[预设选择指南](../preset-quick-selection.md)。

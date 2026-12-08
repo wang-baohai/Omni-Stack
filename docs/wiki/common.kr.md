@@ -4,10 +4,6 @@
 
 의존 도입과 능력 활성화는 다릅니다. 각 자동 설정에는 조건(클래스 존재, Provider Bean, 속성 값)이 있습니다. 이 글은 항목별로 조건과 실패 후 동작을 설명합니다.
 
-> 사실 경계: 아래 결론은 현재 소스 조건에 근거합니다. 이번 라운드에 애플리케이션을 기동하지 않았고 실행 시 Bean 조립도 검증하지 않았습니다.
->
-> 적용 경계: **Servlet 전용**. Gateway는 WebFlux이며 `WebMvcConfig`와 `GlobalExceptionHandler`를 조립하지 않습니다. 시각 형식·예외 봉투·필터 동작을 그대로 적용하면 안 됩니다.
-
 ## 일곱 가지 자동 설정
 
 `omni-common/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`의 현재 내용입니다.
@@ -356,3 +352,12 @@ gRPC로 바꾸려면 gRPC exporter Bean을 제공하거나 조건을 조정합�
 | 내부 사용자/범위 조회 | core 내부 DTO | 내부 토큰 필수 |
 
 10개 common 모듈 중 나머지 8개는 후속 장에서 다룹니다. 이 장은 `omni-common-core`와 `omni-common`만 다룹니다.
+
+<details>
+<summary>사실 경계 및 소스 범위 안내</summary>
+
+사실 경계: 아래 결론은 현재 소스 조건에 근거합니다. 이번 라운드에 애플리케이션을 기동하지 않았고 실행 시 Bean 조립도 검증하지 않았습니다.
+
+적용 경계: **Servlet 전용**. Gateway는 WebFlux이며 `WebMvcConfig`와 `GlobalExceptionHandler`를 조립하지 않습니다. 시각 형식·예외 봉투·필터 동작을 그대로 적용하면 안 됩니다.
+
+</details>

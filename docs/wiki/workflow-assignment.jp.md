@@ -19,8 +19,11 @@
         safeVariables.remove("startUserId");
         safeVariables.remove("authenticatedUserId");
         safeVariables.remove("START_USER_ID");
-        // 启动会同步执行首个节点，候选人解析必须在此时已能读取可信发起人。
-        safeVariables.put("initiator", String.valueOf(effectiveUserId));
+        safeVariables.remove(PaymentApprovalPolicy.ENTITY_ID_VARIABLE);
+        safeVariables.remove(PaymentApprovalPolicy.ENTITY_CODE_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.ORGANIZATION_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.EMPLOYEE_VARIABLE);
+        safeVariables.remove(HrLeaveApprovalPolicy.MANAGER_VARIABLE);
 ```
 
 最初のノードが担当者を探す時点で、信頼できる起案者を読めます。Flowable の認証コンテキストは finally で消去し、同じスレッドの次の要求へ残さないようにします。これは開始時の処理であり、その後の承認変数すべてを除外検査したという意味ではありません。

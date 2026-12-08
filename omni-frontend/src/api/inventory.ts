@@ -132,14 +132,11 @@ export interface CreateWarehouseLocationPayload {
   locationName: string
 }
 
-/** 分页查询仓库列表。 */
-export function listWarehouses(params: {
+/** 查询仓库列表。 */
+export function listWarehouses(params?: {
   keyword?: string
-  status?: number
-  page?: number
-  size?: number
 }) {
-  return request.get<ApiResponse<PageResult<WarehouseView>>>('/inventory/warehouses', { params })
+  return request.get<ApiResponse<WarehouseView[]>>('/inventory/warehouses', { params })
 }
 
 /** 新建仓库。 */

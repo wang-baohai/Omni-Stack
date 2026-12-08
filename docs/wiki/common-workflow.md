@@ -4,9 +4,9 @@
 
 业务服务（采购、资产、SRM）**不依赖它**：它们通过 `/api/internal/workflow` 调用 `omni-workflow`，自身不嵌入 Flowable。
 
-> 源码范围：模块 8 个 Java 文件。工作流的对象模型、状态机与动作边界见 [工作流原理](workflow-principles.md)，本文只讲这个库提供了什么，不用源码存在代替运行验证。
-
 ## 0. 三个层次
+
+在 Omni-Stack 的审批架构中，业务单据、审批运行服务与 Flowable 公共支撑库被拆分为三个清晰层次。各业务服务只通过内部 API 与 `omni-workflow` 协作而不直接引入 Flowable，`omni-common-workflow` 则沉淀供审批运行服务复用的引擎装配、租户上下文与通用审批动作。
 
 ```mermaid
 flowchart LR
@@ -174,3 +174,10 @@ Flowable 的查询与部署需要租户 ID，但引擎 API 不感知 Web 请求�
 - 运行态审批链路属于 `omni-workflow` 的 Fw* 集成测试，应以对应运行记录与报告验收，不能用本篇源码说明代替。
 
 上一章：[common-mqlog](common-mqlog.md)；工作流完整原理见 [workflow-principles](workflow-principles.md)。
+
+<details>
+<summary>事实边界与源码范围说明</summary>
+
+源码范围：模块 8 个 Java 文件。工作流的对象模型、状态机与动作边界见 [工作流原理](workflow-principles.md)，本文只讲这个库提供了什么，不用源码存在代替运行验证。
+
+</details>

@@ -1,8 +1,6 @@
-# full 프리셋: 현재 저장소의 모든 코어와 업무 기능
+# full 프리셋: 코어 플랫폼, 워크플로, CRM, 공급망·자산 및 마스터 데이터 조합
 
-full 프리셋은 Omni-Stack 현재 기능의 전체 집합입니다. 인증과 기반 플랫폼, 워크플로, CRM, SRM, 구매, 자산, 메시징과 스케줄링을 동시에 활성화합니다. 엔드투엔드 인수, 모듈 횡단 데모, 모든 진입점을 한 번에 봐야 하는 팀에 맞습니다. 자원 제약 환경, 단일 업무 도메인만 검증하는 경우, "컨테이너 전부 기동"을 "업무 전부 폐루프"로 오해하는 상황에는 맞지 않습니다. 이 페이지의 구성은 현재 `scaffold/presets/full.yaml`, `scaffold/catalog/modules.yaml`, `preset explain full`의 실제 해석에서 가져오며, 실행 결과는 검증됨/미검증으로 나눠 표시합니다.
-
-이 페이지의 실행 결과는 커버리지 축소 결함 수정 전 단계별 기록이며 현재 버전의 결과가 아닙니다. 초기 실패와 미완료는 보존하고 이후 성공으로 이전 단계를 소급 승인하지 않습니다. 이전 G7 통과만으로 현재 전체 요구사항을 증명할 수 없으므로 릴리스에는 모든 적용 요구사항을 보존한 G6/G7과 필요한 G11 재검증이 필요합니다.
+full 프리셋은 코어 플랫폼, 워크플로, CRM, 공급망·자산과 마스터 데이터의 조합입니다(전체 7대 ERP 업무 도메인이 필요하면 [erp-full 프리셋](preset-erp-full.kr.md)을 선택하세요). 인증과 기반 플랫폼, 워크플로, CRM, SRM, 마스터 데이터, 구매, 자산, 메시징과 스케줄링을 동시에 활성화합니다. 엔드투엔드 인수, 모듈 횡단 데모, 위 조합의 진입점을 한 번에 봐야 하는 팀에 맞습니다. 자원 제약 환경, 단일 업무 도메인만 검증하는 경우, "컨테이너 전부 기동"을 "업무 전부 폐루프"로 오해하는 상황에는 맞지 않습니다. 이 페이지의 구성은 현재 `scaffold/presets/full.yaml`, `scaffold/catalog/modules.yaml`, `preset explain full`의 실제 해석에서 가져오며, 실행 결과는 검증됨/미검증으로 나눠 표시합니다.
 
 ## 누구에게 맞는가
 
@@ -10,9 +8,9 @@ full 프리셋은 Omni-Stack 현재 기능의 전체 집합입니다. 인증과 
 - full로 공유 데이터베이스를 초기화한 뒤 다른 프리셋을 원위치 하위 집합으로 검증하려는 유지보수 담당자.
 - 모듈 횡단 메뉴, 권한, 데이터 범위, 메시징/스케줄링 협업을 점검하려는 인수 담당자.
 
-맞지 않는 경우: 로그인과 기반 관리만 먼저 통과시키려는 경우(core), 영업만(CRM), 공급업체/구매/자산만(supply-chain), 승인만(workflow). full은 자원 점유, 기동 시간, 장애 표면이 모두 최대입니다.
+맞지 않는 경우: 로그인과 기반 관리만 먼저 통과시키려는 경우(core), 영업만(CRM), 공급업체/구매/자산만(supply-chain), 승인만(workflow). 전체 7대 ERP 업무 도메인(재고, 재무, 영업, 제조, 프로젝트, 인사)이 필요하면 [erp-full 프리셋](preset-erp-full.kr.md)을 선택하세요. 단일 도메인 프리셋에 비해 full은 자원 점유, 기동 시간, 장애 표면이 모두 높습니다.
 
-## 명시 8개 모듈에서 폐쇄 14개 모듈로
+## 명시 8개 모듈에서 폐쇄 15개 모듈로
 
 `scaffold/presets/full.yaml`의 명시 모듈:
 
@@ -20,17 +18,17 @@ full 프리셋은 Omni-Stack 현재 기능의 전체 집합입니다. 인증과 
 crm, asset, gateway, mysql, redis, nacos, rocketmq, xxl-job
 ```
 
-`preset explain full`가 현재 해석하는 폐쇄:
+`preset explain full`가 현재 해석하는 폐쇄(마스터 데이터 `master`는 `procurement` 의존성으로 자동 포함됨; 재고·재무·영업·제조·프로젝트·인사를 포함한 전체 7대 ERP 조합이 필요하면 [erp-full 프리셋](preset-erp-full.kr.md)을 선택하세요):
 
 ```text
-platform, auth, base, workflow, crm, srm, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
+platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
 ```
 
 추가되는 `srm`, `procurement`, `workflow`는 `asset`의 의존성 체인(`asset → procurement, srm → workflow → base`)에서 오고, `auth`와 `platform`은 `base`의 의존성에서 옵니다. 즉 `asset`을 쓰면 공급망 전체와 승인 런타임이 full에 들어옵니다. `crm`은 명시적으로 추가한 독립 업무 도메인입니다.
 
 ## 실제 서비스와 포트
 
-14개 모듈은 다음 16개 Compose 서비스로 대응됩니다.
+15개 모듈은 다음 17개 Compose 서비스로 대응됩니다(`omni-master` 포함):
 
 | 서비스 | 출처 모듈 | 역할 |
 |---|---|---|
@@ -46,12 +44,13 @@ platform, auth, base, workflow, crm, srm, procurement, asset, nacos, xxl-job, ga
 | `omni-workflow` | workflow | BPMN 모델, 할 일, 승인과 프로세스 인스턴스 |
 | `omni-crm` | crm | 리드, 고객, 연락처, 기회, 후속 조치와 영업 파이프라인 |
 | `omni-srm` | srm | 공급업체, 등록 심사, 평가, 리스크와 포털 |
+| `omni-master` | master | 마스터 데이터 거버넌스 권위 센터(법인, 자재, 거래처, 창고 등) |
 | `omni-procurement` | procurement | 자재, 신청, 승인 경로, RFQ, 주문과 입고 |
 | `omni-asset` | asset | 자산 대장, 카드 생성, 지급/반납, 이전과 처분 |
 | `omni-gateway` | gateway | 통합 진입점과 라우팅 |
 | `omni-frontend` | platform | Vue 프런트엔드 |
 
-catalog는 35건의 포트 기록, 34개의 고유 포트를 선언합니다(`8080`은 nacos와 xxl-job이 동시 선언).
+catalog는 37건의 포트 기록, 36개의 고유 포트를 선언합니다(`8080`은 nacos와 xxl-job이 동시 선언).
 
 | 모듈 | 선언 포트 |
 |---|---|
@@ -61,6 +60,7 @@ catalog는 35건의 포트 기록, 34개의 고유 포트를 선언합니다(`80
 | workflow | 8103, 19903, 9903 |
 | crm | 8104, 19904, 9904 |
 | srm | 8105, 19905, 9905 |
+| master | 8108, 19908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -76,10 +76,10 @@ catalog는 35건의 포트 기록, 34개의 고유 포트를 선언합니다(`80
 
 이득은 모든 업무 도메인을 한 번에 얻는 것입니다. 동일한 테넌트, RBAC, 데이터 범위, 감사, 워크플로, 메시징, 스케줄링이 CRM 영업 체인과 공급망·자산 체인을 모두 커버합니다. 모듈 횡단 메뉴, 권한, 데이터 격리 인수에 맞고 다른 프리셋의 공유 데이터베이스 초기화 출처로도 쓰입니다.
 
-대가는 최대입니다.
+대가는 단일 도메인 프리셋보다 높습니다.
 
-- catalog `resourceHints`를 합산하면 최소 메모리 힌트 7296 MB, 권장 11776 MB입니다. Quick Start가 full에 제안하는 초기 값은 12–16 GiB이며, 이는 준비 예산이지 실측 상한이 아닙니다. 빌드 피크, MySQL/RocketMQ 캐시, JVM 힙이 겹칩니다.
-- 16개 서비스, 34개 고유 포트, 5개 업무 앱, 1개 메시지 브로커(NameServer + Broker), 1개 스케줄링 센터. 기동, 헬스체크, 로그, 장애 격리 표면이 최대입니다.
+- catalog `resourceHints`를 합산하면 최소 메모리 힌트 7808 MB, 권장 12544 MB(`master` 의존성 폐쇄 포함)입니다. Quick Start가 full에 제안하는 초기 값은 12–16 GiB이며, 이는 준비 예산이지 실측 상한이 아닙니다. 빌드 피크, MySQL/RocketMQ 캐시, JVM 힙이 겹칩니다.
+- 17개 서비스, 36개 고유 포트, 6개 업무 앱(마스터 데이터 포함), 1개 메시지 브로커(NameServer + Broker), 1개 스케줄링 센터. 기동, 헬스체크, 로그, 장애 격리 표면이 큽니다.
 - 업무 선행 조건이 가장 많습니다. CRM 영업 데이터, SRM 공급업체 등록 심사와 포털, 구매 승인 경로/주문/입고, 자산 카드 생성과 이전/처분 규칙, 워크플로 모델 게시와 후보자, 메시지 릴레이와 스케줄 실행.
 - "모든 컨테이너 healthy"는 서비스가 응답한다는 뜻일 뿐, 모듈 횡단 업무 체인이 폐루프되었음을 증명하지 않습니다.
 
@@ -184,3 +184,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 - **미검증**: 깨끗한 빈 DB 최초 설치. 모듈 횡단 업무 체인의 심층 흐름(CRM 전환/수주, 공급망 주문 입고 카드 생성, 다단계 합의를 포함한 승인 엔드투엔드). 공개 준비 완료(`release_ready=false`, 번역문 지정 검토 대기).
 
 이어서 [프리셋 개요](presets-overview.kr.md), [기능 투어](feature-tour.kr.md), [아키텍처 사실](../architecture.kr.md)을 읽으세요.
+
+<details>
+<summary>과거 인수 기준 및 커버리지 경계 안내</summary>
+
+이 페이지의 실행 결과는 커버리지 축소 결함 수정 전 단계별 기록이며 현재 버전의 결과가 아닙니다. 초기 실패와 미완료는 보존하고 이후 성공으로 이전 단계를 소급 승인하지 않습니다. 이전 G7 통과만으로 현재 전체 요구사항을 증명할 수 없으므로 릴리스에는 모든 적용 요구사항을 보존한 G6/G7과 필요한 G11 재검증이 필요합니다.
+
+</details>

@@ -1,35 +1,27 @@
-# omni-sales モジュールの保守
+# 販売サービス（omni-sales）エンジニアリング事実
 
-<!-- @omni-stack/cli 0.6.1 により生成。テンプレート 1.5.1。 -->
+## 1. モジュール境界と実行プロパティ
 
-## モジュールの境界
+| プロパティ | 現在値 |
+|---|---|
+| サービス識別子 / ポート | `omni-sales` / HTTP `8111`（内部ガバナンス `19911`） |
+| Java パッケージ / API プレフィックス | `com.omni.sales` / `/api/sales` |
+| データベース / テナントテーブル接頭辞 | `omni_sales` / `sal_`（`sys_mq_message` はテナントインターセプト対象外） |
+| 必須依存関係 | `platform`, `auth`, `base`, `crm`, `master`, `inventory`, `finance` |
+| サービス間連携 | Feign でマスターデータの取引先・SKU マッピングを解決し、Outbox MQ で在庫引当/出庫および財務売掛と連携 |
+| 監査とセキュリティ | 書き込みエンドポイントに `@PreAuthorize` + `@OperLog` を宣言、`XssConfigProvider` SPI を組み込み、テナント分離 |
 
-- サービス：`omni-sales`
-- Java パッケージ：`com.omni.sales`
-- API 接頭辞：`/api/sales`
-- データベース：`omni_sales`
-- テナントテーブル接頭辞：`sal_`
-- DataScope：`false`
-- OperLog / Job / MQ：`true / true / true`
+## 2. コアドメインフローと障害復旧契約
 
-## 生成する範囲
+- **見積から受注への変換**：CRM 商談/顧客、パイロット法人、標準 SKU を参照した見積書（`sal_quote`）の作成と、確定後の正式販売注文（`sal_order`）の生成をサポート。
+- **マスターデータマッピング厳格検証と HTTP 409 復旧ガイド**：見積から受注へ変換する際、CRM 顧客が `omni-master` に `ACTIVE` な取引先マッピングを持つか厳格に検証。未登録の場合、バックエンドは HTTP 409 と構造化エラーコード `MASTER_MAPPING_MISSING:CRM:CUSTOMER:<sourceId>` を返却し、フロントエンドの見積画面はプリフィル済み `/admin/master/source-mapping` へワンクリック遷移するダイアログを表示。マッピング補完後、同じ見積書でリトライして成功可能。
+- **出荷履行と販売返品**：受注確定後に在庫引当および出荷出庫（`sal_fulfillment`）を駆動し、元出庫アクション ID に基づく顧客返品に対応するとともに、財務売掛請求と赤伝取消を連動トリガー。
 
-安全なサービス骨格と接続宣言のみを提供します。偽のエンティティ、業務状態遷移、Saga、承認の補償やサービス間の冪等性は実装しません。`ModuleInfoController` は初回の接続確認用です。実際の業務 API が完成した後に削除できます。
+## 3. 権限とフロントエンドエントリ
 
-## 接続手順
+- 権限ルート：`sales`。
+- フロントエンド独立ルート画面：`sales:overview`（販売概要）、`sales:quote`（販売見積書）、`sales:order`（販売注文・出荷履行）。
 
-1. `integration/` の親 POM、catalog、Gateway、Compose、権限とフロントエンドの断片を確認します。
-2. プロジェクトルートから `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate sales --source generated/sales` を実行します。計画を確認してから `--apply` を追加します。パッケージのパスは実際の生成先と一致させます。
-3. スキーマ変更には forward-only の Liquibase changeSet を追加します。SQL seed ディレクトリには正式な初期データを保存します。
-4. 業務の書き込み API を公開する前に、ドメインモデル、権限と DataScope を実装します。
-5. `compose.tools.yaml` の `backend` と `frontend` サービスで、ローカル Docker 内のビルドと lint を実行します。続いて Compose と 401/403/503 の動作を確認します。ホストでアプリケーションを起動しないでください。
+## 4. 関連ドキュメント
 
-## 文書と受け入れの範囲
-
-接続トランザクションは四言語の文書、中国語原文の SHA-256 とレビュー一覧を登録します。生成はファイルと構造の検査のみを示し、業務受入や意味レビューを証明しません。訳文の初期状態は `present-unverified` です。対象プロジェクトの `docs/docs-manifest.yaml` にある `release_policy` に従います。本プロジェクトの所有者が承認した実際の `AI_REVIEW` で翻訳レビューを満たせるため、人手レビューは必須ではありません。確認者、日付、原文と訳文のハッシュ、文書ごとの `review_evidence` とそのハッシュを記録します。AI レビューを `HUMAN_REVIEW` として記録してはいけません。
-
-[スキャフォールドガイド](guides/scaffold-development.jp.md) と [バックエンドの規約](backend-patterns.jp.md) を参照してください。初回の受け入れでは独立した Docker プロジェクトと合成データを使用します。リクエスト、期待する結果と復旧手順を記録し、スクリーンショットからトークンと非公開の認証情報を除外します。
-
-## 手書きのコード
-
-生成器はドメインの Entity、DTO、Mapper、Service 実装と業務 Controller を管理しません。登録済みの生成ファイルを変更すると、`omni service validate` がハッシュの差異を報告します。生成器で手書きの変更を上書きしないでください。
+- マスターデータマッピングとイベント同期境界は [マスターデータガバナンス仕様](design/mdm-governance.md)、CRM 上流フローは [CRM ドメインドキュメント](crm.jp.md) を参照。

@@ -121,3 +121,14 @@
 | `omni-asset` | `AssetDisposalController.java` | [omni-backend/omni-asset/src/main/java/com/omni/asset/controller/AssetDisposalController.java](../../omni-backend/omni-asset/src/main/java/com/omni/asset/controller/AssetDisposalController.java) |
 | `omni-asset` | `AssetOverviewController.java` | [omni-backend/omni-asset/src/main/java/com/omni/asset/controller/AssetOverviewController.java](../../omni-backend/omni-asset/src/main/java/com/omni/asset/controller/AssetOverviewController.java) |
 | `omni-frontend` | `asset` | [omni-frontend/src/views/asset/](../../omni-frontend/src/views/asset/) |
+| `omni-frontend` | `workspace` | [omni-frontend/src/views/workspace/](../../omni-frontend/src/views/workspace/) |
+| `omni-frontend` | `WorkspaceSubNav.vue` | [omni-frontend/src/components/workspace/WorkspaceSubNav.vue](../../omni-frontend/src/components/workspace/WorkspaceSubNav.vue) |
+| `omni-frontend` | `workspace-domains.ts` | [omni-frontend/src/utils/workspace-domains.ts](../../omni-frontend/src/utils/workspace-domains.ts) |
+| `omni-frontend` | `index.scss` | [omni-frontend/src/styles/index.scss](../../omni-frontend/src/styles/index.scss) |
+| `omni-frontend` | `master` | [omni-frontend/src/views/master/](../../omni-frontend/src/views/master/) |
+| `omni-frontend` | `inventory` | [omni-frontend/src/views/inventory/](../../omni-frontend/src/views/inventory/) |
+| `omni-frontend` | `sales` | [omni-frontend/src/views/sales/](../../omni-frontend/src/views/sales/) |
+| `omni-frontend` | `finance` | [omni-frontend/src/views/finance/](../../omni-frontend/src/views/finance/) |
+| `omni-frontend` | `manufacturing` | [omni-frontend/src/views/manufacturing/](../../omni-frontend/src/views/manufacturing/) |
+| `omni-frontend` | `project` | [omni-frontend/src/views/project/](../../omni-frontend/src/views/project/) |
+| `omni-frontend` | `hr` | [omni-frontend/src/views/hr/](../../omni-frontend/src/views/hr/) |

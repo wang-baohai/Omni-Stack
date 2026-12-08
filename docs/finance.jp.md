@@ -1,35 +1,31 @@
-# omni-finance モジュールの保守
+# 財務サービス（omni-finance）エンジニアリング事実
 
-<!-- @omni-stack/cli 0.6.1 により生成。テンプレート 1.5.1。 -->
+## 1. モジュール境界と実行プロパティ
 
-## モジュールの境界
+| プロパティ | 現在値 |
+|---|---|
+| サービス識別子 / ポート | `omni-finance` / HTTP `8110`（内部ガバナンス `19910`） |
+| Java パッケージ / API プレフィックス | `com.omni.finance` / `/api/finance` |
+| データベース / テナントテーブル接頭辞 | `omni_finance` / `fin_`（`sys_mq_message` はテナントインターセプト対象外） |
+| 必須依存関係 | `platform`, `auth`, `base`, `master`, `workflow` |
+| MQ 機能 | 購買・在庫・販売・製造・プロジェクト・人事からの業務記帳イベントを消費し、税務設定公開と財務クローズイベントを生成 |
+| 監査とセキュリティ | 書き込みエンドポイントに `@PreAuthorize` + `@OperLog` を宣言、`XssConfigProvider` SPI を組み込み、テナントおよび帳簿分離 |
 
-- サービス：`omni-finance`
-- Java パッケージ：`com.omni.finance`
-- API 接頭辞：`/api/finance`
-- データベース：`omni_finance`
-- テナントテーブル接頭辞：`fin_`
-- DataScope：`false`
-- OperLog / Job / MQ：`true / true / true`
+## 2. コアドメインモデルと業財不変条件
 
-## 生成する範囲
+- **マルチ帳簿と基礎参照データ**：`fin_ledger`、`fin_account`（`AccountController`：`/api/finance/accounts`）、`fin_exchange_rate`（`MultiLedgerController`：`/api/finance/multibook/rates`）、`fin_tax_configuration`（`TaxConfigurationController`：`/api/finance/tax/configurations`）。
+- **不変伝票と反対仕訳（赤伝）**：`fin_voucher` と `fin_voucher_line` は貸借一致（`totalDebit == totalCredit`）を強制し、記帳済み伝票の直接修正や物理削除を厳禁。訂正は `/api/finance/voucher/{id}/reverse` による反対仕訳伝票の生成のみ許可。
+- **伝票駆動の自動記帳と例外リプレイ**：各業務ドメインのイベントは記帳ルールバージョンと冪等キー `sourceActionId` に基づき自動仕訳を生成。バリデーション失敗や締め済み期間への遅延イベントは `fin_posting_exception` 例外キューに入り、調査後に冪等リプレイ可能。
+- **三者照合・債権債務決済・銀行消込**：購買請求書の三者照合（許容差ゼロの差異ブロックと承認再照合）、サプライヤー支払（Flowable 承認連携）、顧客売掛台帳と入金消込、銀行明細取込とキャッシュフローの自動/手動照合、外部税務領収書の照合。
+- **棚卸差異会計と月次決算締め**：棚卸差異は一旦仮勘定補助元帳に計上し承認後に再分類。月次締め前に補助元帳と総勘定元帳の自動照合・未処理項目ブロック検査を実行し、締め後は不変スナップショット・試算表・財務三表を生成して会計期間をロック。
 
-安全なサービス骨格と接続宣言のみを提供します。偽のエンティティ、業務状態遷移、Saga、承認の補償やサービス間の冪等性は実装しません。`ModuleInfoController` は初回の接続確認用です。実際の業務 API が完成した後に削除できます。
+## 3. 権限とフロントエンド 3 グループエントリ
 
-## 接続手順
+- 権限ルート：`finance`（トップ概要 `finance:overview`）、配下に 3 つのサブグループと 14 の独立業務画面を配置：
+  - **総勘定元帳・会計（`finance:gl`）**：`finance:voucher`、`finance:exception`、`finance:closing`、`finance:stocktake`、`finance:account`（`finance:account:list` / `finance:account:manage`）。
+  - **債権債務・決済（`finance:ap-ar`）**：`finance:invoice-match`、`finance:supplier-payment`、`finance:ar`、`finance:payroll-payment`、`finance:project-finance`。
+  - **資金・税務（`finance:treasury-tax`）**：`finance:bank-statement`、`finance:tax-receipt`、`finance:exchange-rate`、`finance:tax-config`。
 
-1. `integration/` の親 POM、catalog、Gateway、Compose、権限とフロントエンドの断片を確認します。
-2. プロジェクトルートから `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate finance --source generated/finance` を実行します。計画を確認してから `--apply` を追加します。パッケージのパスは実際の生成先と一致させます。
-3. スキーマ変更には forward-only の Liquibase changeSet を追加します。SQL seed ディレクトリには正式な初期データを保存します。
-4. 業務の書き込み API を公開する前に、ドメインモデル、権限と DataScope を実装します。
-5. `compose.tools.yaml` の `backend` と `frontend` サービスで、ローカル Docker 内のビルドと lint を実行します。続いて Compose と 401/403/503 の動作を確認します。ホストでアプリケーションを起動しないでください。
+## 4. 関連ドキュメント
 
-## 文書と受け入れの範囲
-
-接続トランザクションは四言語の文書、中国語原文の SHA-256 とレビュー一覧を登録します。生成はファイルと構造の検査のみを示し、業務受入や意味レビューを証明しません。訳文の初期状態は `present-unverified` です。対象プロジェクトの `docs/docs-manifest.yaml` にある `release_policy` に従います。本プロジェクトの所有者が承認した実際の `AI_REVIEW` で翻訳レビューを満たせるため、人手レビューは必須ではありません。確認者、日付、原文と訳文のハッシュ、文書ごとの `review_evidence` とそのハッシュを記録します。AI レビューを `HUMAN_REVIEW` として記録してはいけません。
-
-[スキャフォールドガイド](guides/scaffold-development.jp.md) と [バックエンドの規約](backend-patterns.jp.md) を参照してください。初回の受け入れでは独立した Docker プロジェクトと合成データを使用します。リクエスト、期待する結果と復旧手順を記録し、スクリーンショットからトークンと非公開の認証情報を除外します。
-
-## 手書きのコード
-
-生成器はドメインの Entity、DTO、Mapper、Service 実装と業務 Controller を管理しません。登録済みの生成ファイルを変更すると、`omni service validate` がハッシュの差異を報告します。生成器で手書きの変更を上書きしないでください。
+- 共通規約は [バックエンドパターン](backend-patterns.jp.md)、[API 契約](api-contract.jp.md) および [ワークフローエンジン](workflow.jp.md) を参照。

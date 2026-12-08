@@ -44,19 +44,19 @@ const createForm = reactive<{
   accountType: 'ASSET',
 })
 
-/** 加载会计科目分页列表。 */
+/** 加载会计科目列表（按前端状态筛选并分页展示）。 */
 async function loadAccounts() {
   loading.value = true
   try {
     const response = await listFinanceAccounts({
       keyword: query.keyword.trim() || undefined,
       accountType: query.accountType || undefined,
-      status: query.status === '' ? undefined : query.status,
-      page: query.page,
-      size: query.size,
     })
-    rows.value = response.data.data.records ?? []
-    total.value = response.data.data.total ?? 0
+    const all = Array.isArray(response.data.data) ? response.data.data : []
+    const filtered = query.status === '' ? all : all.filter((item) => item.status === query.status)
+    total.value = filtered.length
+    const start = (query.page - 1) * query.size
+    rows.value = filtered.slice(start, start + query.size)
   } finally {
     loading.value = false
   }

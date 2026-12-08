@@ -1,8 +1,8 @@
 # SRM and the supplier portal: approval, evaluation, risk, and quotations
 
-This tutorial follows a supplier from applying to work with your company through everyday management. Internal staff review applications, maintain information, and evaluate performance. Suppliers use their own portal accounts to see company information, evaluation results, and quotation invitations. Each identity has its own entry point and permissions.
+SRM (Supplier Relationship Management) and the Supplier Portal together cover a supplier's full lifecycle — from onboarding approval, profile maintenance, performance scoring, and risk alerts to online quotations. Internal procurement teams review onboarding, control risk, and evaluate performance inside the workspace, while external suppliers use standalone portal accounts to maintain company profiles, review evaluation results, and respond to RFQs — solving everyday collaboration headaches of scattered qualifications, offline onboarding, undocumented scores and risks, and email-based quote reconciliation. Internal and portal identities have separate entry points, remain isolated from each other, and cannot impersonate one another.
 
-Start with the job you want to do:
+### Quick Capability Reference
 
 | What you want to do | Where to start |
 | --- | --- |
@@ -15,9 +15,9 @@ Start with the job you want to do:
 | Complete or update a quotation for an invitation | Section 10: portal quotations |
 | Recover from missing permissions, stale pages, failures, or disallowed states | Section 11: recovery |
 
-## Before you start: confirm your identity and company
+### Who Uses It and How to Enter
 
-Internal staff open the SRM application from the catalog or Applications in My Workspace. It opens in a new browser tab. That tab's sidebar and search cover only the current application; switch to the original workspace tab to use the workspace again. If a menu is missing, check your permissions. Another colleague's page address does not grant you access.
+Internal staff open SRM in a standalone business tab via “My Workspace → Application Catalog → Supply Chain & Sales → SRM” (or the top-bar “Applications” drawer). That tab's left menu and top-right search serve SRM only; switch back to the original workspace tab to return to the workspace. External suppliers sign in to the standalone portal from “Supplier Entry” on the home page.
 
 | Your identity | Typical responsibilities | Data you can access |
 | --- | --- | --- |
@@ -26,9 +26,20 @@ Internal staff open the SRM application from the catalog or Applications in My W
 | Procurement staff | Assigned suppliers and everyday maintenance | Usually records they own |
 | Supplier | Their own company profile, evaluations, and quotations | The company linked to the current account |
 
-A portal account must finish enrollment and association before it can access company information. Registering an ordinary account is not enough. Internal administrators cannot quote as a supplier. An account with multiple roles follows its actual permissions and available entry points, rather than the role name alone.
+A portal account must finish enrollment and association before it can access company information. Registering an ordinary account is not enough, and internal administrators cannot quote as a supplier. An account with multiple roles follows its actual authorized entry points and scope; another colleague's page address does not grant you access.
 
-Screenshots use dedicated demonstration identities and business samples in the same local environment. Business names, indicator names, and scoring remarks may remain in Chinese. Sensitive fields such as phone numbers, email addresses, and accounts are protected by permissions or screenshot masks. Operation screenshots from controlled test sessions do not prove a person entered a CAPTCHA or that a third-party account authorized access. Do not repeat deletion or elimination actions on shared business data casually.
+```mermaid
+flowchart LR
+    ONBOARD["Internal or Portal<br/>Submit Company & Certs"] --> APPROVE["Workflow Approval<br/>Reject & Resubmit"]
+    APPROVE --> ACTIVE["Approved Supplier<br/>Sync Master Counterparty"]
+    ACTIVE --> EVAL["Periodic Evaluation<br/>4-Dim Score & Risk Alert"]
+    ACTIVE --> RFQ["RFQ Invitation<br/>Online Portal Quotation"]
+    RFQ -. "Fulfillment" .-> PROC["ERP Procurement<br/>Compare, Order & Receive"]
+```
+
+::: tip Integration with ERP Master Data and Procurement
+Once a supplier passes onboarding approval, its standard counterparty profile stays aligned with [Master Data Governance Tutorial](usage-master.en.md). For downstream requisitions, quotation comparison, purchase orders, and goods receipts, continue to [Procurement Tutorial](usage-procurement.en.md).
+:::
 
 ## 1. Supplier overview: see what is happening
 
@@ -312,8 +323,11 @@ Historical quotations may remain readable after cancellation, expiry, or another
 
 After switching identities in one browser, other open pages may also need refreshing to confirm the identity. Check the account and company before acting. If a write might have succeeded, query the original record and history instead of sending the same action repeatedly.
 
-## 12. What has actually been verified
+<details>
+<summary>Verification Boundaries and Screenshot Notes</summary>
 
-Dedicated local samples have actually gone through rejection and resubmission, several approvers, withdrawal and cancellation, suspension and recovery, blacklist-specific recovery, elimination, permitted deletion, ownership transfer and restoration, related-resource maintenance, five evaluation periods, risk changes and certificate renewal, invitation revocation, portal enrollment failure and recovery, and quotation updates. Actual results cover procurement staff, a parent-department manager, a peer-department employee, an internal administrator, and two supplier identities.
+- Screenshots use dedicated demonstration identities and business samples in the same local environment. Business names, indicator names, and scoring remarks may remain in Chinese, while sensitive fields such as phone numbers, email addresses, and accounts are protected by permissions or screenshot masks. Operation screenshots from controlled test sessions do not prove a person entered a CAPTCHA or that a third-party account authorized access. Do not repeat deletion or elimination actions on shared business data casually.
+- Dedicated local samples have actually gone through rejection and resubmission, several approvers, withdrawal and cancellation, suspension and recovery, blacklist-specific recovery, elimination, permitted deletion, ownership transfer and restoration, related-resource maintenance, five evaluation periods, risk changes and certificate renewal, invitation revocation, portal enrollment failure and recovery, and quotation updates. Actual boundary checks cover procurement staff, a parent-department manager, a peer-department employee, an internal administrator, and two supplier identities.
+- These results apply only to the recorded local scenarios. They do not guarantee that your company has the same people, process models, or indicators, nor do they prove external notification delivery, real third-party account connections, or an unimplemented template management feature. Ordinary use does not require reading source code, running commands, or touching the database.
 
-These results apply to the recorded local scenarios. They do not guarantee that your company has the same people, process models, or indicators. They do not prove external notification delivery, real third-party account connections, or an unimplemented template management feature. Engineering references explain integration and runtime boundaries; ordinary use does not require source code, commands, or database access.
+</details>

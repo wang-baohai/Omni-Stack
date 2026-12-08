@@ -4,8 +4,6 @@
 
 This article walks through each function family as "problem → usage → principle → source excerpt → extension and failure recovery". Code is verbatim from the current source; no application was started in this round, so runtime assembly conclusions remain conditional on the source conditions.
 
-> Evidence boundary: `omni-common-core/src/main/java` currently has 18 Java files. This article groups them into 9 function families and does not count getters, Lombok-generated methods or individual DTO fields as separate capabilities.
-
 ## First, separate core from common
 
 | | `omni-common-core` | `omni-common` |
@@ -19,11 +17,11 @@ This article walks through each function family as "problem → usage → princi
 
 ```mermaid
 flowchart LR
-    CORE["omni-common-core<br/>contracts: R/exception/entity/message/job/log/tenant/XSS/DTO"] --> COMMON["omni-common<br/>runtime: JSON/exception mapping/trace/Feign/CORS/XSS/OTLP"]
+    CORE["omni-common-core<br/>Shared contracts & base models"] --> COMMON["omni-common<br/>Servlet runtime config"]
     COMMON --> SVC["Servlet business services"]
     CORE --> SVC
     CORE --> WF["omni-workflow"]
-    CORE --> GW["omni-gateway (contracts only, no Servlet runtime)"]
+    CORE --> GW["omni-gateway<br/>Contracts only"]
 ```
 
 ## Unified response and pagination
@@ -400,3 +398,10 @@ Before adding an internal field, confirm all consumers tolerate unknown fields. 
 | Internal identity DTOs | 9 | AssetIdentityGuardTest |
 
 The next article, [common](common.en.md), explains how these contracts are auto-configured in Servlet services.
+
+<details>
+<summary>Fact Boundary & Source Scope Notes</summary>
+
+Evidence boundary: `omni-common-core/src/main/java` currently has 18 Java files. This article groups them into 9 function families and does not count getters, Lombok-generated methods or individual DTO fields as separate capabilities.
+
+</details>

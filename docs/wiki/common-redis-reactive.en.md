@@ -4,8 +4,6 @@
 
 The actual reactive Redis capability comes from Spring Boot's auto-configuration of `ReactiveRedisTemplate` / `ReactiveStringRedisTemplate`; this project adds no wrapper.
 
-> Evidence boundary: the module contains only `pom.xml` and `src/main/resources/application.yml`, with no `src/main/java` and no `AutoConfiguration.imports`. This article does not invent wrappers that do not exist.
-
 ## Problem
 
 The Gateway is a WebFlux service running on the Netty event loop. Calling a blocking Redis client on an event-loop thread pins the thread, collapsing throughput and eventually causing timeout cascades. WebFlux services must therefore use the reactive client and must **not** depend on `omni-common-redis`.
@@ -75,3 +73,10 @@ Unified reactive serialization or helper methods would require adding Java code 
 | WebFlux (gateway) | `omni-common-redis-reactive` | must not block the event loop |
 
 Previous: [common-redis](common-redis.en.md); next: [common-service](common-service.en.md).
+
+<details>
+<summary>Fact Boundary & Source Scope Notes</summary>
+
+Evidence boundary: the module contains only `pom.xml` and `src/main/resources/application.yml`, with no `src/main/java` and no `AutoConfiguration.imports`. This article does not invent wrappers that do not exist.
+
+</details>

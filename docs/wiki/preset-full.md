@@ -1,8 +1,6 @@
-# full 预设：当前仓库的全部核心与业务能力
+# full 预设：核心平台、工作流、CRM、供应链资产与主数据组合
 
-full 预设是 Omni-Stack 当前能力的全集：认证与基础平台、工作流、CRM、SRM、采购、资产、消息与调度同时启用。它适合端到端验收、跨模块演示和需要一次看到全部入口的团队；不适合资源受限、只验证单一业务域，或把“容器全部启动”误当成“全部业务已闭环”的场景。本页组件来自当前 `scaffold/presets/full.yaml`、`scaffold/catalog/modules.yaml` 与 `preset explain full` 的实际解析；运行结果按已验证/未验证分开标注。
-
-本页运行结果是覆盖裁剪缺陷修复前的分阶段历史记录，不代表当前版本。早期失败或未完成不抹去，后续成功也不倒签早期记录。旧 G7 绿灯不能证明当前完整覆盖；当前发布必须用保留全部适用要求的 G6/G7 和必要的 G11 重新验收。
+full 预设是核心平台、工作流、CRM、供应链资产与主数据组合（如需完整 7 大 ERP 业务域请选用 [erp-full 预设](preset-erp-full.md)）：认证与基础平台、工作流、CRM、SRM、主数据、采购、资产、消息与调度同时启用。它适合端到端验收、跨模块演示和需要一次看到上述组合入口的团队；不适合资源受限、只验证单一业务域，或把“容器全部启动”误当成“全部业务已闭环”的场景。本页组件来自当前 `scaffold/presets/full.yaml`、`scaffold/catalog/modules.yaml` 与 `preset explain full` 的实际解析；运行结果按已验证/未验证分开标注。
 
 ## 它适合谁
 
@@ -10,9 +8,9 @@ full 预设是 Omni-Stack 当前能力的全集：认证与基础平台、工作
 - 需要以 full 初始化共享数据库，再用其他预设做原位子集验证的维护者。
 - 需要检查跨模块菜单、权限、数据范围与消息/调度协作的验收人员。
 
-它不适合：只想先跑通登录与基础管理（用 core）、只做销售（CRM）、只做供应商/采购/资产（supply-chain）或只做审批（workflow）的场景。full 的资源占用、启动时间与故障面都是最大的。
+它不适合：只想先跑通登录与基础管理（用 core）、只做销售（CRM）、只做供应商/采购/资产（supply-chain）或只做审批（workflow）的场景；如需完整 7 大 ERP 业务域（库存、财务、销售、制造、项目与人力），请选用 [erp-full 预设](preset-erp-full.md)。与单域预设相比，full 的资源占用、启动时间与故障面都更高。
 
-## 从 8 个显式模块到 14 个闭包模块
+## 从 8 个显式模块到 15 个闭包模块
 
 `scaffold/presets/full.yaml` 的显式模块：
 
@@ -20,17 +18,17 @@ full 预设是 Omni-Stack 当前能力的全集：认证与基础平台、工作
 crm, asset, gateway, mysql, redis, nacos, rocketmq, xxl-job
 ```
 
-`preset explain full` 当前解析出的闭包：
+`preset explain full` 当前解析出的闭包（主数据 `master` 已随 `procurement` 依赖自动纳入；如需包含库存、财务、销售、制造、项目与人力的完整 7 大 ERP 组合，请选择 [erp-full 预设](preset-erp-full.md)）：
 
 ```text
-platform, auth, base, workflow, crm, srm, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
+platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
 ```
 
 多出的 `srm`、`procurement`、`workflow` 来自 `asset` 的依赖链（`asset → procurement, srm → workflow → base`）；`auth` 与 `platform` 来自 `base` 的依赖。也就是说，写 `asset` 就会把整条供应链与审批运行时带入 full。`crm` 是显式加入的独立业务域。
 
 ## 实际服务与端口
 
-14 个模块映射到 16 个 Compose 服务：
+15 个模块映射到 17 个 Compose 服务（含 omni-master）：
 
 | 服务 | 来源模块 | 作用 |
 |---|---|---|
@@ -46,12 +44,13 @@ platform, auth, base, workflow, crm, srm, procurement, asset, nacos, xxl-job, ga
 | `omni-workflow` | workflow | BPMN 模型、待办、审批与流程实例 |
 | `omni-crm` | crm | 线索、客户、联系人、商机、跟进与销售管道 |
 | `omni-srm` | srm | 供应商、准入、评估、风险与门户 |
+| `omni-master` | master | 主数据治理权威中心（法人、物料、往来单位、仓库等） |
 | `omni-procurement` | procurement | 物料、申请、审批路由、RFQ、订单与收货 |
 | `omni-asset` | asset | 资产台账、建卡、领用/退回、调拨与处置 |
 | `omni-gateway` | gateway | 统一入口与路由 |
 | `omni-frontend` | platform | Vue 前端 |
 
-catalog 共声明 35 条端口记录、34 个唯一端口（`8080` 同时由 nacos 与 xxl-job 声明）：
+catalog 共声明 37 条端口记录、36 个唯一端口（`8080` 同时由 nacos 与 xxl-job 声明）：
 
 | 模块 | 声明端口 |
 |---|---|
@@ -61,6 +60,7 @@ catalog 共声明 35 条端口记录、34 个唯一端口（`8080` 同时由 nac
 | workflow | 8103, 19903, 9903 |
 | crm | 8104, 19904, 9904 |
 | srm | 8105, 19905, 9905 |
+| master | 8108, 19908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -76,10 +76,10 @@ catalog 共声明 35 条端口记录、34 个唯一端口（`8080` 同时由 nac
 
 收益是一次获得全部业务域：同一套租户、RBAC、数据范围、审计、工作流、消息与调度覆盖 CRM 销售链和供应链资产链；适合验收跨模块菜单、权限与数据隔离，也适合作为其他预设的共享数据库初始化来源。
 
-代价是最大：
+代价高于单域预设：
 
-- 按 catalog `resourceHints` 求和，最低内存提示 7296 MB、推荐 11776 MB。Quick Start 对 full 的初始建议是 12–16 GiB，这是准备预算，不是实测上限；构建峰值、MySQL/RocketMQ 缓存与 JVM 堆会叠加。
-- 16 个服务、34 个唯一端口、5 个业务应用、1 个消息中间件（NameServer + Broker）和 1 个调度中心；启动、健康检查、日志与故障定位面最大。
+- 按 catalog `resourceHints` 求和，最低内存提示 7808 MB、推荐 12544 MB（含 `master` 依赖闭包）。Quick Start 对 full 的初始建议是 12–16 GiB，这是准备预算，不是实测上限；构建峰值、MySQL/RocketMQ 缓存与 JVM 堆会叠加。
+- 17 个服务、36 个唯一端口、6 个业务应用（含主数据）、1 个消息中间件（NameServer + Broker）和 1 个调度中心；启动、健康检查、日志与故障定位面较大。
 - 业务前置最多：CRM 的销售数据、SRM 的供应商准入与门户、采购的审批路由/订单/收货、资产的建卡与调拨/处置规则、工作流的模型发布与候选人，以及消息中继和调度执行。
 - “全部容器 healthy”只说明服务在响应，不证明跨模块业务链路已闭环。
 
@@ -184,3 +184,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 - **未验证**：干净空库首次安装；跨模块业务链路深度流程（CRM 转换/赢单、供应链订单收货建卡、审批多级会签的端到端）；发布就绪（`release_ready=false`，译文待指定审校）。
 
 继续阅读[预设总览](presets-overview.md)、[功能导览](feature-tour.md)或[架构事实](../architecture.md)。
+
+<details>
+<summary>历史验收口径与覆盖边界说明</summary>
+
+本页运行结果是覆盖裁剪缺陷修复前的分阶段历史记录，不代表当前版本。早期失败或未完成不抹去，后续成功也不倒签早期记录。旧 G7 绿灯不能证明当前完整覆盖；当前发布必须用保留全部适用要求的 G6/G7 和必要的 G11 重新验收。
+
+</details>

@@ -1,24 +1,32 @@
 # Asset guide: from stock-in to the end of an asset’s working life
 
-When a new computer arrives, who records it, who receives it, and who confirms receipt? Which actions should you use when it moves to another person, needs repair, or is scrapped? This guide follows those everyday questions. Start by checking who currently uses the item, then distinguish approval from the physical handover.
+The Asset Management module tracks physical enterprise assets — such as computers, instruments, and office equipment — from stock-in card creation, allocation and acceptance, routine maintenance, and cross-user transfers all the way through discard or scrap retirement, solving everyday problems of lost equipment ownership, mismatched purchase receipts and ledgers, double allocation during repair or transfer, and untraceable disposals. Start by checking who currently uses the item, then separate approval from the physical handover so the steps stay clear.
 
-The screenshots show real operations with dedicated local demonstration accounts. They were taken at different stages. Discarding and scrapping use two separate sample cards; one card is not shown in two terminal states at once. Names, account names, and department numbers are demonstration data. Use objects you are authorized to handle.
+### Who Uses It, Core Capabilities, and Entry Point
 
-## 1. Open the module and check your role
-
-Opening your workspace from the home page creates a new browser tab. Select Asset Management in the application catalog or the workspace’s application dialog to open a separate asset tab. Inside the module, the sidebar and top-right search focus on this module. To switch applications, return to your original workspace tab.
-
-Different roles have different responsibilities:
+After opening “My Workspace” from the home page, open a standalone Asset tab via “Application Catalog → Manufacturing & Projects → Asset Management” (or the top-bar “Applications” drawer). Inside the module, the left sidebar and top-right search focus solely on Asset Management; switch back to the original workspace tab to open another application.
 
 | Role | What the person normally sees and does |
 | --- | --- |
-| Asset administrator | Maintains the tenant’s ledger, records and allocates assets, sends them for repair, and initiates and completes transfers or disposals |
-| Asset manager | Manages assets within authorized departments; an approval can be handled only when the task is actually assigned to the account |
-| Asset user | Views personal assets, accepts an allocation, and returns an item; does not administer everyone’s assets |
+| Asset administrator | Maintains the tenant’s ledger, performs manual stock-in or verifies procurement cards, allocates assets, sends them for repair, and initiates and completes transfers or disposals |
+| Asset manager | Manages assets within authorized departments; whether a request can be approved depends on the actual task assigned in the workspace |
+| Asset user | Views personal equipment in “My Assets”, confirms acceptance, and returns items; cannot administer everyone’s assets on behalf of an administrator |
 
-Being an asset manager does not grant access to every approval task. Receiving a task also does not grant full management access to the module. When a menu or button is missing, check both your identity and the asset’s state.
+::: tip Permission Boundary Tip
+Holding the Asset Manager role does not mean you can handle everyone’s approval tasks; conversely, receiving a single approval task does not grant management access to the entire Asset module. When a menu or button is missing, check both your current identity and the asset’s status first.
+:::
 
-## 2. Use the overview to decide what to inspect
+```mermaid
+flowchart LR
+    IN["Procurement Auto-Card<br/>or Manual Stock-in"] --> STOCK["In-Stock Ledger<br/>Ready to Allocate"]
+    STOCK --> USE["Allocate & Accept<br/>Returnable to Stock"]
+    USE --> MAINT["Send & Return Repair<br/>Keep Original User"]
+    USE --> TRANS["Transfer & Handover<br/>Update User & Location"]
+    STOCK --> DISP["Disposal & Confirm<br/>Discard or Scrap"]
+    USE --> DISP
+```
+
+## 1. Use the overview to decide what to inspect
 
 Open Asset Overview to see counts by status. Switch the distribution between status, category, department, and location. This helps you notice, for example, items still waiting for acceptance or equipment that has not returned from repair.
 
@@ -26,7 +34,7 @@ The counts in the screenshot were real at capture time. Refresh after a transact
 
 ![Asset Overview: inspect counts and distributions before opening individual records](../images/en-US/asset-overview.png)
 
-## 3. Find an asset, inspect its source, and read its history
+## 2. Find an asset, inspect its source, and read its history
 
 Open Asset Ledger and search by name or asset number. Add status, managing department, location, or other available filters when needed. Search applies your conditions; Reset clears them. Use pagination or change the page size to see the remaining rows.
 
@@ -40,7 +48,7 @@ Open Details to inspect the name, original value, location, current user, and de
 
 History retains both the start of an operation and any later restoration. Check the current status to decide what is possible now; read history in time order to understand how it got there. Scroll down for longer histories. A screenshot shows only the visible portion, and changing the interface language does not rewrite saved business descriptions.
 
-## 4. How a purchase receipt creates asset cards
+## 3. How a purchase receipt creates asset cards
 
 After a purchase receipt passes inspection and is confirmed, eligible physical items receive asset cards automatically. Inspection must pass, the material must be managed as an asset, and the asset quantity must be a positive whole number. Two devices of the same model can therefore have two cards and be allocated or repaired separately.
 
@@ -50,7 +58,7 @@ Open a card in the ledger and compare its purchase order, goods receipt, and sou
 
 If a confirmed receipt has not produced a card you can find, check your filters first. Then inspect its quality result, asset-management setting, and quantity. Do not repeatedly create manual cards for the same physical items. Keep the receipt number for an administrator to investigate if the result remains unclear.
 
-## 5. Record an item without a procurement source
+## 4. Record an item without a procurement source
 
 Use Manual Stock-in when recording existing equipment or another item without a purchase-receipt source. Fill in the name, category, specification, brand and model, purchase date, value, currency, and location. Select the responsible asset manager and check the department filled from that account. Add the warranty expiry and expected life when available.
 
@@ -66,7 +74,7 @@ Scroll down to check remarks, management responsibility, and the buttons at the 
 
 Manual stock-in does not create a purchase order or receipt source. A manual card and a procurement-generated card have different origins; adding a remark does not turn one into the other.
 
-## 6. Edit, delete, and handle conflicting changes
+## 5. Edit, delete, and handle conflicting changes
 
 Choose Edit on an eligible In Stock asset to change its name, brand and model, remarks, or other available data. The edit form has no separate location field; editing details is not a physical move. Check the item before submitting. If another person has changed it, refresh and inspect the new state instead of repeatedly submitting the old form.
 
@@ -78,7 +86,7 @@ Scroll to inspect responsibility and the bottom buttons too. Changing the person
 
 Delete removes an unused manual In Stock record with no current use or active operation. Check the name or number in the confirmation, then refresh the list after confirming. Procurement cards and assets with business history cannot use deletion as a substitute for retirement. Use the appropriate disposal process for a physical item leaving service.
 
-## 7. Allocation is not yet acceptance
+## 6. Allocation is not yet acceptance
 
 Find an eligible In Stock item in the ledger and choose Allocate. Select the recipient, check the department, and add a remark if needed. The recipient must be an enabled account belonging to that department. Your access limits the available choices.
 
@@ -90,7 +98,7 @@ After allocation, the asset is Pending Acceptance and the recipient and departme
 
 To give an item already in use to someone else, do not allocate it again. Return it before reallocating, or use the transfer process described below.
 
-## 8. Accept an allocation or return it before acceptance
+## 7. Accept an allocation or return it before acceptance
 
 The recipient opens My Assets in Asset Ledger, finds the Pending Acceptance item, and chooses Accept Asset. Check the number and confirm only when the item, account, and actual receipt match. An administrator cannot accept it on someone else’s behalf.
 
@@ -104,7 +112,7 @@ If an allocated item should be returned before acceptance, choose Return on the 
 
 ![Return before acceptance: a separate supported return path](../images/en-US/asset-return-before-accept-confirm.png)
 
-## 9. Return an item that is already in use
+## 8. Return an item that is already in use
 
 After handing back the physical item, the current user chooses Return on the In Use row in My Assets. Check the number and confirm. This action applies only to eligible assets currently assigned to the signed-in person.
 
@@ -118,7 +126,7 @@ The manager can inspect Details to see that current use has been cleared while a
 
 ![Return history: the item is now in stock and its past actions remain traceable](../images/en-US/asset-return-history.png)
 
-## 10. Repair keeps the original usage relationship
+## 9. Repair keeps the original usage relationship
 
 A manager chooses Send for Repair on an In Use item and checks the confirmation. The status becomes Under Repair. During repair, do not treat it as available stock or initiate another allocation, transfer, or disposal.
 
@@ -130,7 +138,7 @@ When repair is finished and the item has been handed back, choose Return from Re
 
 ![Return from Repair: restore the original use without selecting a new recipient](../images/en-US/asset-maintenance-complete-confirm.png)
 
-## 11. Start a transfer and let the assigned approver review it
+## 10. Start a transfer and let the assigned approver review it
 
 Open Asset Transfer and choose Start Transfer. Select an available asset within your access that is not occupied by another operation. Choose the target user, check the department, and enter the target location and reason. Eligible choices may include In Stock, Pending Acceptance, or In Use items; use the actual options offered by the form.
 
@@ -146,7 +154,7 @@ The approver returns to the original workspace tab and opens the task actually r
 
 While the application is being processed, the asset is Transferring. The proposed recipient has not yet replaced the current user. This prevents two operations from handling the same item at once. Do not create another application to bypass the wait.
 
-## 12. Approval must be followed by the physical handover
+## 11. Approval must be followed by the physical handover
 
 After approval, a manager returns to the asset tab, locates the original transfer, checks its result, and completes the physical handover. Only after confirming the recipient and location should the manager choose Complete Handover and confirm.
 
@@ -160,7 +168,7 @@ If approval is rejected, the proposal does not take effect and the asset returns
 
 ![Rejected transfer: the original usage remains and history explains the restoration](../images/en-US/asset-transfer-rejected.png)
 
-## 13. Distinguish discard, scrap, and final disposal confirmation
+## 12. Distinguish discard, scrap, and final disposal confirmation
 
 Open Asset Disposal and choose Start Disposal. Select an eligible item, choose Discard or Scrap, and enter the reason. Add the residual value and disposal method as appropriate. Check the physical item and selected type before submitting.
 
@@ -184,7 +192,7 @@ If the approver rejects the request, no disposal takes effect. The asset returns
 
 ![Rejected disposal: no physical disposal occurred and the original use is restored](../images/en-US/asset-disposal-rejected.png)
 
-## 14. Retry safely when the start result is uncertain
+## 13. Retry safely when the start result is uncertain
 
 If the start result needs confirmation, search for the original application, open its details, and refresh. It may still be Pending Approval without a confirmed process instance. Do not create the same transaction again or assume approval has definitely failed.
 
@@ -198,7 +206,7 @@ The confirmation dialog only shows the action about to be taken. Refresh Details
 
 Local cancellation is available only when the page explicitly shows Start Failed and offers Cancel. Check the original application before using it. An uncertain result cannot use that cancellation path. Do not create a duplicate when Cancel is absent. These retry screenshots show an uncertain result, not an explicit Start Failed state.
 
-## 15. Process cancellation and local application cancellation are different
+## 14. Process cancellation and local application cancellation are different
 
 When an already-started workflow is legitimately terminated, the transfer or disposal receives a cancellation result and the asset returns to its previous state. The images below show actual restoration and the latest history. The original user, department, and location are retained.
 
@@ -210,7 +218,7 @@ The current interface has no button for terminating a started process. These ima
 
 For either rejection or legitimate cancellation, inspect the original application and asset details to confirm the final result. An approved application still occupies the item until physical completion. Approval is not permission to start a second operation at the same time.
 
-## 16. Check these things when data or buttons are missing
+## 15. Check these things when data or buttons are missing
 
 First check the browser tab and signed-in account, then filters and asset status, and finally the role and department scope. An empty list is not always a system failure.
 
@@ -235,3 +243,30 @@ A personal asset user is restricted from management functions. Return to My Asse
 | The list or action refuses access | Whether this exceeds your role or department scope | Use your authorized entry; an authorized person handles management work |
 
 For transfers and disposals requiring approval, check both the original application’s final status and the asset card’s current state and usage. That is how you confirm that approval, the physical item, and the recorded result agree.
+
+## 16. Controlled Dictionary Categories, Stocktake, and Financial Depreciation Integration
+
+```mermaid
+flowchart LR
+    DICT["Dictionaries & Codes<br/>asset_category"] --> LEDGER["Asset Ledger<br/>Controlled Category UI"]
+    LEDGER --> STK["Asset Stocktake<br/>Surplus / Deficit Check"]
+    STK --> FIN["Finance Fixed Assets<br/>Depreciation & P&L"]
+```
+
+- **Controlled Dictionary for Asset Categories**: Both the asset ledger filter and the create/edit form's Category Code now use a controlled dropdown (consuming the `asset_category` dictionary, while preserving read-only echo for legacy codes), eliminating free-text spelling drift. To add a new category, maintain it under "Platform & Governance → Dictionaries & Codes" and refresh the cache.
+
+![Asset ledger controlled category dictionary filter and stocktake entry](../images/en-US/asset-category-dict-select.png)
+
+- **Asset Stocktake & Finance Integration**: You can initiate physical stocktakes from the asset ledger to verify physical status; capitalized fixed asset cards and monthly depreciation close the loop in the finance domain (see [Finance & Month-End Closing Tutorial](usage-finance.en.md)).
+
+## Under-the-Hood Portal
+
+- Want to know why asset categories stay in "Dictionaries & Codes" while the asset ledger remains in the business domain? Read [Three-Tier Authority Boundaries](mdm-authority-boundaries.en.md).
+
+<details>
+<summary>Verification Boundaries and Screenshot Notes</summary>
+
+- The screenshots come from dedicated local demonstration accounts and real operations, showing live states captured at different moments. Discarding and scrapping use two separate sample cards rather than one card in two terminal states at once.
+- English names, account names, and department numbers in the screenshots are demonstration data; in actual use, replace them with real objects you are authorized to handle in your current tenant.
+
+</details>

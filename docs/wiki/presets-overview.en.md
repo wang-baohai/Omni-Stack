@@ -54,21 +54,22 @@ They are not synonyms:
 - Resources are not zero. The catalog gives minimum/recommended memory hints per module; core's seven modules sum to 3328 MB minimum and 5632 MB recommended. This is **the arithmetic sum of configuration hints, not measured usage**; actual values depend on JVM, database cache, build and host load.
 - Fewer components does not mean zero complexity: Nacos configuration, gateway assertions, database connections and logs still need to be understood.
 
-## Positioning of the five presets
+## Positioning of the six presets
 
 | Preset | One line | Detail page |
 |---|---|---|
 | `core` | Authentication, RBAC, organization, dictionary, logs and base platform | [core preset](preset-core.en.md) |
 | `workflow` | Adds a standalone approval service to the base | [workflow preset](preset-workflow.en.md) |
 | `crm` | Adds the CRM sales pipeline | [crm preset](preset-crm.en.md) |
-| `supply-chain` | Adds SRM, procurement and asset | [supply-chain preset](preset-supply-chain.en.md) |
-| `full` | Union of the five business directions | [full preset](preset-full.en.md) |
+| `supply-chain` | Adds master data, SRM, procurement and asset | [supply-chain preset](preset-supply-chain.en.md) |
+| `full` | Union of core platform, workflow, CRM, supply chain and master data | [full preset](preset-full.en.md) |
+| `erp-full` | Complete full-stack combination of all 7 ERP business domains (master data, inventory, finance, sales, manufacturing, project, HR) | [erp-full preset](preset-erp-full.en.md) |
 
 This table gives positioning only and does not copy the dependency matrix; for side-by-side comparison see the [preset selection guide](../preset-quick-selection.en.md) and the [dependency matrix](../preset-dependency-matrix.en.md). Before choosing, look at explicit modules, closure, services, ports and resource hints, not just the preset name.
 
-## Five presets × two paths: historical measurement matrix
+## Historical five presets × two paths: historical measurement matrix (pre-erp-full snapshot)
 
-This table preserves a snapshot taken before the coverage-trimming defect was fixed. Container, menu and pending-review counts describe that snapshot, not the current version. The old generator removed coverage requirements when evidence was missing, so the old G7 and `automated-delivery-pass` **cannot establish current complete acceptance**. Historical build, startup and delivery-role isolation evidence can be reused only while its inputs remain valid. Current release requires G6/G7 with every applicable requirement preserved, and the necessary G11 checks.
+This table preserves the five-preset execution snapshot taken before `erp-full` was introduced and before the coverage-trimming defect was fixed. Container, menu and pending-review counts describe that snapshot, not the current version (for `erp-full`, see the [erp-full preset](preset-erp-full.en.md)). The old generator removed coverage requirements when evidence was missing, so the old G7 and `automated-delivery-pass` **cannot establish current complete acceptance**. Historical build, startup and delivery-role isolation evidence can be reused only while its inputs remain valid. Current release requires G6/G7 with every applicable requirement preserved, and the necessary G11 checks.
 
 | Preset | Source path: in-place replacement in the same `omni-stack` environment | Generated path: fixed artifact position + delivery role |
 |---|---|---|
@@ -80,7 +81,7 @@ This table preserves a snapshot taken before the coverage-trimming defect was fi
 
 Three boundaries shared by all ten cells:
 
-- **First install on an empty database was not measured for any of the five presets**: the verification environment is a shared database already initialized by full, and a second environment, a new database or clearing data is not allowed; shared-database results must not be presented as empty-database install results.
+- **First install on an empty database was not measured for any of the historical five presets**: the verification environment at that time was a shared database already initialized by full, and a second environment, a new database or clearing data is not allowed; shared-database results must not be presented as empty-database install results.
 - **Release readiness is more than a pending-review count**: the table's `release_ready=false` and 18 green checks are historical. Current translation review, full coverage and actual gate results must also be checked; an old pass cannot be inherited by a new generated artifact.
 - **Healthy and a successful login do not establish complete business flows**: the historical windows in this table did not test deep cross-module chains. Any later completed chain needs real business evidence for its own version; this table cannot prove it.
 
@@ -95,4 +96,4 @@ Three boundaries shared by all ten cells:
 
 core's description includes "base jobs," but the current core closure **does not include `xxl-job`**. `platform` carries common job modules and `base` contains job-related code and APIs, but the scheduler service is not in core's Compose service set. To actually run system/personal scheduled jobs, choose a preset that includes `xxl-job`, or explicitly accept "job code exists, scheduler absent." Do not present the presence of module code as a working scheduler.
 
-Next, read [the actual components of the core preset](preset-core.en.md) or [every capability of the full preset](preset-full.en.md), or return to the [preset selection guide](../preset-quick-selection.en.md).
+Next, read [the actual components of the core preset](preset-core.en.md), [the combined capabilities of the full preset](preset-full.en.md), or the [erp-full preset](preset-erp-full.en.md), or return to the [preset selection guide](../preset-quick-selection.en.md).

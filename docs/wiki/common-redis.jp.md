@@ -2,8 +2,6 @@
 
 `omni-common-redis` は **Servlet** サービス向けです。直列化を設定済みの `RedisTemplate` と、任意の `RedisUtils` を提供します。リアクティブ方式ではなく、WebFlux サービスは [common-redis-reactive](common-redis-reactive.jp.md) を使う必要があり、両者は混用できません。
 
-> 事実境界：モジュールは Java 2 ファイルです。`RedisUtils` には現在**業務からの呼び出しがありません**（全倉検索は定義と自動設定のみ）。本稿はそれを正直に記し、利用者を捏造しません。
-
 ## 問題
 
 同じ Redis でサービスごとに直列化器が違うと、あるサービスが書いた key を別のサービスが読めません。Key を JSON 直列化すると `keys` パターンや運用調査が読みにくくなります。接続・タイムアウト設定が分散する問題もあります。
@@ -116,3 +114,10 @@ redisUtils.setIfAbsent("lock:order:1001", "1", 30, TimeUnit.SECONDS);
 | 混用の結果 | イベントループを塞ぎスループットが低下 | — |
 
 次章：[common-redis-reactive](common-redis-reactive.jp.md)。
+
+<details>
+<summary>事実境界とソース範囲に関する注記</summary>
+
+事実境界：モジュールは Java 2 ファイルです。`RedisUtils` には現在**業務からの呼び出しがありません**（全倉検索は定義と自動設定のみ）。本稿はそれを正直に記し、利用者を捏造しません。
+
+</details>

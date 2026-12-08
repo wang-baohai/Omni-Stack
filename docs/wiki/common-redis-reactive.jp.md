@@ -4,8 +4,6 @@
 
 実際のリアクティブ Redis 能力は Spring Boot の `ReactiveRedisTemplate` / `ReactiveStringRedisTemplate` 自動設定から来ており、本プロジェクトは包み直していません。
 
-> 事実境界：モジュールには `pom.xml` と `src/main/resources/application.yml` のみがあり、`src/main/java` も `AutoConfiguration.imports` もありません。存在しないラッパーを書いてはいけません。
-
 ## 問題
 
 Gateway は WebFlux で Netty イベントループ上で動きます。イベントループのスレッドでブロッキング Redis クライアントを呼ぶとスレッドが塞がり、スループットが急落しタイムアウトの連鎖を招きます。WebFlux サービスはリアクティブクライアントを使い、`omni-common-redis` に依存してはいけません。
@@ -75,3 +73,10 @@ flowchart LR
 | WebFlux（gateway） | `omni-common-redis-reactive` | イベントループを塞げない |
 
 前章：[common-redis](common-redis.jp.md)。次章：[common-service](common-service.jp.md)。
+
+<details>
+<summary>事実境界とソース範囲に関する注記</summary>
+
+事実境界：モジュールには `pom.xml` と `src/main/resources/application.yml` のみがあり、`src/main/java` も `AutoConfiguration.imports` もありません。存在しないラッパーを書いてはいけません。
+
+</details>

@@ -4,8 +4,6 @@
 
 "데이터베이스 기능 전체"가 아닙니다. 테넌트 격리와 데이터 권한은 **이 모듈에 없습니다**. `omni-common-service`에 있고, 여기의 기본 체인을 통째로 대체합니다. 이 장에서 가장 오해하기 쉬운 지점입니다.
 
-> 사실 경계: 결론은 `MybatisPlusAutoConfiguration` 소스에 근거합니다. 이번 라운드에 애플리케이션을 기동하지 않았습니다.
-
 ## 문제
 
 MyBatis-Plus 인터셉터는 체인이라 순서가 틀리면 페이지네이션이 데이터 권한보다 먼저 실행되거나 낙관적 잠금이 버전을 얻지 못합니다. 서비스마다 `MybatisPlusInterceptor`를 직접 작성하면 순서를 뒤집거나 하나를 빠뜨리는 사람이 생깁니다.
@@ -45,10 +43,10 @@ public class MybatisPlusAutoConfiguration {
 
 ```mermaid
 flowchart LR
-    S["SQL 요청"] --> O["OptimisticLockerInnerInterceptor"]
-    O --> P["PaginationInnerInterceptor(MySQL)"]
+    S["SQL 요청"] --> O["낙관적 잠금<br/>OptimisticLocker"]
+    O --> P["페이지네이션 (MySQL)<br/>PaginationInner"]
     P --> DB[("MySQL")]
-    SVC["서비스 정의 MybatisPlusInterceptor"] -.->|"@ConditionalOnMissingBean으로 기본 Bean 비활성"| S
+    SVC["서비스 사용자 정의<br/>기본 Bean 대체"] -.->|"타입으로 기본 체인 대체"| S
 ```
 
 ## 테넌트/데이터 권한과의 관계
@@ -79,3 +77,10 @@ flowchart LR
 - `omni-common-service`의 `ServicePersistenceAutoConfigurationTest`가 테넌트/데이터 권한 조립과 순서를 검증.
 
 다음: [common-redis](common-redis.kr.md), [common-redis-reactive](common-redis-reactive.kr.md).
+
+<details>
+<summary>사실 경계 및 소스 범위 안내</summary>
+
+사실 경계: 결론은 `MybatisPlusAutoConfiguration` 소스에 근거합니다. 이번 라운드에 애플리케이션을 기동하지 않았습니다.
+
+</details>

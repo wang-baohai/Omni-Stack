@@ -4,8 +4,6 @@
 
 本文按“解决什么问题 → 怎么用 → 原理 → 实现原文 → 扩展与失败恢复”逐个功能族说明。代码为当前源码原文；本轮未启动应用，运行期装配结论以源码条件为准。
 
-> 事实边界：`omni-common-core/src/main/java` 当前有 18 个 Java 文件。本文把它们归为 9 个功能族，不把 getter、Lombok 生成方法或单个 DTO 字段算作独立能力。
-
 ## 先分清 core 与 common
 
 | | `omni-common-core` | `omni-common` |
@@ -19,11 +17,11 @@
 
 ```mermaid
 flowchart LR
-    CORE["omni-common-core<br/>契约：R/异常/实体/消息/任务/日志/租户/XSS/DTO"] --> COMMON["omni-common<br/>运行时：JSON/异常映射/追踪/Feign/CORS/XSS/OTLP"]
+    CORE["omni-common-core<br/>共享契约与基础模型"] --> COMMON["omni-common<br/>Servlet 运行时配置"]
     COMMON --> SVC["Servlet 业务服务"]
     CORE --> SVC
     CORE --> WF["omni-workflow"]
-    CORE --> GW["omni-gateway（仅契约，不用 Servlet 运行时）"]
+    CORE --> GW["omni-gateway<br/>仅引用契约"]
 ```
 
 ## 统一响应与分页
@@ -400,3 +398,10 @@ public class XssConfigProviderImpl implements XssConfigProvider {
 | 内部身份 DTO | 9 | AssetIdentityGuardTest |
 
 下一章 [common](common.md) 讲这些契约在 Servlet 服务里如何被自动装配。
+
+<details>
+<summary>事实边界与源码范围说明</summary>
+
+事实边界：`omni-common-core/src/main/java` 当前有 18 个 Java 文件。本文把它们归为 9 个功能族，不把 getter、Lombok 生成方法或单个 DTO 字段算作独立能力。
+
+</details>

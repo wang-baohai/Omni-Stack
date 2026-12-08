@@ -38,6 +38,14 @@ Cron は秒、分、時、日付などの位置で実行時刻を表します。
 
 同じ XXL-JOB を使っても入口、帰属、ログは異なります。個人ジョブをネイティブ Admin で変更して、ワークスペースの帰属検査を迂回しないでください。
 
+```mermaid
+flowchart TD
+    ADMIN["XXL-JOB Admin<br/>定時起動・配車"] --> SYS["システムジョブ系統<br/>@XxlJob + @SystemJobMeta"]
+    ADMIN --> USER["個人ジョブ統一入口<br/>userJobExecuteHandler"]
+    SYS --> MGR["システムスケジュール画面<br/>@PreAuthorize 権限制御"]
+    USER --> WS["ワークスペース「個人ジョブ」<br/>createBy 行レベル検証"]
+```
+
 ## 読む順序
 
 [選択理由と境界](distributed-jobs-design.jp.md)、[フレームワークの内部](distributed-jobs-framework.jp.md)、[プロジェクトの二つの実行経路](distributed-jobs-project.jp.md)、[ネイティブ管理画面](distributed-jobs-admin.jp.md)、[ワークスペースの操作](distributed-jobs-usage.jp.md)、[復旧と拡張](distributed-jobs-recovery.jp.md)の順に進みます。技術編には必要な原文を直接載せ、操作編ではコードを使いません。

@@ -1,35 +1,32 @@
-# omni-master 모듈 유지 관리
+# 마스터 데이터 서비스(omni-master) 엔지니어링 사실
 
-<!-- @omni-stack/cli 0.6.1에서 생성. 템플릿 1.5.1. -->
+## 1. 모듈 경계 및 런타임 속성
 
-## 모듈 경계
+| 속성 | 현재 값 |
+|---|---|
+| 서비스 식별자 / 포트 | `omni-master` / HTTP `8108`(내부 거버넌스 `19908`) |
+| Java 패키지 / API 접두사 | `com.omni.master` / `/api/master` |
+| 데이터베이스 / 테넌트 테이블 접두사 | `omni_master` / `md_`(`sys_mq_message`는 테넌트 인터셉트 제외) |
+| 소속 워크벤치 비즈니스 도메인 | `platform-gov`(플랫폼 및 거버넌스) |
+| 필수 의존성 | `platform`, `auth`, `base` |
+| MQ 기능 | 컨슈머 그룹 `omni-master-sync-group`, `crm-domain-event`·`srm-domain-event`·`procurement-domain-event` 구독 |
+| 감사 및 보안 | 쓰기 엔드포인트에 `@PreAuthorize` + `@OperLog` 선언, `XssConfigProvider` SPI 연동, JWT 테넌트 격리 |
 
-- 서비스: `omni-master`
-- Java 패키지: `com.omni.master`
-- API 접두사: `/api/master`
-- 데이터베이스: `omni_master`
-- 테넌트 테이블 접두사: `md_`
-- DataScope: `false`
-- OperLog / Job / MQ: `true / false / false`
+## 2. 핵심 도메인 모델 및 데이터 테이블
 
-## 생성 범위
+- `md_legal_entity`: 법인 조직 마스터 데이터(기능 통화 및 활성/비활성 상태 포함), 파일럿 법인은 `LE-PILOT-01`.
+- `md_sku` & `md_unit_conversion`: 모듈 간 표준 SKU 및 계량 단위 환산. `base_unit`, `from_unit`, `to_unit`은 사전 `proc_material_unit`의 통제를 받으며 `category_code`는 사전 `md_sku_category`의 통제를 받고, 서버 측 `MasterRequests`가 대문자 코드 정규식 검증을 강제합니다.
+- `md_partner` & `md_partner_role`: 통합 거래처 마스터 데이터로, 단일 엔티티가 `CUSTOMER`와 `SUPPLIER` 역할을 동시에 보유할 수 있습니다.
+- `md_source_mapping` & `md_match_review`: Hub-and-Spoke 소스 매핑 테이블(CRM 고객, SRM 공급업체, 구매 자재에서 `md_partner` / `md_sku`로의 권위 바인딩 기록) 및 충돌 수동 검토 대기열(사업자등록번호 또는 코드 충돌 시 자동으로 `PENDING`으로 전환되며 기존 마스터 데이터를 무단 덮어쓰기하지 않음).
+- `md_sync_inbox`: RocketMQ 소비 멱등성 인박스로, 유니크 인덱스 `(tenant_id, event_id)`를 통해 중복 전달을 방지합니다.
 
-안전한 서비스 골격과 통합 선언만 제공합니다. 가짜 엔터티, 업무 상태 머신, Saga, 승인 보상 또는 서비스 간 멱등성은 구현하지 않습니다. `ModuleInfoController`는 최초 통합 확인용이며 실제 업무 API가 완성되면 삭제할 수 있습니다.
+## 3. 권한 및 프론트엔드 진입점
 
-## 통합 순서
+- 권한 루트: `master`(메뉴: `master:overview`, `master:legal-entity`, `master:sku`, `master:partner`, `master:source-mapping`).
+- 핵심 쓰기 API: `POST /api/master/source-mappings/import`가 프론트엔드 소스 매핑 페이지에 연동되어 있습니다(일괄/단건 보완 등록 및 URL 쿼리 파라미터 사전 입력 지원).
 
-1. `integration/`의 상위 POM, catalog, Gateway, Compose, 권한 및 프런트엔드 조각을 검토합니다.
-2. 프로젝트 루트에서 `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate master --source generated/master`을 실행합니다. 계획을 확인한 뒤 `--apply`를 추가합니다. 패키지 경로는 실제 생성 위치와 일치해야 합니다.
-3. 스키마 변경에는 forward-only Liquibase changeSet을 추가합니다. SQL seed 디렉터리에는 정식 초기 데이터를 보관합니다.
-4. 업무 쓰기 API를 공개하기 전에 도메인 모델, 권한 및 DataScope를 구현합니다.
-5. `compose.tools.yaml`의 `backend`와 `frontend` 서비스로 로컬 Docker 안에서 빌드와 lint를 실행합니다. 이어서 Compose와 401/403/503 동작을 검증합니다. 호스트에서 애플리케이션을 실행하지 마세요.
+## 4. 핵심 엔지니어링 제약 및 관련 문서
 
-## 문서 및 인수 검증 범위
-
-통합 트랜잭션은 네 언어 문서, 중국어 원문의 SHA-256과 검토 대기열을 등록합니다. 생성은 파일·구조 검사만 증명하며 업무 인수 검증이나 의미 검토를 대신하지 않습니다. 번역의 초기 상태는 `present-unverified`입니다. 대상 프로젝트의 `docs/docs-manifest.yaml`에 있는 `release_policy`를 따릅니다. 이 프로젝트 소유자가 승인한 실제 `AI_REVIEW`로 번역 검토를 충족할 수 있으므로 사람의 검토는 필수가 아닙니다. 검토자·날짜·원문 및 번역 해시, 문서별 `review_evidence`와 그 해시를 기록합니다. AI 검토를 `HUMAN_REVIEW`로 기록해서는 안 됩니다.
-
-[스캐폴드 가이드](guides/scaffold-development.kr.md)와 [백엔드 규칙](backend-patterns.kr.md)을 참고하세요. 최초 인수 검증에는 독립 Docker 프로젝트와 합성 데이터를 사용합니다. 요청, 예상 결과와 복구 절차를 기록하고 스크린샷에서 토큰과 비공개 자격 증명을 제외합니다.
-
-## 직접 작성한 코드
-
-생성기는 도메인 Entity, DTO, Mapper, Service 구현 및 업무 Controller를 소유하지 않습니다. 등록된 생성 파일을 수정하면 `omni service validate`가 해시 차이를 보고합니다. 생성기로 직접 작성한 변경을 덮어쓰지 마세요.
+- `crm_customer`, `srm_supplier`, `proc_material`을 해체하여 크로스 DB로 강제 병합하는 것은 엄격히 금지됩니다. RocketMQ 이벤트 기반 + `md_sync_inbox` 멱등 수렴을 통해 권위 매핑을 일관되게 유지합니다.
+- MQ 메시지를 소비할 때는 반드시 `ServiceIdentityContext`를 명시적으로 설정하고 `finally` 블록에서 `clear()`를 호출해야 합니다.
+- 상세 거버넌스 경계는 [마스터 데이터 거버넌스 규범](design/mdm-governance.md), 공통 개발 제약은 [백엔드 패턴](backend-patterns.kr.md) 및 [시스템 아키텍처](architecture.kr.md)를 참조하십시오.

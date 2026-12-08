@@ -2,8 +2,6 @@
 
 workflow adds a standalone workflow service on top of core's authentication and base platform. It suits BPMN modeling, process publishing, tasks, approvals and process instances without CRM, SRM, procurement or asset business. Components come from the current preset and catalog; runtime results are split into verified/unverified.
 
-Runtime results here are staged historical records from before the coverage-trimming fix, not current-version results. Early failures remain recorded; later success cannot retroactively sign off an earlier stage. An old G7 pass cannot prove current complete coverage. Current release requires G6/G7 with every applicable requirement preserved, plus necessary G11 checks.
-
 ## From 5 explicit modules to 8 closure modules
 
 Explicit modules in `scaffold/presets/workflow.yaml`:
@@ -136,3 +134,10 @@ Early historical stage: G6 structure (8 modules/9 services) and G7 generated bac
 - **Unverified**: real CAPTCHA login for workflow (two visual attempts failed this round); real workflow menu/task/approval operations; clean-database first install; no business menus; generated-image replacement and delivery-role isolation; scheduled jobs (workflow has no xxl-job).
 
 Continue with [the preset overview](presets-overview.en.md) or the [workflow fact document](../workflow.en.md).
+
+<details>
+<summary>Historical acceptance criteria and coverage boundary notes</summary>
+
+Runtime results here are staged historical records from before the coverage-trimming fix, not current-version results. Early failures remain recorded; later success cannot retroactively sign off an earlier stage. An old G7 pass cannot prove current complete coverage. Current release requires G6/G7 with every applicable requirement preserved, plus necessary G11 checks.
+
+</details>

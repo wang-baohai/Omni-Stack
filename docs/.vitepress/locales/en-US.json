@@ -41,6 +41,9 @@
     "WIKI-10": "Observability: metrics, traces, logs and alerts",
     "WIKI-11": "Centralized log collection",
     "WIKI-12": "Unified MQ management",
-    "WIKI-13": "Distributed scheduling (XXL-JOB)"
+    "WIKI-13": "Distributed scheduling (XXL-JOB)",
+    "WIKI-14": "ERP cross-module business & finance architecture",
+    "WIKI-15": "Master data governance & async convergence",
+    "WIKI-16": "Cloud console workspace IA & signal governance"
   }
 }

@@ -4,9 +4,9 @@
 
 它只面向 **Servlet**。Gateway 是 WebFlux，不装配这里的任何过滤器或切面。
 
-> 事实边界：模块 29 个 Java 文件，本文归为 8 个功能族。本轮未启动应用，装配结论以源码条件为准。
-
 ## 0. 一次请求经过什么
+
+当外部请求经由网关进入 Servlet 业务服务时，会依次经过网关断言预检、身份头解析、数据范围切面与 MyBatis 拦截器链，确保每次数据库访问都带有可信身份、租户隔离和数据权限条件。请求结束时由过滤器在 `finally` 中统一清理线程上下文，避免线程复用导致身份串用。
 
 ```mermaid
 sequenceDiagram
@@ -346,3 +346,10 @@ Consumer 处理完成后调用 `InboxMetrics.record(destination, result)`，指�
 | Inbox 指标 | InboxMetricsTest |
 
 四个模块的其余章节：[common-mybatis](common-mybatis.md)、[common-redis](common-redis.md)、[common-redis-reactive](common-redis-reactive.md)。
+
+<details>
+<summary>事实边界与源码范围说明</summary>
+
+事实边界：模块 29 个 Java 文件，本文归为 8 个功能族。本轮未启动应用，装配结论以源码条件为准。
+
+</details>

@@ -1,35 +1,32 @@
-# 主数据服务模块维护说明
+# 主数据服务（omni-master）工程事实
 
-<!-- 由 @omni-stack/cli 0.6.1 生成；模板 1.5.1。 -->
+## 1. 模块边界与运行属性
 
-## 模块边界
+| 属性 | 当前值 |
+|---|---|
+| 服务标识 / 端口 | `omni-master` / HTTP `8108`（内部治理 `19908`） |
+| Java 包 / API 前缀 | `com.omni.master` / `/api/master` |
+| 数据库 / 租户表前缀 | `omni_master` / `md_`（`sys_mq_message` 不受租户拦截） |
+| 所属工作台业务域 | `platform-gov`（平台与治理） |
+| 必选依赖 | `platform`, `auth`, `base` |
+| MQ 能力 | 消费者组 `omni-master-sync-group`，订阅 `crm-domain-event`、`srm-domain-event`、`procurement-domain-event` |
+| 审计与安全 | 写端点声明 `@PreAuthorize` + `@OperLog`；接入 `XssConfigProvider` SPI；JWT 租户隔离 |
 
-- 服务标识：`omni-master`
-- Java 包：`com.omni.master`
-- API 前缀：`/api/master`
-- 数据库：`omni_master`
-- 租户表前缀：`md_`
-- DataScope：`false`
-- OperLog / Job / MQ：`true / false / false`
+## 2. 核心领域模型与数据表
 
-## 生成边界
+- `md_legal_entity`：法人组织主数据（含本位币与启停状态），试点法人为 `LE-PILOT-01`。
+- `md_sku` & `md_unit_conversion`：跨模块标准 SKU 与计量单位换算；`base_unit`、`from_unit`、`to_unit` 受控于字典 `proc_material_unit`，`category_code` 受控于字典 `md_sku_category`，服务端 `MasterRequests` 强制大写编码正则校验。
+- `md_partner` & `md_partner_role`：统一交易伙伴主数据，支持单一实体同时持有 `CUSTOMER` 与 `SUPPLIER` 双角色。
+- `md_source_mapping` & `md_match_review`：Hub-and-Spoke 来源映射表（记录 CRM 客户、SRM 供应商、采购物料到 `md_partner` / `md_sku` 的权威绑定）及冲突人工复核队列（税号或编码冲突自动转入 `PENDING`，绝不静默覆盖既有主数据）。
+- `md_sync_inbox`：RocketMQ 消费幂等收件箱，唯一索引 `(tenant_id, event_id)` 防止重复投递。
 
-当前生成物只提供安全的服务骨架和接入声明，不包含虚假 Entity、业务状态机、Saga、审批补偿或跨服务幂等逻辑。`ModuleInfoController` 仅用于首次接入验证，真实领域接口完成后可删除。
+## 3. 权限与前端入口
 
-## 接入顺序
+- 权限根：`master`（菜单：`master:overview`、`master:legal-entity`、`master:sku`、`master:partner`、`master:source-mapping`）。
+- 关键写接口：`POST /api/master/source-mappings/import` 已由前端来源映射页接入（支持批量/单条补建及 URL 查询参数预填）。
 
-1. 审核 `integration/` 中的父 POM、catalog、Gateway、Compose、权限和前端片段。
-2. 在项目根目录先执行 `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate master --source generated/master`；确认计划后追加 `--apply`。包路径必须与实际生成位置一致。
-3. 为数据库增加 forward-only Liquibase changeSet；SQL 目录只保留正式种子数据。
-4. 实现领域模型、权限和 DataScope 后，再开放业务写接口。
-5. 用 `compose.tools.yaml` 的 `backend`、`frontend` 服务在本地 Docker 执行后端构建和前端 build/lint；再校验 Compose 配置与 401/403/503。不要在宿主机启动应用。
+## 4. 关键工程约束与关联文档
 
-## 文档与验收边界
-
-接入事务同时登记四种语言正文、中文 SHA-256 和翻译复核队列。生成成功只证明文件和结构检查，不能代替真实业务验收或语义复核；译文初始保持 `present-unverified`。验收遵循目标工程 `docs/docs-manifest.yaml` 的 `release_policy`：本项目所有者已授权的真实 `AI_REVIEW` 即可满足翻译复核，无需人工复核。实际记录须包含复核者、日期、中文与译文摘要，以及逐文档 `review_evidence` 和证据摘要；AI 复核不得记作 `HUMAN_REVIEW`。
-
-运行说明见 [脚手架开发指南](guides/scaffold-development.md)，通用约束见 [后端模式](backend-patterns.md)。首次验收应在独立 Docker 项目中使用合成数据，记录请求、预期状态与失败恢复；截图不得包含令牌或私有凭据。
-
-## 手写区域
-
-生成器不会接管领域 Entity、DTO、Mapper、Service 实现和业务 Controller。修改已登记生成文件后，`omni service validate` 会报告哈希漂移；不要使用生成器覆盖手写改动。
+- 严禁拆毁 `crm_customer`、`srm_supplier`、`proc_material` 做跨库强合并；统一通过 RocketMQ 事件驱动 + `md_sync_inbox` 幂等收敛维护权威映射。
+- 消费 MQ 消息时必须显式设置 `ServiceIdentityContext` 并在 `finally` 中 `clear()`。
+- 详细治理边界见 [主数据治理规范](design/mdm-governance.md)，通用开发约束见 [后端模式](backend-patterns.md) 与 [系统架构](architecture.md)。

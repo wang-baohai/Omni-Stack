@@ -16,6 +16,15 @@
 
 Harness は新しいフレームワークでも、モデルを「賢くする」プロンプトでもありません。上記の情報をモデルが読め、実行でき、検査できる場所に置き、失敗が次へ続けられる痕跡を残すエンジニアリングの取り決めです。
 
+```mermaid
+flowchart LR
+    CTX["1. エンジニアリング事実<br/>docs/ + AGENTS.md"] --> CONST["2. ハード制約とゲート<br/>単体 / Lint / 構成検査"]
+    CONST --> TOOL["3. 統制されたツール<br/>Docker / 生成 / ブラウザ"]
+    TOOL --> VERIFY["4. 実環境受入検証<br/>API / DB / スクショ"]
+    VERIFY --> LEDGER["5. 進捗と引継台帳<br/>progress.md / handoff.md"]
+    LEDGER -. "断点から再開" .-> CTX
+```
+
 ## 実用的な判定基準
 
 Harness の有無は使うモデルではなく、次の三問で判断します。

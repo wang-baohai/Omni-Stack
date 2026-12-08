@@ -38,6 +38,14 @@ Cron은 초, 분, 시, 날짜 등의 위치로 실행 시간을 표현합니다.
 
 두 계열은 XXL-JOB를 공유하지만 진입점, 소유권 검사, 로그가 다릅니다. 기본 Admin에서 개인 작업을 바꿔 워크스페이스의 소유권 검사를 우회하지 마세요.
 
+```mermaid
+flowchart TD
+    ADMIN["XXL-JOB Admin<br/>예약 트리거·배정"] --> SYS["시스템 작업 계열<br/>@XxlJob + @SystemJobMeta"]
+    ADMIN --> USER["개인 작업 통합 진입<br/>userJobExecuteHandler"]
+    SYS --> MGR["시스템 스케줄 페이지<br/>@PreAuthorize 권한 제어"]
+    USER --> WS["워크스페이스 '개인 작업'<br/>createBy 행 수준 검증"]
+```
+
 ## 읽는 순서
 
 [도구 선택과 경계](distributed-jobs-design.kr.md), [프레임워크 내부](distributed-jobs-framework.kr.md), [프로젝트의 두 실행 경로](distributed-jobs-project.kr.md), [실제 Admin 화면](distributed-jobs-admin.kr.md), [워크스페이스 사용법](distributed-jobs-usage.kr.md), [복구와 확장](distributed-jobs-recovery.kr.md) 순서로 읽습니다. 기술 설명에는 필요한 원문이 바로 나오고, 조작 안내에는 코드가 없습니다.

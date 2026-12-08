@@ -4,8 +4,6 @@
 
 이 글은 "문제 → 사용법 → 원리 → 구현 원문 → 확장과 실패 복구" 순서로 기능군을 설명합니다. 코드는 현재 소스 원문이며, 이번 라운드에 애플리케이션을 기동하지 않았으므로 실행 시 조립 결론은 소스 조건에 근거합니다.
 
-> 사실 경계: `omni-common-core/src/main/java`에는 현재 Java 파일이 18개 있습니다. 이 글은 이를 9개 기능군으로 묶고, getter·Lombok 생성 메서드·단일 DTO 필드를 독립 능력으로 세지 않습니다.
-
 ## 먼저 core와 common 구분
 
 | | `omni-common-core` | `omni-common` |
@@ -19,11 +17,11 @@
 
 ```mermaid
 flowchart LR
-    CORE["omni-common-core<br/>계약: R/예외/엔티티/메시지/작업/로그/테넌트/XSS/DTO"] --> COMMON["omni-common<br/>런타임: JSON/예외 매핑/추적/Feign/CORS/XSS/OTLP"]
+    CORE["omni-common-core<br/>공유 계약 및 기본 모델"] --> COMMON["omni-common<br/>Servlet 런타임 설정"]
     COMMON --> SVC["Servlet 업무 서비스"]
     CORE --> SVC
     CORE --> WF["omni-workflow"]
-    CORE --> GW["omni-gateway(계약만, Servlet 런타임 없음)"]
+    CORE --> GW["omni-gateway<br/>계약만 참조"]
 ```
 
 ## 통일 응답과 페이지네이션
@@ -396,3 +394,10 @@ public class XssConfigProviderImpl implements XssConfigProvider {
 | 내부 신원 DTO | 9 | AssetIdentityGuardTest |
 
 다음 장 [common](common.kr.md)은 이 계약들이 Servlet 서비스에서 어떻게 자동 조립되는지 설명합니다.
+
+<details>
+<summary>사실 경계 및 소스 범위 안내</summary>
+
+사실 경계: `omni-common-core/src/main/java`에는 현재 Java 파일이 18개 있습니다. 이 글은 이를 9개 기능군으로 묶고, getter·Lombok 생성 메서드·단일 DTO 필드를 독립 능력으로 세지 않습니다.
+
+</details>

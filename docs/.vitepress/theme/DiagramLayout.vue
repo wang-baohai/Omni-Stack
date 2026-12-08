@@ -9,7 +9,7 @@ const definitions = new WeakMap<HTMLElement, string>()
 let generation = 0
 let sequence = 0
 
-/** 在客户端渲染规范 Markdown 中的图表，保留正文的 v-pre 保护。 */
+/** 在客户端渲染规范 Markdown 中的图表，保留正文的 v-pre 保护并避免 .vp-doc 段落边距侵入裁切节点文字。 */
 async function renderDiagrams() {
   const currentGeneration = ++generation
   await nextTick()
@@ -28,15 +28,30 @@ async function renderDiagrams() {
     securityLevel: 'strict',
     theme: isDark.value ? 'dark' : 'default',
     fontFamily: 'var(--vp-font-family-base)',
+    flowchart: {
+      htmlLabels: true,
+      padding: 16,
+      nodeSpacing: 40,
+      rankSpacing: 48,
+      useMaxWidth: false,
+    },
+    themeVariables: {
+      fontFamily: 'var(--vp-font-family-base)',
+      fontSize: '14px',
+    },
   })
 
   for (const container of containers) {
     const definition = definitions.get(container) ?? container.querySelector('code')?.textContent
     if (!definition || !container.isConnected) continue
-    // 临时 SVG 限定在本次容器内，失败或页面切换时也能回收。
+    // 临时测算宿主与最终 .omni-mermaid 使用完全一致的字号与行高，杜绝移入 .vp-doc 后因样式漂移导致裁切。
     const renderingHost = document.createElement('div')
+    renderingHost.className = 'omni-mermaid-measure-host'
     renderingHost.style.position = 'absolute'
     renderingHost.style.visibility = 'hidden'
+    renderingHost.style.fontFamily = 'var(--vp-font-family-base)'
+    renderingHost.style.fontSize = '14px'
+    renderingHost.style.lineHeight = '1.45'
     renderingHost.setAttribute('aria-hidden', 'true')
     document.body.append(renderingHost)
     try {
@@ -53,8 +68,8 @@ async function renderDiagrams() {
       // 大图保留可读字号，由图表容器滚动，避免撑宽整个页面。
       const bounds = graphic.viewBox.baseVal
       if (bounds.width > 0 && bounds.height > 0) {
-        graphic.setAttribute('width', String(bounds.width))
-        graphic.setAttribute('height', String(bounds.height))
+        graphic.setAttribute('width', String(Math.ceil(bounds.width)))
+        graphic.setAttribute('height', String(Math.ceil(bounds.height)))
         graphic.style.maxWidth = 'none'
       }
       definitions.set(rendered, definition)
@@ -82,8 +97,12 @@ onBeforeUnmount(() => { generation++ })
 <style scoped>
 :deep(.vp-doc .omni-mermaid) {
   max-width: 100%;
-  margin: 16px 0;
+  margin: 20px 0;
+  padding: 16px;
   overflow: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
 }
 
 :deep(.vp-doc .omni-mermaid svg) {

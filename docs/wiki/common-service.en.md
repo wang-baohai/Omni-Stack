@@ -4,9 +4,9 @@
 
 It targets **Servlet only**. The Gateway is WebFlux and assembles none of these filters or aspects.
 
-> Evidence boundary: the module has 29 Java files, grouped here into 8 function families. No application was started this round; assembly conclusions follow source conditions.
-
 ## 0. What one request goes through
+
+When an external request enters a Servlet business service through the gateway, it passes sequentially through gateway assertion pre-checks, identity header parsing, the data-scope aspect, and the MyBatis interceptor chain, ensuring every database access carries a trusted identity, tenant isolation, and data-permission constraints. When the request completes, the filters clear thread contexts uniformly in `finally` to prevent identity leakage across reused threads.
 
 ```mermaid
 sequenceDiagram
@@ -346,3 +346,10 @@ Consumers call `InboxMetrics.record(destination, result)` after processing; the 
 | Inbox metrics | InboxMetricsTest |
 
 Other chapters for the four modules: [common-mybatis](common-mybatis.en.md), [common-redis](common-redis.en.md), [common-redis-reactive](common-redis-reactive.en.md).
+
+<details>
+<summary>Fact Boundary & Source Scope Notes</summary>
+
+Evidence boundary: the module has 29 Java files, grouped here into 8 function families. No application was started this round; assembly conclusions follow source conditions.
+
+</details>

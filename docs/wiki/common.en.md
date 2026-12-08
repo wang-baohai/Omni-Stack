@@ -4,10 +4,6 @@
 
 Depending on the module and having a capability take effect are two different things: every auto-configuration has its own conditions (class presence, a provider bean, a property value). This article states the conditions and the post-failure behavior for each.
 
-> Evidence boundary: the conclusions below come from current source conditions; no application was started this round, and no bean's runtime assembly was verified.
->
-> Applicability: **Servlet only**. The Gateway is WebFlux and does not assemble `WebMvcConfig` or `GlobalExceptionHandler`; its time format, error envelope and filter behavior cannot be inferred from this chapter.
-
 ## The seven auto-configurations
 
 Current content of `omni-common/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`:
@@ -360,3 +356,12 @@ To switch to gRPC, provide a gRPC exporter bean or adjust the conditions; do not
 | Query internal users/scopes | core internal DTOs | must carry internal token |
 
 The other eight of the ten common modules are covered in later chapters; this chapter covers only `omni-common-core` and `omni-common`.
+
+<details>
+<summary>Fact Boundary & Source Scope Notes</summary>
+
+Evidence boundary: the conclusions below come from current source conditions; no application was started this round, and no bean's runtime assembly was verified.
+
+Applicability: **Servlet only**. The Gateway is WebFlux and does not assemble `WebMvcConfig` or `GlobalExceptionHandler`; its time format, error envelope and filter behavior cannot be inferred from this chapter.
+
+</details>

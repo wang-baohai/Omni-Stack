@@ -1,14 +1,20 @@
 # 6. Managing My Jobs in the unified Workspace
 
-A personal job is work you schedule for yourself in the current tenant. After login, select My Workspace on the home page. It opens in a new browser tab and leaves the Wiki home tab available. Applications, approvals and My Jobs now share one cockpit; My Jobs is no longer a separate navigation page.
+A personal job is work you schedule for yourself in the current tenant. After login, select My Workspace on the home page; it opens in a new browser tab and leaves the Wiki home tab available. The workspace uses a **4-view cloud console architecture** (`Overview` / `App Catalog` / `Approvals` / `My Jobs`), where "My Jobs" is an independent full-width view mounted on demand and is no longer squeezed side-by-side with the approval table on the same screen.
 
-## Step 1: find the task panel
+## Step 1: switch to the "My Jobs" view
 
-Use the task summary card or scroll down to My Jobs. Statistics, filters, records and controls represent the current account's actual jobs, not a platform-wide total. Applications open independent tabs whose navigation and search focus on that module.
+After entering My Workspace, you can reach the personal jobs panel in any of three ways:
 
-![Lower cockpit: approvals on the left and My Jobs with filters and controls on the right](../images/en-US/platform-jobs.png)
+- Click **"My Jobs"** (`jobs` view) in the top view switcher bar;
+- Click the shortcut entry on the personal jobs status card in the `overview` view;
+- Open the anchored link `/workspace/overview#my-tasks` directly (the workspace automatically switches to the `jobs` view and mounts the list on demand).
 
-This original capture reads an existing job using a registered local test identity; it did not create or execute a job during capture. The panels share one page. The task table scrolls horizontally inside its panel, so columns outside this viewport need scrolling rather than assumptions about their values. The job name is real business data.
+Statistics, filters, records and controls represent the current account's actual jobs, not a platform-wide total. Switching to an application opens an independent business tab whose navigation and search focus only on that module.
+
+![Workspace 4-view cloud console "My Jobs" (jobs) full-width view: job filters, status list, and quick actions](../images/en-US/platform-jobs.png)
+
+This original capture reads an existing job using a registered local test identity; it did not create or execute a job during capture. In the independent `jobs` full-width view, approvals and jobs are no longer squeezed side-by-side on the same screen; the task table supports horizontal scrolling inside its panel, so columns outside this viewport need scrolling rather than assumptions about their values. The job name is real business data.
 
 Job types are a shared system catalog, while personal jobs and their logs have ownership restrictions. If a type is missing, check whether it is enabled and its handler is deployed. Editing page data or scheduling arguments is not a way to access another user's work.
 
@@ -16,7 +22,7 @@ Job types are a shared system catalog, while personal jobs and their logs have o
 
 Select Create Job, enter a recognizable name, choose a type and complete that type's fields. A water reminder offers a cup-size choice; other forms depend on their actual type definitions.
 
-![Create Job: name, type, frequency and settings that depend on the selected type](../images/en-US/xxl-job-create-form.png)
+![Create Job form in the Workspace "My Jobs" (jobs) view: name, job type, execution frequency, and dynamic parameter settings](../images/en-US/xxl-job-create-form.png)
 
 The example has a name, a water-reminder type and a cup-size choice. Every minute is selected and the text below explains that interval. This is an unsubmitted form preview, not evidence of successful creation or execution. It uses a dedicated local test identity. The Chinese type and cup-size values are actual shared configuration data; the form controls follow the selected interface language.
 

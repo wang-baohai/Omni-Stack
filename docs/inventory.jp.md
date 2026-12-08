@@ -1,35 +1,29 @@
-# omni-inventory モジュールの保守
+# 在庫サービス（omni-inventory）エンジニアリング事実
 
-<!-- @omni-stack/cli 0.6.1 により生成。テンプレート 1.5.1。 -->
+## 1. モジュール境界と実行プロパティ
 
-## モジュールの境界
+| プロパティ | 現在値 |
+|---|---|
+| サービス識別子 / ポート | `omni-inventory` / HTTP `8109`（内部ガバナンス `19909`） |
+| Java パッケージ / API プレフィックス | `com.omni.inventory` / `/api/inventory` |
+| データベース / テナントテーブル接頭辞 | `omni_inventory` / `inv_`（`sys_mq_message` はテナントインターセプト対象外） |
+| 必須依存関係 | `platform`, `auth`, `base`, `master` |
+| MQ 機能 | プロデューサー `inventory-domain-event`（Transactional Outbox）。コンシューマーは購買入荷、販売引当/出庫、製造払出/完成イベントと連携 |
+| 監査とセキュリティ | 書き込みエンドポイントに `@PreAuthorize` + `@OperLog` を宣言、`XssConfigProvider` SPI を組み込み、テナント分離 |
 
-- サービス：`omni-inventory`
-- Java パッケージ：`com.omni.inventory`
-- API 接頭辞：`/api/inventory`
-- データベース：`omni_inventory`
-- テナントテーブル接頭辞：`inv_`
-- DataScope：`false`
-- OperLog / Job / MQ：`true / false / false`
+## 2. コアドメインモデルと不変条件
 
-## 生成する範囲
+- **倉庫・ロケーション参照データ**：`inv_warehouse` と `inv_location`。`WarehouseController`（`GET/POST/PUT /api/inventory/warehouses` および `/locations`）により統制された管理 API とフロントエンド独立メニュー `inventory:warehouse` を提供。
+- **在庫残高と移動加重平均原価**：`inv_balance` は利用可能（`availableQty`）、検品待ち（`pendingQty`）、引当済（`reservedQty`）、不合格（`rejectedQty`）および在庫金額/移動加重平均単価を区別。すべての残高変動には不変の入出庫明細 `inv_movement`（冪等キー `sourceActionId` 付き）を必ず伴う。
+- **マイナス在庫の禁止**：出庫と引当は行ロックと利用可能数量チェックにより過剰引当を防止し、利用可能在庫が負数になる減算を禁止。
+- **棚卸と差異処理**：`inv_stocktake` は実地棚卸と帳簿の差異を記録し、確定後に棚卸移動明細を生成して財務ドメイン（`fin_stocktake_pending`）へイベントを送信し、承認・再分類を実施。
+- **数値精度**：すべての数量・単価・金額フィールドはデータベースで `DECIMAL` を使用し、JSON API では 10 進文字列として転送。
 
-安全なサービス骨格と接続宣言のみを提供します。偽のエンティティ、業務状態遷移、Saga、承認の補償やサービス間の冪等性は実装しません。`ModuleInfoController` は初回の接続確認用です。実際の業務 API が完成した後に削除できます。
+## 3. 権限とフロントエンドエントリ
 
-## 接続手順
+- 権限ルート：`inventory`。
+- フロントエンド独立ルート画面：`inventory:overview`（在庫概要）、`inventory:balance`（在庫残高）、`inventory:stocktake`（棚卸）、`inventory:receipt-status`（入庫記帳ステータス）、`inventory:warehouse`（倉庫・ロケーション、API 権限 `inventory:warehouse:list` / `inventory:warehouse:manage`）。
 
-1. `integration/` の親 POM、catalog、Gateway、Compose、権限とフロントエンドの断片を確認します。
-2. プロジェクトルートから `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate inventory --source generated/inventory` を実行します。計画を確認してから `--apply` を追加します。パッケージのパスは実際の生成先と一致させます。
-3. スキーマ変更には forward-only の Liquibase changeSet を追加します。SQL seed ディレクトリには正式な初期データを保存します。
-4. 業務の書き込み API を公開する前に、ドメインモデル、権限と DataScope を実装します。
-5. `compose.tools.yaml` の `backend` と `frontend` サービスで、ローカル Docker 内のビルドと lint を実行します。続いて Compose と 401/403/503 の動作を確認します。ホストでアプリケーションを起動しないでください。
+## 4. 関連ドキュメント
 
-## 文書と受け入れの範囲
-
-接続トランザクションは四言語の文書、中国語原文の SHA-256 とレビュー一覧を登録します。生成はファイルと構造の検査のみを示し、業務受入や意味レビューを証明しません。訳文の初期状態は `present-unverified` です。対象プロジェクトの `docs/docs-manifest.yaml` にある `release_policy` に従います。本プロジェクトの所有者が承認した実際の `AI_REVIEW` で翻訳レビューを満たせるため、人手レビューは必須ではありません。確認者、日付、原文と訳文のハッシュ、文書ごとの `review_evidence` とそのハッシュを記録します。AI レビューを `HUMAN_REVIEW` として記録してはいけません。
-
-[スキャフォールドガイド](guides/scaffold-development.jp.md) と [バックエンドの規約](backend-patterns.jp.md) を参照してください。初回の受け入れでは独立した Docker プロジェクトと合成データを使用します。リクエスト、期待する結果と復旧手順を記録し、スクリーンショットからトークンと非公開の認証情報を除外します。
-
-## 手書きのコード
-
-生成器はドメインの Entity、DTO、Mapper、Service 実装と業務 Controller を管理しません。登録済みの生成ファイルを変更すると、`omni service validate` がハッシュの差異を報告します。生成器で手書きの変更を上書きしないでください。
+- 共通開発規約は [バックエンドパターン](backend-patterns.jp.md) および [API 契約](api-contract.jp.md)、MQ トランザクショナルアウトボックス規約は [MQ 信頼性](mq-reliability.jp.md) を参照。

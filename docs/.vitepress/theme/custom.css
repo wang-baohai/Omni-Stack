@@ -31,6 +31,28 @@
   overflow-x: auto;
 }
 
+/* 彻底隔离 VitePress 默认 .vp-doc p 边距与行高，防止 Mermaid foreignObject 节点多行文字被截断。 */
+.vp-doc .omni-mermaid,
+.omni-mermaid-measure-host {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.vp-doc .omni-mermaid p,
+.vp-doc .omni-mermaid .nodeLabel,
+.vp-doc .omni-mermaid .edgeLabel,
+.vp-doc .omni-mermaid foreignObject div,
+.vp-doc .omni-mermaid foreignObject p,
+.vp-doc .omni-mermaid foreignObject span,
+.omni-mermaid-measure-host p {
+  margin: 0 !important;
+  line-height: 1.45 !important;
+}
+
+.vp-doc .omni-mermaid foreignObject {
+  overflow: visible;
+}
+
 .vp-doc img {
   max-width: 100%;
   height: auto;

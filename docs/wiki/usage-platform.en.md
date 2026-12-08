@@ -1,13 +1,29 @@
-# Platform tutorials in pictures: site, workspace, system, jobs and approvals
+# Platform tutorials in pictures: site, workspace, system, dictionaries, jobs, and approvals
 
-This page is for colleagues who use Omni-Stack day to day. It covers what to click, what to expect and how to recover, without deployment or code. Screenshots come from the real local Docker environment: Home is the public Wiki, and business pages use dedicated test identities in the development tenant. Automated capture uses controlled test sign-in, without claiming a person entered the CAPTCHA. Contact cells in the user list and online session identifiers are masked; page content and business results are not rewritten. Button and page names follow the actual interface.
+Omni-Stack's platform foundation serves as the unified storefront and governance hub for all enterprise applications: externally it offers a sign-in-free project Wiki home and supplier portal entry, while internally it provides the "My Workspace" launchpad alongside six core capabilities — user permissions, dictionaries & codes, operations & auditing, scheduled jobs, and approval workflows — solving everyday issues of scattered entry points, fragmented todos, unclear permission boundaries, and inconsistent dictionary enums. This tutorial is for every colleague using the platform day to day, guided entirely by real screens and step-by-step screenshots — no code or deployment.
 
-## Before you start
+| Platform Capability | Problem Solved | Section |
+| --- | --- | --- |
+| Site & Dual-Entry Sign-In | Read docs without signing in; route internal staff and suppliers separately | Section 1: The site and sign-in entries |
+| My Workspace | Scan todos and 4 business signals on one screen; reach 16 apps across 5 domains | Section 2: Cloud Console Workspace |
+| System & Security Governance | Maintain users, roles, organizations, tenants, audit logs, and security policies | Section 3: System management |
+| Dictionaries & Codes | Centrally maintain controlled enum dropdowns and refresh cache immediately | Section 4: Dictionaries & Codes |
+| Operations & Async Messages | Trace business operation logs; inspect and resolve abnormal async messages | Section 5: Operations |
+| Jobs & Approval Flows | Manage personal and system scheduled jobs; inspect published workflows and instances | Sections 6 & 7: Jobs and Approvals |
 
-- **Identities you will use**: administrator (sees every platform menu), ordinary employee (can sign in but has no management menus; opening a management page directly is blocked), asset user (only sees “My Assets”), supplier (enters through the supplier portal and cannot see internal management pages).
-- **Sign-in needs the real CAPTCHA**: after opening the sign-in page, type the characters shown in the image. A CAPTCHA is valid once; click the image to get a new one if it is unclear. This tutorial offers no way to skip verification.
-- **The data is shared**: this environment was initialized by the full preset, so the users, records and assets you see may come from other people’s verification. The tutorial will not clear data or change role grants for the sake of a demo.
-- **Two things are not verified under production conditions**: a real external social-provider account connection was not completed in this run; first install on an empty database was not measured here. External social sign-in and this project's own OAuth2 sign-in are separate checks, explained separately below.
+::: tip What Four Common Identities See
+- **Administrator**: sees all deployed 5 business domains, 16 applications, and platform governance menus, plus the operations dashboard `/admin/dashboard`.
+- **Ordinary Business User**: lands on `/workspace` by default and only sees authorized business signals and modules (navigating directly to `/admin/dashboard` automatically falls back to `/workspace`).
+- **Asset User**: sees only the "My Assets" self-service view.
+- **Supplier**: enters the standalone portal via "Supplier Entry" and cannot see any internal management menus.
+:::
+
+```mermaid
+flowchart LR
+    HOME["Public Wiki Home<br/>Open Docs & Dual Entry"] -- "Internal Login" --> WS["My Workspace<br/>Todos / Apps / Approvals"]
+    HOME -- "Supplier Entry" --> PORTAL["Supplier Portal<br/>Profile / Eval / Quotes"]
+    WS -- "New Tab" --> APP["5 Domains, 16 Apps<br/>Local Sidebar & Search"]
+```
 
 ## 1. The site and sign-in entries
 
@@ -17,9 +33,9 @@ What you want to do: learn about the project and read tutorials, then find the s
 Who can do it: everyone, no sign-in required.
 Where to start: open `http://localhost:3000` in a browser.
 
-![Wiki home: chapter navigation on the left, project introduction and chapters in reading order in the centre, the article outline on the right, and search, language, login and supplier entries at the top](../images/en-US/platform-site-home.png)
+![Wiki home: light-mode unified top bar with Omni-Stack branding, language switcher, theme switcher, Supplier Entry, and Login buttons; below it, the 17-group chapter sidebar and project Wiki body](../images/en-US/platform-site-home.png)
 
-What you will see: Home displays the project Wiki. Open an article through the chapters on the left or the reading entries in the centre; use document search to find content and the outline on the right to reach a section. “Login” at the top right opens internal sign-in, while “Supplier Portal” opens supplier sign-in. Signed-in internal users still read the same Wiki here. If you have workspace access, “My Workspace” is the account area's only business entry; it opens a new browser tab and keeps the Wiki tab.
+What you will see: Home uses light mode by default, with a unified top bar displaying the “Omni-Stack” brand, language switcher, theme switcher, “Supplier Entry”, and “Login” buttons; directly below are the 17-group chapter sidebar on the left, the project Wiki body in the centre, and the on-page outline on the right. Click any left group or reading entry in the body to open an article, use search to locate content quickly, and use the right outline to jump to a section. “Login” at the top right opens internal sign-in, while “Supplier Entry” opens the supplier portal. Signed-in internal users still read the same Wiki here. If you have workspace access, “My Workspace” is the account area's only business entry; clicking it opens a new browser tab and keeps the Wiki home tab open.
 How to recover: if the document cannot load, use the page's retry button or open the Wiki separately. If the whole site is unreachable, confirm that the application is running and that the address and port match your environment, then reload. Avoid repeated sign-in submissions.
 
 ### 1.2 Signing in as an administrator
@@ -109,40 +125,50 @@ What you want to do: recover the workspace when menu loading fails.
 What you will see: the workspace reports that the feature menu failed to load and offers a retry; the application directory is empty.
 How to recover: click “Reload” on the page. The directory returns after loading succeeds. If retries keep failing, ask an administrator to check service status instead of refreshing the browser repeatedly and creating duplicate requests.
 
-## 2. The unified Workspace cockpit
+## 2. Cloud Console Workspace (Action & Business Signals First)
 
-My Workspace on Home opens a new browser tab and keeps the Wiki tab. Workspace has no Home/Wiki navigation button; switch back to the original tab to read documents. Overview, approvals and My Jobs share one page.
+Clicking "My Workspace" on Home opens a new browser tab while keeping the Wiki tab open. The workspace top uses a **52px centered-search header + 46px sticky secondary nav**, split into 4 clear views: **Overview (`overview`) / Application Catalog (`apps`) / Pending Approvals (`approvals`) / Personal Jobs (`jobs`)**. Approvals and personal jobs mount lazily on first click so initial load makes no redundant requests.
 
-### 2.1 Account, summaries and applications
+### 2.1 Overview Launchpad (2 System Stat Cards + 4 Business Signal Cards)
 
-Purpose: inspect your account, actual statistics, todos and available applications.
-Who: signed-in identities eligible for Workspace; applications and approvals still follow permissions and the selected preset.
+- **What you want to do**: scan pending todos, job/workflow stats, and actionable signals across CRM, SRM, Procurement, and Assets in 3 seconds at the start of the day.
+- **What you will see**: the main column displays "Todos & Status", 2 system stat cards (Job Stats, Workflow Stats), and a full set of **4 business signal cards** (CRM Sales Follow-up, SRM Supplier Governance, Procurement Fulfillment Todos, Asset Disposal & Transfer). The right rail pins your account roles, Top 6 recent visits (with an "All Applications" shortcut), and Favorites.
 
-![Upper cockpit with account, real summaries, todos and application catalog](../images/en-US/platform-workspace.png)
+![New workspace overview launchpad: main column focused on todos, 2 system stat cards, and 4 business signal cards; right rail for account, recent visits, and favorites](../images/en-US/platform-workspace.png)
 
-You see account and roles, job/approval summaries, applications, recent visits and favorites. A full-preset administrator has nine applications; other identities see only their authorized, deployed entries. Workspace Applications and header search cover every accessible menu, without exposing unauthorized features.
-Open a business module from the catalog, drawer or search in a new tab, retaining Workspace. Business sidebars and search focus on that module and provide no global application switch. Return by switching to the original tab.
-Recovery: an empty catalog can be correct for an identity without business permissions. Retry loading/statistics errors rather than treating them as zero. A preset without workflow omits its approval panel normally.
+### 2.2 Full-Width Application Catalog & Top-Bar "Applications" Drawer (5 Domains, 16 Apps)
 
-### 2.2 Handle approvals on the same page
+- **Where to start**: click "Application Catalog" in the secondary nav, or click "Applications" at the top-left of the header from any view to open the global drawer.
+- **What you will see**: both entry points share the same source and organize all **16 application modules** across **5 business domains**:
+  - **Finance & Tax (1)**: Financial Management (15 menus)
+  - **Supply Chain & Sales (5)**: CRM, SRM, Procurement Execution, Inventory Management, Sales Management
+  - **Manufacturing & Projects (3)**: Asset Management, Manufacturing Execution, Project Management
+  - **HR & Organization (1)**: Human Resources
+  - **Platform & Governance (6)**: System Management, **Dictionaries & Codes** (formerly Basic Data), Job Scheduling, Operations Monitoring, Workflow Engine, **Master Data Management**
 
-Purpose: handle approvals assigned to you.
-Entry: the approval summary or the My Approvals panel further down.
+![Workspace standalone full-width application catalog: all 16 apps grouped across 5 business domains, with Master Data under Platform & Governance](../images/en-US/platform-workspace-apps.png)
 
-![Approval panel in the cockpit, alongside My Jobs](../images/en-US/platform-approvals.png)
+![Top-bar global application drawer: one-click launch from any workspace view, with domain and keyword filtering](../images/en-US/platform-app-drawer.png)
 
-The panel has waiting-for-me, initiated-by-me and completed-by-me tabs. Its list is empty in this capture. Open a real task when one exists; the other cockpit areas remain on the same page. Private Workspace and business error pages provide no Home/Back recovery buttons.
-Recovery: confirm a process was started and includes you as a candidate. Do not edit task data to manufacture a todo. Server authorization still applies; a visible menu does not prove every operation is allowed.
+- **How to open a business module**: clicking any module card or search result opens that module in a new business tab while keeping the original workspace tab open. Standalone business pages show only that module's sidebar and local search, with no cross-module switcher; switch back to the workspace tab to open another module.
 
-### 2.3 Manage My Jobs on the same page
+### 2.3 Full-Width View for "Pending Approvals"
 
-Purpose: create, edit, pause/resume, run manually, read logs and delete your own scheduled jobs.
-Entry: the job summary or My Jobs further down.
+- **Where to start**: click "Pending Approvals" in the secondary nav, or "Pending My Approval → View Details" on Overview.
+- **What you will see**: full-width "Pending My Approval", "Initiated by Me", and "Completed by Me" tabs, no longer cramped side by side with the jobs table.
 
-![My Jobs with filters, an existing record and controls; the table scrolls inside its panel](../images/en-US/platform-jobs.png)
+![Workspace standalone pending approvals view: full-width pending, initiated, and completed task lists](../images/en-US/platform-approvals.png)
 
-Filter your records and use the actual create/edit form for parameters. The list includes schedule, state and execution information. When panels sit side by side, scroll the table horizontally for columns outside the viewport rather than assuming their state.
-Recovery: pausing stops future schedules but still permits a manual run. After an accepted trigger, check a new execution log. Preserve associations after unknown registration/deletion outcomes; do not create duplicates or hide records in the database. See [distributed job operations](distributed-jobs-usage.en.md).
+### 2.4 Full-Width View for "Personal Jobs"
+
+- **Where to start**: click "Personal Jobs" in the secondary nav, or "My Jobs → View Details" on Overview.
+- **What you will see**: full-width management of your own scheduled jobs (create, edit, pause/resume, run now, view logs, delete) with single-line action buttons that do not wrap. For full scheduling and recovery steps, see [Distributed Scheduled Jobs Usage Guide](distributed-jobs-usage.en.md).
+
+![Workspace standalone personal jobs view: full-width filters, toggles, and single-line action column](../images/en-US/platform-jobs.png)
+
+::: warning Default Landing Boundary for `/admin/dashboard`
+`/admin/dashboard` is scoped to operations permissions (`system:*` / `monitor:*`) and displays the tech stack and monitoring summary only for platform administrators; pure business accounts visiting `/admin/dashboard` are automatically redirected back to the `/workspace` launchpad.
+:::
 
 ## 3. System management
 
@@ -235,15 +261,14 @@ Who can do it: administrators.
 What you will see: the lockout threshold and counting window can only be tightened within the form's limits. Newly created failure windows use the saved policy; existing windows retain their creation-time policy and expire naturally without resetting. The XSS page manages filtering rules and its switch. The actual screenshot has the global switch off while rules remain enabled; this is not a recommended configuration, and capture changed neither.
 How to recover: note the original value before changing it and restore it if something looks wrong; do not adjust it during peak hours when the impact is unclear.
 
-## 4. Dictionary management
+## 4. Dictionaries & Codes (Formerly Basic Data)
 
-What you want to do: maintain business drop-down options (for example asset category and location).
-Who can do it: administrators.
+- **What you want to do**: centrally maintain controlled enum dropdowns across the platform — such as procurement/SKU units `proc_material_unit`, SKU categories `md_sku_category`, asset categories `asset_category`, and supplier categories `srm_supplier_category`.
+- **Where to start**: Workspace "Application Catalog" → "Platform & Governance" → "Dictionaries & Codes" → "Dictionary Management".
 
-![Dictionary management: dictionary types on the left, data items on the right](../images/en-US/platform-dict.png)
+![Dictionaries & Codes management page: select dictionary type on the left, maintain controlled items and refresh cache on the right](../images/en-US/platform-dict-encoding.png)
 
-What to do and expect: select a dictionary type on the left before maintaining its items on the right. No type is selected in this image, so the selection prompt is normal. Types define categories and items define options; type codes must be unique and required fields cannot be empty.
-How to recover: if a new option does not appear on the business page, first confirm whether the dictionary cache has been refreshed; refresh the business page after editing data items.
+What to do and expect: select a dictionary type on the left, then view and maintain its items on the right. After adding or editing items, always click "Refresh Cache" so business form dropdowns update immediately. For cross-module legal entities, SKUs, and counterparty master records, see [Master Data & Reference Data Governance Tutorial](usage-master.en.md).
 
 ## 5. Operations
 
@@ -320,9 +345,15 @@ How to recover: if an instance stays on the same step for a long time, first con
 - **Messages stay pending**: confirm the scheduler and message service, then look at retry counts; do not treat “a row exists” as “delivered”.
 - **Cannot enter the portal after registration**: confirm the invitation was sent and admission review is complete.
 
-## 9. Unverified and boundaries
+## Under-the-Hood Portal
 
-- A real external social-provider account connection was not completed in this run. Section 1.7 explains that boundary without treating it as a failure of this project's own OAuth2 sign-in.
-- First install on an empty database was not measured here; historical data and menu residue on the shared database do not represent empty-database behaviour.
-- Users, roles and historical records belong to the shared test environment. The restricted management visit uses a dedicated ordinary employee; other platform-management images use a controlled administrator test identity. This does not grant management access to every ordinary account.
-- Form screenshots are unsubmitted; the device waiting page and authorization sign-in page do not complete a grant. The displayed CAPTCHA, short-lived user code and QR code cannot be reused. An image proves only the state shown, not a complete business transaction.
+- Want to learn why the workspace evolved from an "app wall" into an "action launchpad", along with the 4/4 signal-card capacity governance and zero-PII telemetry design? Read [Workspace IA Evolution & Subtraction Philosophy](workspace-ia-evolution.en.md) and [Signal Card Governance & Lightweight Telemetry](workspace-signal-governance-telemetry.en.md).
+- Next, continue into core business tutorials: [Master Data & Reference Data Governance Tutorial](usage-master.en.md) or [CRM Tutorial](usage-crm.en.md).
+
+<details>
+<summary>Verification Environment, Data, and Boundary Notes</summary>
+
+- Screenshots of the new workspace and Dictionaries & Codes were captured from a real local Docker `omni-stack` environment (`1440×900`), with provenance receipts at `docs/reference/evidence/erp-wiki-part1.json`; other system governance screenshots retain existing live evidence captures.
+- Real external social-provider account connections and first-time installation on an empty database were not tested in this environment; form screenshots do not represent submitted mutations, and short-lived CAPTCHAs, user codes, and QR codes cannot be reused.
+
+</details>

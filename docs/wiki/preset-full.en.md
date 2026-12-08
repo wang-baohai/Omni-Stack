@@ -1,8 +1,6 @@
-# The full preset: every core and business capability in this repository
+# The full preset: core platform, workflow, CRM, supply chain, asset and master data combination
 
-The full preset is the complete set of Omni-Stack's current capabilities: authentication and the base platform, workflow, CRM, SRM, procurement, asset, messaging and scheduling all enabled at once. It suits end-to-end acceptance, cross-module demos and teams that need to see every entry at once; it does not suit resource-constrained environments, single-domain verification, or treating "all containers started" as "all business loops closed." The components on this page come from the actual resolution of the current `scaffold/presets/full.yaml`, `scaffold/catalog/modules.yaml` and `preset explain full`; runtime results are labelled verified/unverified separately.
-
-Runtime results here are staged historical records from before the coverage-trimming fix, not current-version results. Early failures remain recorded; later success cannot retroactively sign off an earlier stage. An old G7 pass cannot prove current complete coverage. Current release requires G6/G7 with every applicable requirement preserved, plus necessary G11 checks.
+The full preset combines the core platform, workflow, CRM, supply chain, asset, and master data (for all 7 ERP business domains, choose the [erp-full preset](preset-erp-full.en.md)): authentication and the base platform, workflow, CRM, SRM, master data, procurement, asset, messaging and scheduling all enabled at once. It suits end-to-end acceptance, cross-module demos and teams that need to see all entries in this combination at once; it does not suit resource-constrained environments, single-domain verification, or treating "all containers started" as "all business loops closed." The components on this page come from the actual resolution of the current `scaffold/presets/full.yaml`, `scaffold/catalog/modules.yaml` and `preset explain full`; runtime results are labelled verified/unverified separately.
 
 ## Who it is for
 
@@ -10,9 +8,9 @@ Runtime results here are staged historical records from before the coverage-trim
 - Maintainers who initialize the shared database with full and then verify other presets as in-place subsets.
 - Acceptance staff who check cross-module menus, permissions, data scopes and messaging/scheduling cooperation.
 
-It is not for: only getting login and base management working first (use core), sales only (CRM), supplier/procurement/asset only (supply-chain), or approvals only (workflow). full has the largest resource footprint, start-up time and failure surface.
+It is not for: only getting login and base management working first (use core), sales only (CRM), supplier/procurement/asset only (supply-chain), or approvals only (workflow); for all 7 ERP business domains (inventory, finance, sales, manufacturing, project and HR), choose the [erp-full preset](preset-erp-full.en.md). Compared with single-domain presets, full has a higher resource footprint, start-up time and failure surface.
 
-## From 8 explicit modules to 14 closure modules
+## From 8 explicit modules to 15 closure modules
 
 Explicit modules in `scaffold/presets/full.yaml`:
 
@@ -20,17 +18,17 @@ Explicit modules in `scaffold/presets/full.yaml`:
 crm, asset, gateway, mysql, redis, nacos, rocketmq, xxl-job
 ```
 
-The closure resolved by `preset explain full`:
+The closure currently resolved by `preset explain full` (master data `master` is automatically pulled in via `procurement`; for the complete 7-domain ERP combination including inventory, finance, sales, manufacturing, project, and HR, choose the [erp-full preset](preset-erp-full.en.md)):
 
 ```text
-platform, auth, base, workflow, crm, srm, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
+platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
 ```
 
 The extra `srm`, `procurement` and `workflow` come from `asset`'s dependency chain (`asset → procurement, srm → workflow → base`); `auth` and `platform` come from `base`'s dependencies. In other words, writing `asset` pulls the whole supply chain and the approval runtime into full. `crm` is an explicitly added independent business domain.
 
 ## Actual services and ports
 
-The 14 modules map to these 16 Compose services:
+The 15 modules map to these 17 Compose services (including `omni-master`):
 
 | Service | Source module | Purpose |
 |---|---|---|
@@ -46,12 +44,13 @@ The 14 modules map to these 16 Compose services:
 | `omni-workflow` | workflow | BPMN models, todos, approvals and process instances |
 | `omni-crm` | crm | Leads, customers, contacts, opportunities, follow-ups and sales pipeline |
 | `omni-srm` | srm | Suppliers, admission, evaluation, risk and portal |
+| `omni-master` | master | Master data governance authority hub (legal entities, materials, business partners, warehouses, etc.) |
 | `omni-procurement` | procurement | Materials, requisitions, approval routes, RFQ, orders and receipts |
 | `omni-asset` | asset | Asset ledger, card creation, allocation/return, transfer and disposal |
 | `omni-gateway` | gateway | Unified entry and routing |
 | `omni-frontend` | platform | Vue frontend |
 
-The catalog declares 35 port records and 34 unique ports (`8080` is declared by both nacos and xxl-job):
+The catalog declares 37 port records and 36 unique ports (`8080` is declared by both nacos and xxl-job):
 
 | Module | Declared ports |
 |---|---|
@@ -61,6 +60,7 @@ The catalog declares 35 port records and 34 unique ports (`8080` is declared by 
 | workflow | 8103, 19903, 9903 |
 | crm | 8104, 19904, 9904 |
 | srm | 8105, 19905, 9905 |
+| master | 8108, 19908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -76,10 +76,10 @@ The frontend entry is 3000; business services are CRM 8104, SRM 8105, procuremen
 
 The benefit is getting every business domain at once: one set of tenants, RBAC, data scopes, audit, workflow, messaging and scheduling covering both the CRM sales chain and the supply-chain/asset chain; it suits acceptance of cross-module menus, permissions and data isolation, and serves as the shared-database initialization source for other presets.
 
-The cost is the largest:
+The cost is higher than single-domain presets:
 
-- Summing catalog `resourceHints`, the minimum memory hint is 7296 MB and the recommended 11776 MB. Quick Start's initial suggestion for full is 12–16 GiB; that is a preparation budget, not a measured ceiling — build peaks, MySQL/RocketMQ caches and JVM heaps stack on top.
-- 16 services, 34 unique ports, 5 business applications, 1 message broker (NameServer + Broker) and 1 scheduling center; the largest surface for start-up, health checks, logs and fault isolation.
+- Summing catalog `resourceHints`, the minimum memory hint is 7808 MB and the recommended 12544 MB (including the `master` dependency closure). Quick Start's initial suggestion for full is 12–16 GiB; that is a preparation budget, not a measured ceiling — build peaks, MySQL/RocketMQ caches and JVM heaps stack on top.
+- 17 services, 36 unique ports, 6 business applications (including master data), 1 message broker (NameServer + Broker) and 1 scheduling center; a larger surface for start-up, health checks, logs and fault isolation.
 - The most business prerequisites: CRM sales data, SRM supplier admission and portal, procurement approval routes/orders/receipts, asset card creation and transfer/disposal rules, workflow model publishing and candidates, plus message relay and schedule execution.
 - "All containers healthy" only proves services respond; it does not prove cross-module business loops are closed.
 
@@ -184,3 +184,10 @@ Early historical stage: the source path completed 9 application image builds and
 - **Unverified**: first install on a clean empty database; deep cross-module business flows (CRM conversion/won, supply-chain order-receipt-card, multi-level countersign approval end-to-end); release readiness (`release_ready=false`, translations pending designated review).
 
 Continue with [the preset overview](presets-overview.en.md), [the feature tour](feature-tour.en.md) or [architecture facts](../architecture.en.md).
+
+<details>
+<summary>Historical acceptance criteria and coverage boundary notes</summary>
+
+Runtime results here are staged historical records from before the coverage-trimming fix, not current-version results. Early failures remain recorded; later success cannot retroactively sign off an earlier stage. An old G7 pass cannot prove current complete coverage. Current release requires G6/G7 with every applicable requirement preserved, plus necessary G11 checks.
+
+</details>

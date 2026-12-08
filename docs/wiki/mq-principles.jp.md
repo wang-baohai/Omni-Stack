@@ -20,6 +20,21 @@ OutboxはBroker内のキューではなく、管理画面も配送経路その�
 
 同じデータソース、有効な一つのトランザクション、適切なプロキシ呼び出しが前提です。sendという名前のメソッドだけでは原子性を証明できません。操作ログ生成側は送信例外を捕捉するため、全業務経路への保証にも使えません。
 
+```mermaid
+flowchart LR
+    subgraph TX["同一ローカル DB 取引"]
+        BIZ["1. 業務テーブル書込<br/>MDM / 入荷伝票など"] --> OUTBOX["2. sys_mq_message<br/>状態 = PENDING"]
+    end
+    OUTBOX --> RELAY["3. mqRelayHandler<br/>XXL-JOB 定期再試行"]
+    RELAY --> BROKER["4. RocketMQ Broker"]
+    BROKER --> CONSUMER["5. 下流コンシューマー<br/>Inbox 冪等重複排除"]
+    RELAY -. "max_retry 超過" .-> DLQ["DEAD_LETTER<br/>画面で手動再送/スキップ"]
+```
+
+::: tip フルスタック ERP 実戦ケース
+操作ログに加えて、Omni-Stack の [マスターデータサービス間非同期同期](mdm-event-sync-inbox.jp.md) や [購買入荷→固定資産カード自動作成](erp-architecture-panorama.jp.md) もすべてこの `omni-common-mqlog` Outbox 基盤の上に構築されています。
+:::
+
 ## 読む順序
 
 [ツールと責任](mq-design.jp.md)、[Outbox保存](mq-outbox.jp.md)、[中継と冪等な消費](mq-relay.jp.md)、[画面と復旧](mq-practice.jp.md)、[拡張と検証](mq-extension.jp.md)へ進みます。必要なソースは本文に掲載します。

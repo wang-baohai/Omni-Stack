@@ -4,8 +4,6 @@
 
 또한 테넌트 개통 요청의 멱등 영수증과 내부 메시지 조회를 제공합니다.
 
-> 소스 범위: Java 파일 15개. 백오프·데드레터는 `MqMessageRelayService`에 근거합니다. 소스와 상태 설명만으로 실제 환경의 메시지 전달 성공을 증명할 수 없습니다.
-
 ## 문제
 
 업무 DB와 MQ는 따로 커밋됩니다. 직접 전송하면 메시지가 나간 뒤 업무가 롤백되거나, 업무가 커밋된 뒤 전송이 실패할 수 있습니다. Outbox는 "보낼 의도 기록"과 "실제 전달"을 나눕니다. 전자는 업무와 함께 로컬에 저장하고 후자는 재시도할 수 있습니다.
@@ -194,3 +192,10 @@ Auth가 새 테넌트를 개통하면 `tenant.provision-requested.v1`을 발행�
 | SKIPPED | 관리자가 건너뛰기로 결정함 | 기록을 남기며 업무 성공이 아님 |
 
 이전: [common-job](common-job.kr.md). 다음: [common-workflow](common-workflow.kr.md).
+
+<details>
+<summary>사실 경계 및 소스 범위 안내</summary>
+
+소스 범위: Java 파일 15개. 백오프·데드레터는 `MqMessageRelayService`에 근거합니다. 소스와 상태 설명만으로 실제 환경의 메시지 전달 성공을 증명할 수 없습니다.
+
+</details>

@@ -16,6 +16,15 @@ A model is good at generating code from given context, but a real task also need
 
 A harness is not another framework, and it is not a prompt that makes a model "smarter." It is an engineering arrangement: put the information above where the model can read it, act on it and be checked against it, and let failures leave a trace that work can continue from.
 
+```mermaid
+flowchart LR
+    CTX["1. Engineering Facts<br/>docs/ + AGENTS.md"] --> CONST["2. Hard Constraints<br/>Tests / Lint / Manifest"]
+    CONST --> TOOL["3. Controlled Tools<br/>Docker / Gen / Browser"]
+    TOOL --> VERIFY["4. Live Acceptance<br/>API / DB / Screenshots"]
+    VERIFY --> LEDGER["5. Handoff Ledger<br/>progress.md / handoff.md"]
+    LEDGER -. "Resume checkpoint" .-> CTX
+```
+
 ## A practical test
 
 Do not judge a project's harness by which model it uses; ask three questions:

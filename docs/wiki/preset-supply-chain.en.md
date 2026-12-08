@@ -2,8 +2,6 @@
 
 The supply-chain preset adds SRM, procurement, asset management, workflow, messaging and scheduling on top of authentication and the foundation platform. It covers the collaboration chain "supplier onboarding → purchase requisition and approval → RFQ/order/goods receipt → asset card creation → transfer/disposal". It suits teams that need to validate a cross-role business flow and is one of the presets with many components and substantial business prerequisites in this repository. Modules, services, ports and resources on this page come from the current `scaffold/presets/supply-chain.yaml`, `scaffold/catalog/modules.yaml` and `preset explain supply-chain`. Results are marked verified or unverified.
 
-Runtime results here are staged historical records from before the coverage-trimming fix, not current-version results. Early failures remain recorded; later success cannot retroactively sign off an earlier stage. An old G7 pass cannot prove current complete coverage. Current release requires G6/G7 with every applicable requirement preserved, plus necessary G11 checks.
-
 ## Who it is for
 
 - Teams that need to connect suppliers, procurement, assets and approvals into one real chain rather than inspecting a single module's list page.
@@ -12,7 +10,7 @@ Runtime results here are staged historical records from before the coverage-trim
 
 It is not for: teams that only need CRM (use the CRM preset), only need BPMN approvals (workflow preset), or have limited resources and only want to validate login and RBAC. supply-chain is not "a few more pages"; it adds several services, several identity domains and multi-stage prerequisite data.
 
-## From 7 explicit modules to 13 resolved modules
+## From 7 explicit modules to 14 resolved modules
 
 Explicit modules in `scaffold/presets/supply-chain.yaml`:
 
@@ -20,10 +18,10 @@ Explicit modules in `scaffold/presets/supply-chain.yaml`:
 asset, gateway, mysql, redis, nacos, rocketmq, xxl-job
 ```
 
-The resolved modules reported by `preset explain supply-chain`:
+The resolved modules currently reported by `preset explain supply-chain` (master data `master` is automatically pulled in via `procurement`):
 
 ```text
-platform, auth, base, workflow, srm, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
+platform, auth, base, workflow, srm, master, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
 ```
 
 The dependency chain explains why `asset` alone brings in the whole supply chain:
@@ -41,7 +39,7 @@ base → auth → platform
 
 ## Actual services and ports
 
-The 13 modules map to 15 Compose services:
+The 14 modules map to 16 Compose services (including `omni-master`):
 
 | Service | Source module | Purpose |
 |---|---|---|
@@ -56,12 +54,13 @@ The 13 modules map to 15 Compose services:
 | `omni-base` | base | Foundation management, logs, workbench and job APIs |
 | `omni-workflow` | workflow | BPMN models, tasks, approvals and process instances |
 | `omni-srm` | srm | Suppliers, onboarding, evaluation, risk and portal |
+| `omni-master` | master | Master data governance authority hub (legal entities, materials, business partners, warehouses, etc.) |
 | `omni-procurement` | procurement | Materials, requisitions, approval routes, RFQ, orders and receipts |
 | `omni-asset` | asset | Asset ledger, card creation, allocation/return, transfer and disposal |
 | `omni-gateway` | gateway | Unified entry point and routing |
 | `omni-frontend` | platform | Vue frontend |
 
-The catalog declares 32 port records and 31 unique ports (`8080` is declared by both nacos and xxl-job):
+The catalog declares 34 port records and 33 unique ports (`8080` is declared by both nacos and xxl-job):
 
 | Module | Declared ports |
 |---|---|
@@ -70,6 +69,7 @@ The catalog declares 32 port records and 31 unique ports (`8080` is declared by 
 | base | 8101, 19901, 9901 |
 | workflow | 8103, 19903, 9903 |
 | srm | 8105, 19905, 9905 |
+| master | 8108, 19908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -87,7 +87,7 @@ The benefit is a complete collaboration chain in one environment: supplier maste
 
 The cost is substantial resources and prerequisite complexity:
 
-- Summing the catalog `resourceHints` gives a minimum memory hint of 6784 MB and a recommended hint of 11008 MB. These are planning hints, not measured limits; build peaks, MySQL/RocketMQ caches and JVM heaps add more. Use `docker stats` and build logs for actuals.
+- Summing the catalog `resourceHints` gives a minimum memory hint of 7296 MB and a recommended hint of 11776 MB (including the `master` dependency closure). These are planning hints, not measured limits; build peaks, MySQL/RocketMQ caches and JVM heaps add more. Use `docker stats` and build logs for actuals.
 - One more workflow runtime, a message middleware (NameServer + Broker) and a scheduling center significantly increase ports, credentials, health checks and log surfaces.
 - The business does not "run just because you logged in": suppliers need onboarding/invitation and a portal association, requisitions need approval routes and workflow models, receipts need a permitted order and quality result, and asset card creation requires quantity and asset-management flags to satisfy the rules.
 - Identities split into internal users and supplier portal users. A supplier account that can log in still needs the `SUPPLIER` role and a valid supplier portal association to access portal profiles and evaluations (`srm:portal:profile` / `srm:portal:evaluation`); an ordinary `USER` may only enroll.
@@ -209,4 +209,11 @@ Early historical stage: G6 structure PASS (13 modules/15 services); G7 generated
 
 > The supplier portal seed association (`SUPPLIER` role and suppliers 1/2) is confirmed to exist, but "the association exists" does not mean "a real portal login has been completed". This page does not treat a controlled test identity as a real login.
 
-Continue with the [preset overview](presets-overview.en.md), the [SRM fact document](../srm.en.md) or the [procurement design](../design/procurement-design.md).
+Continue with the [preset overview](presets-overview.en.md), the [SRM fact document](../srm.en.md) or the [procurement design](../design/procurement-design.en.md).
+
+<details>
+<summary>Historical acceptance criteria and coverage boundary notes</summary>
+
+Runtime results here are staged historical records from before the coverage-trimming fix, not current-version results. Early failures remain recorded; later success cannot retroactively sign off an earlier stage. An old G7 pass cannot prove current complete coverage. Current release requires G6/G7 with every applicable requirement preserved, plus necessary G11 checks.
+
+</details>

@@ -38,6 +38,14 @@ System jobs ship with the application, such as operation-log archiving and MQ re
 
 Both tracks use XXL-JOB, but their entry points, ownership checks and logs differ. Do not edit personal jobs in native Admin to bypass Workspace ownership checks.
 
+```mermaid
+flowchart TD
+    ADMIN["XXL-JOB Admin<br/>Trigger & Route"] --> SYS["System Job Track<br/>@XxlJob + @SystemJobMeta"]
+    ADMIN --> USER["Personal Job Entry<br/>userJobExecuteHandler"]
+    SYS --> MGR["System Schedule Page<br/>@PreAuthorize Control"]
+    USER --> WS["Workspace Personal Jobs<br/>createBy Row Ownership"]
+```
+
 ## Reading order
 
 Continue with [tool choice and boundaries](distributed-jobs-design.en.md), [framework internals](distributed-jobs-framework.en.md), [the project's two job chains](distributed-jobs-project.en.md), [the native Admin screens](distributed-jobs-admin.en.md), [Workspace operations](distributed-jobs-usage.en.md), and [recovery and extension](distributed-jobs-recovery.en.md). Relevant source appears directly in the technical articles; the operation articles require no code.

@@ -317,7 +317,22 @@ These latest pictures show two fully received orders, two cancelled orders, and 
 
 ![Switch to department analysis](../images/en-US/procurement-overview-department.png)
 
-The department picture shows identifier 606, not a resolved department name. Different currencies must not be summed directly. These figures do not represent invoices, payments, or financial three-way matching. Procurement does not perform bank payments for you.
+The department picture shows identifier 606, not a resolved department name. Different currencies must not be summed directly. Procurement itself does not post accounting entries or execute bank payments; downstream inventory put-away, financial three-way matching, and supplier payment are handled by [Inventory & Warehouse Management Tutorial](usage-inventory.en.md) and [Finance & Month-End Closing Tutorial](usage-finance.en.md).
+
+## 11 (Continued). Integration with ERP Master Data, Inventory, and Finance
+
+```mermaid
+flowchart LR
+    MAT["Procurement Material Catalog"] -- "Auto Event Convergence" --> MDM["Master Data Standard SKU"]
+    GR["Goods Receipt Confirmed"] -- "Ordinary Material" --> INV["Inventory Inspection Zone → QC Release to Available Bin"]
+    GR -- "Asset Material" --> AST["Asset Ledger Auto-Creates Asset Cards"]
+    GR -- "GRNI / AP Handoff" --> FIN["Finance 3-Way Match → Supplier Payment Approval"]
+    PO["Purchase Order"] -- "Return / Direct PO / Project" --> RET["Supplier Return Credit / Project Cost Rollup"]
+```
+
+- **Automatic Material Sync to Master Data**: Creating or updating a procurement material automatically publishes a reliable message to `omni-master` to generate a standard SKU mapping; if used for manufacturing MRP, verify that the mapping is active (see [Master Data Governance Tutorial](usage-master.en.md)).
+- **Direct Purchasing, Returns, and Project Attribution**: Beyond the standard requisition-to-RFQ flow, authorized direct purchase orders, supplier returns (refund or replacement), and PO line `projectId` attribution for project cost rollup are supported.
+- **Ordinary Material Receipt into Inventory & Finance**: Confirming a receipt for non-asset ordinary materials moves stock into the `omni-inventory` inspection zone and releases it into moving-weighted-average inventory while pushing GRNI accrual to `omni-finance` for three-way matching (see [Inventory & Warehouse Management Tutorial](usage-inventory.en.md) and [Finance & Month-End Closing Tutorial](usage-finance.en.md)).
 
 ## 12. When something goes wrong, check identity, state, and the original document
 
@@ -354,4 +369,13 @@ Procurement staff see their own records. A parent manager sees the authorized de
 | No asset cards after receiving | Asset-managed material, confirmed receipt, passing quality, valid quantity | Wait and refresh; retain the original document for technical investigation if it persists |
 | Missing menu, empty list, or access denial | Account, tenant, organization, authorized scope | Check permissions and data separately; an administrator result does not replace a normal identity |
 
-Pictures come from the actual local application with registered test identities and business examples. This is not a claim of a person signing in by entering a CAPTCHA. Historical failures, unsubmitted forms, and final results are distinguished. This chapter's business and image evidence does not mean the entire project has passed final release acceptance.
+## Under-the-Hood Portal
+
+- Want to see how procurement goods receipts drive inventory weighted-average costing and financial three-way matching via Outbox and RocketMQ? Read [Document-Driven Auto-Posting & Period Closing](erp-auto-posting-closing.en.md) and [Hub-and-Spoke Event Convergence](mdm-event-sync-inbox.en.md).
+
+<details>
+<summary>Verification Environment, Data, and Boundary Notes</summary>
+
+Pictures come from the actual local application with registered test identities and business examples; this is not a claim of a person signing in by entering a CAPTCHA. Historical failures, unsubmitted forms, and final results are distinguished and never substituted for one another.
+
+</details>

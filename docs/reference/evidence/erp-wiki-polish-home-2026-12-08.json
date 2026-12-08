@@ -1,0 +1,96 @@
+{
+  "plan": "ERP-WIKI-POLISH-2026",
+  "captured_at": "2026-12-08T08:29:56.034Z",
+  "runtime_mode": "external",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "total_images": 4,
+  "images": [
+    {
+      "id": "platform-site-home-zh-CN",
+      "scene": "platform-site-home",
+      "module": "platform",
+      "flow": "site-home",
+      "step": "wiki-home",
+      "locale": "zh-CN",
+      "role": "anonymous",
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "purpose": "新版浅色统一顶栏官网首页：直接展示 17 组全栈 ERP Wiki 与右上角登录/供应商入口",
+      "image": "docs/images/zh-CN/platform-site-home.png",
+      "test": "scripts/fixtures/capture-polish-home.mjs",
+      "image_sha256": "21ba0df6b6aacda36e9f8573e4d3195f6e6c41b62bb5e7a8679054a66e36fb2a",
+      "captured_at": "2026-12-08T08:28:20.324Z",
+      "runtime_mode": "external",
+      "base_url": "http://omni-frontend:3000"
+    },
+    {
+      "id": "platform-site-home-en-US",
+      "scene": "platform-site-home",
+      "module": "platform",
+      "flow": "site-home",
+      "step": "wiki-home",
+      "locale": "en-US",
+      "role": "anonymous",
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "purpose": "新版浅色统一顶栏官网首页：直接展示 17 组全栈 ERP Wiki 与右上角登录/供应商入口",
+      "image": "docs/images/en-US/platform-site-home.png",
+      "test": "scripts/fixtures/capture-polish-home.mjs",
+      "image_sha256": "afee8aa9c44d78de750cf7ec20f75c1aeb1dbea075748e16ce1624aa9b39d72e",
+      "captured_at": "2026-12-08T08:28:20.324Z",
+      "runtime_mode": "external",
+      "base_url": "http://omni-frontend:3000"
+    },
+    {
+      "id": "platform-site-home-ja-JP",
+      "scene": "platform-site-home",
+      "module": "platform",
+      "flow": "site-home",
+      "step": "wiki-home",
+      "locale": "ja-JP",
+      "role": "anonymous",
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "purpose": "新版浅色统一顶栏官网首页：直接展示 17 组全栈 ERP Wiki 与右上角登录/供应商入口",
+      "image": "docs/images/ja-JP/platform-site-home.png",
+      "test": "scripts/fixtures/capture-polish-home.mjs",
+      "image_sha256": "4b27e730ab08f00407ed0dd871b8bcf0236492891e18870ae4347792aaf05b23",
+      "captured_at": "2026-12-08T08:28:20.324Z",
+      "runtime_mode": "external",
+      "base_url": "http://omni-frontend:3000"
+    },
+    {
+      "id": "platform-site-home-ko-KR",
+      "scene": "platform-site-home",
+      "module": "platform",
+      "flow": "site-home",
+      "step": "wiki-home",
+      "locale": "ko-KR",
+      "role": "anonymous",
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "purpose": "新版浅色统一顶栏官网首页：直接展示 17 组全栈 ERP Wiki 与右上角登录/供应商入口",
+      "image": "docs/images/ko-KR/platform-site-home.png",
+      "test": "scripts/fixtures/capture-polish-home.mjs",
+      "image_sha256": "01d4c4c429de98ac29021f136964efeec1105583f911d070beabd7b6822ba639",
+      "captured_at": "2026-12-08T08:28:20.324Z",
+      "runtime_mode": "external",
+      "base_url": "http://omni-frontend:3000"
+    }
+  ]
+}

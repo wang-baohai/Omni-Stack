@@ -16,6 +16,15 @@
 
 Harness 不是又一个框架，也不是让模型“更聪明”的提示词。它是一组工程安排：把上述信息放在模型能读到、能执行、能被检查的位置，并让失败留下可继续的痕迹。
 
+```mermaid
+flowchart LR
+    CTX["1. 工程事实<br/>docs/ + AGENTS.md"] --> CONST["2. 硬约束与门禁<br/>单测 / Lint / 清单检查"]
+    CONST --> TOOL["3. 受控工具<br/>Docker CLI / 生成器 / 浏览器"]
+    TOOL --> VERIFY["4. 真实环境验收<br/>接口 / 数据库 / 截图"]
+    VERIFY --> LEDGER["5. 进度与交接账本<br/>progress.md / handoff.md"]
+    LEDGER -. "断点续做" .-> CTX
+```
+
 ## 一个可操作的判断标准
 
 判断一个项目有没有 Harness，不看它用了哪个模型，而看三个问题：

@@ -20,7 +20,7 @@ mkdirSync(output, { recursive: true })
 const evidence = { started_at: new Date().toISOString(), tool: `Playwright ${version}`, runtime: 'local Docker',
   url: base.href, source_head: process.env.WIKI_SOURCE_HEAD || null, image: process.env.WIKI_IMAGE_ID || null,
   checks: [], screenshots: [] }
-const browser = await chromium.launch()
+const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : undefined)
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'Asia/Shanghai', colorScheme: 'light' })
 const page = await context.newPage()
 const errors = []
@@ -46,7 +46,7 @@ try {
   while (queue.length) {
     const url = queue.shift()
     if (seen.has(url)) continue
-    assert.ok(seen.size < 400, 'Unexpected unbounded documentation navigation')
+    assert.ok(seen.size < 600, 'Unexpected unbounded documentation navigation')
     const response = await page.goto(url, { waitUntil: 'networkidle' })
     assert.equal(response?.status(), 200, `Missing documentation page: ${url}`)
     await page.locator('.vp-doc h1').first().waitFor()
@@ -54,15 +54,34 @@ try {
     await page.waitForFunction(() => document.querySelector('[data-diagram-error="true"]') || !document.querySelector('.vp-doc div.language-mermaid'))
     assert.equal(await page.locator('[data-diagram-error="true"]').count(), 0, `Diagram rendering failed: ${url}`)
     assert.equal(await page.locator('.vp-doc div.language-mermaid').count(), 0, `Diagram stayed as source code: ${url}`)
-    const data = await page.evaluate(() => ({
-      title: document.querySelector('.vp-doc h1')?.textContent,
-      ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
-      links: [...document.querySelectorAll('a[href]')].map((element) => element.href),
-      overflow: document.documentElement.scrollWidth > innerWidth + 1,
-      images: document.querySelectorAll('.vp-doc img').length,
-    }))
+    const data = await page.evaluate(() => {
+      const clippedDiagrams = []
+      for (const fo of document.querySelectorAll('.vp-doc .omni-mermaid foreignObject')) {
+        const foRect = fo.getBoundingClientRect()
+        if (foRect.width === 0 && foRect.height === 0) continue
+        const inner = fo.firstElementChild
+        if (!inner) continue
+        const innerRect = inner.getBoundingClientRect()
+        const text = (inner.textContent || '').trim()
+        if (text.includes('\\n')) {
+          clippedDiagrams.push(`literal-backslash-n: ${text.slice(0, 40)}`)
+        }
+        if (innerRect.height > foRect.height + 6 || innerRect.width > foRect.width + 6) {
+          clippedDiagrams.push(`overflow(${Math.round(innerRect.width)}x${Math.round(innerRect.height)} > ${Math.round(foRect.width)}x${Math.round(foRect.height)}): ${text.slice(0, 40)}`)
+        }
+      }
+      return {
+        title: document.querySelector('.vp-doc h1')?.textContent,
+        ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
+        links: [...document.querySelectorAll('a[href]')].map((element) => element.href),
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+        images: document.querySelectorAll('.vp-doc img').length,
+        clippedDiagrams,
+      }
+    })
     assert.ok(data.title?.trim(), `Empty title: ${url}`)
     assert.equal(data.overflow, false, `Page-level horizontal overflow: ${url}`)
+    assert.equal(data.clippedDiagrams.length, 0, `Mermaid text clipped or raw \\n on ${url}: ${data.clippedDiagrams.join('; ')}`)
     seen.set(url, data)
     for (const link of data.links) {
       const target = new URL(link)
@@ -96,11 +115,11 @@ try {
     assert.equal(await page.locator('html').getAttribute('lang'), locale)
     const labels = JSON.parse(readFileSync(resolve(root, `docs/.vitepress/locales/${locale}.json`), 'utf8'))
     const readingOrder = ['WIKI-01', 'WIKI-03', 'WIKI-02', 'WIKI-04', 'engineering', 'WIKI-09', 'WIKI-08',
-      'WIKI-06', 'WIKI-07', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-05', 'WIKI-10']
+      'WIKI-06', 'WIKI-07', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-05', 'WIKI-10', 'WIKI-14', 'WIKI-15', 'WIKI-16']
     assert.deepEqual((await page.locator('.VPSidebar h2').allTextContents()).map(title => title.trim()),
       readingOrder.map(id => id === 'engineering' ? labels.truth : labels.chapters[id]), `${locale}: required sidebar reading order`)
-    assert.equal(await page.locator('.vp-doc table').first().locator('tbody tr').count(), 14)
-    await screenshot('wiki-index', locale, 'Thirteen localized content chapters and engineering reference in the required fourteen-group reading order')
+    assert.equal(await page.locator('.vp-doc table').first().locator('tbody tr').count(), 17)
+    await screenshot('wiki-index', locale, 'Sixteen localized content chapters and engineering reference in the required seventeen-group reading order')
     await page.getByRole('button', { name: searchLabels[index], exact: true }).click()
     await page.locator('#localsearch-input').fill('GETDEL')
     const results = page.locator('.VPLocalSearchBox .results a')

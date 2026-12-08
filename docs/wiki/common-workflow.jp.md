@@ -4,9 +4,9 @@
 
 業務サービス（procurement / asset / srm）は**これに依存しません**。`/api/internal/workflow` 経由で `omni-workflow` を呼び、Flowable を埋め込みません。
 
-> ソースの範囲：Java ファイル 8 個。オブジェクトモデルと状態機械は[ワークフロー原理](workflow-principles.jp.md)を参照してください。本稿はライブラリの役割を扱い、ソースの存在だけで実行時の挙動を証明するものではありません。
-
 ## 0. 3 つの層
+
+Omni-Stack の承認アーキテクチャでは、業務伝票、承認実行サービス、Flowable 共通サポートライブラリを 3 つの明確な層に分けています。各業務サービスは Flowable を直接組み込まず内部 API のみで `omni-workflow` と連携し、`omni-common-workflow` は承認実行サービスが再利用するエンジン組み込み・テナントコンテキスト・汎用承認操作を担います。
 
 ```mermaid
 flowchart LR
@@ -174,3 +174,10 @@ Flowable の照会とデプロイにはテナント ID が必要ですが、エ�
 - 実行時の承認経路は `omni-workflow` の Fw* 統合テストに属し、実行記録と報告で確認します。本稿のソース説明だけでは代用できません。
 
 前章：[common-mqlog](common-mqlog.jp.md)。完全な原理は[workflow-principles](workflow-principles.jp.md)。
+
+<details>
+<summary>事実境界とソース範囲に関する注記</summary>
+
+ソースの範囲：Java ファイル 8 個。オブジェクトモデルと状態機械は[ワークフロー原理](workflow-principles.jp.md)を参照してください。本稿はライブラリの役割を扱い、ソースの存在だけで実行時の挙動を証明するものではありません。
+
+</details>

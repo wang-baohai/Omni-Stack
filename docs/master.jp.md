@@ -1,35 +1,32 @@
-# omni-master モジュールの保守
+# マスターデータサービス（omni-master）エンジニアリング事実
 
-<!-- @omni-stack/cli 0.6.1 により生成。テンプレート 1.5.1。 -->
+## 1. モジュール境界と実行プロパティ
 
-## モジュールの境界
+| プロパティ | 現在値 |
+|---|---|
+| サービス識別子 / ポート | `omni-master` / HTTP `8108`（内部ガバナンス `19908`） |
+| Java パッケージ / API プレフィックス | `com.omni.master` / `/api/master` |
+| データベース / テナントテーブル接頭辞 | `omni_master` / `md_`（`sys_mq_message` はテナントインターセプト対象外） |
+| 所属ワークベンチ業務ドメイン | `platform-gov`（プラットフォーム＆ガバナンス） |
+| 必須依存関係 | `platform`, `auth`, `base` |
+| MQ 機能 | コンシューマーグループ `omni-master-sync-group`、`crm-domain-event`・`srm-domain-event`・`procurement-domain-event` を購読 |
+| 監査とセキュリティ | 書き込みエンドポイントに `@PreAuthorize` + `@OperLog` を宣言、`XssConfigProvider` SPI を組み込み、JWT テナント分離 |
 
-- サービス：`omni-master`
-- Java パッケージ：`com.omni.master`
-- API 接頭辞：`/api/master`
-- データベース：`omni_master`
-- テナントテーブル接頭辞：`md_`
-- DataScope：`false`
-- OperLog / Job / MQ：`true / false / false`
+## 2. コアドメインモデルとデータテーブル
 
-## 生成する範囲
+- `md_legal_entity`：法人組織マスターデータ（機能通貨と有効/無効ステータスを含む）。パイロット法人は `LE-PILOT-01`。
+- `md_sku` & `md_unit_conversion`：モジュール横断の標準 SKU と計量単位換算。`base_unit`・`from_unit`・`to_unit` は辞書 `proc_material_unit`、`category_code` は辞書 `md_sku_category` で統制され、サーバー側の `MasterRequests` で大文字コードの正規表現バリデーションを強制。
+- `md_partner` & `md_partner_role`：統一取引先マスターデータ。単一エンティティが `CUSTOMER` と `SUPPLIER` の両ロールを同時に保持可能。
+- `md_source_mapping` & `md_match_review`：Hub-and-Spoke ソースマッピングテーブル（CRM 顧客、SRM サプライヤー、購買品目から `md_partner` / `md_sku` への権威バインディングを記録）および競合手動レビューキュー（税番号やコードの競合は自動的に `PENDING` へ遷移し、既存マスターデータをサイレント上書きしない）。
+- `md_sync_inbox`：RocketMQ 消費の冪等性インボックス。ユニークインデックス `(tenant_id, event_id)` により重複配信を防止。
 
-安全なサービス骨格と接続宣言のみを提供します。偽のエンティティ、業務状態遷移、Saga、承認の補償やサービス間の冪等性は実装しません。`ModuleInfoController` は初回の接続確認用です。実際の業務 API が完成した後に削除できます。
+## 3. 権限とフロントエンドエントリ
 
-## 接続手順
+- 権限ルート：`master`（メニュー：`master:overview`、`master:legal-entity`、`master:sku`、`master:partner`、`master:source-mapping`）。
+- 主要書き込み API：`POST /api/master/source-mappings/import` がフロントエンドのソースマッピング画面に接続済み（一括/単件の補完登録および URL クエリパラメータによるプリフィルに対応）。
 
-1. `integration/` の親 POM、catalog、Gateway、Compose、権限とフロントエンドの断片を確認します。
-2. プロジェクトルートから `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate master --source generated/master` を実行します。計画を確認してから `--apply` を追加します。パッケージのパスは実際の生成先と一致させます。
-3. スキーマ変更には forward-only の Liquibase changeSet を追加します。SQL seed ディレクトリには正式な初期データを保存します。
-4. 業務の書き込み API を公開する前に、ドメインモデル、権限と DataScope を実装します。
-5. `compose.tools.yaml` の `backend` と `frontend` サービスで、ローカル Docker 内のビルドと lint を実行します。続いて Compose と 401/403/503 の動作を確認します。ホストでアプリケーションを起動しないでください。
+## 4. 主要エンジニアリング制約と関連ドキュメント
 
-## 文書と受け入れの範囲
-
-接続トランザクションは四言語の文書、中国語原文の SHA-256 とレビュー一覧を登録します。生成はファイルと構造の検査のみを示し、業務受入や意味レビューを証明しません。訳文の初期状態は `present-unverified` です。対象プロジェクトの `docs/docs-manifest.yaml` にある `release_policy` に従います。本プロジェクトの所有者が承認した実際の `AI_REVIEW` で翻訳レビューを満たせるため、人手レビューは必須ではありません。確認者、日付、原文と訳文のハッシュ、文書ごとの `review_evidence` とそのハッシュを記録します。AI レビューを `HUMAN_REVIEW` として記録してはいけません。
-
-[スキャフォールドガイド](guides/scaffold-development.jp.md) と [バックエンドの規約](backend-patterns.jp.md) を参照してください。初回の受け入れでは独立した Docker プロジェクトと合成データを使用します。リクエスト、期待する結果と復旧手順を記録し、スクリーンショットからトークンと非公開の認証情報を除外します。
-
-## 手書きのコード
-
-生成器はドメインの Entity、DTO、Mapper、Service 実装と業務 Controller を管理しません。登録済みの生成ファイルを変更すると、`omni service validate` がハッシュの差異を報告します。生成器で手書きの変更を上書きしないでください。
+- `crm_customer`・`srm_supplier`・`proc_material` を解体してクロス DB で強制統合することは厳禁。RocketMQ イベント駆動 + `md_sync_inbox` 冪等収束により権威マッピングを統一維持する。
+- MQ メッセージ消費時は `ServiceIdentityContext` を明示的に設定し、`finally` ブロックで必ず `clear()` すること。
+- 詳細なガバナンス境界は [マスターデータガバナンス仕様](design/mdm-governance.md)、共通開発制約は [バックエンドパターン](backend-patterns.jp.md) および [システムアーキテクチャ](architecture.jp.md) を参照。

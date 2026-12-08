@@ -75,7 +75,7 @@ Spring Boot 4 + Vue 3 を基盤とし、テナント分離、権限制御、業�
 Skill を変更するときは、まず `ai/skills/` を更新し、アダプターで各ツール向けのファイルを同期します。インストールと確認の手順は [AI ツールガイド](ai/README.jp.md) を参照してください。
 
 <!-- omni:preset-table:start -->
-`core` · `crm` · `full` · `supply-chain` · `workflow`
+`core` · `crm` · `erp-full` · `full` · `supply-chain` · `workflow`
 
 [Wiki 全体：紹介、画像付き操作、起動、開発](docs/wiki/index.jp.md)
 <!-- omni:preset-table:end -->

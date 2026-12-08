@@ -2,8 +2,6 @@
 
 `omni-common-redis`는 **Servlet** 서비스용입니다. 직렬화가 설정된 `RedisTemplate`과 선택적 `RedisUtils`를 제공합니다. 반응형 방식이 아니며 WebFlux 서비스는 [common-redis-reactive](common-redis-reactive.kr.md)를 써야 하고, 둘을 혼용할 수 없습니다.
 
-> 사실 경계: 모듈에는 Java 파일 2개가 있습니다. `RedisUtils`는 현재 **업무 호출자가 없습니다**(전체 저장소 검색은 정의와 자동 설정만 찾음). 이 글은 이를 사실대로 적고 사용자를 지어내지 않습니다.
-
 ## 문제
 
 같은 Redis에서 서비스마다 직렬화기가 다르면 한 서비스가 쓴 key를 다른 서비스가 읽지 못할 수 있습니다. Key를 JSON으로 직렬화하면 `keys` 패턴과 운영 조사가 읽기 어려워집니다. 연결·타임아웃 설정이 흩어지는 문제도 있습니다.
@@ -116,3 +114,10 @@ redisUtils.setIfAbsent("lock:order:1001", "1", 30, TimeUnit.SECONDS);
 | 혼용 결과 | 이벤트 루프 차단, 처리량 급락 | — |
 
 다음: [common-redis-reactive](common-redis-reactive.kr.md).
+
+<details>
+<summary>사실 경계 및 소스 범위 안내</summary>
+
+사실 경계: 모듈에는 Java 파일 2개가 있습니다. `RedisUtils`는 현재 **업무 호출자가 없습니다**(전체 저장소 검색은 정의와 자동 설정만 찾음). 이 글은 이를 사실대로 적고 사용자를 지어내지 않습니다.
+
+</details>

@@ -1,8 +1,6 @@
-# full プリセット：現リポジトリのすべてのコアと業務機能
+# full プリセット：コア基盤、ワークフロー、CRM、サプライチェーン・資産とマスタデータの組み合わせ
 
-full プリセットは Omni-Stack の現在機能の全集です。認証と基盤プラットフォーム、ワークフロー、CRM、SRM、購買、資産、メッセージとスケジューリングを同時に有効化します。エンドツーエンド検収、モジュール横断デモ、すべての入口を一度に見たいチームに向きます。リソース制約環境、単一ドメインだけの検証、「コンテナ全部起動」を「業務すべて閉ループ」と誤解する場面には向きません。本ページのコンポーネントは現在の `scaffold/presets/full.yaml`、`scaffold/catalog/modules.yaml`、`preset explain full` の実解析に由来し、実行結果は検証済み/未検証を分けて表記します。
-
-本ページの実行結果はカバレッジ絞り込みの不具合修正前の段階別記録で、現行版の結果ではありません。初期の失敗や未完了は残し、その後の成功で過去の段階に遡って合格を付けません。旧 G7 の通過は現行版の全要件を証明できず、公開時は全適用要件を保持した G6/G7 と必要な G11 で再検証します。
+full プリセットはコア基盤、ワークフロー、CRM、サプライチェーン・資産、マスタデータの組み合わせです（完全 7 大 ERP 業務ドメインが必要な場合は [erp-full プリセット](preset-erp-full.jp.md) を選択してください）。認証と基盤プラットフォーム、ワークフロー、CRM、SRM、マスタデータ、購買、資産、メッセージとスケジューリングを同時に有効化します。エンドツーエンド検収、モジュール横断デモ、上記組み合わせの入口を一度に見たいチームに向きます。リソース制約環境、単一ドメインだけの検証、「コンテナ全部起動」を「業務すべて閉ループ」と誤解する場面には向きません。本ページのコンポーネントは現在の `scaffold/presets/full.yaml`、`scaffold/catalog/modules.yaml`、`preset explain full` の実解析に由来し、実行結果は検証済み/未検証を分けて表記します。
 
 ## 誰に向くか
 
@@ -10,9 +8,9 @@ full プリセットは Omni-Stack の現在機能の全集です。認証と基
 - full で共有データベースを初期化し、他プリセットを原位サブセットとして検証するメンテナ。
 - モジュール横断のメニュー、権限、データ範囲、メッセージ/スケジューリング連携を確認する検収担当。
 
-向かないもの：ログインと基盤管理だけ先に通したい（core）、販売のみ（CRM）、サプライヤ/購買/資産のみ（supply-chain）、承認のみ（workflow）。full はリソース占有、起動時間、障害面が最大です。
+向かないもの：ログインと基盤管理だけ先に通したい（core）、販売のみ（CRM）、サプライヤ/購買/資産のみ（supply-chain）、承認のみ（workflow）。完全 7 大 ERP 業務ドメイン（在庫、財務、販売、製造、プロジェクト、人事）が必要な場合は [erp-full プリセット](preset-erp-full.jp.md) を選択してください。単一ドメインプリセットと比べ、full はリソース占有、起動時間、障害面が高くなります。
 
-## 8 個の明示モジュールから 14 個の閉包モジュールへ
+## 8 個の明示モジュールから 15 個の閉包モジュールへ
 
 `scaffold/presets/full.yaml` の明示モジュール：
 
@@ -20,17 +18,17 @@ full プリセットは Omni-Stack の現在機能の全集です。認証と基
 crm, asset, gateway, mysql, redis, nacos, rocketmq, xxl-job
 ```
 
-`preset explain full` が現在解決する閉包：
+`preset explain full` が現在解決する閉包（マスタデータ `master` は `procurement` 依存により自動組み込み済み；在庫・財務・販売・製造・プロジェクト・人事を含む完全 7 大 ERP 構成が必要な場合は [erp-full プリセット](preset-erp-full.jp.md) を選択してください）：
 
 ```text
-platform, auth, base, workflow, crm, srm, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
+platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
 ```
 
 増える `srm`、`procurement`、`workflow` は `asset` の依存連鎖（`asset → procurement, srm → workflow → base`）から来ます。`auth` と `platform` は `base` の依存から来ます。つまり `asset` を書けばサプライチェーン全体と承認ランタイムが full に入ります。`crm` は明示追加の独立業務ドメインです。
 
 ## 実サービスとポート
 
-14 モジュールは次の 16 Compose サービスに対応します：
+15 モジュールは次の 17 Compose サービスに対応します（`omni-master` を含む）：
 
 | サービス | 元モジュール | 役割 |
 |---|---|---|
@@ -46,12 +44,13 @@ platform, auth, base, workflow, crm, srm, procurement, asset, nacos, xxl-job, ga
 | `omni-workflow` | workflow | BPMN モデル、ToDo、承認とプロセスインスタンス |
 | `omni-crm` | crm | リード、顧客、連絡先、商談、フォローと販売パイプライン |
 | `omni-srm` | srm | サプライヤ、登録審査、評価、リスクとポータル |
+| `omni-master` | master | マスタデータガバナンス権威センター（法人、資材、取引先、倉庫など） |
 | `omni-procurement` | procurement | 資材、申請、承認ルート、RFQ、注文と入荷 |
 | `omni-asset` | asset | 資産台帳、カード作成、払出/返却、移転と処分 |
 | `omni-gateway` | gateway | 統一入口とルーティング |
 | `omni-frontend` | platform | Vue フロントエンド |
 
-catalog は 35 件のポート記録、34 個の一意ポートを宣言します（`8080` は nacos と xxl-job が同時宣言）：
+catalog は 37 件のポート記録、36 個の一意ポートを宣言します（`8080` は nacos と xxl-job が同時宣言）：
 
 | モジュール | 宣言ポート |
 |---|---|
@@ -61,6 +60,7 @@ catalog は 35 件のポート記録、34 個の一意ポートを宣言しま�
 | workflow | 8103, 19903, 9903 |
 | crm | 8104, 19904, 9904 |
 | srm | 8105, 19905, 9905 |
+| master | 8108, 19908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -76,10 +76,10 @@ catalog は 35 件のポート記録、34 個の一意ポートを宣言しま�
 
 利点は全業務ドメインを一度に得られること：同一のテナント、RBAC、データ範囲、監査、ワークフロー、メッセージ、スケジューリングが CRM 販売連鎖とサプライチェーン/資産連鎖をカバーします。モジュール横断のメニュー、権限、データ隔離の検収に向き、他プリセットの共有データベース初期化源にもなります。
 
-コストは最大です：
+コストは単一ドメインプリセットより高くなります：
 
-- catalog の `resourceHints` 合計で最低メモリ 7296 MB、推奨 11776 MB。Quick Start の full 初期提案は 12–16 GiB で、これは準備予算であり実測上限ではありません。ビルドピーク、MySQL/RocketMQ キャッシュ、JVM ヒープが重なります。
-- 16 サービス、34 一意ポート、5 業務アプリ、1 メッセージブローカ（NameServer + Broker）、1 スケジューリングセンター。起動、ヘルスチェック、ログ、障害切り分けの面が最大。
+- catalog の `resourceHints` 合計で最低メモリ 7808 MB、推奨 12544 MB（`master` 依存閉包を含む）。Quick Start の full 初期提案は 12–16 GiB で、これは準備予算であり実測上限ではありません。ビルドピーク、MySQL/RocketMQ キャッシュ、JVM ヒープが重なります。
+- 17 サービス、36 一意ポート、6 業務アプリ（マスタデータを含む）、1 メッセージブローカ（NameServer + Broker）、1 スケジューリングセンター。起動、ヘルスチェック、ログ、障害切り分けの面が大きくなります。
 - 業務前提が最多：CRM 販売データ、SRM サプライヤ登録審査とポータル、購買の承認ルート/注文/入荷、資産のカード作成と移転/処分ルール、ワークフローのモデル公開と候補者、メッセージ中継とスケジューラ実行。
 - 「全コンテナ healthy」はサービス応答のみを示し、業務閉ループの証明ではありません。
 
@@ -184,3 +184,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 - **未検証**：クリーン空 DB の初回インストール。モジュール横断業務連鎖の深掘りフロー（CRM 変換/受注、サプライチェーン注文入荷カード、承認の多段合議のエンドツーエンド）。公開準備完了（`release_ready=false`、訳文は指定審校待ち）。
 
 続きは[プリセット総覧](presets-overview.jp.md)、[機能ツアー](feature-tour.jp.md)、[アーキテクチャ事実](../architecture.jp.md)へ。
+
+<details>
+<summary>過去の検収基準とカバレッジ境界に関する補足</summary>
+
+本ページの実行結果はカバレッジ絞り込みの不具合修正前の段階別記録で、現行版の結果ではありません。初期の失敗や未完了は残し、その後の成功で過去の段階に遡って合格を付けません。旧 G7 の通過は現行版の全要件を証明できず、公開時は全適用要件を保持した G6/G7 と必要な G11 で再検証します。
+
+</details>

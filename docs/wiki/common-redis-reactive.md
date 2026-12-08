@@ -4,8 +4,6 @@
 
 真正的响应式 Redis 能力来自 Spring Boot 对 `ReactiveRedisTemplate` / `ReactiveStringRedisTemplate` 的自动配置，本项目没有再包一层。
 
-> 事实边界：模块只有 `pom.xml` 与 `src/main/resources/application.yml`，无 `src/main/java`、无 `AutoConfiguration.imports`。本文不虚构不存在的封装。
-
 ## 问题
 
 Gateway 是 WebFlux 服务，运行在 Netty 事件循环上。如果在事件循环线程里调用阻塞式 Redis 客户端，线程会被挂住，吞吐骤降甚至超时雪崩。因此 WebFlux 服务必须使用响应式客户端，并且**不能**依赖 `omni-common-redis`。
@@ -75,3 +73,10 @@ flowchart LR
 | WebFlux（gateway） | `omni-common-redis-reactive` | 不能阻塞事件循环 |
 
 上一章：[common-redis](common-redis.md)；下一章：[common-service](common-service.md)。
+
+<details>
+<summary>事实边界与源码范围说明</summary>
+
+事实边界：模块只有 `pom.xml` 与 `src/main/resources/application.yml`，无 `src/main/java`、无 `AutoConfiguration.imports`。本文不虚构不存在的封装。
+
+</details>

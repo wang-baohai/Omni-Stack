@@ -20,6 +20,21 @@ Saving business data and then sending directly can leave committed data with a f
 
 The preconditions matter: the same data source, one effective transaction, and a call through the appropriate proxy. A method named send alone proves no atomicity. The operation-log producer also catches sending exceptions, so it cannot provide this guarantee for every business path.
 
+```mermaid
+flowchart LR
+    subgraph TX["Same Local DB Tx"]
+        BIZ["1. Business Table<br/>MDM / Goods Receipt"] --> OUTBOX["2. sys_mq_message<br/>Status = PENDING"]
+    end
+    OUTBOX --> RELAY["3. mqRelayHandler<br/>XXL-JOB Scan & Retry"]
+    RELAY --> BROKER["4. RocketMQ Broker"]
+    BROKER --> CONSUMER["5. Downstream Consumer<br/>Inbox Idempotency"]
+    RELAY -. "Exceeds max_retry" .-> DLQ["DEAD_LETTER<br/>Resend / Skip in UI"]
+```
+
+::: tip Full-Stack ERP Real-World Cases
+Beyond operation logs, Omni-Stack's [Cross-Service Async Master Data Sync](mdm-event-sync-inbox.en.md) and [Goods Receipt → Automatic Fixed Asset Card Creation](erp-architecture-panorama.en.md) are also built entirely on this `omni-common-mqlog` Outbox foundation.
+:::
+
 ## Reading order
 
 Continue with [tools and responsibilities](mq-design.en.md), [Outbox persistence](mq-outbox.en.md), [relay and idempotent consumption](mq-relay.en.md), [management and recovery](mq-practice.en.md), then [extension and verification](mq-extension.en.md). Relevant source is included directly.

@@ -2,8 +2,6 @@
 
 supply-chain 프리셋은 인증과 기반 플랫폼 위에 SRM, 구매, 자산, 워크플로, 메시지, 스케줄링을 한 번에 추가합니다. "공급업체 진입 → 구매 요청과 승인 → 견적/주문/입고 → 자산 카드 생성 → 이동/폐기" 협업 체인을 대상으로 하며, 여러 역할의 업무 흐름을 검증하려는 팀에 맞습니다. 이 저장소에서도 구성이 많고 업무 전제가 복잡한 프리셋입니다. 이 페이지의 모듈, 서비스, 포트, 리소스는 현재 `scaffold/presets/supply-chain.yaml`, `scaffold/catalog/modules.yaml`, `preset explain supply-chain`의 실제 해석 결과입니다. 실행 결과는 검증됨/미검증으로 나눕니다.
 
-이 페이지의 실행 결과는 커버리지 축소 결함 수정 전 단계별 기록이며 현재 버전의 결과가 아닙니다. 초기 실패와 미완료는 보존하고 이후 성공으로 이전 단계를 소급 승인하지 않습니다. 이전 G7 통과만으로 현재 전체 요구사항을 증명할 수 없으므로 릴리스에는 모든 적용 요구사항을 보존한 G6/G7과 필요한 G11 재검증이 필요합니다.
-
 ## 누구에게 맞는가
 
 - 공급업체, 구매, 자산, 승인을 하나의 실제 체인으로 연결하려는 팀.
@@ -12,7 +10,7 @@ supply-chain 프리셋은 인증과 기반 플랫폼 위에 SRM, 구매, 자산,
 
 맞지 않는 경우: CRM만 필요(CRM 프리셋), BPMN 승인만 필요(workflow 프리셋), 리소스가 제한되어 로그인과 RBAC만 먼저 검증하려는 환경. supply-chain은 "페이지 몇 장이 더 있는" 것이 아니라 여러 서비스, 여러 신원 영역, 여러 단계의 전제 데이터를 동반합니다.
 
-## 명시 7개에서 폐쇄 13개로
+## 명시 7개에서 폐쇄 14개로
 
 `scaffold/presets/supply-chain.yaml`의 명시 모듈:
 
@@ -20,10 +18,10 @@ supply-chain 프리셋은 인증과 기반 플랫폼 위에 SRM, 구매, 자산,
 asset, gateway, mysql, redis, nacos, rocketmq, xxl-job
 ```
 
-`preset explain supply-chain`이 현재 해석하는 폐쇄:
+`preset explain supply-chain`이 현재 해석하는 폐쇄(마스터 데이터 `master`는 `procurement` 의존성으로 자동 포함):
 
 ```text
-platform, auth, base, workflow, srm, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
+platform, auth, base, workflow, srm, master, procurement, asset, nacos, xxl-job, gateway, mysql, redis, rocketmq
 ```
 
 의존 체인이 `asset` 하나로 공급망 전체가 들어오는 이유를 설명합니다.
@@ -41,7 +39,7 @@ base → auth → platform
 
 ## 실제 서비스와 포트
 
-13개 모듈은 15개 Compose 서비스에 대응합니다.
+14개 모듈은 16개 Compose 서비스에 대응합니다(`omni-master` 포함):
 
 | 서비스 | 원천 모듈 | 역할 |
 |---|---|---|
@@ -56,12 +54,13 @@ base → auth → platform
 | `omni-base` | base | 기반 관리, 로그, 워크벤치, 작업 API |
 | `omni-workflow` | workflow | BPMN 모델, 작업, 승인, 프로세스 인스턴스 |
 | `omni-srm` | srm | 공급업체, 진입, 평가, 리스크, 포털 |
+| `omni-master` | master | 마스터 데이터 거버넌스 권위 센터(법인, 자재, 거래처, 창고 등) |
 | `omni-procurement` | procurement | 자재, 요청, 승인 라우트, 견적, 주문, 입고 |
 | `omni-asset` | asset | 자산 대장, 카드 생성, 수령/반납, 이동, 폐기 |
 | `omni-gateway` | gateway | 통합 진입점과 라우팅 |
 | `omni-frontend` | platform | Vue 프론트엔드 |
 
-catalog는 포트 선언 32건, 고유 포트 31개를 가집니다(`8080`은 nacos와 xxl-job이 모두 선언).
+catalog는 포트 선언 34건, 고유 포트 33개를 가집니다(`8080`은 nacos와 xxl-job이 모두 선언).
 
 | 모듈 | 선언 포트 |
 |---|---|
@@ -70,6 +69,7 @@ catalog는 포트 선언 32건, 고유 포트 31개를 가집니다(`8080`은 na
 | base | 8101, 19901, 9901 |
 | workflow | 8103, 19903, 9903 |
 | srm | 8105, 19905, 9905 |
+| master | 8108, 19908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -87,7 +87,7 @@ catalog는 포트 선언 32건, 고유 포트 31개를 가집니다(`8080`은 na
 
 비용은 많은 리소스와 복잡한 업무 전제가 필요하다는 점입니다.
 
-- catalog `resourceHints` 합계는 최소 메모리 6784MB, 권장 11008MB입니다. 계획용 안내이며 실측 상한이 아닙니다. 빌드 피크, MySQL/RocketMQ 캐시, JVM 힙이 추가됩니다. 실제 사용량은 `docker stats`와 빌드 로그로 확인하십시오.
+- catalog `resourceHints` 합계는 최소 메모리 7296 MB, 권장 11776 MB(`master` 의존성 폐쇄 포함)입니다. 계획용 안내이며 실측 상한이 아닙니다. 빌드 피크, MySQL/RocketMQ 캐시, JVM 힙이 추가됩니다. 실제 사용량은 `docker stats`와 빌드 로그로 확인하십시오.
 - 워크플로 런타임, 메시지 미들웨어(NameServer + Broker), 스케줄링 센터가 늘어 포트, 자격 증명, 헬스 체크, 로그 면이 크게 증가합니다.
 - 업무는 "로그인하면 실행"되는 것이 아닙니다. 공급업체는 진입/초대와 포털 연결, 구매 요청은 승인 라우트와 워크플로 모델, 입고는 권한 있는 주문과 품질 결과, 자산 카드 생성은 수량과 자산 관리 플래그 조건을 충족해야 합니다.
 - 신원은 내부 사용자와 공급업체 포털 사용자로 나뉩니다. 로그인할 수 있어도 `SUPPLIER` 역할과 유효한 포털 연결이 없으면 포털 프로필과 평가(`srm:portal:profile` / `srm:portal:evaluation`)에 접근할 수 없습니다. 일반 `USER`는 가입 신청만 할 수 있습니다.
@@ -209,4 +209,11 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 > 공급업체 포털 시드 연결(`SUPPLIER` 역할과 공급업체 1/2)은 존재하지만 "연결이 존재한다"는 "실제 포털 로그인을 완료했다"와 다릅니다. 이 페이지는 통제된 테스트 신원을 실제 로그인으로 쓰지 않습니다.
 
-[프리셋 개요](presets-overview.kr.md), [SRM 사실 문서](../srm.kr.md), [구매 설계](../design/procurement-design.md)로 이어서 읽으십시오.
+[프리셋 개요](presets-overview.kr.md), [SRM 사실 문서](../srm.kr.md), [구매 설계](../design/procurement-design.kr.md)로 이어서 읽으십시오.
+
+<details>
+<summary>과거 인수 기준 및 커버리지 경계 안내</summary>
+
+이 페이지의 실행 결과는 커버리지 축소 결함 수정 전 단계별 기록이며 현재 버전의 결과가 아닙니다. 초기 실패와 미완료는 보존하고 이후 성공으로 이전 단계를 소급 승인하지 않습니다. 이전 G7 통과만으로 현재 전체 요구사항을 증명할 수 없으므로 릴리스에는 모든 적용 요구사항을 보존한 G6/G7과 필요한 G11 재검증이 필요합니다.
+
+</details>

@@ -1,35 +1,29 @@
-# omni-inventory 모듈 유지 관리
+# 재고 서비스(omni-inventory) 엔지니어링 사실
 
-<!-- @omni-stack/cli 0.6.1에서 생성. 템플릿 1.5.1. -->
+## 1. 모듈 경계 및 런타임 속성
 
-## 모듈 경계
+| 속성 | 현재 값 |
+|---|---|
+| 서비스 식별자 / 포트 | `omni-inventory` / HTTP `8109`(내부 거버넌스 `19909`) |
+| Java 패키지 / API 접두사 | `com.omni.inventory` / `/api/inventory` |
+| 데이터베이스 / 테넌트 테이블 접두사 | `omni_inventory` / `inv_`(`sys_mq_message`는 테넌트 인터셉트 제외) |
+| 필수 의존성 | `platform`, `auth`, `base`, `master` |
+| MQ 기능 | 프로듀서 `inventory-domain-event`(Transactional Outbox), 컨슈머는 구매 입고·판매 예약/출고·제조 출고/완공 이벤트와 연동 |
+| 감사 및 보안 | 쓰기 엔드포인트에 `@PreAuthorize` + `@OperLog` 선언, `XssConfigProvider` SPI 연동, 테넌트 격리 |
 
-- 서비스: `omni-inventory`
-- Java 패키지: `com.omni.inventory`
-- API 접두사: `/api/inventory`
-- 데이터베이스: `omni_inventory`
-- 테넌트 테이블 접두사: `inv_`
-- DataScope: `false`
-- OperLog / Job / MQ: `true / false / false`
+## 2. 핵심 도메인 모델 및 불변식
 
-## 생성 범위
+- **창고 및 로케이션 참조 데이터**: `inv_warehouse`와 `inv_location`으로, `WarehouseController`(`GET/POST/PUT /api/inventory/warehouses` 및 `/locations`)가 통제된 거버넌스 API와 프론트엔드 독립 메뉴 `inventory:warehouse`를 제공합니다.
+- **재고 잔액 및 이동가중평균 원가**: `inv_balance`는 가용(`availableQty`), 검수대기(`pendingQty`), 예약(`reservedQty`), 반품/불합격(`rejectedQty`) 수량과 재고 금액/가중평균 단가를 구분하며, 모든 잔액 변동은 반드시 불변 원장 `inv_movement`(멱등 키 `sourceActionId` 포함)를 동반해야 합니다.
+- **마이너스 재고 금지**: 출고와 예약 모두 행 단위 잠금과 가용 수량 검증을 통해 초과 판매를 방지하며, 가용 재고가 음수로 차감되는 것을 허용하지 않습니다.
+- **재고 실사 및 차이 처리**: `inv_stocktake`은 실사 수량과 장부 수량의 차이를 기록하며, 확정 시 실사 이동 내역을 생성하고 재무 도메인(`fin_stocktake_pending`)으로 이벤트를 전송해 승인 및 재분류 절차를 진행합니다.
+- **수치 정밀도**: 모든 수량, 단가, 금액 필드는 데이터베이스에서 `DECIMAL`을 사용하며 JSON API에서는 10진 문자열로 전송합니다.
 
-안전한 서비스 골격과 통합 선언만 제공합니다. 가짜 엔터티, 업무 상태 머신, Saga, 승인 보상 또는 서비스 간 멱등성은 구현하지 않습니다. `ModuleInfoController`는 최초 통합 확인용이며 실제 업무 API가 완성되면 삭제할 수 있습니다.
+## 3. 권한 및 프론트엔드 진입점
 
-## 통합 순서
+- 권한 루트: `inventory`.
+- 프론트엔드 독립 라우트 페이지: `inventory:overview`(재고 개요), `inventory:balance`(재고 잔액), `inventory:stocktake`(재고 실사), `inventory:receipt-status`(입고 전기 상태), `inventory:warehouse`(창고 및 로케이션, API 권한 `inventory:warehouse:list` / `inventory:warehouse:manage`).
 
-1. `integration/`의 상위 POM, catalog, Gateway, Compose, 권한 및 프런트엔드 조각을 검토합니다.
-2. 프로젝트 루트에서 `docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- service integrate inventory --source generated/inventory`을 실행합니다. 계획을 확인한 뒤 `--apply`를 추가합니다. 패키지 경로는 실제 생성 위치와 일치해야 합니다.
-3. 스키마 변경에는 forward-only Liquibase changeSet을 추가합니다. SQL seed 디렉터리에는 정식 초기 데이터를 보관합니다.
-4. 업무 쓰기 API를 공개하기 전에 도메인 모델, 권한 및 DataScope를 구현합니다.
-5. `compose.tools.yaml`의 `backend`와 `frontend` 서비스로 로컬 Docker 안에서 빌드와 lint를 실행합니다. 이어서 Compose와 401/403/503 동작을 검증합니다. 호스트에서 애플리케이션을 실행하지 마세요.
+## 4. 관련 문서
 
-## 문서 및 인수 검증 범위
-
-통합 트랜잭션은 네 언어 문서, 중국어 원문의 SHA-256과 검토 대기열을 등록합니다. 생성은 파일·구조 검사만 증명하며 업무 인수 검증이나 의미 검토를 대신하지 않습니다. 번역의 초기 상태는 `present-unverified`입니다. 대상 프로젝트의 `docs/docs-manifest.yaml`에 있는 `release_policy`를 따릅니다. 이 프로젝트 소유자가 승인한 실제 `AI_REVIEW`로 번역 검토를 충족할 수 있으므로 사람의 검토는 필수가 아닙니다. 검토자·날짜·원문 및 번역 해시, 문서별 `review_evidence`와 그 해시를 기록합니다. AI 검토를 `HUMAN_REVIEW`로 기록해서는 안 됩니다.
-
-[스캐폴드 가이드](guides/scaffold-development.kr.md)와 [백엔드 규칙](backend-patterns.kr.md)을 참고하세요. 최초 인수 검증에는 독립 Docker 프로젝트와 합성 데이터를 사용합니다. 요청, 예상 결과와 복구 절차를 기록하고 스크린샷에서 토큰과 비공개 자격 증명을 제외합니다.
-
-## 직접 작성한 코드
-
-생성기는 도메인 Entity, DTO, Mapper, Service 구현 및 업무 Controller를 소유하지 않습니다. 등록된 생성 파일을 수정하면 `omni service validate`가 해시 차이를 보고합니다. 생성기로 직접 작성한 변경을 덮어쓰지 마세요.
+- 공통 개발 규범은 [백엔드 패턴](backend-patterns.kr.md) 및 [API 계약](api-contract.kr.md), MQ 트랜잭셔널 아웃박스 규범은 [MQ 신뢰성](mq-reliability.kr.md)을 참조하십시오.
