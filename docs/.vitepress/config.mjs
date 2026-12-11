@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
 import { markdownSlug } from '../scripts/markdown-anchors.mjs'
-import { buildWikiSidebar } from '../scripts/prepare-site.mjs'
+import { buildWikiNav, buildWikiSidebar } from '../scripts/prepare-site.mjs'
 
 const navigation = JSON.parse(readFileSync(new URL('./navigation.json', import.meta.url), 'utf8'))
 const labels = Object.fromEntries(['zh-CN', 'en-US', 'ja-JP', 'ko-KR'].map((locale) =>
@@ -19,7 +19,7 @@ export default defineConfig({
   locales: Object.fromEntries(Object.entries(labels).map(([locale, text]) => [locale, {
     label: text.label, lang: locale, link: `/${locale}/`,
     themeConfig: {
-      nav: [{ text: text.wiki, link: `/${locale}/wiki/index` }],
+      nav: buildWikiNav(navigation[locale], text, locale),
       sidebar: buildWikiSidebar(navigation[locale], text),
       outline: { label: text.outline }, sidebarMenuLabel: text.menu, returnToTopLabel: text.back,
       langMenuLabel: interfaceText[locale].language, darkModeSwitchLabel: interfaceText[locale].appearance,

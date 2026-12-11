@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { sitePages, rewriteLinks, isReviewPending, validateWikiMetadata, groupWikiSections, buildWikiSidebar } from './prepare-site.mjs'
+import { sitePages, rewriteLinks, isReviewPending, validateWikiMetadata, groupWikiSections, buildWikiSidebar, buildWikiNav, WIKI_DISPLAY_ORDER } from './prepare-site.mjs'
 import { contentDigest } from '../../tools/omni-cli/scripts/translation-review.mjs'
 import { markdownSlug, markdownAnchors } from './markdown-anchors.mjs'
 
@@ -156,7 +156,7 @@ test('authorized logging and MQ chapters preserve the first ten IDs and old reco
     { id: 'ten', section: 'WIKI-10', order: 1 },
     { id: 'nine', section: 'WIKI-09', order: 1 },
     { id: 'one', section: 'WIKI-01', order: 1 },
-  ]).chapters.map(group => group.id), ['WIKI-01', 'WIKI-09', 'WIKI-10'])
+  ]).chapters.map(group => group.id), ['WIKI-01', 'WIKI-10', 'WIKI-09'])
   for (const section of ['WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16']) {
     const added = sitePages({ documents: [{ ...document, wiki_section: section, wiki_order: 1 }] })
     assert.equal(added.length, 4)
@@ -183,22 +183,71 @@ test('four locales keep the same chapter order', () => {
   ]
   for (const locale of Object.keys(labels)) {
     const chapters = groupWikiSections(entries, labels[locale]).chapters
-    assert.deepEqual(chapters.map((group) => group.id), ['WIKI-01', 'WIKI-09', 'WIKI-11', 'WIKI-12', 'WIKI-10'])
-    assert.equal(chapters.at(-1).text, labels[locale]['WIKI-10'])
+    assert.deepEqual(chapters.map((group) => group.id), ['WIKI-01', 'WIKI-12', 'WIKI-11', 'WIKI-10', 'WIKI-09'])
+    assert.equal(chapters.at(-1).text, labels[locale]['WIKI-09'])
   }
 })
 
-test('actual sidebar in all four locales follows the user reading order including engineering facts', () => {
-  const expected = ['WIKI-01', 'WIKI-03', 'WIKI-02', 'WIKI-04', 'engineering', 'WIKI-09', 'WIKI-08', 'WIKI-06', 'WIKI-07', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-05', 'WIKI-10', 'WIKI-14', 'WIKI-15', 'WIKI-16']
+test('actual sidebar in all four locales follows the five-channel reading order, collapses secondary groups, and builds top nav', () => {
+  const expected = [...WIKI_DISPLAY_ORDER]
   const entries = expected.map((section, index) => ({ section: section === 'engineering' ? null : section, order: 1, id: 'registered-' + index, text: 'Registered body', link: '/registered-' + index }))
   for (const locale of ['zh-CN', 'en-US', 'ja-JP', 'ko-KR']) {
     const labels = JSON.parse(readFileSync(new URL('../.vitepress/locales/' + locale + '.json', import.meta.url), 'utf8'))
     const groups = buildWikiSidebar(entries.toReversed(), labels)
     assert.deepEqual(groups.map(group => group.items[0].section ?? 'engineering'), expected)
-    assert.equal(groups[4].text, labels.truth)
-    assert.equal(groups[11].text, labels.chapters['WIKI-13'])
-    assert.equal(groups[16].text, labels.chapters['WIKI-16'])
+    assert.equal(groups[0].collapsed, false)
+    assert.ok(groups.slice(1).every(group => group.collapsed === true))
+    assert.equal(groups.at(-1).text, labels.truth)
+    assert.equal(groups[3].text, labels.chapters['WIKI-14'])
+    assert.equal(groups[14].text, labels.chapters['WIKI-02'])
+
+    const nav = buildWikiNav([
+      { id: 'wiki-index', link: `/${locale}/wiki/index` },
+      { id: 'usage-platform', link: `/${locale}/wiki/usage-platform` },
+      { id: 'erp-architecture-panorama', link: `/${locale}/wiki/erp-architecture-panorama` },
+      { id: 'harness-what-and-why', link: `/${locale}/wiki/harness-what-and-why` },
+      { id: 'architecture', link: `/${locale}/architecture` },
+    ], labels, locale)
+    assert.equal(nav.length, 5)
+    assert.deepEqual(nav.map(item => item.text), [
+      labels.nav.gettingStarted,
+      labels.nav.tutorials,
+      labels.nav.architecture,
+      labels.nav.development,
+      labels.nav.reference,
+    ])
   }
+})
+
+test('usage and engineering sidebar groups partition into nested subgroups when localized subgroup labels are provided', () => {
+  const labels = JSON.parse(readFileSync(new URL('../.vitepress/locales/zh-CN.json', import.meta.url), 'utf8'))
+  const entries = [
+    { id: 'usage-platform', section: 'WIKI-03', order: 1, text: '平台与工作台', link: '/zh-CN/wiki/usage-platform' },
+    { id: 'usage-crm', section: 'WIKI-03', order: 2, text: 'CRM 销售管道', link: '/zh-CN/wiki/usage-crm' },
+    { id: 'usage-master', section: 'WIKI-03', order: 6, text: '主数据', link: '/zh-CN/wiki/usage-master' },
+    { id: 'usage-hr', section: 'WIKI-03', order: 12, text: '人力资源', link: '/zh-CN/wiki/usage-hr' },
+    { id: 'architecture', section: null, order: 0, text: '系统架构', link: '/zh-CN/architecture' },
+    { id: 'service-finance', section: null, order: 0, text: '财务服务', link: '/zh-CN/finance' },
+  ]
+  const groups = buildWikiSidebar(entries, labels)
+  assert.equal(groups.length, 2)
+  assert.deepEqual(groups[0].items.map(sub => sub.text), [
+    labels.subgroups.usage.platform,
+    labels.subgroups.usage.crmSupplyChain,
+    labels.subgroups.usage.erpCore,
+    labels.subgroups.usage.projectHr,
+  ])
+  assert.deepEqual(groups[1].items.map(sub => sub.text), [
+    labels.subgroups.engineering.platform,
+    labels.subgroups.engineering.domains,
+  ])
+})
+
+test('wiki_published flag publishes explicit high-value operations and design references without publishing legacy entries', () => {
+  const explicit = { ...document, id: 'observability', type: 'operations-guide', wiki_published: true }
+  const pages = sitePages({ documents: [explicit] })
+  assert.equal(pages.length, 4)
+  assert.equal(pages[0].section, null)
 })
 
 test('unwritten chapters never become sidebar placeholders and article order remains local to its section', () => {

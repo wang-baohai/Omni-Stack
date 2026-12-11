@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "project-readme",
+  "source": "README.md",
+  "source_sha256": "d761c4f7d610c5cf646d5f6ab63f6f3cfa4b0e1cb0b33f07aab5f12034d70dab",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "README.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "71bfd8be96b03ddc0cdea4c379afaf259214d9ed380463526daceea4a751407e",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section parity covering full-stack 7 ERP core domains, 4-view workspace IA, Docker Quick Start, 6 presets, and project structure against README.md.",
+        "technical_literals": "Verified Spring Boot 4.0.6, JDK 25, Vue 3, tools/omni-cli, Compose profile commands, ports 3000/4173, omni:modules guards, and omni:preset-table markers remain exact.",
+        "security_and_failure_semantics": "Verified .env secret preparation notice, Docker-only execution scope, RBAC/multi-tenant boundaries, and non-XA Outbox convergence descriptions are accurate.",
+        "language_and_terminology": "Verified natural en-US phrasing aligned with Omni-Stack enterprise ERP and platform terminology across headings, highlights, and preset summaries.",
+        "images_and_links": "Verified all relative links point to localized en-US documentation (docs/wiki/index.en.md, presets-overview.en.md, docker-deployment.en.md, source-map.en.md, ai/README.en.md) and LICENSE."
+      }
+    },
+    "ja-JP": {
+      "path": "README.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "6d15d7ed57fcfb2c0d105040781fb60ed1b482bbd9a7ca801436cbff4c07a7ad",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section parity covering full-stack 7 ERP core domains, 4-view workspace IA, Docker Quick Start, 6 presets, and project structure against README.md.",
+        "technical_literals": "Verified Spring Boot 4.0.6, JDK 25, Vue 3, tools/omni-cli, Compose profile commands, ports 3000/4173, omni:modules guards, and omni:preset-table markers remain exact.",
+        "security_and_failure_semantics": "Verified .env secret preparation notice, Docker-only execution scope, RBAC/multi-tenant boundaries, and non-XA Outbox convergence descriptions are accurate.",
+        "language_and_terminology": "Verified natural ja-JP enterprise software phrasing consistent with existing Japanese Wiki and frontend locale terms.",
+        "images_and_links": "Verified all relative links point to localized ja-JP documentation (docs/wiki/index.jp.md, presets-overview.jp.md, docker-deployment.jp.md, source-map.jp.md, ai/README.jp.md) and LICENSE."
+      }
+    },
+    "ko-KR": {
+      "path": "README.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "3c7e1ed8b56b10905bde291e5baa158523ba705415b6a11cf2c67de9fba1c317",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section parity covering full-stack 7 ERP core domains, 4-view workspace IA, Docker Quick Start, 6 presets, and project structure against README.md.",
+        "technical_literals": "Verified Spring Boot 4.0.6, JDK 25, Vue 3, tools/omni-cli, Compose profile commands, ports 3000/4173, omni:modules guards, and omni:preset-table markers remain exact.",
+        "security_and_failure_semantics": "Verified .env secret preparation notice, Docker-only execution scope, RBAC/multi-tenant boundaries, and non-XA Outbox convergence descriptions are accurate.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP phrasing consistent with existing Korean Wiki and frontend locale terminology.",
+        "images_and_links": "Verified all relative links point to localized ko-KR documentation (docs/wiki/index.kr.md, presets-overview.kr.md, docker-deployment.kr.md, source-map.kr.md, ai/README.kr.md) and LICENSE."
+      }
+    }
+  }
+}

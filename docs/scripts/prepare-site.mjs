@@ -9,8 +9,57 @@ export const locales = ['zh-CN', 'en-US', 'ja-JP', 'ko-KR']
 
 /** 章节标识保持稳定；WIKI-14..16 为 ERP 业财闭环、主数据治理与工作台 IA 专题。 */
 export const WIKI_SECTIONS = ['WIKI-01', 'WIKI-02', 'WIKI-03', 'WIKI-04', 'WIKI-05', 'WIKI-06', 'WIKI-07', 'WIKI-08', 'WIKI-09', 'WIKI-10', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16']
-/** 阅读顺序只组织现有条目，不改变 WP/S 或原章节标识；工程事实穿插在启动之后。 */
-export const WIKI_DISPLAY_ORDER = ['WIKI-01', 'WIKI-03', 'WIKI-02', 'WIKI-04', 'engineering', 'WIKI-09', 'WIKI-08', 'WIKI-06', 'WIKI-07', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-05', 'WIKI-10', 'WIKI-14', 'WIKI-15', 'WIKI-16']
+
+/**
+ * 阅读顺序按 5 大频道递进：
+ * 1. 快速开始（WIKI-01, WIKI-04）
+ * 2. 使用教程（WIKI-03，内含 4 个业务域子组）
+ * 3. 架构与专题（WIKI-14..16 业务架构置顶，随后 WIKI-05/06/07/12/13/11/10/08 按依赖递进）
+ * 4. 二次开发与 Harness（WIKI-02，兼容保留 WIKI-09 紧随其后）
+ * 5. 工程事实（engineering，内含 平台核心事实 / 业务域工程事实 2 个子组）
+ */
+export const WIKI_DISPLAY_ORDER = [
+  'WIKI-01',
+  'WIKI-04',
+  'WIKI-03',
+  'WIKI-14',
+  'WIKI-15',
+  'WIKI-16',
+  'WIKI-05',
+  'WIKI-06',
+  'WIKI-07',
+  'WIKI-12',
+  'WIKI-13',
+  'WIKI-11',
+  'WIKI-10',
+  'WIKI-08',
+  'WIKI-02',
+  'WIKI-09',
+  'engineering',
+]
+
+/** 使用教程按业务域拆分的二级分组映射（仅在提供对应多语言标签且存在条目时启用）。 */
+const USAGE_SUBGROUPS = [
+  { key: 'platform', ids: ['usage-platform'] },
+  { key: 'crmSupplyChain', ids: ['usage-crm', 'usage-srm', 'usage-procurement', 'usage-asset'] },
+  { key: 'erpCore', ids: ['usage-master', 'usage-sales', 'usage-inventory', 'usage-manufacturing', 'usage-finance'] },
+  { key: 'projectHr', ids: ['usage-project', 'usage-hr'] },
+]
+
+/** 工程事实按平台核心与业务领域拆分的二级分组映射。 */
+const ENGINEERING_SUBGROUPS = [
+  { key: 'platform', ids: ['architecture', 'api-contract', 'core-flows', 'backend-patterns', 'frontend-patterns', 'workflow', 'scheduling', 'mq-reliability', 'observability'] },
+  { key: 'domains', ids: ['crm', 'srm', 'procurement-design', 'asset-design', 'service-master', 'service-inventory', 'service-finance', 'service-sales', 'service-manufacturing', 'service-project', 'service-hr'] },
+]
+
+/** 顶部 5 大频道导航候选入口；按当前工程已发布页面动态解析，确保任意裁剪预设均无死链。 */
+const NAV_CHANNELS = [
+  { key: 'gettingStarted', fallbackRoute: 'wiki/index', ids: ['wiki-index', 'presets-overview', 'project-readme'] },
+  { key: 'tutorials', ids: ['usage-platform', 'usage-crm', 'usage-master', 'usage-srm'] },
+  { key: 'architecture', ids: ['erp-architecture-panorama', 'mdm-why-hub-and-spoke', 'workspace-ia-evolution', 'authentication-principles', 'tenancy-principles', 'common-core'] },
+  { key: 'development', ids: ['harness-what-and-why', 'harness-secondary-development', 'guide-scaffold-development'] },
+  { key: 'reference', ids: ['architecture', 'api-contract', 'backend-patterns', 'core-flows'] },
+]
 
 /** 校验登记的章节元数据；工程事实可以不标章节。 */
 export function validateWikiMetadata(document) {
@@ -32,19 +81,73 @@ export function groupWikiSections(entries, labels = {}) {
   return { chapters, engineering: entries.filter((entry) => !entry.section) }
 }
 
-/** VitePress 使用同一份分类结果；未登记四语正文的空组不产生占位入口。 */
+/** 按子组规则将平铺条目组织为二级分组；无标签或未命中任何映射时保持平铺兼容。 */
+function partitionSubgroups(items, definitions, labels) {
+  if (!labels) return items
+  const matchedIds = new Set()
+  const grouped = []
+  for (const def of definitions) {
+    const subItems = def.ids
+      .map((id) => items.find((entry) => entry.id === id))
+      .filter(Boolean)
+    if (subItems.length > 0) {
+      subItems.forEach((entry) => matchedIds.add(entry.id))
+      grouped.push({
+        text: labels[def.key] ?? def.key,
+        collapsed: false,
+        items: subItems,
+      })
+    }
+  }
+  if (grouped.length === 0) return items
+  const leftovers = items.filter((entry) => !matchedIds.has(entry.id))
+  if (leftovers.length > 0) {
+    grouped.push({ text: labels.other ?? 'Other', collapsed: false, items: leftovers })
+  }
+  return grouped
+}
+
+/** VitePress 顶部 5 频道导航；自动跳过未包含页面的频道，保证裁剪预设零死链。 */
+export function buildWikiNav(entries, text, locale) {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]))
+  const navLabels = text.nav
+  if (!navLabels) {
+    return [{ text: text.wiki, link: `/${locale}/wiki/index` }]
+  }
+  const items = []
+  for (const channel of NAV_CHANNELS) {
+    const label = navLabels[channel.key]
+    if (!label) continue
+    const hit = channel.ids.map((id) => byId.get(id)).find(Boolean)
+    const link = hit?.link ?? (channel.fallbackRoute ? `/${locale}/${channel.fallbackRoute}` : null)
+    if (link) items.push({ text: label, link })
+  }
+  return items.length > 0 ? items : [{ text: text.wiki, link: `/${locale}/wiki/index` }]
+}
+
+/** VitePress 侧边栏：默认折叠非首章分组，并对长章节启用业务域/平台子分组。 */
 export function buildWikiSidebar(entries, text) {
   const { chapters, engineering } = groupWikiSections(entries, text.chapters)
-  const groups = new Map(chapters.map(group => [group.id, { text: group.text, items: group.items }]))
-  groups.set('engineering', { text: text.truth, items: engineering })
+  const groups = new Map(chapters.map(group => [group.id, {
+    text: group.text,
+    collapsed: group.id !== 'WIKI-01',
+    items: group.id === 'WIKI-03'
+      ? partitionSubgroups(group.items, USAGE_SUBGROUPS, text.subgroups?.usage)
+      : group.items,
+  }]))
+  groups.set('engineering', {
+    text: text.truth,
+    collapsed: true,
+    items: partitionSubgroups(engineering, ENGINEERING_SUBGROUPS, text.subgroups?.engineering),
+  })
   return WIKI_DISPLAY_ORDER.map(id => groups.get(id)).filter(group => group?.items.length > 0)
 }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
-/** 只发布登记章节与工程事实；旧学习路径、操作指南和设计历史不再生成 Wiki 页面。 */
+/** 只发布登记章节、显式标记发布的高价值参考页与工程事实；旧学习路径与废弃操作指南不再生成 Wiki 页面。 */
 export function isWikiPagePublished(document) {
-  return Boolean(document.wiki_section) || (!document.id.startsWith('wiki-') &&
+  return Boolean(document.wiki_section) || document.wiki_published === true || (!document.id.startsWith('wiki-') &&
     ['system-truth', 'development-guide', 'module-guide'].includes(document.type))
 }
 
@@ -157,12 +260,15 @@ export function prepareSite(repositoryRoot = root) {
     const banner = pending ? `> ${reviewText[page.locale]}\n\n` : ''
     // Vue 模板分隔符在规范文档中也可能表示协议字段，用 v-pre 保留原文。
     const interfaceCopy = JSON.parse(readFileSync(resolve(docs, `.vitepress/locales/${page.locale}.json`), 'utf8'))
+    const navTitle = interfaceCopy.navTitles?.[page.document.id]
+      || (typeof page.document.nav_title === 'string' ? page.document.nav_title : page.document.nav_title?.[page.locale])
+      || title
     const originalRoute = `zh-CN/${page.document.source.replace(/^docs\//, '').replace(/\.md$/, '')}`
     const body = page.sourceOnly
       ? `# ${interfaceCopy.sourceOnlyTitle}: ${title}\n\n${interfaceCopy.sourceOnlyNotice}\n\n[${interfaceCopy.sourceOnlyLink}](/${originalRoute}.md)\n`
       : rewriteLinks(content, page.source, pages, repositoryUrl.replace(/\/$/, ''), { repositoryRoot, sourceRef })
     writeFileSync(destination, `---\noutline: [2, 3]\n---\n\n${banner}<div v-pre>\n\n${body}\n\n</div>\n`)
-    if (!page.sourceOnly) navigation[page.locale].push({ text: title, link: `/${page.route}`, type: page.document.type, id: page.document.id, section: page.section, order: page.order })
+    if (!page.sourceOnly) navigation[page.locale].push({ text: navTitle, link: `/${page.route}`, type: page.document.type, id: page.document.id, section: page.section, order: page.order })
   }
   if (existsSync(resolve(docs, 'images'))) cpSync(resolve(docs, 'images'), resolve(output, 'public/images'), { recursive: true })
   copyReferencedUpstreamAssets(repositoryRoot, output, pages)

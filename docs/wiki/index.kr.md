@@ -1,54 +1,48 @@
-# Omni-Stack 문서
+# Omni-Stack 프로젝트 문서
 
-여기서는 Omni-Stack의 개요, 사용과 기동 방법, 기존 프로젝트를 확장하는 방법을 설명합니다. 왼쪽은 프로젝트와 풀스택 그림 튜토리얼로 시작해 Harness 개발 방법, 프리셋 축소, 엔지니어링 사실, 플랫폼 기반 기술로 이어지며, 마지막으로 **ERP 업재 통합 아키텍처, 마스터 데이터 거버넌스(MDM), 클라우드 콘솔 워크스페이스 정보 아키텍처**를 깊이 다룹니다.
+Omni-Stack 공식 Wiki에 오신 것을 환영합니다. 문서는 **5개 채널**로 구성됩니다: **빠른 시작**(개요·프리셋·Docker 배포) → **사용 튜토리얼**(12편 풀스택 실화면 안내) → **아키텍처**(ERP 업무·재무 폐루프, MDM, 워크스페이스 IA 및 플랫폼 기반 원리) → **2차 개발**(Harness 방법론과 스캐폴드 확장) → **기술 참조**(시스템 경계, API 계약, 도메인 규범).
 
-[简体中文](index.md) · [English](index.en.md) · [日本語](index.jp.md) · [프로젝트 개요와 주요 특징](../../README.kr.md)
+[简体中文](index.md) · [English](index.en.md) · [日本語](index.jp.md) · [프로젝트 개요 및 특징](../../README.kr.md)
 
-## 여기서 시작하기
+## 역할별 빠른 진입 경로
 
-| 장 | 주요 내용 |
+| 목적 | 추천 읽기 경로 |
 |---|---|
-| [프로젝트 소개](../../README.kr.md) | 프로젝트 위치, 풀스택 ERP 아키텍처 특징, 디렉터리 역할 |
-| [그림으로 보는 기능별 사용법](usage-platform.kr.md) | 실제 스크린샷으로 플랫폼 워크스페이스, CRM, SRM, 구매, 자산, 7대 ERP 핵심 모듈 안내 |
-| [Harness의 개념과 엔지니어링 실천](harness-what-and-why.kr.md) | Harness의 의미와 엔지니어링 사실이 AI 개발을 돕는 방식 |
-| [프리셋 선택·빌드·기동](presets-overview.kr.md) | 6종 프리셋(`erp-full` 포함) 중 적합한 구성을 선택해 컨테이너로 기동 |
-| [기술 참조](../architecture.kr.md) | 시스템 경계, 인터페이스, 개발 패턴, 현재 도메인 규칙 |
-| [Harness로 추가 개발하기](harness-secondary-development.kr.md) | 하나의 구체적인 작업을 통한 개발과 검증 |
-| [common 공통 기능](common-core.kr.md) | 공통 도구가 필요한 이유, 사용법, 확장 방법 |
-| [멀티테넌트](tenancy-principles.kr.md) | 회사별 데이터 분리부터 프레임워크 처리, 권한, 백그라운드 작업까지 |
-| [워크플로](workflow-principles.kr.md) | 신청 한 건의 승인부터 엔진, 모델, 후보자, 작업, 메시지까지 |
-| [통합 로그 수집](logging-principles.kr.md) | 실행 로그·작업 기록·보안 감사의 차이부터 수집, 조회, 확장까지 |
-| [통합 MQ 관리](mq-principles.kr.md) | 비동기 메시지의 기초부터 Outbox, 재시도, 멱등성, 관리와 복구까지 |
-| [분산 예약 작업(XXL-JOB)](distributed-jobs-principles.kr.md) | 시간표와 멱등성부터 프레임워크 내부, 두 실행 계열, 실제 관리 화면까지 |
-| [인증과 인가](authentication-principles.kr.md) | 신원과 권한의 기초부터 방식 선택, 프레임워크 소스, 로그인 구현까지 |
-| [관측 가능성: 메트릭·로그·트레이스·경보](observability-principles.kr.md) | 시스템이 느린 이유부터 도구 분담, 실제 설정, 문제 조사 순서까지 |
-| [ERP 업재 통합 및 핵심 업무 아키텍처](erp-architecture-panorama.kr.md) | O2C/P2P/M2I/R2R 폐루프, 이동평균 평가, 자동 전기, 기말 마감 분석 |
-| [마스터 데이터 거버넌스(MDM) 및 서비스 간 동기화](mdm-why-hub-and-spoke.kr.md) | 허브-스포크 구조, 쓰기 주권 경계, Outbox+Inbox 멱등성 및 장애 강등 심층 분석 |
-| [클라우드 콘솔 워크스페이스 IA 및 시그널 카드 거버넌스](workspace-ia-evolution.kr.md) | 4개 뷰 워크스페이스, 5도메인 16앱 내비게이션, 4장 상한 거버넌스 및 무 PII 비콘 텔레메트리 |
+| **첫 체험 / 로컬 기동** | [프로젝트 개요](../../README.kr.md) → [프리셋 개요](presets-overview.kr.md) → [프리셋 빠른 선택](../preset-quick-selection.kr.md) → [Docker 배포 가이드](../docker-deployment.kr.md) |
+| **업무 컨설턴트 / 제품 체험** | [플랫폼 및 워크스페이스](usage-platform.kr.md) → [CRM](usage-crm.kr.md) / [SRM 포털](usage-srm.kr.md) / [구매](usage-procurement.kr.md) / [자산](usage-asset.kr.md) → [마스터](usage-master.kr.md) → [영업](usage-sales.kr.md) → [재고](usage-inventory.kr.md) → [제조](usage-manufacturing.kr.md) → [재무 월마감](usage-finance.kr.md) |
+| **아키텍트 / 기술 심층 평가** | [ERP 업무·재무 파노라마](erp-architecture-panorama.kr.md) → [마스터 데이터 거버넌스(MDM)](mdm-why-hub-and-spoke.kr.md) → [워크스페이스 IA](workspace-ia-evolution.kr.md) → [인증·인가](authentication-principles.kr.md) / [멀티테넌시](tenancy-principles.kr.md) / [워크플로](workflow-principles.kr.md) |
+| **개발자 / AI 협업 2차 개발** | [Harness 개념과 필요성](harness-what-and-why.kr.md) → [2차 개발 실전 흐름](harness-secondary-development.kr.md) → [스캐폴드 확장 가이드](../guides/scaffold-development.kr.md) → [시스템 아키텍처](../architecture.kr.md) & [API 계약](../api-contract.kr.md) |
 
-화면을 먼저 살펴보려면 그림으로 보는 사용법부터, 로컬에서 실행하려면 프리셋 선택부터 시작하세요. 튜토리얼의 스크린샷과 업무 번호는 예시일 뿐입니다. 실제 결과는 이번 실행이 반환한 ID를 기준으로 합니다.
+> 튜토리얼의 스크린샷과 전표 번호는 실제 컨테이너 검증 결과의 예시입니다. 실제 실행 결과는 로컬 환경에서 반환되는 ID를 기준으로 확인하세요.
 
-## 디렉터리 역할
+## 5대 채널 및 장 구성 맵
 
-| 디렉터리 | 담당하는 것 | 들어갈 시점 |
+| 채널 | 주요 진입점 | 핵심 내용 |
 |---|---|---|
-| `omni-backend/` | Spring Boot 마이크로서비스와 common 모듈 | 백엔드 구현, 인증, 테넌트, 워크플로, 풀스택 ERP 업무 도메인을 볼 때 |
-| `omni-frontend/` | Vue 단일 애플리케이션(사이트, 워크스페이스, 콘솔, 포털) | 화면, 라우팅, 권한, 워크스페이스 IA, 프런트엔드 테스트를 볼 때 |
-| `scaffold/` | 모듈 카탈로그와 여섯 프리셋의 단일 사실 원천 | 프리셋을 선택하거나 축소하고 모듈 의존성 집합을 확인할 때 |
-| `database/` | Liquibase 마이그레이션과 시드 단언 매니페스트 | 테이블 구조, 시드, 마이그레이션 상태를 확인할 때 |
-| `docker/` | 애플리케이션, 도구, 문서 이미지의 빌드 파일 | 이미지를 빌드하거나 배포할 때 |
-| `docs/` | 사실 문서, 가이드, Wiki, 문서 품질 스크립트 | 계약, 튜토리얼, 게시 상태를 찾을 때 |
-| `ai/` | 공유 AI 자산의 규범 원천과 파생 adapter | AI 워크플로를 사용하거나 유지할 때 |
-| `tools/` | CLI, 프리셋 생성, 문서와 품질 스크립트 | 프리셋을 생성하고 품질 게이트나 문서 검사를 실행할 때 |
-| `observability/` | 메트릭, 트레이싱, 로그, 경보 설정 | 로컬 관측 스택을 구성할 때 |
-| `scripts/` | 정식 SQL 시드, fixture, 운영 스크립트 | 데이터를 초기화하거나 통제된 fixture를 실행할 때 |
+| **1. 빠른 시작** | [개요](../../README.kr.md) · [프리셋 및 Docker](presets-overview.kr.md) | 기술 기반, 6종 프리셋(`core`~`erp-full`) 비교, [의존성 매트릭스](../preset-dependency-matrix.kr.md), [Docker 배포](../docker-deployment.kr.md) |
+| **2. 사용 튜토리얼** | [전체 기능 그림 튜토리얼](usage-platform.kr.md) | 4개 그룹(플랫폼 / CRM·공급망·자산 / ERP 핵심 업무·재무 / 프로젝트·인사)으로 정리한 12편 실화면 안내 |
+| **3. 아키텍처 (업무)** | [ERP 업무·재무](erp-architecture-panorama.kr.md) · [MDM](mdm-why-hub-and-spoke.kr.md) · [워크스페이스 IA](workspace-ia-evolution.kr.md) | 비XA 업무·재무 폐루프, 이동가중평균 원가, 자동 전기와 월마감, Hub-and-Spoke 마스터 동기화, 4개 뷰 IA와 4카드 거버넌스 |
+| **3. 아키텍처 (기반)** | [인증·인가](authentication-principles.kr.md) · [멀티테넌시](tenancy-principles.kr.md) · [워크플로](workflow-principles.kr.md) · [MQ](mq-principles.kr.md) · [분산 작업](distributed-jobs-principles.kr.md) · [로그](logging-principles.kr.md) · [관측 가능성](observability-principles.kr.md) · [Common 라이브러리](common-core.kr.md) | 기초 원리부터 프레임워크 구현·장애 진단까지 보안, 격리, Flowable, Outbox, XXL-JOB, 로그 수집, 관측·알림 및 10개 공통 라이브러리 해설 |
+| **4. 2차 개발** | [Harness 및 2차 개발](harness-what-and-why.kr.md) | Harness 사상과 실천, 작은 과제 기반 2차 개발 실습, [스캐폴드 서비스/CRUD 생성](../guides/scaffold-development.kr.md), AI 협업 규칙 |
+| **5. 기술 참조** | [플랫폼 사실](../architecture.kr.md) · [업무 도메인 사실](../crm.kr.md) | 공식 조회 기준: 시스템 경계, API 계약, 백엔드/프런트엔드 규약, 관측 기준, CRM/SRM/구매/자산 및 7대 ERP 서비스 사실 |
 
-이 표는 역할과 들어갈 시점만 설명합니다. 구체적인 클래스, 인터페이스, 데이터 흐름은 해당 사실 문서와 소스를 기준으로 합니다.
+## 저장소 디렉터리 역할
 
-## 저장소 관계
+| 디렉터리 | 담당 역할 | 언제 살펴보는가 |
+|---|---|---|
+| `omni-backend/` | Spring Boot 마이크로서비스 및 10개 `omni-common-*` 공통 라이브러리 | 백엔드 구현, 인증, 테넌시, 워크플로, 풀스택 ERP 도메인 확인 |
+| `omni-frontend/` | Vue 3 단일 앱(공개 Wiki, 워크스페이스, 관리자 콘솔, 공급업체 포털) | 화면, 라우팅, 권한, 워크스페이스 IA, 프런트엔드 테스트 확인 |
+| `scaffold/` | 모듈 카탈로그 및 6종 프리셋의 단일 진실 원천 | 프리셋 선택·재단, 모듈 의존성 클로저 확인 |
+| `database/` | Liquibase 마이그레이션 및 시드 검증 매니페스트 | 스키마, 공식 시드, 마이그레이션 상태 점검 |
+| `docker/` · `compose*.yaml` | 앱·도구·문서 이미지 빌드 및 로컬 오케스트레이션 | 로컬 기동, 컨테이너 빌드 및 배포 진단 |
+| `docs/` | 기술 사실, 설계 기준, 4개 언어 Wiki, 문서 품질 스크립트 | 계약 조회, 튜토리얼 열람, 다국어 게시 상태 확인 |
+| `ai/` | 공유 AI 자산 원본과 도구 어댑터 | Skill / Prompt / Knowledge 워크플로 활용 및 유지보수 |
+| `tools/` | `omni-cli`, 프리셋 생성, 문서·품질 검사 스크립트 | 독립 프리셋 프로젝트 생성 및 품질 게이트 실행 |
+| `observability/` | 메트릭, 트레이싱, 로그 및 알림 설정 | 로컬 관측 스택 구성 및 디버깅 |
+| `scripts/` | 공식 SQL 시드, 통제 픽스처 및 운영 스크립트 | 데이터 초기화 및 통제 검증 픽스처 실행 |
 
-소스 코드는 [GitHub](https://github.com/wang-baohai/Omni-Stack)를 `origin`으로, [Gitee](https://gitee.com/wang-baohai/Omni-Stack)를 `gitee` 동기화 원격으로 사용합니다. Wiki 본문은 이 저장소의 `docs/`에서 나오며 매니페스트로 사이트를 생성하므로 본문을 두 번 관리하지 않습니다. 중국어가 내용 기준이며 다른 언어의 검토 상태는 [문서 매니페스트](../docs-manifest.yaml)를 따릅니다. 사이트가 빌드된다고 해서 번역이 검토되었다는 뜻은 아닙니다.
+## 저장소 관계 및 기술 참조
 
-## 기술 참조
-
-시스템 경계, 요청 흐름, 인터페이스 형식을 정확히 확인할 때는 [시스템 아키텍처](../architecture.kr.md), [핵심 흐름](../core-flows.kr.md), [API 계약](../api-contract.kr.md)을 읽어보세요. 이 문서는 개발 규칙을 관리하며, 실제 조작은 해당 그림 튜토리얼에서 시작합니다. 과거 인수 기록은 현재 실행 환경의 검증을 대신할 수 없습니다.
+- **원격 저장소와 단일 소스**: 소스 코드는 [GitHub](https://github.com/wang-baohai/Omni-Stack)을 `origin`, [Gitee](https://gitee.com/wang-baohai/Omni-Stack)를 `gitee` 동기화 원격으로 사용합니다. Wiki 본문은 본 저장소의 `docs/`에서 직접 생성하며 별도 사본을 유지하지 않습니다.
+- **4개 언어 검토 기준**: 중국어를 원문 기준으로 하며 타 언어 검토 상태는 [문서 매니페스트](../docs-manifest.yaml)를 따릅니다. 사이트 빌드 성공이 번역 검토 완료를 의미하지는 않습니다.
+- **정밀 계약 조회**: 시스템 경계, 요청 흐름, 인터페이스 형식을 정확히 확인하려면 [시스템 아키텍처](../architecture.kr.md), [핵심 흐름](../core-flows.kr.md), [API 계약](../api-contract.kr.md)을 참조하세요.

@@ -1,54 +1,48 @@
 # Omni-Stack 项目文档
 
-这里介绍 Omni-Stack 是什么、怎样使用和启动，以及怎样在现有工程上继续开发。左侧先安排项目与全栈图文教程，再安排 Harness 开发方法、预设裁剪、工程事实与平台底层技术，最后深入 **ERP 业财一体化架构、主数据治理（MDM）与云控制台工作台信息架构**。
+欢迎阅读 Omni-Stack 官方 Wiki。文档按 **5 大频道** 组织：**快速开始**（定位、预设与 Docker 部署）→ **使用教程**（12 篇全栈图文实操）→ **架构与专题**（ERP 业财闭环、主数据 MDM、工作台 IA 与平台底层原理）→ **二次开发**（Harness 方法与脚手架扩展）→ **工程事实**（系统边界、契约与领域规范）。
 
 [English](index.en.md) · [日本語](index.jp.md) · [한국어](index.kr.md) · [项目简介与亮点](../../README.md)
 
-## 开始阅读
+## 按角色快速进入
 
-| 章节 | 主要内容 |
+| 你的目标 | 推荐起步路径 |
 |---|---|
-| [项目介绍](../../README.md) | 项目定位、全栈 ERP 架构亮点与目录职责 |
-| [全功能图文使用教程](usage-platform.md) | 结合真实截图串联平台工作台、CRM、SRM、采购、资产与 7 大 ERP 核心模块 |
-| [Harness 思想与工程实践](harness-what-and-why.md) | 理解 Harness，以及工程事实如何帮助 AI 稳定协作 |
-| [预设选择、构建与启动](presets-overview.md) | 从 6 种预设（含 `erp-full`）中选择合适组合并完成容器化启动 |
-| [工程事实](../architecture.md) | 核对系统边界、API 契约、前后端模式与各业务领域当前规则 |
-| [使用 Harness 开展二次开发](harness-secondary-development.md) | 从一个具体任务走完开发、门禁与容器验证过程 |
-| [common 公共支撑能力](common-core.md) | 了解公共工具为什么存在、怎样复用与扩展 |
-| [多租户](tenancy-principles.md) | 从不同公司的数据如何分开，读到框架拦截、权限和后台任务 |
-| [工作流](workflow-principles.md) | 从一张申请怎样审批，读到流程引擎、模型、候选人、任务与消息 |
-| [统一日志采集](logging-principles.md) | 从运行日志、操作日志和安全审计的区别，读到采集、查询与扩展 |
-| [统一MQ管理](mq-principles.md) | 从消息为什么异步处理，读到 Outbox、重试、幂等与管理恢复 |
-| [分布式定时任务（XXL-JOB）](distributed-jobs-principles.md) | 从时间表与幂等讲起，读到框架、工程双轨和真实调度网页 |
-| [认证授权](authentication-principles.md) | 从“我是谁、能做什么”讲起，再读方案选择、框架源码和登录实践 |
-| [可观测：指标、日志、链路与告警](observability-principles.md) | 从“系统为什么慢”讲起，逐步读懂工具分工、实际配置和排障方法 |
-| [ERP 业财一体化与核心业务架构](erp-architecture-panorama.md) | 拆解 O2C/P2P/M2I/R2R 闭环、移动加权计价、自动过账与期末关账 |
-| [主数据治理（MDM）与跨服务同步](mdm-why-hub-and-spoke.md) | 深入枢纽-辐射架构、写权限主权边界、Outbox+Inbox 幂等与容灾降级 |
-| [云控制台工作台 IA 与信号卡治理](workspace-ia-evolution.md) | 了解 4 视角工作台、5 域 16 应用导航、4 卡上限治理与零 PII 信标遥测 |
+| **第一次体验 / 本地启动** | [项目简介与亮点](../../README.md) → [预设概览与取舍](presets-overview.md) → [预设快速选择](../preset-quick-selection.md) → [Docker 部署指南](../docker-deployment.md) |
+| **业务顾问 / 产品体验** | [平台与工作台](usage-platform.md) → [CRM](usage-crm.md) / [SRM 门户](usage-srm.md) / [采购](usage-procurement.md) / [资产](usage-asset.md) → [主数据](usage-master.md) → [销售](usage-sales.md) → [库存](usage-inventory.md) → [制造](usage-manufacturing.md) → [财务月结](usage-finance.md) |
+| **架构师 / 技术深度评估** | [ERP 业财全景](erp-architecture-panorama.md) → [主数据治理 MDM](mdm-why-hub-and-spoke.md) → [云控制台工作台 IA](workspace-ia-evolution.md) → [认证授权](authentication-principles.md) / [多租户](tenancy-principles.md) / [工作流](workflow-principles.md) |
+| **开发者 / AI 协作二次开发** | [Harness 是什么与为什么](harness-what-and-why.md) → [二次开发完整走法](harness-secondary-development.md) → [脚手架预设与扩展](../guides/scaffold-development.md) → [系统架构](../architecture.md) & [API 契约](../api-contract.md) |
 
-只想先了解界面，可以从图文使用教程开始；准备在本机运行，先看预设选择。教程中的截图和业务号均来自真实容器实测，实际结果以本次运行返回的 ID 为准。
+> 教程中的截图与业务单号均来自真实容器实测，仅作示范；实际运行结果以你的本地环境返回为准。
 
-## 目录职责
+## 五大频道与章节地图
+
+| 频道 | 章节入口 | 核心内容 |
+|---|---|---|
+| **1. 快速开始** | [项目简介](../../README.md) · [预设选型与容器部署](presets-overview.md) | 定位与技术基线、6 大预设（`core`~`erp-full`）对比、[依赖矩阵](../preset-dependency-matrix.md)与 [Docker 部署](../docker-deployment.md) |
+| **2. 使用教程** | [全功能图文使用教程](usage-platform.md) | 分 4 个业务域子组（平台与工作台 / 客户与供应链 / ERP 核心业财产 / 项目与人力）串联全部 12 篇真实截图实操 |
+| **3. 架构与专题（业务）** | [ERP 业财闭环](erp-architecture-panorama.md) · [主数据 MDM](mdm-why-hub-and-spoke.md) · [工作台 IA](workspace-ia-evolution.md) | 无跨库 XA 的业财全景、移动加权计价、自动过账与关账、Hub-and-Spoke 主数据同步、4 视角工作台与 4 卡治理 |
+| **3. 架构与专题（底座）** | [认证授权](authentication-principles.md) · [多租户](tenancy-principles.md) · [工作流](workflow-principles.md) · [MQ](mq-principles.md) · [定时任务](distributed-jobs-principles.md) · [日志](logging-principles.md) · [可观测](observability-principles.md) · [Common 库](common-core.md) | 从零原理到框架源码与排障实践，系统讲透安全、隔离、审批、Outbox、XXL-JOB、日志采集、观测告警与 10 个共享库 |
+| **4. 二次开发** | [Harness 与二次开发](harness-what-and-why.md) | Harness 思想与实践、完整二次开发小任务演练、[脚手架服务/CRUD 生成](../guides/scaffold-development.md)与 AI 协作规范 |
+| **5. 工程事实** | [平台核心事实](../architecture.md) · [业务域事实](../crm.md) | 查表式权威参考：系统边界、API 契约、前后端模式、可观测基线，以及 CRM/SRM/采购/资产与 7 大 ERP 服务事实 |
+
+## 仓库目录职责
 
 | 目录 | 负责什么 | 什么时候进入 |
 |---|---|---|
-| `omni-backend/` | Spring Boot 微服务与 common 模块 | 看后端实现、鉴权、租户、工作流和全栈 ERP 业务域 |
-| `omni-frontend/` | Vue 单应用（官网、工作台、控制台、门户） | 看界面、路由、权限、工作台 IA 与前端测试 |
+| `omni-backend/` | Spring Boot 微服务与 10 个 `omni-common-*` 共享库 | 看后端实现、鉴权、租户、工作流和全栈 ERP 业务域 |
+| `omni-frontend/` | Vue 3 单应用（官网 Wiki、云控制台工作台、业务后台、供应商门户） | 看界面、路由、权限、工作台 IA 与前端测试 |
 | `scaffold/` | 模块目录与六种预设的单一事实源 | 选择或裁剪预设、确认模块依赖关系 |
-| `database/` | Liquibase 迁移与种子断言清单 | 核对表结构、种子和迁移状态 |
-| `docker/` | 应用、工具和文档镜像的构建文件 | 构建或部署镜像 |
-| `docs/` | 事实文档、指南、Wiki 与文档质量脚本 | 查契约、教程和发布状态 |
-| `ai/` | 共享 AI 资产的规范源与派生 adapter | 使用或维护 AI 工作流 |
-| `tools/` | CLI、预设生成、文档与质量脚本 | 生成预设、跑质量门或文档检查 |
-| `observability/` | 指标、追踪、日志和告警配置 | 配置本地可观测栈 |
-| `scripts/` | 正式 SQL 种子、fixture 与运维脚本 | 初始化数据或运行受控 fixture |
+| `database/` | Liquibase 增量迁移与种子断言清单 | 核对表结构、正式种子和迁移状态 |
+| `docker/` · `compose*.yaml` | 应用、工具和文档镜像构建与本地编排 | 本地启动、容器构建或部署排障 |
+| `docs/` | 事实文档、设计基线、四语 Wiki 与文档质量门 | 查契约、读教程、核对多语言发布状态 |
+| `ai/` | 共享 AI 资产的规范源与工具适配器 | 使用或维护 Skill / Prompt / Knowledge 工作流 |
+| `tools/` | `omni-cli`、预设生成、文档与质量脚本 | 生成独立预设工程、执行质量门禁或文档检查 |
+| `observability/` | 指标、链路、日志和告警配置 | 配置与调试本地可观测栈 |
+| `scripts/` | 正式 SQL 种子、受控 fixture 与运维脚本 | 初始化数据或运行受控验证夹具 |
 
-目录表只说明职责和使用时机；具体类、接口和数据流以对应事实文档与源码为准。
+## 仓库关系与工程参考
 
-## 仓库关系
-
-源码以 [GitHub](https://github.com/wang-baohai/Omni-Stack) 为 `origin`，[Gitee](https://gitee.com/wang-baohai/Omni-Stack) 为 `gitee` 同步远端。Wiki 正文来自本仓库 `docs/`，站点由清单生成，不维护第二份正文。中文是内容基准，其他语言的复核状态以 [文档清单](../docs-manifest.yaml) 为准；站点能构建不代表译文已经复核。
-
-## 工程参考
-
-需要精确核对系统边界、请求流转或接口格式时，阅读[系统架构](../architecture.md)、[核心流程](../core-flows.md)和 [API 契约](../api-contract.md)。这些文档维护工程规则，具体操作仍以对应的图文教程为入口；历史验收记录不能代替当前运行验证。
+- **双远端与单一事实源**：源码以 [GitHub](https://github.com/wang-baohai/Omni-Stack) 为 `origin`，[Gitee](https://gitee.com/wang-baohai/Omni-Stack) 为 `gitee` 同步远端。Wiki 正文直接来自本仓库 `docs/`，不维护第二份正文。
+- **四语复核基准**：中文是内容基准，其他语言的审校与同步状态以 [文档清单](../docs-manifest.yaml) 为准；站点能够构建不代表译文已完成复核。
+- **精确契约查阅**：核对系统边界、请求流转或接口规范时，请直接查阅 [系统架构](../architecture.md)、[核心流程](../core-flows.md) 与 [API 契约](../api-contract.md)。

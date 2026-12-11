@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "wiki-index",
+  "source": "docs/wiki/index.md",
+  "source_sha256": "8afbfb064af455801f868d0b3a1fec523ff9842decd0fe96d2ffea772aa23181",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/index.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "b8135dc1485505adb70c510458250f10975fdf76979ab6628cc041b7a6a72fe4",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full parity across role-based quick paths, five-channel roadmap table, directory responsibilities, and repository governance notes.",
+        "technical_literals": "Verified directory names, preset names (core to erp-full), remote names (origin/gitee), and manifest references remain verbatim.",
+        "security_and_failure_semantics": "Verified disclaimer that example tutorial IDs do not replace local runs and site builds do not substitute for translation review.",
+        "language_and_terminology": "Verified concise, natural en-US navigation copy aligned with VitePress locale labels and ERP domain terms.",
+        "images_and_links": "Verified every relative link targets the matching en-US Markdown file and valid docs-manifest.yaml path."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/index.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "fdfa17a269854d37cbba1e6ac9edf83c9e177aebb9d16bbaeaeb637c0c50a719",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full parity across role-based quick paths, five-channel roadmap table, directory responsibilities, and repository governance notes.",
+        "technical_literals": "Verified directory names, preset names (core to erp-full), remote names (origin/gitee), and manifest references remain verbatim.",
+        "security_and_failure_semantics": "Verified disclaimer that example tutorial IDs do not replace local runs and site builds do not substitute for translation review.",
+        "language_and_terminology": "Verified natural ja-JP navigation labels consistent with ja-JP VitePress locale configuration and ERP terminology.",
+        "images_and_links": "Verified every relative link targets the matching ja-JP Markdown file and valid docs-manifest.yaml path."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/index.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "871a188c14904116d051edb51370daac7a1890c710b2926f0c7329a490f8d711",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full parity across role-based quick paths, five-channel roadmap table, directory responsibilities, and repository governance notes.",
+        "technical_literals": "Verified directory names, preset names (core to erp-full), remote names (origin/gitee), and manifest references remain verbatim.",
+        "security_and_failure_semantics": "Verified disclaimer that example tutorial IDs do not replace local runs and site builds do not substitute for translation review.",
+        "language_and_terminology": "Verified natural ko-KR navigation phrasing consistent with ko-KR VitePress locale configuration and ERP terminology.",
+        "images_and_links": "Verified every relative link targets the matching ko-KR Markdown file and valid docs-manifest.yaml path."
+      }
+    }
+  }
+}

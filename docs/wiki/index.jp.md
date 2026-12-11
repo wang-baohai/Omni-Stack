@@ -1,54 +1,48 @@
-# Omni-Stack ドキュメント
+# Omni-Stack プロジェクトドキュメント
 
-ここでは Omni-Stack の概要、操作と起動の方法、既存のプロジェクトを拡張する方法を説明します。左側はプロジェクトとフルスタック画像付きチュートリアルから始まり、Harness 開発手法、プリセット選択、技術的事実、基盤技術と続き、最後に **ERP 業財統合アーキテクチャ、マスタデータガバナンス（MDM）、クラウドコンソールワークスペース情報アーキテクチャ**へ踏み込みます。
+Omni-Stack 公式 Wiki へようこそ。ドキュメントは **5 つのチャンネル** で構成されています：**クイックスタート**（位置づけ・プリセット・Docker 構築）→ **使用チュートリアル**（全 12 篇の実画面ガイド）→ **アーキテクチャ**（ERP 業財連携・MDM・ワークスペース IA・基盤原理）→ **二次開発**（Harness 手法とスキャフォールド拡張）→ **技術リファレンス**（境界・契約・ドメイン仕様）。
 
-[简体中文](index.md) · [English](index.en.md) · [한국어](index.kr.md) · [プロジェクトの概要と特長](../../README.jp.md)
+[简体中文](index.md) · [English](index.en.md) · [한국어](index.kr.md) · [プロジェクト概要と特長](../../README.jp.md)
 
-## ここから読む
+## 役割別クイックパス
 
-| 章 | 主な内容 |
+| 目的 | おすすめの読み順 |
 |---|---|
-| [プロジェクト紹介](../../README.jp.md) | プロジェクトの位置づけ、フルスタック ERP アーキテクチャの特長、ディレクトリの役割 |
-| [画像付きの機能別チュートリアル](usage-platform.jp.md) | 実機スクリーンショットでワークスペース、CRM、SRM、購買、資産、7 大 ERP コアモジュールを解説 |
-| [Harness の考え方と実践](harness-what-and-why.jp.md) | Harness の意味と、技術的な事実が AI 開発にどう役立つか |
-| [プリセットの選択・ビルド・起動](presets-overview.jp.md) | 6 種のプリセット（`erp-full` を含む）から適切な構成を選びコンテナ起動する |
-| [技術リファレンス](../architecture.jp.md) | 境界、インターフェース、開発パターン、各領域の現行ルール |
-| [Harness による追加開発](harness-secondary-development.jp.md) | 一つの具体的なタスクを通じた開発と検証 |
-| [common 共通機能](common-core.jp.md) | 共通ツールが必要な理由、利用方法、拡張方法 |
-| [マルチテナント](tenancy-principles.jp.md) | 会社ごとのデータ分離から、フレームワークの処理、権限、バックグラウンドタスクへ |
-| [ワークフロー](workflow-principles.jp.md) | 一件の申請の承認から、エンジン、モデル、候補者、タスク、メッセージへ |
-| [統合ログ収集](logging-principles.jp.md) | 実行ログ、操作記録、安全監査の違いから、収集、検索、拡張へ |
-| [統合MQ管理](mq-principles.jp.md) | 非同期メッセージの基礎からOutbox、再試行、冪等性、管理と復旧へ |
-| [分散定期ジョブ（XXL-JOB）](distributed-jobs-principles.jp.md) | 時間割と冪等性から、内部原理、二系統の実装、実際の管理画面へ |
-| [認証と認可](authentication-principles.jp.md) | 本人確認と権限の基礎から、方式の選択、フレームワークのソース、ログイン実装へ |
-| [可観測性：メトリクス・ログ・トレース・アラート](observability-principles.jp.md) | システムが遅い理由を出発点に、道具の分担、実際の設定、調査手順を学ぶ |
-| [ERP 業財統合とコア業務アーキテクチャ](erp-architecture-panorama.jp.md) | O2C/P2P/M2I/R2R 閉ループ、移動平均評価、自動転記、期末締めを解説 |
-| [マスタデータガバナンス（MDM）とサービス間同期](mdm-why-hub-and-spoke.jp.md) | ハブ＆スポーク構造、書き込み主権境界、Outbox+Inbox 冪等性、障害縮退を深掘り |
-| [クラウドコンソールワークスペース IA とシグナルカードガバナンス](workspace-ia-evolution.jp.md) | 4 ビュー構成、5 ドメイン 16 アプリナビ、4 枚上限ガバナンス、ゼロ PII ビーコン計測を学ぶ |
+| **初回体験・ローカル起動** | [プロジェクト概要](../../README.jp.md) → [プリセット概要](presets-overview.jp.md) → [プリセット選定ガイド](../preset-quick-selection.jp.md) → [Docker デプロイガイド](../docker-deployment.jp.md) |
+| **業務コンサル・製品体験** | [基盤とワークスペース](usage-platform.jp.md) → [CRM](usage-crm.jp.md) / [SRM ポータル](usage-srm.jp.md) / [調達](usage-procurement.jp.md) / [資産](usage-asset.jp.md) → [マスタ](usage-master.jp.md) → [販売](usage-sales.jp.md) → [在庫](usage-inventory.jp.md) → [製造](usage-manufacturing.jp.md) → [財務月次締め](usage-finance.jp.md) |
+| **アーキテクト・技術評価** | [ERP 業財パノラマ](erp-architecture-panorama.jp.md) → [マスタデータ統制 MDM](mdm-why-hub-and-spoke.jp.md) → [ワークスペース IA](workspace-ia-evolution.jp.md) → [認証認可](authentication-principles.jp.md) / [マルチテナント](tenancy-principles.jp.md) / [ワークフロー](workflow-principles.jp.md) |
+| **開発者・AI 協働の二次開発** | [Harness とは](harness-what-and-why.jp.md) → [二次開発の実践フロー](harness-secondary-development.jp.md) → [スキャフォールド拡張](../guides/scaffold-development.jp.md) → [システムアーキテクチャ](../architecture.jp.md) & [API 契約](../api-contract.jp.md) |
 
-まず画面を知りたい場合は画像付きチュートリアルから、ローカルで動かしたい場合はプリセットの選択から始めてください。チュートリアルのスクリーンショットや業務番号はあくまで例です。実際の結果は今回の実行が返した ID を基準にしてください。
+> チュートリアル内のスクリーンショットや伝票番号は実際のコンテナ検証から採取した例です。実行結果は手元の環境で返される ID を基準にしてください。
 
-## ディレクトリの役割
+## 5 チャンネル・章立てマップ
 
-| ディレクトリ | 担当する内容 | 入るタイミング |
+| チャンネル | 主な入口 | 収録内容 |
 |---|---|---|
-| `omni-backend/` | Spring Boot マイクロサービスと common モジュール | バックエンド実装、認証、テナント、ワークフロー、フルスタック ERP 業務ドメインを見るとき |
-| `omni-frontend/` | Vue シングルアプリ（サイト、ワークスペース、コンソール、ポータル） | 画面、ルーティング、権限、ワークスペース IA、フロントエンドテストを見るとき |
-| `scaffold/` | モジュールカタログと六つのプリセットの単一の事実源 | プリセットを選ぶ・絞り込む、モジュールの依存関係を確認するとき |
-| `database/` | Liquibase マイグレーションとシードアサーションのマニフェスト | テーブル構造、シード、マイグレーション状態を確認するとき |
-| `docker/` | アプリケーション、ツール、ドキュメントイメージのビルドファイル | イメージをビルドまたは配備するとき |
-| `docs/` | 事実ドキュメント、ガイド、Wiki、ドキュメント品質スクリプト | 契約、チュートリアル、公開状態を調べるとき |
-| `ai/` | 共有 AI 資産の規範ソースと派生 adapter | AI ワークフローを利用または保守するとき |
-| `tools/` | CLI、プリセット生成、ドキュメントと品質のスクリプト | プリセットを生成する、品質ゲートやドキュメント検査を実行するとき |
-| `observability/` | メトリクス、トレーシング、ログ、アラートの設定 | ローカルの可観測性スタックを設定するとき |
-| `scripts/` | 正式な SQL シード、fixture、運用スクリプト | データを初期化する、統制された fixture を実行するとき |
+| **1. クイックスタート** | [概要](../../README.jp.md) · [プリセットと Docker](presets-overview.jp.md) | 技術基盤、6 種プリセット（`core`〜`erp-full`）比較、[依存マトリクス](../preset-dependency-matrix.jp.md)、[Docker デプロイ](../docker-deployment.jp.md) |
+| **2. 使用チュートリアル** | [機能別ビジュアルチュートリアル](usage-platform.jp.md) | 4 グループ（基盤 / CRM・調達資産 / ERP コア業財 / 案件・人事）に分けた全 12 篇の実画面チュートリアル |
+| **3. アーキテクチャ（業務）** | [ERP 業財連携](erp-architecture-panorama.jp.md) · [MDM](mdm-why-hub-and-spoke.jp.md) · [ワークスペース IA](workspace-ia-evolution.jp.md) | 非 XA 業財閉ループ、移動加重平均原価、自動仕訳・月次締め、Hub-and-Spoke マスタ同期、4 ビュー IA と 4 カード統制 |
+| **3. アーキテクチャ（基盤）** | [認証認可](authentication-principles.jp.md) · [マルチテナント](tenancy-principles.jp.md) · [ワークフロー](workflow-principles.jp.md) · [MQ](mq-principles.jp.md) · [分散ジョブ](distributed-jobs-principles.jp.md) · [ログ](logging-principles.jp.md) · [可観測性](observability-principles.jp.md) · [Common 基盤](common-core.jp.md) | 原理からフレームワーク実装・障害調査まで、セキュリティ、分離、Flowable、Outbox、XXL-JOB、ログ、可観測性、10 共通ライブラリを解説 |
+| **4. 二次開発** | [Harness と二次開発](harness-what-and-why.jp.md) | Harness の設計思想と実践、小タスクによる二次開発演習、[サービス・CRUD 生成](../guides/scaffold-development.jp.md)、AI 協働ルール |
+| **5. 技術リファレンス** | [基盤事実](../architecture.jp.md) · [業務ドメイン事実](../crm.jp.md) | 参照用の正規仕様：システム境界、API 契約、前後端規約、可観測性基準、CRM/SRM/調達/資産および 7 大 ERP サービス事実 |
 
-この表は役割と入るタイミングだけを示します。具体的なクラス、インターフェース、データフローは対応する事実ドキュメントとソースを基準にしてください。
+## リポジトリ構成と役割
 
-## リポジトリの関係
+| ディレクトリ | 担当内容 | いつ参照するか |
+|---|---|---|
+| `omni-backend/` | Spring Boot マイクロサービスと 10 個の `omni-common-*` 共通ライブラリ | バックエンド実装、認証、テナント、ワークフロー、フルスタック ERP 業務の確認 |
+| `omni-frontend/` | Vue 3 単一アプリ（公開 Wiki、ワークスペース、管理画面、仕入先ポータル） | 画面、ルーティング、権限、ワークスペース IA、フロントテストの確認 |
+| `scaffold/` | モジュールカタログと 6 種プリセットの単一事実源 | プリセット選定・切り出し、モジュール依存閉包の確認 |
+| `database/` | Liquibase マイグレーションとシード検証マニフェスト | スキーマ、正式シード、移行状態の確認 |
+| `docker/` · `compose*.yaml` | アプリ・ツール・ドキュメントのイメージ定義とローカル構成 | ローカル起動、コンテナビルド、デプロイ調査 |
+| `docs/` | 技術事実、設計基準、4 言語 Wiki、ドキュメント品質スクリプト | 契約確認、チュートリアル閲覧、多言語公開状況の確認 |
+| `ai/` | 共有 AI 資産の正本とツール用アダプター | Skill / Prompt / Knowledge ワークフローの利用と保守 |
+| `tools/` | `omni-cli`、プリセット生成、ドキュメント・品質チェック | 独立プリセット生成や品質ゲートの実行 |
+| `observability/` | メトリクス、トレース、ログ、アラート設定 | ローカル可観測性スタックの構築・調整 |
+| `scripts/` | 正式 SQL シード、統制フィクスチャ、運用スクリプト | データ初期化や統制テストの実行 |
 
-ソースコードは [GitHub](https://github.com/wang-baohai/Omni-Stack) を `origin` とし、[Gitee](https://gitee.com/wang-baohai/Omni-Stack) を `gitee` 同期リモートとしています。Wiki の本文はこのリポジトリの `docs/` から生成され、マニフェストからサイトを生成するため本文の二重管理はありません。中国語が内容の基準であり、他言語のレビュー状態は[ドキュメントマニフェスト](../docs-manifest.yaml)に従います。サイトがビルドできることは、翻訳がレビュー済みであることを意味しません。
+## リポジトリ関係と技術参照
 
-## 技術リファレンス
-
-システムの境界、リクエストの流れ、インターフェースの形式を正確に確認するときは、[システム構成](../architecture.jp.md)、[コアフロー](../core-flows.jp.md)、[API 契約](../api-contract.jp.md)を参照してください。これらは開発上のルールを管理する文書です。操作の入口には対応する画像付きチュートリアルを使ってください。過去の受け入れ記録は、現在の実行環境での検証を代替できません。
+- **リモート構成と単一ソース**：ソースコードは [GitHub](https://github.com/wang-baohai/Omni-Stack) を `origin`、[Gitee](https://gitee.com/wang-baohai/Omni-Stack) を `gitee` 同期先とします。Wiki 本文は本リポジトリの `docs/` から直接生成し、二重管理しません。
+- **4 言語レビュー基準**：中国語を本文基準とし、他言語の審査状況は [ドキュメントマニフェスト](../docs-manifest.yaml) に従います。サイトビルドの成功は翻訳レビュー完了を意味しません。
+- **厳密な仕様確認**：システム境界、リクエスト処理、API 形式を正確に照合する場合は [システムアーキテクチャ](../architecture.jp.md)・[コアフロー](../core-flows.jp.md)・[API 契約](../api-contract.jp.md) を参照してください。

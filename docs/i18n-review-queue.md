@@ -3,7 +3,7 @@
 > 本文件由 `node tools/omni-cli/scripts/docs-review-queue.mjs --generate` 自动生成，
 > 请勿手工编辑条目；复核人必须在 manifest 中更新 status/reviewed_at 后重新生成本文件。
 
-- 生成时间：2026-12-08
+- 生成时间：2026-12-11
 - 中文事实源：148 篇（Chinese-only 3 篇；需翻译 145 篇）
 - 译文待复核：0 篇（en-US/ja-JP/ko-KR）
 - 已完成复核：435 篇（HUMAN_REVIEW 0；AI_REVIEW 435）
@@ -71,18 +71,18 @@
 | guide-asset-flow | docs/guides/asset-flow.md | 0e0a4523741b | synchronized@2026-10-17 20:33:06 | synchronized@2026-10-17 20:33:06 | synchronized@2026-10-17 20:33:06 |
 | guide-operations-upgrade | docs/guides/operations-upgrade.md | cc4c3588f07c | synchronized@2026-10-13 14:54:15 | synchronized@2026-10-13 14:54:15 | synchronized@2026-10-13 14:54:15 |
 | guide-troubleshooting | docs/guides/troubleshooting.md | 2481ddc1de17 | synchronized@2026-10-17 20:49:46 | synchronized@2026-10-17 20:46:23 | synchronized@2026-10-17 20:46:23 |
-| wiki-index | docs/wiki/index.md | 7bcfa7a59ae0 | synchronized@2026-12-07 17:40:00 | synchronized@2026-12-07 17:40:00 | synchronized@2026-12-07 17:40:00 |
+| wiki-index | docs/wiki/index.md | 8afbfb064af4 | synchronized@2026-12-11 14:00:00 | synchronized@2026-12-11 14:00:00 | synchronized@2026-12-11 14:00:00 |
 | wiki-feature-tour | docs/wiki/feature-tour.md | 58b46cb78fd0 | synchronized@2026-10-13 12:17:37 | synchronized@2026-10-13 12:17:37 | synchronized@2026-10-13 12:17:37 |
 | wiki-site-maintenance | docs/wiki/site-maintenance.md | c1e408112efd | synchronized@2026-10-18 02:57:41 | synchronized@2026-10-18 02:57:41 | synchronized@2026-10-18 02:57:41 |
 | wiki-data-and-fixtures | docs/wiki/data-and-fixtures.md | 818b691315df | synchronized@2026-10-13 11:58:03 | synchronized@2026-10-13 11:58:03 | synchronized@2026-10-13 11:58:03 |
 | wiki-source-debugging | docs/wiki/source-debugging.md | 82f7572b9aae | synchronized@2026-10-17 21:07:11 | synchronized@2026-10-17 21:07:11 | synchronized@2026-10-17 21:07:11 |
 | source-map | docs/reference/source-map.md | ab908fda8a03 | synchronized@2026-12-07 17:40:00 | synchronized@2026-12-07 17:40:00 | synchronized@2026-12-07 17:40:00 |
 | shared-ai-assets | ai/README.md | 4c82c82114f6 | synchronized@2026-10-18 13:47:01 | synchronized@2026-10-18 13:47:01 | synchronized@2026-10-18 13:47:01 |
-| project-readme | README.md | 142293d5be0b | synchronized@2026-12-07 17:40:00 | synchronized@2026-12-07 17:40:00 | synchronized@2026-12-07 17:40:00 |
+| project-readme | README.md | d761c4f7d610 | synchronized@2026-12-11 14:00:00 | synchronized@2026-12-11 14:00:00 | synchronized@2026-12-11 14:00:00 |
 | wiki-interface-reference | docs/wiki/interface-reference.md | f6a38d89750e | synchronized@2026-10-17 21:24:24 | synchronized@2026-10-17 21:24:24 | synchronized@2026-10-17 21:24:24 |
 | wiki-workflow-development | docs/wiki/workflow-development.md | 0705d000ab8f | synchronized@2026-10-14 10:25:08 | synchronized@2026-10-14 10:25:08 | synchronized@2026-10-14 10:25:08 |
 | wiki-outbox-development | docs/wiki/outbox-development.md | d260241659ee | synchronized@2026-10-18 01:20:55 | synchronized@2026-10-18 01:20:55 | synchronized@2026-10-18 01:20:55 |
-| wiki-site-interface-copy | docs/.vitepress/locales/zh-CN.json | 54fa28c8e58d | synchronized@2026-12-07 17:40:00 | synchronized@2026-12-07 17:40:00 | synchronized@2026-12-07 17:40:00 |
+| wiki-site-interface-copy | docs/.vitepress/locales/zh-CN.json | a58ac1754e00 | synchronized@2026-12-11 14:00:00 | synchronized@2026-12-11 14:00:00 | synchronized@2026-12-11 14:00:00 |
 | harness-what-and-why | docs/wiki/harness-what-and-why.md | 999f335df94a | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 |
 | harness-anatomy | docs/wiki/harness-anatomy.md | 3aaab4088fb7 | synchronized@2026-10-29 20:25:03 | synchronized@2026-10-29 20:25:03 | synchronized@2026-10-29 20:25:03 |
 | harness-industry-practice | docs/wiki/harness-industry-practice.md | 24d85d073fe5 | synchronized@2026-10-29 20:25:03 | synchronized@2026-10-29 20:25:03 | synchronized@2026-10-29 20:25:03 |
@@ -93,7 +93,7 @@
 | usage-platform | docs/wiki/usage-platform.md | 5d9fd0283a3d | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 |
 | usage-crm | docs/wiki/usage-crm.md | a2d660e8e527 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 |
 | usage-srm | docs/wiki/usage-srm.md | 6e4035b2f5f4 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 |
-| presets-overview | docs/wiki/presets-overview.md | fbae714726ee | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 |
+| presets-overview | docs/wiki/presets-overview.md | 29bbe0448f37 | synchronized@2026-12-11 14:00:00 | synchronized@2026-12-11 14:00:00 | synchronized@2026-12-11 14:00:00 |
 | preset-core | docs/wiki/preset-core.md | 9fc259a98971 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 |
 | preset-workflow | docs/wiki/preset-workflow.md | caf39c4d9903 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 |
 | preset-crm | docs/wiki/preset-crm.md | cff2f1ccaf2f | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 | synchronized@2026-12-08 15:50:00 |

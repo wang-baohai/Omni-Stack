@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "presets-overview",
+  "source": "docs/wiki/presets-overview.md",
+  "source_sha256": "29bbe0448f37d30715501b4570616ae0bee9439db1b7909722ff284ea1d9b8a6",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/presets-overview.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "d9d500988af8ba84783217e5c115fbe680e3eef417d1ff1797672bc67fd9e6a4",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified replacement of the legacy five-preset measurement matrix with the concise pointer to the archived evidence document matches the zh-CN source.",
+        "technical_literals": "Verified preset identifiers (core, workflow, crm, supply-chain, full, erp-full), CLI commands, and xxl-job boundary literals remain unchanged.",
+        "security_and_failure_semantics": "Verified explicit warning that archived historical snapshots cannot substitute for empty-database install checks or current full-coverage gates.",
+        "language_and_terminology": "Verified clear, consistent en-US technical phrasing aligned with the rest of presets-overview.en.md.",
+        "images_and_links": "Verified relative link ../evidence/historical-five-presets-snapshot.md and all localized preset links resolve validly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/presets-overview.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "8bfcfb54de5de891442a280a111b97b7657478a66620e57cb3e1f90cc33a9291",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified replacement of the legacy five-preset measurement matrix with the concise pointer to the archived evidence document matches the zh-CN source.",
+        "technical_literals": "Verified preset identifiers (core, workflow, crm, supply-chain, full, erp-full), CLI commands, and xxl-job boundary literals remain unchanged.",
+        "security_and_failure_semantics": "Verified explicit warning that archived historical snapshots cannot substitute for empty-database install checks or current full-coverage gates.",
+        "language_and_terminology": "Verified natural ja-JP wording matching the surrounding preset overview terminology.",
+        "images_and_links": "Verified relative link ../evidence/historical-five-presets-snapshot.md and all localized preset links resolve validly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/presets-overview.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "ba450ef74e3ff62511a960600733a46b9cde79c294ca63b2bfcf57d4c426bf55",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified replacement of the legacy five-preset measurement matrix with the concise pointer to the archived evidence document matches the zh-CN source.",
+        "technical_literals": "Verified preset identifiers (core, workflow, crm, supply-chain, full, erp-full), CLI commands, and xxl-job boundary literals remain unchanged.",
+        "security_and_failure_semantics": "Verified explicit warning that archived historical snapshots cannot substitute for empty-database install checks or current full-coverage gates.",
+        "language_and_terminology": "Verified natural ko-KR wording matching the surrounding preset overview terminology.",
+        "images_and_links": "Verified relative link ../evidence/historical-five-presets-snapshot.md and all localized preset links resolve validly."
+      }
+    }
+  }
+}

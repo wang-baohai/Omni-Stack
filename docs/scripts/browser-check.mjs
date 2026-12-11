@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import YAML from 'yaml'
-import { sitePages } from './prepare-site.mjs'
+import { sitePages, WIKI_DISPLAY_ORDER } from './prepare-site.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const require = createRequire(resolve(root, 'omni-frontend/package.json'))
@@ -114,12 +114,12 @@ try {
     await page.goto(new URL(`${locale}/wiki/index.html`, base).href)
     assert.equal(await page.locator('html').getAttribute('lang'), locale)
     const labels = JSON.parse(readFileSync(resolve(root, `docs/.vitepress/locales/${locale}.json`), 'utf8'))
-    const readingOrder = ['WIKI-01', 'WIKI-03', 'WIKI-02', 'WIKI-04', 'engineering', 'WIKI-09', 'WIKI-08',
-      'WIKI-06', 'WIKI-07', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-05', 'WIKI-10', 'WIKI-14', 'WIKI-15', 'WIKI-16']
-    assert.deepEqual((await page.locator('.VPSidebar h2').allTextContents()).map(title => title.trim()),
+    const publishedSections = new Set(sitePages(manifest).map((item) => item.section ?? 'engineering'))
+    const readingOrder = WIKI_DISPLAY_ORDER.filter((id) => publishedSections.has(id))
+    assert.deepEqual((await page.locator('.VPSidebar .level-0 > .item > .text').allTextContents()).map(title => title.trim()),
       readingOrder.map(id => id === 'engineering' ? labels.truth : labels.chapters[id]), `${locale}: required sidebar reading order`)
-    assert.equal(await page.locator('.vp-doc table').first().locator('tbody tr').count(), 17)
-    await screenshot('wiki-index', locale, 'Sixteen localized content chapters and engineering reference in the required seventeen-group reading order')
+    assert.ok((await page.locator('.VPNavBarMenu a').count()) >= 5, `${locale}: expected 5 top-level nav channels`)
+    await screenshot('wiki-index', locale, 'Five-channel top navigation and collapsible localized sidebar in the required reading order')
     await page.getByRole('button', { name: searchLabels[index], exact: true }).click()
     await page.locator('#localsearch-input').fill('GETDEL')
     const results = page.locator('.VPLocalSearchBox .results a')

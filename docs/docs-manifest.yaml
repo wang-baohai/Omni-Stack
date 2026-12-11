@@ -600,6 +600,8 @@ documents:
     type: operations-guide
     module: deployment
     owner: operations
+    wiki_section: WIKI-04
+    wiki_order: 10
     source: docs/docker-deployment.md
     source_sha256: f8dad6857f49b72149840812c1e68d9e4933c5eca70c2d387b598c3c8bd1bbdb
     dependencies:
@@ -642,6 +644,7 @@ documents:
     type: operations-guide
     module: platform
     owner: operations
+    wiki_published: true
     source: docs/observability.md
     source_sha256: f0754c4ee85b92e7ce05f266320f284ec0e05515b56da7901c6590c7a2553c5d
     dependencies:
@@ -805,6 +808,7 @@ documents:
     type: design
     module: procurement
     owner: procurement
+    wiki_published: true
     source: docs/design/procurement-design.md
     source_sha256: 89f651c3ed5ba2bb7e01d70f1003e97f82029a78f2902794927ed23d343fe8d6
     dependencies:
@@ -865,6 +869,7 @@ documents:
     type: design
     module: asset
     owner: asset
+    wiki_published: true
     source: docs/design/asset-design.md
     source_sha256: 06380cddadb25bb35ab95eed2dad3f78bf650a19505f60df8e11db57243c867a
     dependencies:
@@ -908,6 +913,8 @@ documents:
     type: user-guide
     module: scaffold
     owner: architecture
+    wiki_section: WIKI-04
+    wiki_order: 2
     source: docs/preset-quick-selection.md
     source_sha256: a5701e70ad37b6301cb13626f0f36f3ecfec268c231783cfd8d07215655007ee
     dependencies:
@@ -1024,6 +1031,8 @@ documents:
     type: generated-reference
     module: scaffold
     owner: architecture
+    wiki_section: WIKI-04
+    wiki_order: 3
     source: docs/preset-dependency-matrix.md
     source_sha256: 5f25cc6a863feb23db1bb879fbec61c504c7cec18861aaac96ce49a18f94b801
     dependencies:
@@ -1082,6 +1091,8 @@ documents:
     type: user-guide
     module: scaffold
     owner: architecture
+    wiki_section: WIKI-04
+    wiki_order: 11
     source: docs/custom-preset-tutorial.md
     source_sha256: 52b76d03e3986d172a66babe70306bb5fac79edd6b9dd702ae7ceb8312ca1991
     dependencies:
@@ -1171,6 +1182,8 @@ documents:
     type: upgrade-guide
     module: scaffold
     owner: architecture
+    wiki_section: WIKI-04
+    wiki_order: 12
     source: docs/preset-upgrade-guide.md
     source_sha256: 2991c5aaebf3825dcfee91248a7d80ff273d9f5080229b7a051898495e692bd4
     dependencies:
@@ -1738,6 +1751,8 @@ documents:
     type: development-guide
     module: scaffold
     owner: architecture
+    wiki_section: WIKI-02
+    wiki_order: 8
     source: docs/guides/scaffold-development.md
     source_sha256: 6777bfff1f5df08ed873439137df9bba9dd389e211ec8d11de59877e54472351
     dependencies:
@@ -1900,25 +1915,25 @@ documents:
     wiki_section: WIKI-01
     wiki_order: 1
     source: docs/wiki/index.md
-    source_sha256: 7bcfa7a59ae06cc8897f0af0e9f54c2603365c3fdc15ae35624c0e2acfbd0956
+    source_sha256: 8afbfb064af455801f868d0b3a1fec523ff9842decd0fe96d2ffea772aa23181
     dependencies:
       - repository-content
     translations:
       en-US:
         path: docs/wiki/index.en.md
         status: synchronized
-        reviewed_at: 2026-12-07 17:40:00
+        reviewed_at: 2026-12-11 14:00:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 7bcfa7a59ae06cc8897f0af0e9f54c2603365c3fdc15ae35624c0e2acfbd0956
-        translation_sha256: a89f66519c12d425ce9dcaf567666280bb1114efdd3fbf0831df594ac49dcdf3
-        review_evidence: docs/reference/reviews/wiki-index-2026-12-07.json
-        review_evidence_sha256: faf857f53ceb163559207a2f105ca899145e73f496c3a3dccb26efa908f5067d
+        reviewed_source_sha256: 8afbfb064af455801f868d0b3a1fec523ff9842decd0fe96d2ffea772aa23181
+        translation_sha256: b8135dc1485505adb70c510458250f10975fdf76979ab6628cc041b7a6a72fe4
+        review_evidence: docs/reference/reviews/wiki-index-2026-12-11.json
+        review_evidence_sha256: d9714d83278cbe964255fbb620742a3c3ec0847ecab8c5c21bafcca44f7fd4d5
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-25 20:15:03
-          source_sha256: 1ada7248cd1e3e42541b066f327bd9c1fa046f1b921be2109abd716dde97c7b7
-          translation_sha256: fc2c958c542dcb9e4fd798bfc0f67d37725d47d2784047ca06fb2d9975c4133e
+          reviewer: Antigravity
+          reviewed_at: 2026-12-07 17:40:00
+          source_sha256: 7bcfa7a59ae06cc8897f0af0e9f54c2603365c3fdc15ae35624c0e2acfbd0956
+          translation_sha256: a89f66519c12d425ce9dcaf567666280bb1114efdd3fbf0831df594ac49dcdf3
           review_type: AI_REVIEW
         review_history:
           - review_type: AI_REVIEW
@@ -1931,18 +1946,18 @@ documents:
       ja-JP:
         path: docs/wiki/index.jp.md
         status: synchronized
-        reviewed_at: 2026-12-07 17:40:00
+        reviewed_at: 2026-12-11 14:00:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 7bcfa7a59ae06cc8897f0af0e9f54c2603365c3fdc15ae35624c0e2acfbd0956
-        translation_sha256: 9e4163a666fadcef842f6dbbc1e6e7311fcddba5fa1088a44a1f53ab53aa51d0
-        review_evidence: docs/reference/reviews/wiki-index-2026-12-07.json
-        review_evidence_sha256: faf857f53ceb163559207a2f105ca899145e73f496c3a3dccb26efa908f5067d
+        reviewed_source_sha256: 8afbfb064af455801f868d0b3a1fec523ff9842decd0fe96d2ffea772aa23181
+        translation_sha256: fdfa17a269854d37cbba1e6ac9edf83c9e177aebb9d16bbaeaeb637c0c50a719
+        review_evidence: docs/reference/reviews/wiki-index-2026-12-11.json
+        review_evidence_sha256: d9714d83278cbe964255fbb620742a3c3ec0847ecab8c5c21bafcca44f7fd4d5
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-25 20:15:03
-          source_sha256: 1ada7248cd1e3e42541b066f327bd9c1fa046f1b921be2109abd716dde97c7b7
-          translation_sha256: 8cefee4c29b60a62073d49bf506de5a99aab98a57c8cb9877b0b5b5f6afba467
+          reviewer: Antigravity
+          reviewed_at: 2026-12-07 17:40:00
+          source_sha256: 7bcfa7a59ae06cc8897f0af0e9f54c2603365c3fdc15ae35624c0e2acfbd0956
+          translation_sha256: 9e4163a666fadcef842f6dbbc1e6e7311fcddba5fa1088a44a1f53ab53aa51d0
           review_type: AI_REVIEW
         review_history:
           - review_type: AI_REVIEW
@@ -1955,18 +1970,18 @@ documents:
       ko-KR:
         path: docs/wiki/index.kr.md
         status: synchronized
-        reviewed_at: 2026-12-07 17:40:00
+        reviewed_at: 2026-12-11 14:00:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 7bcfa7a59ae06cc8897f0af0e9f54c2603365c3fdc15ae35624c0e2acfbd0956
-        translation_sha256: 361f46569f415be3fbe4f35b48c670c54c709afc16ae0f81a69975b4f2cd5b95
-        review_evidence: docs/reference/reviews/wiki-index-2026-12-07.json
-        review_evidence_sha256: faf857f53ceb163559207a2f105ca899145e73f496c3a3dccb26efa908f5067d
+        reviewed_source_sha256: 8afbfb064af455801f868d0b3a1fec523ff9842decd0fe96d2ffea772aa23181
+        translation_sha256: 871a188c14904116d051edb51370daac7a1890c710b2926f0c7329a490f8d711
+        review_evidence: docs/reference/reviews/wiki-index-2026-12-11.json
+        review_evidence_sha256: d9714d83278cbe964255fbb620742a3c3ec0847ecab8c5c21bafcca44f7fd4d5
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-25 20:15:03
-          source_sha256: 1ada7248cd1e3e42541b066f327bd9c1fa046f1b921be2109abd716dde97c7b7
-          translation_sha256: 8f2bdbe0dbe6eb3edeb3312930f697211d34fbcc62e08d4554c50146a0592a46
+          reviewer: Antigravity
+          reviewed_at: 2026-12-07 17:40:00
+          source_sha256: 7bcfa7a59ae06cc8897f0af0e9f54c2603365c3fdc15ae35624c0e2acfbd0956
+          translation_sha256: 361f46569f415be3fbe4f35b48c670c54c709afc16ae0f81a69975b4f2cd5b95
           review_type: AI_REVIEW
         review_history:
           - review_type: AI_REVIEW
@@ -2305,58 +2320,58 @@ documents:
     wiki_section: WIKI-01
     wiki_order: 0
     source: README.md
-    source_sha256: 142293d5be0bb320b51fd12995cea101d6677a09a1c4ffbdeb6e799cfb3fafe4
+    source_sha256: d761c4f7d610c5cf646d5f6ab63f6f3cfa4b0e1cb0b33f07aab5f12034d70dab
     dependencies:
       - repository-content
     translations:
       en-US:
         path: README.en.md
         status: synchronized
-        reviewed_at: 2026-12-07 17:40:00
-        review_evidence: docs/reference/reviews/project-readme-2026-12-07.json
-        review_evidence_sha256: 5e56c9d1c1ddd3d44eda33ef874e05e04eff7dabdea7bc8ca20a135ba2721c1d
+        reviewed_at: 2026-12-11 14:00:00
+        review_evidence: docs/reference/reviews/project-readme-2026-12-11.json
+        review_evidence_sha256: cbacb5b1cd0b167cb2edb8d8d6c8b268156f4d1ad43aceedc82cd31f5d1eb653
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-11-04 18:00:18
-          source_sha256: f54a6cb37a6cf44def79a63ed4b70edc26a2d6ed516b4c6a4d65d13d13985afa
-          translation_sha256: 5e06a65572ceeac473ecc898760c8f5b44430ed9c253a4047d0600f45914514f
+          reviewer: Antigravity
+          reviewed_at: 2026-12-07 17:40:00
+          source_sha256: 142293d5be0bb320b51fd12995cea101d6677a09a1c4ffbdeb6e799cfb3fafe4
+          translation_sha256: 42ca2200640fbb61d850d6c635d97f22d57bcf81db54be4488d2011b90f6d0d1
           review_type: AI_REVIEW
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 142293d5be0bb320b51fd12995cea101d6677a09a1c4ffbdeb6e799cfb3fafe4
-        translation_sha256: 42ca2200640fbb61d850d6c635d97f22d57bcf81db54be4488d2011b90f6d0d1
+        reviewed_source_sha256: d761c4f7d610c5cf646d5f6ab63f6f3cfa4b0e1cb0b33f07aab5f12034d70dab
+        translation_sha256: 71bfd8be96b03ddc0cdea4c379afaf259214d9ed380463526daceea4a751407e
       ja-JP:
         path: README.jp.md
         status: synchronized
-        reviewed_at: 2026-12-07 17:40:00
-        review_evidence: docs/reference/reviews/project-readme-2026-12-07.json
-        review_evidence_sha256: 5e56c9d1c1ddd3d44eda33ef874e05e04eff7dabdea7bc8ca20a135ba2721c1d
+        reviewed_at: 2026-12-11 14:00:00
+        review_evidence: docs/reference/reviews/project-readme-2026-12-11.json
+        review_evidence_sha256: cbacb5b1cd0b167cb2edb8d8d6c8b268156f4d1ad43aceedc82cd31f5d1eb653
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-11-04 18:00:18
-          source_sha256: f54a6cb37a6cf44def79a63ed4b70edc26a2d6ed516b4c6a4d65d13d13985afa
-          translation_sha256: bf5c7ae5b7fc707018cd0bd19148b917fa5bbab6b5ec801ffca0d5cc8088e0c0
+          reviewer: Antigravity
+          reviewed_at: 2026-12-07 17:40:00
+          source_sha256: 142293d5be0bb320b51fd12995cea101d6677a09a1c4ffbdeb6e799cfb3fafe4
+          translation_sha256: 10b5627e826a55ee2e993739ef41f3246490ccdd6b5c5e926a08e069a7cbcc8d
           review_type: AI_REVIEW
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 142293d5be0bb320b51fd12995cea101d6677a09a1c4ffbdeb6e799cfb3fafe4
-        translation_sha256: 10b5627e826a55ee2e993739ef41f3246490ccdd6b5c5e926a08e069a7cbcc8d
+        reviewed_source_sha256: d761c4f7d610c5cf646d5f6ab63f6f3cfa4b0e1cb0b33f07aab5f12034d70dab
+        translation_sha256: 6d15d7ed57fcfb2c0d105040781fb60ed1b482bbd9a7ca801436cbff4c07a7ad
       ko-KR:
         path: README.kr.md
         status: synchronized
-        reviewed_at: 2026-12-07 17:40:00
-        review_evidence: docs/reference/reviews/project-readme-2026-12-07.json
-        review_evidence_sha256: 5e56c9d1c1ddd3d44eda33ef874e05e04eff7dabdea7bc8ca20a135ba2721c1d
+        reviewed_at: 2026-12-11 14:00:00
+        review_evidence: docs/reference/reviews/project-readme-2026-12-11.json
+        review_evidence_sha256: cbacb5b1cd0b167cb2edb8d8d6c8b268156f4d1ad43aceedc82cd31f5d1eb653
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-11-04 18:00:18
-          source_sha256: f54a6cb37a6cf44def79a63ed4b70edc26a2d6ed516b4c6a4d65d13d13985afa
-          translation_sha256: 69a74a31301212d75bc869a6d67fd15f5bb9fe051df2cb91b4437ccf43f2ed9e
+          reviewer: Antigravity
+          reviewed_at: 2026-12-07 17:40:00
+          source_sha256: 142293d5be0bb320b51fd12995cea101d6677a09a1c4ffbdeb6e799cfb3fafe4
+          translation_sha256: ff62e0fd3288b42f6f462b4ea0008e71c314065194e784d3d8b5655936d5f73b
           review_type: AI_REVIEW
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 142293d5be0bb320b51fd12995cea101d6677a09a1c4ffbdeb6e799cfb3fafe4
-        translation_sha256: ff62e0fd3288b42f6f462b4ea0008e71c314065194e784d3d8b5655936d5f73b
+        reviewed_source_sha256: d761c4f7d610c5cf646d5f6ab63f6f3cfa4b0e1cb0b33f07aab5f12034d70dab
+        translation_sha256: 3c7e1ed8b56b10905bde291e5baa158523ba705415b6a11cf2c67de9fba1c317
   - id: repository-governance
     type: governance
     module: platform
@@ -2510,25 +2525,25 @@ documents:
     module: platform
     source: docs/.vitepress/locales/zh-CN.json
     source_language: zh-CN
-    source_sha256: 54fa28c8e58d725674031fd65f6fd84712369d7a5fded06546c759be296116f9
+    source_sha256: a58ac1754e00d5f675f5de2c6f732695e55ae174b5e88372cd6cd08ec27dc5f8
     language_scope: full
     translations:
       en-US:
         path: docs/.vitepress/locales/en-US.json
         status: synchronized
-        reviewed_at: 2026-12-07 17:40:00
-        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-07.json
-        review_evidence_sha256: 3c1d79aad6c7f69c7f9ce5a4c8cd9b83581213adfda3892298498a011a6c1696
+        reviewed_at: 2026-12-11 14:00:00
+        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-11.json
+        review_evidence_sha256: a53cd68f93ce142b04fdd5359486f9c02d00d1d176b49e143cc29b2a1cb77673
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-25 20:15:03
-          source_sha256: 943e21983b41f1c1e7fcea2ba2854fb0d624a8b6d90c1ed428caa874addd1801
-          translation_sha256: 58e8eebd87e5e05eb4633ad905be5a4bf2e6d34f027281a31475e9c5026ec2b0
+          reviewer: Antigravity
+          reviewed_at: 2026-12-07 17:40:00
+          source_sha256: 54fa28c8e58d725674031fd65f6fd84712369d7a5fded06546c759be296116f9
+          translation_sha256: 06c154b5a527b3f84d7af07f2e0629d89e35fe436aee137190b83ba401a525ea
           review_type: AI_REVIEW
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 54fa28c8e58d725674031fd65f6fd84712369d7a5fded06546c759be296116f9
-        translation_sha256: 06c154b5a527b3f84d7af07f2e0629d89e35fe436aee137190b83ba401a525ea
+        reviewed_source_sha256: a58ac1754e00d5f675f5de2c6f732695e55ae174b5e88372cd6cd08ec27dc5f8
+        translation_sha256: 5915de9c47b9d80aa97e0e48d2156a20a12b03745689c1b5837e7a116987e4c1
         review_history:
           - review_type: AI_REVIEW
             reviewer: Codex
@@ -2540,19 +2555,19 @@ documents:
       ja-JP:
         path: docs/.vitepress/locales/ja-JP.json
         status: synchronized
-        reviewed_at: 2026-12-07 17:40:00
-        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-07.json
-        review_evidence_sha256: 3c1d79aad6c7f69c7f9ce5a4c8cd9b83581213adfda3892298498a011a6c1696
+        reviewed_at: 2026-12-11 14:00:00
+        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-11.json
+        review_evidence_sha256: a53cd68f93ce142b04fdd5359486f9c02d00d1d176b49e143cc29b2a1cb77673
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-25 20:15:03
-          source_sha256: 943e21983b41f1c1e7fcea2ba2854fb0d624a8b6d90c1ed428caa874addd1801
-          translation_sha256: 9e9182136e37fdc305a6a593c357b7090a142f8c7402c28fa8997ecec3f086f9
+          reviewer: Antigravity
+          reviewed_at: 2026-12-07 17:40:00
+          source_sha256: 54fa28c8e58d725674031fd65f6fd84712369d7a5fded06546c759be296116f9
+          translation_sha256: 54719ba6705cde742a3fd45731d79ed296f18cb880d6d51c359d9656d51e406e
           review_type: AI_REVIEW
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 54fa28c8e58d725674031fd65f6fd84712369d7a5fded06546c759be296116f9
-        translation_sha256: 54719ba6705cde742a3fd45731d79ed296f18cb880d6d51c359d9656d51e406e
+        reviewed_source_sha256: a58ac1754e00d5f675f5de2c6f732695e55ae174b5e88372cd6cd08ec27dc5f8
+        translation_sha256: 8d2862e065143200127b28dee11cf23d5dee25c9fd16b609bdbe1dffd004c0dd
         review_history:
           - review_type: AI_REVIEW
             reviewer: Codex
@@ -2564,19 +2579,19 @@ documents:
       ko-KR:
         path: docs/.vitepress/locales/ko-KR.json
         status: synchronized
-        reviewed_at: 2026-12-07 17:40:00
-        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-07.json
-        review_evidence_sha256: 3c1d79aad6c7f69c7f9ce5a4c8cd9b83581213adfda3892298498a011a6c1696
+        reviewed_at: 2026-12-11 14:00:00
+        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-11.json
+        review_evidence_sha256: a53cd68f93ce142b04fdd5359486f9c02d00d1d176b49e143cc29b2a1cb77673
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-25 20:15:03
-          source_sha256: 943e21983b41f1c1e7fcea2ba2854fb0d624a8b6d90c1ed428caa874addd1801
-          translation_sha256: 076e497475eab3de55d09de84505b8715a7446282e49ad1586a63467d6b5a61b
+          reviewer: Antigravity
+          reviewed_at: 2026-12-07 17:40:00
+          source_sha256: 54fa28c8e58d725674031fd65f6fd84712369d7a5fded06546c759be296116f9
+          translation_sha256: f5a3cefa44e9db0cf354d183062a5b3f1fce8b60ca343432c8ccbec55521c667
           review_type: AI_REVIEW
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 54fa28c8e58d725674031fd65f6fd84712369d7a5fded06546c759be296116f9
-        translation_sha256: f5a3cefa44e9db0cf354d183062a5b3f1fce8b60ca343432c8ccbec55521c667
+        reviewed_source_sha256: a58ac1754e00d5f675f5de2c6f732695e55ae174b5e88372cd6cd08ec27dc5f8
+        translation_sha256: 70a2eeb1b6a2ad9c708375fae122775808a42ed11e98ff597f2e30dc5615386c
         review_history:
           - review_type: AI_REVIEW
             reviewer: Codex
@@ -2853,8 +2868,8 @@ documents:
     type: wiki-guide
     module: platform
     owner: documentation
-    wiki_section: WIKI-09
-    wiki_order: 1
+    wiki_section: WIKI-02
+    wiki_order: 7
     source: docs/wiki/harness-secondary-development.md
     source_sha256: 8424825fd7ebc76610c80bb1f5ae02980e4cf48f9f4c05ffefd3398ea34663a3
     dependencies:
@@ -3134,7 +3149,7 @@ documents:
     wiki_section: WIKI-04
     wiki_order: 1
     source: docs/wiki/presets-overview.md
-    source_sha256: fbae714726eedf03908074516a33f7edbd7d3ce42f401618251d25dd4d894dd8
+    source_sha256: 29bbe0448f37d30715501b4570616ae0bee9439db1b7909722ff284ea1d9b8a6
     dependencies:
       - module-catalog
       - presets
@@ -3142,57 +3157,57 @@ documents:
       en-US:
         path: docs/wiki/presets-overview.en.md
         status: synchronized
-        reviewed_at: 2026-12-08 15:50:00
+        reviewed_at: 2026-12-11 14:00:00
         review_type: AI_REVIEW
         reviewer: Antigravity
-        reviewed_source_sha256: fbae714726eedf03908074516a33f7edbd7d3ce42f401618251d25dd4d894dd8
-        translation_sha256: 67daab04a6570d24af66b09beacddd8b10466d3f9470010c256f92eaf20365ac
-        review_evidence: docs/reference/reviews/presets-overview-2026-12-08.json
-        review_evidence_sha256: 75260f3f6ec0526e094d11b2d36f73634de7d51b60ace75a467b3fac6550a433
+        reviewed_source_sha256: 29bbe0448f37d30715501b4570616ae0bee9439db1b7909722ff284ea1d9b8a6
+        translation_sha256: d9d500988af8ba84783217e5c115fbe680e3eef417d1ff1797672bc67fd9e6a4
+        review_evidence: docs/reference/reviews/presets-overview-2026-12-11.json
+        review_evidence_sha256: 337686303850768794d457bda9057b2881f282338d0d743c208780618578aed3
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-29 21:11:14
-          source_sha256: 8a7615ca264d2d998af8e75125db95fe5396bd8a86e23a6564f11012526a4f60
-          translation_sha256: 3630615774e14fdfe68238eb5a4f0708bd492a989e94a7019c604d8a95435321
+          reviewer: Antigravity
+          reviewed_at: 2026-12-08 15:50:00
+          source_sha256: fbae714726eedf03908074516a33f7edbd7d3ce42f401618251d25dd4d894dd8
+          translation_sha256: 67daab04a6570d24af66b09beacddd8b10466d3f9470010c256f92eaf20365ac
           review_type: AI_REVIEW
       ja-JP:
         path: docs/wiki/presets-overview.jp.md
         status: synchronized
-        reviewed_at: 2026-12-08 15:50:00
+        reviewed_at: 2026-12-11 14:00:00
         review_type: AI_REVIEW
         reviewer: Antigravity
-        reviewed_source_sha256: fbae714726eedf03908074516a33f7edbd7d3ce42f401618251d25dd4d894dd8
-        translation_sha256: 2ee697194a9b430fe39bc1c37af6cc8d74200327ff51533c1b2272dd29831c61
-        review_evidence: docs/reference/reviews/presets-overview-2026-12-08.json
-        review_evidence_sha256: 75260f3f6ec0526e094d11b2d36f73634de7d51b60ace75a467b3fac6550a433
+        reviewed_source_sha256: 29bbe0448f37d30715501b4570616ae0bee9439db1b7909722ff284ea1d9b8a6
+        translation_sha256: 8bfcfb54de5de891442a280a111b97b7657478a66620e57cb3e1f90cc33a9291
+        review_evidence: docs/reference/reviews/presets-overview-2026-12-11.json
+        review_evidence_sha256: 337686303850768794d457bda9057b2881f282338d0d743c208780618578aed3
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-29 21:11:14
-          source_sha256: 8a7615ca264d2d998af8e75125db95fe5396bd8a86e23a6564f11012526a4f60
-          translation_sha256: 8769158c79c12726dc8eee9f7631f7532ef7c2b88cd2f65fca812df61dcfe318
+          reviewer: Antigravity
+          reviewed_at: 2026-12-08 15:50:00
+          source_sha256: fbae714726eedf03908074516a33f7edbd7d3ce42f401618251d25dd4d894dd8
+          translation_sha256: 2ee697194a9b430fe39bc1c37af6cc8d74200327ff51533c1b2272dd29831c61
           review_type: AI_REVIEW
       ko-KR:
         path: docs/wiki/presets-overview.kr.md
         status: synchronized
-        reviewed_at: 2026-12-08 15:50:00
+        reviewed_at: 2026-12-11 14:00:00
         review_type: AI_REVIEW
         reviewer: Antigravity
-        reviewed_source_sha256: fbae714726eedf03908074516a33f7edbd7d3ce42f401618251d25dd4d894dd8
-        translation_sha256: 3a61826e4e3100ff47afaf5b921184d9cb0c79282554e00bc40293196d156e74
-        review_evidence: docs/reference/reviews/presets-overview-2026-12-08.json
-        review_evidence_sha256: 75260f3f6ec0526e094d11b2d36f73634de7d51b60ace75a467b3fac6550a433
+        reviewed_source_sha256: 29bbe0448f37d30715501b4570616ae0bee9439db1b7909722ff284ea1d9b8a6
+        translation_sha256: ba450ef74e3ff62511a960600733a46b9cde79c294ca63b2bfcf57d4c426bf55
+        review_evidence: docs/reference/reviews/presets-overview-2026-12-11.json
+        review_evidence_sha256: 337686303850768794d457bda9057b2881f282338d0d743c208780618578aed3
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-29 21:11:14
-          source_sha256: 8a7615ca264d2d998af8e75125db95fe5396bd8a86e23a6564f11012526a4f60
-          translation_sha256: 14b76263bb4fef24740bfb900e88ebd732b81d5091444104a4f70f1fc9a6a988
+          reviewer: Antigravity
+          reviewed_at: 2026-12-08 15:50:00
+          source_sha256: fbae714726eedf03908074516a33f7edbd7d3ce42f401618251d25dd4d894dd8
+          translation_sha256: 3a61826e4e3100ff47afaf5b921184d9cb0c79282554e00bc40293196d156e74
           review_type: AI_REVIEW
   - id: preset-core
     type: user-guide
     module: scaffold
     owner: architecture
     wiki_section: WIKI-04
-    wiki_order: 2
+    wiki_order: 4
     source: docs/wiki/preset-core.md
     source_sha256: 9fc259a98971e10beca56f0313d494e5dbd27b3f92504a8d715509ed2f709c4b
     dependencies:
@@ -3252,7 +3267,7 @@ documents:
     module: scaffold
     owner: architecture
     wiki_section: WIKI-04
-    wiki_order: 3
+    wiki_order: 5
     source: docs/wiki/preset-workflow.md
     source_sha256: caf39c4d9903ea1c07ce96bc223f053530e7dd42a7019892cdefc384fb3c7041
     dependencies:
@@ -3311,7 +3326,7 @@ documents:
     module: scaffold
     owner: architecture
     wiki_section: WIKI-04
-    wiki_order: 4
+    wiki_order: 6
     source: docs/wiki/preset-crm.md
     source_sha256: cff2f1ccaf2f75175018cf670cfffc36d2b8a2dc1e1139a8f356935fc4bd30ce
     dependencies:
@@ -3370,7 +3385,7 @@ documents:
     module: scaffold
     owner: architecture
     wiki_section: WIKI-04
-    wiki_order: 5
+    wiki_order: 7
     source: docs/wiki/preset-supply-chain.md
     source_sha256: 81ce68918008bd0e45b14e9a8bb1636335342590fdcf102fe1290feeb3d3ac21
     dependencies:
@@ -3429,7 +3444,7 @@ documents:
     module: scaffold
     owner: architecture
     wiki_section: WIKI-04
-    wiki_order: 6
+    wiki_order: 8
     source: docs/wiki/preset-full.md
     source_sha256: 671f4b4cc03adcd1348de225fb00c8ff88adfc81eaf8806f084e44644bd2d295
     dependencies:
@@ -6995,11 +7010,11 @@ documents:
         review_evidence: docs/reference/reviews/usage-hr-2026-12-08.json
         review_evidence_sha256: 503a2306adbbbbc71d6a462abb29fee6d42e777e1c5e7e87a632ffeab96c9514
   - id: preset-erp-full
-    type: wiki-tutorial
+    type: user-guide
     wiki_section: WIKI-04
-    wiki_order: 6
-    module: platform
-    owner: documentation
+    wiki_order: 9
+    module: scaffold
+    owner: architecture
     source: docs/wiki/preset-erp-full.md
     dependencies:
       - presets

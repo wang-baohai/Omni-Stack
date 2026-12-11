@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "wiki-site-interface-copy",
+  "source": "docs/.vitepress/locales/zh-CN.json",
+  "source_sha256": "a58ac1754e00d5f675f5de2c6f732695e55ae174b5e88372cd6cd08ec27dc5f8",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/.vitepress/locales/en-US.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "5915de9c47b9d80aa97e0e48d2156a20a12b03745689c1b5837e7a116987e4c1",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified 100% key parity across top-level nav (5 channels), subgroups (usage/engineering), chapters (WIKI-01..WIKI-16), and 120 navTitles.",
+        "technical_literals": "Verified all JSON keys, WIKI-01..WIKI-16 identifiers, common-* module names, preset names, and omni-* service IDs remain exact.",
+        "security_and_failure_semantics": "Verified sourceOnlyTitle and sourceOnlyNotice preserve non-translated canonical-source disclaimer semantics.",
+        "language_and_terminology": "Verified concise, scannable en-US short sidebar titles fit cleanly in the 240px sidebar with consistent series numbering.",
+        "images_and_links": "Verified JSON structure contains no broken links or template interpolation syntax issues."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/.vitepress/locales/ja-JP.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "8d2862e065143200127b28dee11cf23d5dee25c9fd16b609bdbe1dffd004c0dd",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified 100% key parity across top-level nav (5 channels), subgroups (usage/engineering), chapters (WIKI-01..WIKI-16), and 120 navTitles.",
+        "technical_literals": "Verified all JSON keys, WIKI-01..WIKI-16 identifiers, common-* module names, preset names, and omni-* service IDs remain exact.",
+        "security_and_failure_semantics": "Verified sourceOnlyTitle and sourceOnlyNotice preserve non-translated canonical-source disclaimer semantics.",
+        "language_and_terminology": "Verified concise, natural ja-JP short sidebar titles consistent with Japanese ERP and VitePress UI conventions.",
+        "images_and_links": "Verified JSON structure contains no broken links or template interpolation syntax issues."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/.vitepress/locales/ko-KR.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-11 14:00:00",
+      "result": "approved",
+      "translation_sha256": "70a2eeb1b6a2ad9c708375fae122775808a42ed11e98ff597f2e30dc5615386c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified 100% key parity across top-level nav (5 channels), subgroups (usage/engineering), chapters (WIKI-01..WIKI-16), and 120 navTitles.",
+        "technical_literals": "Verified all JSON keys, WIKI-01..WIKI-16 identifiers, common-* module names, preset names, and omni-* service IDs remain exact.",
+        "security_and_failure_semantics": "Verified sourceOnlyTitle and sourceOnlyNotice preserve non-translated canonical-source disclaimer semantics.",
+        "language_and_terminology": "Verified concise, natural ko-KR short sidebar titles consistent with Korean ERP and VitePress UI conventions.",
+        "images_and_links": "Verified JSON structure contains no broken links or template interpolation syntax issues."
+      }
+    }
+  }
+}
