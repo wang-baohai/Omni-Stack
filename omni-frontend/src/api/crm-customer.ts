@@ -25,6 +25,7 @@ export interface CrmCustomer {
   region: string | null
   address: string | null
   status: CustomerStatus
+  blacklisted?: number
   ownerUserId: number
   ownerUnitId: number | null
   ownerName: string | null

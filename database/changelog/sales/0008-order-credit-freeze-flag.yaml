@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: sal-0008-order-credit-freeze-flag
+      author: omni-stack
+      labels: mdm-upgrade
+      context: sales
+      comment: BP-MDM-2026 WP-BP-05-S03：销售订单增加信控冻结标记，供对账巡检识别纳入信控管理的订单
+      changes:
+        - addColumn:
+            tableName: sal_order
+            columns:
+              - column:
+                  name: credit_frozen
+                  type: tinyint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: sal_order
+            columnName: credit_frozen

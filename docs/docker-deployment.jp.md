@@ -1,6 +1,6 @@
 # Docker デプロイメント技術リファレンス
 
-正式な Compose、Dockerfile、移行ツール、リバースプロキシの現在の動作を説明します。メインリポジトリの full 構成は比較用の基準です。生成プロジェクトはページ冒頭のプリセット範囲と自身の Compose、catalog、seed manifest を使い、元のサービス数やレビュー承認を継承しません。初回起動は[クイックスタート](guides/quick-start.jp.md)、操作・期待結果・復旧は [Wiki](wiki/index.jp.md)と[トラブルシューティング](guides/troubleshooting.jp.md)を参照してください。[現行承認方針](adr/0003-authorized-ai-translation-review.md)では実際の AI_REVIEW で足り、四言語文書の人手レビューは必須ではありません。
+正式な Compose、Dockerfile、移行ツール、リバースプロキシの現在の動作を説明します。メインリポジトリの full / erp-full 構成は比較用の基準です。生成プロジェクトはページ冒頭のプリセット範囲と自身の Compose、catalog、seed manifest を使い、元のサービス数やレビュー承認を継承しません。プリセット選定は[プリセット概要](wiki/presets-overview.jp.md)、操作・期待結果・復旧は [Wiki](wiki/index.jp.md) と[可観測性の導入と障害調査](wiki/observability-practice.jp.md)を参照してください。[現行承認方針](adr/0003-authorized-ai-translation-review.md)では実際の AI_REVIEW で足り、四言語文書の人手レビューは必須ではありません。
 
 ## 目次
 
@@ -8,7 +8,7 @@
 - [2. コンテナネットワークトポロジ](#2-コンテナネットワークトポロジ)
 - [3. 起動チェーンとヘルスチェック](#3-起動チェーンとヘルスチェック)
 - [4. マルチステージビルドの原理](#4-マルチステージビルドの原理)
-- [5. compose.yaml サービス別設定解説](#5-composeyaml-サービス別設定解説)
+- [5. Compose レイヤー別設定解説](#5-compose-レイヤー別設定解説)
 - [6. 環境変数オーバーライドメカニズム](#6-環境変数オーバーライドメカニズム)
 - [7. Nginx リバースプロキシ設定](#7-nginx-リバースプロキシ設定)
 - [8. データ初期化と永続化](#8-データ初期化と永続化)
@@ -62,7 +62,7 @@ flowchart LR
 
 ### 3.2 ヘルスチェック設定一覧
 
-バックエンドのプローブは `MANAGEMENT_SERVER_PORT` を使います。正式 Compose は 8 サービスに `19900`–`19907` を設定し、ホストへは公開しません。Dockerfile の `8080` フォールバックはアプリ YAML の管理ポートを読み取りません。単独イメージ実行では明示的に一致させます。起動猶予はプローブ設定であり、コールドスタート時間の保証ではありません。Frontend 専用のプローブはリポジトリで追加していません。
+バックエンドのプローブは `MANAGEMENT_SERVER_PORT` を使います。正式 Compose は 15 サービスに管理ポート `19900`–`19914`（auth 19900、base 19901、gateway 19902、workflow 19903、crm 19904、srm 19905、procurement 19906、asset 19907、master 19908、inventory 19909、finance 19910、sales 19911、manufacturing 19912、project 19913、hr 19914）を設定し、ホストへは公開しません。Dockerfile の `8080` フォールバックはアプリ YAML の管理ポートを読み取りません。単独イメージ実行では明示的に一致させます。起動猶予はプローブ設定であり、コールドスタート時間の保証ではありません。Frontend 専用のプローブはリポジトリで追加していません。
 
 | サービス | プローブ | 間隔 / タイムアウト / 再試行 / 起動猶予 |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ EXPOSE 3000
 
 ソース: [Dockerfile](../docker/frontend/Dockerfile).
 
-## 5. compose.yaml サービス別設定解説
+## 5. Compose レイヤー別設定解説
 
 `compose.yaml` は `compose.infra.yaml`、`compose.apps.yaml`、`compose.observability.yaml` を include し、profiles でサービスを組み合わせます。標準業務モデルと任意の観測モデルを区別し、同じサービスの正式定義は一か所に置きます。本書は境界を説明し、完全な起動操作は Wiki が管理します。
 
@@ -167,9 +167,9 @@ XXL-JOB Admin v3.3.1 の PARAMS は DB と空でない accessToken を設定し�
 ソース: [compose.infra.yaml](../compose.infra.yaml)、[XxlJobAdminBootstrap.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/XxlJobAdminBootstrap.java).
 <!-- omni:modules:end -->
 
-### 5.6 バックエンドマイクロサービス（8 サービス）
+### 5.6 バックエンドマイクロサービス（15 サービス）
 
-メインリポジトリの対照は Auth、Base、Workflow、CRM、SRM、Procurement、Asset、Gateway です。業務内部ポートは 8080、管理ポートは別で、アプリ DB はモジュール別です。生成プロジェクトは保持した設定と冒頭のプリセット範囲を使います。見出しの八サービスはメイン基準で、生成プロジェクトの現在の稼働数ではありません。表は正式アプリ設定の投影です。
+メインリポジトリの対照は Auth、Base、Workflow、CRM、SRM、Procurement、Asset、Gateway、Master、Inventory、Finance、Sales、Manufacturing、Project、HR です。業務内部ポートは 8080、管理ポートは別で、アプリ DB はモジュール別です。生成プロジェクトは保持した設定と冒頭のプリセット範囲を使います。見出しの 15 サービスはメイン基準で、生成プロジェクトの現在の稼働数ではありません。表は正式アプリ設定の投影です。
 
 | サービス | `database` | 現在の正規情報源 |
 | --- | --- | --- |
@@ -181,6 +181,15 @@ XXL-JOB Admin v3.3.1 の PARAMS は DB と空でない accessToken を設定し�
 | `omni-procurement` | `omni_procurement` | [application.yml](../omni-backend/omni-procurement/src/main/resources/application.yml) |
 | `omni-asset` | `omni_asset` | [application.yml](../omni-backend/omni-asset/src/main/resources/application.yml) |
 | `omni-gateway` | `—` | [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) |
+| `omni-master` | `omni_master` | [application.yml](../omni-backend/omni-master/src/main/resources/application.yml) |
+| `omni-inventory` | `omni_inventory` | [application.yml](../omni-backend/omni-inventory/src/main/resources/application.yml) |
+| `omni-finance` | `omni_finance` | [application.yml](../omni-backend/omni-finance/src/main/resources/application.yml) |
+| `omni-sales` | `omni_sales` | [application.yml](../omni-backend/omni-sales/src/main/resources/application.yml) |
+| `omni-manufacturing` | `omni_manufacturing` | [application.yml](../omni-backend/omni-manufacturing/src/main/resources/application.yml) |
+| `omni-project` | `omni_project` | [application.yml](../omni-backend/omni-project/src/main/resources/application.yml) |
+| `omni-hr` | `omni_hr` | [application.yml](../omni-backend/omni-hr/src/main/resources/application.yml) |
+
+業務ポートは上表と同じ順で 8100–8114 です（gateway は 8102 で業務 DB なし）。Compose 内のアプリコンテナはいずれも 8080 です。`compose.apps.yaml` の `erp-full` profile は全アプリを含み、`full` と `supply-chain` は現在 CRM/SRM/Procurement/Asset/Master の組合せを保持するため `erp-full` とは同一ではありません。具体的な配布閉包は catalog とプリセット文書を基準とします。
 
 ### 5.7 フロントエンド
 
@@ -326,7 +335,7 @@ netsh interface ipv4 show excludedportrange protocol=tcp
 
 サーバー HTTP プローブ、クライアント認証、インスタンス登録、設定 import を区別します。旧 actuator 経路で現在の Compose 宣言を代替せず、登録失敗は両側の秘匿化ログ、アカウント設定、ネットワークで診断します。
 
-### 11.2 compose.yaml の設定
+### 11.2 Compose での設定
 
 正式 Nacos プローブは内部 8848 の /nacos/ へ curl -sf を実行し、interval 15s、timeout 5s、retries 5、start_period 60s です。これは設定値で、指定秒数以内の起動を保証しません。
 
@@ -445,7 +454,7 @@ docker compose -p omni-stack exec -T omni-gateway curl -sf http://localhost:1990
 
 ## 15. トラブルシューティングガイド
 
-解析、取得、ビルド、移行、起動、正常性、認証、業務、外部サービスのどの段階が失敗したかを特定します。完全な操作は[ガイド](guides/troubleshooting.jp.md)と[ソース調査](wiki/source-debugging.jp.md)が管理し、以下は判断の境界を説明します。
+解析、取得、ビルド、移行、起動、正常性、認証、業務、外部サービスのどの段階が失敗したかを特定します。実行時のトラブル調査入口は[可観測性の導入と障害調査](wiki/observability-practice.jp.md)と[プラットフォーム利用チュートリアル](wiki/usage-platform.jp.md)を参照してください。以下は判断の境界を説明します。
 
 ### 15.1 502 Bad Gateway
 
@@ -489,7 +498,7 @@ running と healthy は異なり、移行ツールの exit 0 は正常完了の�
 
 ### 16.1 サービスポートマッピング一覧表
 
-以下はメインリポジトリの正式既定マッピングの投影で、明示公開したポートだけを列挙します。19900–19907 の八管理ポートにホストマッピングはありません。生成プロジェクトは保持した自身の設定を使い、実バインドと正常性は実行時に確認します。
+以下はメインリポジトリの正式既定マッピングの投影で、明示公開したポートだけを列挙します。15 個の `19900`–`19914` 管理ポートにホストマッピングはありません。生成プロジェクトは保持した自身の設定を使い、実バインドと正常性は実行時に確認します。
 
 | サービス | 正式な既定ポートマッピング |
 | --- | --- |
@@ -560,7 +569,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 | [stop.sh](../stop.sh) |
 | [stop.bat](../stop.bat) |
 | [repository-governance.md](repository-governance.md) |
-| [source-map.md](reference/source-map.md) |
+| [source-map.jp.md](reference/source-map.jp.md) |
 
 ## 付録：ビルド成果物サイズ参考
 

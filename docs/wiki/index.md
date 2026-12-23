@@ -9,7 +9,7 @@
 | 你的目标 | 推荐起步路径 |
 |---|---|
 | **第一次体验 / 本地启动** | [项目简介与亮点](../../README.md) → [预设概览与取舍](presets-overview.md) → [预设快速选择](../preset-quick-selection.md) → [Docker 部署指南](../docker-deployment.md) |
-| **业务顾问 / 产品体验** | [平台与工作台](usage-platform.md) → [CRM](usage-crm.md) / [SRM 门户](usage-srm.md) / [采购](usage-procurement.md) / [资产](usage-asset.md) → [主数据](usage-master.md) → [销售](usage-sales.md) → [库存](usage-inventory.md) → [制造](usage-manufacturing.md) → [财务月结](usage-finance.md) |
+| **业务顾问 / 产品体验** | [平台与工作台](usage-platform.md) → [CRM](usage-crm.md) / [SRM 门户](usage-srm.md) / [采购](usage-procurement.md) / [资产](usage-asset.md) → [主数据](usage-master.md) → [销售](usage-sales.md) → [库存](usage-inventory.md) → [制造](usage-manufacturing.md) → [财务月结](usage-finance.md) → [项目管理](usage-project.md) / [人力资源](usage-hr.md) |
 | **架构师 / 技术深度评估** | [ERP 业财全景](erp-architecture-panorama.md) → [主数据治理 MDM](mdm-why-hub-and-spoke.md) → [云控制台工作台 IA](workspace-ia-evolution.md) → [认证授权](authentication-principles.md) / [多租户](tenancy-principles.md) / [工作流](workflow-principles.md) |
 | **开发者 / AI 协作二次开发** | [Harness 是什么与为什么](harness-what-and-why.md) → [二次开发完整走法](harness-secondary-development.md) → [脚手架预设与扩展](../guides/scaffold-development.md) → [系统架构](../architecture.md) & [API 契约](../api-contract.md) |
 

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0010-partner-credit-approval-v2
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      comment: BP-MDM-2026 返修：前向修复 3 个客商/信控审批模型（驳回网关、completionCondition、专职角色与无冲突变量）
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/workflow-partner-credit-v2.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

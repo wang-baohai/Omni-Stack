@@ -5,19 +5,22 @@
 | Property | Current Value |
 |---|---|
 | Service ID / Port | `omni-inventory` / HTTP `8109` (internal governance `19909`) |
+| XXL-JOB Executor | `omni-inventory` / `9909` (2 system jobs: `mqRelayHandler` and `warehouseReceiptRetryHandler`) |
 | Java Package / API Prefix | `com.omni.inventory` / `/api/inventory` |
 | Database / Tenant Table Prefix | `omni_inventory` / `inv_` (`sys_mq_message` is exempt from tenant interception) |
 | Required Dependencies | `platform`, `auth`, `base`, `master` |
-| MQ Capabilities | Producer `inventory-domain-event` (Transactional Outbox); consumer integrates with procurement receipts, sales reservation/outbound, and manufacturing material issue/completion events |
-| Audit & Security | Write endpoints declare `@PreAuthorize` + `@OperLog`; integrates `XssConfigProvider` SPI; tenant isolation |
+| MQ & Synchronous Call Boundaries | **No `inventory-domain-event` topic exists**. Actual Outbox published topics are `inventory-stock-movement-event` (drives finance auto-vouchers and procurement posting receipts) and `inventory-supplier-return-event` (drives procurement return receipts); only 2 MQ consumers exist (procurement receipt/QC and procurement return). **Sales reservation/outbound/sales return and manufacturing material issue/completion receipt all interact via synchronous HTTP Feign, not MQ** |
+| Audit & Security | Write endpoints declare `@PreAuthorize` + `@OperLog`; integrates `XssConfigProvider` SPI; enables `TenantLine` (`inv_*`), **`omni.service.data-scope.enabled=false`** (no row-level data permission interception) |
 
 ## 2. Core Domain Model and Invariants
 
-- **Warehouse and Location Reference Data**: `inv_warehouse` and `inv_location`, exposed via `WarehouseController` (`GET/POST/PUT /api/inventory/warehouses` and `/locations`) as governed endpoints with a dedicated frontend menu `inventory:warehouse`.
-- **Inventory Balance and Moving Weighted Average Cost**: `inv_balance` distinguishes available (`availableQty`), pending inspection (`pendingQty`), reserved (`reservedQty`), and rejected (`rejectedQty`) quantities along with inventory amount and moving weighted average unit cost; every balance mutation must be accompanied by an immutable movement ledger entry in `inv_movement` (carrying idempotency key `sourceActionId`).
-- **No Negative Inventory**: Outbound and reservation operations enforce row-level locking and available quantity validation to prevent overselling, strictly forbidding negative available stock.
-- **Stocktake and Variance Handling**: `inv_stocktake` records physical count vs. book variance; upon confirmation, it generates stocktake movement entries and emits an event to the finance domain (`fin_stocktake_pending`) for approval and reclassification.
-- **Numeric Precision**: All quantity, unit price, and monetary amount fields use `DECIMAL` in the database and are transported as decimal strings in JSON APIs.
+- **Warehouse and Location Reference Data**: `inv_warehouse` and `inv_location`, maintained by `WarehouseController` (`GET/POST/PUT /api/inventory/warehouses` and `/locations`); **locations are currently maintained only as reference master data and have not yet been incorporated into book/physical inventory balance or inbound/outbound costing dimensions**.
+- **Inventory Balance and Moving Weighted Average Cost**: Core tables are **`inv_stock_balance`** and immutable movement ledger **`inv_stock_movement`** (carrying idempotency key `sourceActionId`). Balances contain 3 physical quantity buckets—available (`availableQty`), pending inspection (`pendingQty`), and rejected (`rejectedQty`)—along with inventory amount and moving weighted average unit cost; **`reservedQty` is not an independent fourth physical bucket, but sales order reservation occupancy within `availableQty`** (free available quantity = `availableQty - reservedQty`; currently no production work order reservation).
+- **No Negative Inventory and Zero-Out Rounding Tail Protection**: Outbound and reservation enforce row-level locking and available quantity checks to strictly forbid negative inventory; when zeroing out stock produces a fractional rounding tail, tails `<= 0.01` are absorbed and counted in `omni_inventory_issue_rounding_total{result="absorbed"}`, while excess tails or abnormal valuations reject the issue and record into `inv_issue_valuation_exception`, with support for controlled historical valuation recalculation.
+- **Opening Inventory Import**: Uses `inv_opening_batch` and internal entry `/api/internal/inventory/openings` to handle finance-driven inventory opening ledger setup and control reconciliation.
+- **Two-Stage Stocktake Closed Loop**: `inv_stocktake` supports warehouse/batch sliced counting; confirming gain/loss immediately generates stocktake movement entries and pushes them to the finance pending sub-ledger (`fin_stocktake_pending`), after which finance initiates the dedicated `erp-stocktake-resolution` approval workflow to post the reclassification voucher.
+- **Out-of-Order QC Auto-Retry**: `warehouseReceiptRetryHandler` periodically scans out-of-order QC events in `waiting_receipt` state and automatically resumes warehouse receipt posting; status is observed via `omni_inbox_operations_total{destination="inventory-warehouse-receipt"}`.
+- **Numeric Precision**: All quantity, unit price, and amount fields use `DECIMAL` in the database and are transported as decimal strings in JSON APIs.
 
 ## 3. Permissions and Frontend Entry Points
 
@@ -26,4 +29,4 @@
 
 ## 4. Related Documents
 
-- For general development conventions, see [Backend Patterns](backend-patterns.en.md) and [API Contract](api-contract.en.md); for MQ Transactional Outbox rules, see [MQ Reliability](mq-reliability.en.md).
+- For valuation algorithms and two-stage stocktake, see [Multi-Bucket Inventory Valuation & Stocktake Closed Loop](wiki/erp-inventory-valuation.en.md); for daily UI operations, see [Inventory Management Usage Tutorial](wiki/usage-inventory.en.md); for MQ Transactional Outbox rules, see [MQ Reliability](mq-reliability.en.md).

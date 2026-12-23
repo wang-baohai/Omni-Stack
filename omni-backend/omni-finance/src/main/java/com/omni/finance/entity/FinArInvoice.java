@@ -32,6 +32,10 @@ public class FinArInvoice extends BaseEntity {
     private String requestId;
     private Long voucherId;
     private Long taxReceiptId;
+    /** 付款条件编码 */
+    private String paymentTermCode;
+    /** 到期日 */
+    private LocalDate dueDate;
     @Version private Integer version;
     @TableLogic private Integer deleted;
 }

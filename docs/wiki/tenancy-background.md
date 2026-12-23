@@ -60,14 +60,27 @@ MQ 中继会扫描各租户的待发消息，这是基础设施需要履行的�
 
 | 内容 | 当前边界 |
 |---|---|
-| sys_tenant | 受控租户目录 |
-| sys_permission | 全局权限码目录；角色授权仍按租户 |
-| sys_user_job_type | 共享的个人任务类型目录；任务实例有自己的租户与创建人 |
+| `sys_tenant` | 受控租户目录（全局表，无 `tenant_id`） |
+| `sys_permission` | **按租户隔离的权限树表**（`tenant_id NOT NULL`）；新租户开通时由 `AuthTenantTemplateProvisioner` 按模板租户克隆，并非全局无租户目录 |
+| `sys_user_job_type` / `oauth2_registered_client` | 共享的个人任务类型目录与 OAuth2 客户端注册表（任务实例有各自的租户与创建人） |
 | Nacos、XXL-JOB 等基础设施 | 管理面规则，不能推出业务数据任意可见 |
 | MQ Relay | 有意跨租户扫描 Outbox，普通查询仍受限 |
 | Flowable ACT_* | 引擎自身租户与专用查询校验，不交给领域 TenantLine 一概处理 |
 
 “共享”说明归属方式不同，不表示可以取消身份与权限检查。
+
+## 新租户开通编排与 7 大 ERP 模块初始化边界
+
+创建新租户并非只往 `sys_tenant` 插入一行记录。`omni-auth` 中的 `TenantProvisionServiceImpl` 维护 `PROVISIONING → ACTIVE / FAILED` 状态机，先在 Auth 内按模板租户克隆角色、权限树（`sys_permission`）与默认管理员，再通过 Outbox 发布 `tenant.provision-requested.v1` 驱动其他模块幂等初始化（收据记入 `sys_tenant_provision_receipt`）。
+
+当前 `scaffold/catalog/modules.yaml` 对各服务的租户初始化能力分为两类：
+
+| 初始化方式 | 适用模块 | 实际行为与注意边界 |
+|---|---|---|
+| `event`（异步事件自动初始化） | `auth`、`base`、`workflow`、`crm`、`srm`、`procurement`（及 `asset` 共用基础配置） | 消费 `tenant.provision-requested.v1`，自动创建默认配置/角色并回传 `tenant.provision-result.v1` |
+| `none`（不自动注入业务种子） | **全部 7 大 ERP 服务**：`master`、`inventory`、`finance`、`sales`、`manufacturing`、`project`、`hr` | 开通后不会自动生成默认法人主体、会计科目表、仓库、税率、请假类型或审批路由；新租户进入 `ACTIVE` 后，必须由管理员按主数据与财务开账顺序手工建立或导入业务基线 |
+
+此外，`TenantServiceImpl` 在登录租户列表中仅放行 `provisioning_status = 'ACTIVE'` 的租户，处于 `PROVISIONING` 或 `FAILED` 状态的租户会被拒绝（409），避免用户在未完成初始化的租户中操作业务。
 
 ## 新增一个功能时，按一条完整路径检查
 

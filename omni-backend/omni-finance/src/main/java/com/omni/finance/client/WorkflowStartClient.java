@@ -10,7 +10,6 @@ import feign.RequestInterceptor;
 import lombok.Data;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -58,8 +57,7 @@ public interface WorkflowStartClient {
     record PublishedModel(Long id, String modelKey, String category, String status) {
     }
 
-    /** Feign 内部认证配置。 */
-    @Configuration
+    /** Feign 内部认证配置（非全局 @Configuration，仅作用于本客户端子上下文）。 */
     class FeignSupport {
         /**
          * 注入服务间共享令牌。

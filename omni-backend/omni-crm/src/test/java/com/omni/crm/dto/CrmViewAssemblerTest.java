@@ -1,7 +1,8 @@
 package com.omni.crm.dto;
 
-import com.omni.crm.entity.CrmLead;
 import com.omni.crm.entity.CrmActivity;
+import com.omni.crm.entity.CrmCustomer;
+import com.omni.crm.entity.CrmLead;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -44,6 +45,23 @@ class CrmViewAssemblerTest {
         CrmActivity activity = new CrmActivity(); activity.setContent("客户手机号 13812341234");
         assertThat(CrmViewAssembler.activity(activity).getContent()).isEqualTo("[REDACTED]");
         assertThat(CrmViewAssembler.activity(activity, true).getContent()).contains("13812341234");
+    }
+
+    /** 客户信用代码需要使用专用的掩码规则。 */
+    @Test
+    void shouldMaskCreditCodeSpecially() {
+        CrmCustomer customer = new CrmCustomer();
+        customer.setCreditCode("91110000MA01ABCDEF");
+        assertThat(CrmViewAssembler.customer(customer, false).getCreditCode())
+                .isEqualTo("9111****CDEF");
+
+        customer.setCreditCode("9111000");
+        assertThat(CrmViewAssembler.customer(customer, false).getCreditCode())
+                .isEqualTo("91****00");
+
+        customer.setCreditCode("9111");
+        assertThat(CrmViewAssembler.customer(customer, false).getCreditCode())
+                .isEqualTo("****");
     }
 
     private CrmLead lead() {

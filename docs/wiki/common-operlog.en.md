@@ -144,6 +144,6 @@ Next: [common-job](common-job.en.md).
 <details>
 <summary>Fact Boundary & Source Scope Notes</summary>
 
-Source scope: 5 Java files; 28 files across 5 business services currently use `@OperLog` (asset 3, base 4, crm 5, procurement 6, srm 10), Auth 0. These counts locate integrations; they do not prove runtime delivery.
+Source scope: 5 Java files; 55 files across 9 business services currently use `@OperLog` (`base`, `crm`, `srm`, `procurement`, `asset`, `master`, `inventory`, `finance`, `sales`), while `omni-auth` and `manufacturing`/`project`/`hr` do not currently depend on this module (Auth authentication auditing uses `sys_audit_log`). These counts locate integrations; they do not substitute for runtime and delivery verification.
 
 </details>

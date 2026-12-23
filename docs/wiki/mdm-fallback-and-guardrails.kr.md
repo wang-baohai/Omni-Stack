@@ -17,9 +17,9 @@ flowchart TD
     SOFT --> FIX
 ```
 
-## 2. 영업 주문: 무관용 구조화 409 엄격 차단 + 원클릭 보완 이동
+## 2. 영업 견적 생성: 무관용 구조화 409 엄격 차단 + 원클릭 보완 이동
 
-영업 주문은 재고 차감과 매출채권 계상으로 직결되므로 권위 거래처 매핑이 누락되면 '주인 없는 매출채권'이 생깁니다. 따라서 `SalesOrderServiceImpl`은 매핑 누락 시 기계가 파싱할 수 있는 접두사를 담은 HTTP 409를 단호히 발생시킵니다.
+영업 전표는 후속 재고 차감과 매출채권 계상으로 직결되므로 권위 거래처 매핑이 누락되면 '주인 없는 매출채권'이 생깁니다. 따라서 `SalesOrderServiceImpl.createQuote()`는 **견적 생성 단계**에서 매핑 누락을 발견하면 기계가 파싱할 수 있는 접두사를 담은 HTTP 409를 단호히 발생시킵니다.
 
 <!-- omni:source path="omni-backend/omni-sales/src/main/java/com/omni/sales/service/impl/SalesOrderServiceImpl.java" -->
 ```java
@@ -34,9 +34,9 @@ flowchart TD
 
 ## 3. 제조 MRP: 전 공장 일정 중단 없이 명시적 로그 + 화면 노란 경고
 
-반면 제조 MRP 계획은 한 번의 연산에서 수백 건의 판매 수요와 구매 입고 예정 행을 집계합니다. 과거 구매 입고 예정 자재 1건에 SKU 매핑이 없다고 API 전체가 409로 실패하면 공장 전체 생산 계획이 마비됩니다. 그렇다고 과거처럼 '조용히 무시하고 진행'하는 것도 위험합니다. 계획 담당자가 모든 입고 예정 공급이 반영되었다고 오해하기 때문입니다.
+반면 제조 MRP 계획은 한 번의 연산에서 수백 건의 판매 수요와 구매 입고 예정 행을 집계합니다. 과거 구매 입고 예정 자재 1건에 SKU 매핑이 없다고 API 전체가 409로 실패하면 공장 전체 생산 계획이 마비됩니다. 그렇다고 과거처럼 '조용히 무시하고 진행'하는 것도 위험합니다. 계획 담당자가 모든 입고 예정 공급이 정확히 매칭되었다고 오해하기 때문입니다.
 
-그래서 `ManufacturingPlanServiceImpl`은 **'연산 중단 없음 + 이중 명시적 경고'**를 택했습니다. 백엔드는 `@Slf4j` `log.warn`을 남기고 누락 목록을 `PlanView.unmappedSupplyWarnings`에 담아 반환하며, 프론트엔드는 계획 화면 상단에 눈에 띄는 노란색 `<el-alert type="warning">`과 소스 매핑 페이지 직통 링크를 표시합니다.
+그래서 `ManufacturingPlanServiceImpl`은 **'공급을 건너뛰지 않고 `(materialCode, unit)` 폴백 매칭으로 강등 + 이중 명시적 경고'**를 택했습니다. 백엔드는 `@Slf4j` `log.warn`을 남기고 누락 목록을 `PlanView.unmappedSupplyWarnings`에 담아 반환하며, 프론트엔드는 계획 화면 상단에 눈에 띄는 노란색 `<el-alert type="warning">`과 소스 매핑 페이지 직통 링크를 표시합니다(참고: 이 경고는 해당 응답에 포함되어 반환되며 DB에 저장되지 않으므로 페이지 새로고침 시 사라집니다).
 
 <!-- omni:source path="omni-backend/omni-manufacturing/src/main/java/com/omni/manufacturing/service/impl/ManufacturingPlanServiceImpl.java" -->
 ```java
@@ -47,12 +47,21 @@ flowchart TD
             }
 ```
 
-## 4. 모듈 의존성 드리프트 방지를 CLI 단위 테스트에 고정
+## 4. BP-MDM-2026 거래처 가드레일 등급: Fail-Closed vs. Fail-Open 대조
+
+매핑 누락 외에도 하위 서비스가 `omni-master`를 실시간 호출해 거래처 거버넌스 상태를 검증할 때 리스크 등급에 따라 장애 대응 정책을 구분합니다.
+
+| 하위 호출 지점 | 검증 대상 | `omni-master` 장애 시 정책 | 설계 이유 |
+|---|---|---|---|
+| CRM 고객 삭제 / 영업 주문 전환(`confirmQuote`) / 구매 견적 요청 및 발주 생성 / 워크플로 지급 및 여신 승인 | 하위 참조, 블랙리스트, 승인 상태, 법인 바인딩 및 법인 권한 | **Fail-Closed (거부, 403/409/503)** | 마스터 장애 구간에 블랙리스트·미승인 거래처·타 법인 권한 방어선이 우회되는 것을 차단 |
+| 재무 일부 내부 표시/보조 조회(`PartnerMasterGuard` 특정 비차단 경로) | 거래처 보조 프로필 정보 및 화면 표시 보강 | **통제된 Fail-Open / 원장 보호 강등** | 마스터의 일시적 흔들림으로 기발생 거래의 총계정원장 조회와 필수 대사가 막히지 않도록 하고 경고 로그를 남겨 후속 검토 |
+
+## 5. 모듈 의존성 드리프트 방지를 CLI 단위 테스트에 고정
 
 과거 `sales`, `manufacturing`, `procurement` 코드는 모두 `omni-master`를 호출하고 있었지만 `scaffold/catalog/modules.yaml`에 `master` 의존성 선언이 빠지고 7개 ERP 모듈의 프론트엔드 globs도 누락되어, 생성된 프로젝트에 마스터 서비스가 빠지는 문제가 있었습니다. 이제 `tools/omni-cli/test/catalog.test.ts`에 두 가지 정적 스캔 단위 테스트가 고정되어 있습니다.
 - 모든 백엔드 `@FeignClient` / `masterClient` 호출을 자동 스캔하여 `modules.yaml` 의존성 폐포를 검증;
 - `omni-frontend/src/views/<module>`에 실제 뷰가 있는 비즈니스 모듈은 `viewGlobs`와 `apiGlobs`가 절대 빈 배열이 아니도록 자동 검증.
 
-## 5. 실전 검증 가이드
+## 6. 실전 검증 진입점
 
 영업 409 복구 안내와 제조 MRP 계획 화면의 실제 동작은 [영업 관리 튜토리얼](usage-sales.kr.md) 및 [제조 실행 튜토리얼](usage-manufacturing.kr.md)에서 확인하세요.

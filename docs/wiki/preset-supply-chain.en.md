@@ -60,7 +60,7 @@ The 14 modules map to 16 Compose services (including `omni-master`):
 | `omni-gateway` | gateway | Unified entry point and routing |
 | `omni-frontend` | platform | Vue frontend |
 
-The catalog declares 34 port records and 33 unique ports (`8080` is declared by both nacos and xxl-job):
+The catalog declares 35 port records and 34 unique ports (`8080` is declared by both nacos and xxl-job):
 
 | Module | Declared ports |
 |---|---|
@@ -69,7 +69,7 @@ The catalog declares 34 port records and 33 unique ports (`8080` is declared by 
 | base | 8101, 19901, 9901 |
 | workflow | 8103, 19903, 9903 |
 | srm | 8105, 19905, 9905 |
-| master | 8108, 19908 |
+| master | 8108, 19908, 9908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -79,7 +79,7 @@ The catalog declares 34 port records and 33 unique ports (`8080` is declared by 
 | redis | 6379 |
 | rocketmq | 9876, 10909, 10911, 10912 |
 
-The frontend entry is 3000; the business services are workflow 8103, SRM 8105, procurement 8106 and assets 8107. `xxl-job` and nacos both declare 8080. This repository's example environment maps the scheduling center via `OMNI_XXL_JOB_HOST_PORT=18080` and the NameServer via `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876`; these are explicit mappings registered in `.env.example`, not random offsets. On a port conflict, free the port or adjust the explicit variables; do not change the preset closure.
+The frontend entry is 3000; the business services are workflow 8103, SRM 8105, procurement 8106, assets 8107, and master data 8108. `xxl-job` and nacos both declare 8080. This repository's example environment maps the scheduling center via `OMNI_XXL_JOB_HOST_PORT=18080` and the NameServer via `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876`; these are explicit mappings registered in `.env.example`, not random offsets. On a port conflict, free the port or adjust the explicit variables; do not change the preset closure.
 
 ## Benefits and costs
 
@@ -94,9 +94,9 @@ The cost is substantial resources and prerequisite complexity:
 
 ## Prerequisites and configuration
 
-- **Docker and resources**: reserve at least the memory/disk hints on this page; confirm availability of 3000, 8100, 8101, 8102, 8103, 8105, 8106, 8107, 3306, 6379, 8080, 8848, 9848 and 9876. Check the scheduling and NameServer host mappings against the explicit `.env` variables.
+- **Docker and resources**: reserve at least the memory/disk hints on this page; confirm availability of 3000, 8100, 8101, 8102, 8103, 8105, 8106, 8107, 8108, 3306, 6379, 8080, 8848, 9848 and 9876. Check the scheduling and NameServer host mappings against the explicit `.env` variables.
 - **Private `.env`**: database, Redis, Nacos authentication, gateway assertion, `XXL_JOB_ACCESS_TOKEN`, `XXL_JOB_ADMIN_PASSWORD`, etc. Do not commit real values or treat examples as secrets.
-- **Nacos configuration**: `omni-common.yml`, `omni-auth.yml`, `omni-base.yml`, `omni-workflow.yml`, `omni-srm.yml`, `omni-procurement.yml`, `omni-asset.yml`, `omni-gateway.yml`. With Nacos authentication enabled, all clients use the same credentials.
+- **Nacos configuration**: `omni-common.yml`, `omni-auth.yml`, `omni-base.yml`, `omni-workflow.yml`, `omni-srm.yml`, `omni-master.yml`, `omni-procurement.yml`, `omni-asset.yml`, `omni-gateway.yml`. With Nacos authentication enabled, all clients use the same credentials.
 - **Migration and seeds**: executed once by `omni-db-migrator`. If the shared database is already initialized, do not re-import, replay migrations or clear it.
 - **Internal identities**: the administrator and seed roles such as `SRM_ADMIN`, `PROCUREMENT_MANAGER` and `PROCUREMENT_STAFF`; approvals also depend on workflow candidates and data scopes.
 - **Supplier portal identities**: `auth.sql`/`srm.sql` provide `supplier1`, `supplier2` and portal associations to suppliers 1/2 for tenant 1, with the `SUPPLIER` role. Portal enrollment requires an `inviteToken` and client `requestId`; without a valid invitation or association, do not "create" a portal user by editing the database.
@@ -127,23 +127,23 @@ docker compose --parallel 1 --profile supply-chain up -d --build
 docker compose ps
 ```
 
-Expected: the migrator runs and exits; mysql/redis/nacos/rocketmq/xxl-job plus auth/base/workflow/srm/procurement/asset/gateway/frontend start; application services are healthy and frontend 3000 is reachable. This path runs migrations and seeds, so it is only for an empty database or an environment explicitly allowed to initialize.
+Expected: the migrator runs and exits; mysql/redis/nacos/rocketmq/xxl-job plus auth/base/workflow/srm/master/procurement/asset/gateway/frontend start; application services are healthy and frontend 3000 is reachable. This path runs migrations and seeds, so it is only for an empty database or an environment explicitly allowed to initialize.
 
 ### In-place subset in an existing shared environment
 
-If the database was initialized by full, do not run the migrator again. Build the 8 application images, stop CRM (outside the closure), and replace in place:
+If the database was initialized by full or erp-full, do not run the migrator again. Build the 9 application images (including `omni-master`), stop CRM and the other ERP services outside the closure, and replace in place:
 
 ```bash
-docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-srm omni-procurement omni-asset omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-crm
-docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-srm omni-procurement omni-asset omni-gateway omni-frontend
+docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
+docker compose -p omni-stack stop omni-crm omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr
+docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-- `docker compose --parallel 1 ... build`: builds only the 8 applications in the closure; it does not start the migrator or rebuild mysql/redis/nacos/rocketmq/xxl-job.
-- `docker stop`: stops CRM outside the closure so two business runtime sets do not coexist; infrastructure and data volumes remain.
-- `up -d --no-build --no-deps --force-recreate`: replaces the 8 applications in place with the new images, without starting dependencies or running migrations.
+- `docker compose --parallel 1 ... build`: builds only the 9 applications in the closure; it does not start the migrator or rebuild mysql/redis/nacos/rocketmq/xxl-job.
+- `docker stop`: stops CRM and the 6 extended ERP applications outside the closure so two business runtime sets do not coexist; infrastructure and data volumes remain.
+- `up -d --no-build --no-deps --force-recreate`: replaces the 9 applications in place with the new images, without starting dependencies or running migrations.
 - `ps`: checks the actual images and health. Healthy only means the process and health check passed, not that the business chain is ready.
 - `curl`: confirms frontend 200. A tokenless business request returning 401 proves authentication rejection only; service and route availability also need successful authorized requests and registration/health evidence.
 
@@ -192,7 +192,7 @@ Early historical stage: G6 structure PASS (13 modules/15 services); G7 generated
 
 | Symptom | Check first | Do not |
 |---|---|---|
-| Port conflict | 3000/8100/8101/8102/8103/8105/8106/8107/3306/6379/8080/8848/9848/9876 | Change the closure or use random offsets |
+| Port conflict | 3000/8100/8101/8102/8103/8105/8106/8107/8108/3306/6379/8080/8848/9848/9876 | Change the closure or use random offsets |
 | Nacos authentication failure | Whether `.env` and Nacos credentials match | Disable authentication or write example secrets |
 | Scheduler unavailable | `XXL_JOB_*` credentials, 18080 mapping, admin health | Treat an Outbox write as delivered |
 | Supplier portal has no permission after login | `SUPPLIER` role, portal association, invitation state | Write the portal association table or change ownership |
@@ -209,7 +209,7 @@ Early historical stage: G6 structure PASS (13 modules/15 services); G7 generated
 
 > The supplier portal seed association (`SUPPLIER` role and suppliers 1/2) is confirmed to exist, but "the association exists" does not mean "a real portal login has been completed". This page does not treat a controlled test identity as a real login.
 
-Continue with the [preset overview](presets-overview.en.md), the [SRM fact document](../srm.en.md) or the [procurement design](../design/procurement-design.en.md).
+Continue with the [presets overview](presets-overview.en.md), the [SRM fact document](../srm.en.md) or [procurement engineering facts](../procurement.en.md).
 
 <details>
 <summary>Historical acceptance criteria and coverage boundary notes</summary>

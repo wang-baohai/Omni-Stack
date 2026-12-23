@@ -6,25 +6,26 @@
 
 CRM, SRM, 구매가 각자의 비즈니스 테이블을 유지한다면 사용자가 고객이나 자재를 새로 등록했을 때 **다시 수동 입력하지 않고도** 마스터 데이터 허브에 표준 레코드와 `ACTIVE` 소스 매핑이 자동 생성되게 하려면 어떻게 해야 할까요? 또한 메시지가 10번 재전송되어도 중복 고객이 10개 생기지 않고, 이름·사업자번호 충돌 시 기존 데이터를 조용히 덮어쓰지 않도록 어떻게 보장할까요?
 
-Omni-Stack의 해답은 **'발행 측 Transactional Outbox + 소비 측 `md_sync_inbox` 유니크 키 멱등성 + 충돌 검토 큐 재사용'**입니다. 상위 서비스가 로컬 동일 트랜잭션으로 업무 테이블과 `sys_mq_message`를 기록하면 XXL-JOB 릴레이가 RocketMQ로 전달하고, 마스터 소비자는 명시적 테넌트 컨텍스트를 설정한 뒤 수신함 중복 제거를 거쳐 최초 이벤트를 `importSources`로 자동 등록하거나 수동 검토 큐로 보냅니다.
+Omni-Stack의 해답은 **'발행 측 Transactional Outbox + 수신 측 4개 독립 컨슈머 그룹 + `md_sync_inbox` 유니크 키 멱등성 + 신용코드 우선 병합 + `master-domain-event` 아웃바운드 브로드캐스트'**입니다. 상위 도메인(CRM/SRM/구매 및 워크플로 콜백)이 로컬 동일 트랜잭션으로 업무 테이블과 `sys_mq_message`에 기록하면 XXL-JOB 릴레이가 RocketMQ로 전달합니다. 마스터 측 4개 독립 컨슈머 그룹은 먼저 명시적 테넌트 컨텍스트를 설정하고 수신함에 기록해 중복을 제거하며, 최초 이벤트는 통일사회신용코드 우선 병합으로 등록하거나 `md_match_review(PENDING)` 검토 큐로 보내고, 거래처 등록/변경 승인 콜백은 `PartnerWorkflowConsumer`가 멱등 반영한 뒤 `MasterDomainEventPublisher`가 `master-domain-event`로 v2 엔벨로프 아웃바운드 브로드캐스트 이벤트를 발행해 하위에 알립니다.
 
 ```mermaid
 sequenceDiagram
-    participant SRC as CRM/SRM/구매
+    participant SRC as CRM/SRM/구매/Workflow
     participant OUT as sys_mq_message
     participant MQ as RocketMQ
-    participant CON as SyncConsumer
+    participant CON as 4개 독립 컨슈머 그룹
     participant INB as md_sync_inbox
-    participant MDM as importSources
+    participant MDM as 병합/승인 반영 & v2 브로드캐스트
 
     SRC->>OUT: 동일 TX로 업무표 및 Outbox PENDING 기록
     OUT->>MQ: XXL-JOB mqRelayHandler 비동기 전달
-    MQ->>CON: omni-master-sync-group 이벤트 소비
+    MQ->>CON: 소스 도메인별 독립 컨슈머 그룹이 이벤트 수신
     CON->>INB: 테넌트 설정 후 수신함 유니크 키 삽입
     alt 중복 eventId (DuplicateKeyException)
         INB-->>CON: 멱등 스킵 후 즉시 반환
     else 최초 이벤트
-        CON->>MDM: 자동 등록/매핑, 충돌 시 PENDING 검토 전환
+        CON->>MDM: 신용코드 우선 병합 / 콜백 반영, 충돌 시 PENDING 검토 전환
+        MDM->>MQ: MasterDomainEventPublisher가 master-domain-event (v2) 브로드캐스트
     end
 ```
 

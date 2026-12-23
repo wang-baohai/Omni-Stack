@@ -297,7 +297,7 @@ onMounted(() => {
   <div class="dict-management">
     <el-row :gutter="16" class="dict-row">
       <!-- 左侧：字典类型列表 -->
-      <el-col :span="10">
+      <el-col :span="11">
         <el-card shadow="never" class="type-card">
           <template #header>
             <div class="card-header">
@@ -340,10 +340,10 @@ onMounted(() => {
           <el-table
             v-loading="typeLoading" :data="typeList" highlight-current-row
             size="small" stripe @current-change="handleSelectType">
-            <el-table-column prop="typeCode" :label="t('dict.typeCode')" min-width="120" show-overflow-tooltip />
-            <el-table-column prop="typeName" :label="t('dict.typeName')" min-width="100" show-overflow-tooltip />
-            <el-table-column prop="sort" :label="t('common.sort')" width="60" align="center" />
-            <el-table-column prop="status" :label="t('common.status')" width="80" align="center">
+            <el-table-column prop="typeCode" :label="t('dict.typeCode')" min-width="110" show-overflow-tooltip />
+            <el-table-column prop="typeName" :label="t('dict.typeName')" min-width="92" show-overflow-tooltip />
+            <el-table-column prop="sort" :label="t('common.sort')" width="54" align="center" />
+            <el-table-column prop="status" :label="t('common.status')" width="66" align="center">
               <template #default="{ row }">
                 <el-switch
                   v-permission="'dict:type:update'"
@@ -353,7 +353,7 @@ onMounted(() => {
                 />
               </template>
             </el-table-column>
-            <el-table-column :label="t('common.actions')" width="120" align="center">
+            <el-table-column :label="t('common.actions')" width="104" align="center">
               <template #default="{ row }">
                 <el-button
                   v-permission="'dict:type:update'" link type="primary" size="small"
@@ -385,7 +385,7 @@ onMounted(() => {
       </el-col>
 
       <!-- 右侧：字典数据列表 -->
-      <el-col :span="14">
+      <el-col :span="13">
         <el-card shadow="never" class="data-card">
           <template #header>
             <div class="card-header">

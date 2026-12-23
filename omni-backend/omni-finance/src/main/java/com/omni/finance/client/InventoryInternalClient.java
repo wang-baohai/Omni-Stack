@@ -8,7 +8,6 @@ import com.omni.common.service.internal.InternalFeignHeadersFactory;
 import feign.RequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -50,8 +49,7 @@ public interface InventoryInternalClient {
     R<InventoryOpeningContracts.Receipt> openingReceipt(@RequestHeader("X-Tenant-Id") Long headerTenantId,
             @RequestParam("tenantId") Long tenantId, @RequestParam("batchKey") String batchKey);
 
-    /** Feign 内部认证配置。 */
-    @Configuration
+    /** Feign 内部认证配置（非全局 @Configuration，仅作用于本客户端子上下文）。 */
     class FeignSupport {
         /**
          * 注入服务间共享令牌。

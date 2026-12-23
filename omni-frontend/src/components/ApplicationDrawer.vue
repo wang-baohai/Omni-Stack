@@ -16,11 +16,14 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { usePermissionStore } from '@/stores/permission'
+import { useWorkspaceSignalsStore } from '@/stores/workspaceSignals'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useApplicationNavigation } from '@/composables/useApplicationNavigation'
 import { menuI18nMap } from '@/constants/menu'
 import type { MenuNode } from '@/api/menu'
 import type { NavigationEntry } from '@/utils/application-navigation'
+import { groupWorkspaceModulesByDomain, type WorkspaceDomainId } from '@/utils/workspace-domains'
+import { emitWorkspaceClick } from '@/utils/workspace-telemetry'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ (event: 'close'): void }>()
@@ -29,6 +32,7 @@ const { t, te } = useI18n()
 const router = useRouter()
 const permissionStore = usePermissionStore()
 const workspaceStore = useWorkspaceStore()
+const signalsStore = useWorkspaceSignalsStore()
 const { modules, pages, menuLoadState } = useApplicationNavigation()
 
 /** 抽屉内搜索词：只本地过滤当前账号已授权集合。 */
@@ -141,6 +145,7 @@ interface DrawerTarget {
   meta: string
   href: string | null
   routePath: string | null
+  moduleCode: string
 }
 
 /**
@@ -156,6 +161,7 @@ const targetsById = computed(() => {
       meta: t('common.applications'),
       href: category.href,
       routePath: category.app.routePath,
+      moduleCode: category.app.permissionCode,
     })
     for (const leaf of category.leaves) {
       map.set(leaf.favoriteId, {
@@ -164,6 +170,7 @@ const targetsById = computed(() => {
         meta: leaf.group === null ? category.title : `${category.title} · ${leaf.group}`,
         href: leaf.href,
         routePath: leaf.page.routePath,
+        moduleCode: category.app.permissionCode,
       })
     }
   }
@@ -199,6 +206,8 @@ interface SearchHit {
   meta: string
   routePath: string | null
   href: string | null
+  /** 埋点使用的模块权限根编码，仅取自已授权条目。 */
+  moduleCode: string
 }
 
 const normalizedKeyword = computed(() => keyword.value.trim().toLowerCase())
@@ -220,6 +229,7 @@ const searchHits = computed<SearchHit[]>(() => {
         meta: t('common.applications'),
         routePath: category.app.routePath,
         href: category.href,
+        moduleCode: category.app.permissionCode,
       })
     }
     for (const leaf of category.leaves) {
@@ -231,6 +241,7 @@ const searchHits = computed<SearchHit[]>(() => {
           meta: leaf.group === null ? category.title : `${category.title} · ${leaf.group}`,
           routePath: leaf.page.routePath,
           href: leaf.href,
+          moduleCode: category.app.permissionCode,
         })
       }
     }
@@ -256,9 +267,42 @@ function retryMenus(): void {
   void permissionStore.retryLoadMenus().catch(() => undefined)
 }
 
+/** 工作台五域分组：按已授权可见应用归类，平台与治理域排在末位；未知模块归入 other。 */
+const domainGroups = computed(() => {
+  const groups = groupWorkspaceModulesByDomain(categories.value.map((category) => ({
+    permissionCode: category.app.permissionCode,
+    category,
+  })))
+  return [...groups.filter((group) => group.id !== 'other'), ...groups.filter((group) => group.id === 'other')]
+})
+
+/** 当前展开的域（默认展开全部非空域）；点击域标题可收起，方便长清单浏览。 */
+const collapsedDomains = ref<Set<WorkspaceDomainId>>(new Set())
+function toggleDomain(id: WorkspaceDomainId): void {
+  const next = new Set(collapsedDomains.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  collapsedDomains.value = next
+}
+
+/** 抽屉内点击埋点：只上报白名单短参数，零阻塞、零 PII，失败不影响原生跳转。 */
+function reportClick(moduleCode: string): void {
+  const identity = signalsStore.currentIdentity
+  if (identity === null) return
+  emitWorkspaceClick({
+    surface: 'app_drawer',
+    moduleCode,
+    bucket: signalsStore.experimentBucket,
+    tenantId: identity.tenantId,
+    userId: identity.userId,
+  })
+}
+
 /** 搜索点击只收起抽屉，真实href由浏览器原生在新标签打开。 */
 function activateHit(hit: SearchHit): void {
-  if (hit.href !== null) closeDrawer()
+  if (hit.href === null) return
+  reportClick(hit.moduleCode)
+  closeDrawer()
 }
 
 /** 模块入口链接属性：可解析时给出真实同源 href 与新标签 rel；不可解析时退化为无跳转按钮，绝不合成死链。 */
@@ -270,7 +314,9 @@ function moduleEntryAttrs(href: string | null): Record<string, string> {
 
 /** 收藏点击只收起抽屉，不把工作台或当前模块标签替换成其他业务页面。 */
 function openTarget(target: DrawerTarget): void {
-  if (target.href !== null) closeDrawer()
+  if (target.href === null) return
+  reportClick(target.moduleCode)
+  closeDrawer()
 }
 
 /** 关闭后清空搜索词，避免下次打开残留上次过滤条件；打开时按当前身份载入 store 里的共享偏好，同一作用域键只读一次，身份变化由 store 自身重载。 */
@@ -364,78 +410,99 @@ watch(
 
         <el-empty v-if="categories.length === 0" :description="t('common.noAccessibleApp')" />
 
-        <ul v-else class="app-drawer__categories">
-          <li v-for="category in categories" :key="`app-${category.app.id}`" class="app-drawer__category">
-            <div class="app-drawer__row">
-              <component
-                :is="category.href === null ? 'button' : 'a'"
-                v-bind="moduleEntryAttrs(category.href)"
-                class="app-drawer__app"
-                @click="closeDrawer"
-              >
-                <el-icon v-if="category.app.icon"><component :is="category.app.icon" /></el-icon>
-                <span class="app-drawer__app-title">{{ category.title }}</span>
-                <span class="app-drawer__app-count" :aria-label="t('common.appMenuCount', { count: category.leaves.length })">{{
-                  category.leaves.length
-                }}</span>
-              </component>
-              <button
-                :aria-pressed="workspaceStore.isFavorite(category.favoriteId)"
-                class="app-drawer__favorite"
-                :class="{ 'app-drawer__favorite--active': workspaceStore.isFavorite(category.favoriteId) }"
-                type="button"
-                :aria-label="favoriteLabel(category.favoriteId)"
-                :title="favoriteLabel(category.favoriteId)"
-                @click="toggleFavorite(category.favoriteId)"
-              >
-                <el-icon><Star /></el-icon>
-              </button>
-            </div>
-            <ul v-if="category.direct.length" class="app-drawer__items">
-              <li v-for="leaf in category.direct" :key="leaf.page.id">
+        <div v-else class="app-drawer__domains">
+          <section
+            v-for="domain in domainGroups"
+            :key="`domain-${domain.id}`"
+            class="app-drawer__domain"
+            :class="{ 'app-drawer__domain--platform': domain.id === 'platform-gov' }"
+            :data-workspace-domain="domain.id"
+          >
+            <button
+              type="button"
+              class="app-drawer__domain-head"
+              :aria-expanded="!collapsedDomains.has(domain.id)"
+              :aria-controls="`app-drawer-domain-${domain.id}`"
+              @click="toggleDomain(domain.id)"
+            >
+              <el-icon class="app-drawer__domain-icon"><component :is="domain.icon" /></el-icon>
+              <span class="app-drawer__domain-title">{{ t(domain.titleKey) }}</span>
+              <span class="app-drawer__domain-count omni-num">{{ domain.items.length }}</span>
+            </button>
+            <ul v-show="!collapsedDomains.has(domain.id)" :id="`app-drawer-domain-${domain.id}`" class="app-drawer__categories">
+              <li v-for="{ category } in domain.items" :key="`app-${category.app.id}`" class="app-drawer__category">
                 <div class="app-drawer__row">
-                  <component :is="leaf.href === null ? 'button' : 'a'" v-bind="moduleEntryAttrs(leaf.href)" class="app-drawer__link" :disabled="leaf.href === null" @click="closeDrawer">
-                    <span class="app-drawer__link-title">{{ leaf.title }}</span>
+                  <component
+                    :is="category.href === null ? 'button' : 'a'"
+                    v-bind="moduleEntryAttrs(category.href)"
+                    class="app-drawer__app"
+                    @click="closeDrawer"
+                  >
+                    <el-icon v-if="category.app.icon"><component :is="category.app.icon" /></el-icon>
+                    <span class="app-drawer__app-title">{{ category.title }}</span>
+                    <span class="app-drawer__app-count" :aria-label="t('common.appMenuCount', { count: category.leaves.length })">{{
+                      category.leaves.length
+                    }}</span>
                   </component>
                   <button
-                    :aria-pressed="workspaceStore.isFavorite(leaf.favoriteId)"
+                    :aria-pressed="workspaceStore.isFavorite(category.favoriteId)"
                     class="app-drawer__favorite"
-                    :class="{ 'app-drawer__favorite--active': workspaceStore.isFavorite(leaf.favoriteId) }"
+                    :class="{ 'app-drawer__favorite--active': workspaceStore.isFavorite(category.favoriteId) }"
                     type="button"
-                    :aria-label="favoriteLabel(leaf.favoriteId)"
-                    :title="favoriteLabel(leaf.favoriteId)"
-                    @click="toggleFavorite(leaf.favoriteId)"
+                    :aria-label="favoriteLabel(category.favoriteId)"
+                    :title="favoriteLabel(category.favoriteId)"
+                    @click="toggleFavorite(category.favoriteId)"
                   >
                     <el-icon><Star /></el-icon>
                   </button>
                 </div>
+                <ul v-if="category.direct.length" class="app-drawer__items">
+                  <li v-for="leaf in category.direct" :key="leaf.page.id">
+                    <div class="app-drawer__row">
+                      <component :is="leaf.href === null ? 'button' : 'a'" v-bind="moduleEntryAttrs(leaf.href)" class="app-drawer__link" :disabled="leaf.href === null" @click="closeDrawer">
+                        <span class="app-drawer__link-title">{{ leaf.title }}</span>
+                      </component>
+                      <button
+                        :aria-pressed="workspaceStore.isFavorite(leaf.favoriteId)"
+                        class="app-drawer__favorite"
+                        :class="{ 'app-drawer__favorite--active': workspaceStore.isFavorite(leaf.favoriteId) }"
+                        type="button"
+                        :aria-label="favoriteLabel(leaf.favoriteId)"
+                        :title="favoriteLabel(leaf.favoriteId)"
+                        @click="toggleFavorite(leaf.favoriteId)"
+                      >
+                        <el-icon><Star /></el-icon>
+                      </button>
+                    </div>
+                  </li>
+                </ul>
+                <div v-for="group in category.groups" :key="group.code" class="app-drawer__group">
+                  <p class="app-drawer__group-title">{{ group.title }}</p>
+                  <ul class="app-drawer__items">
+                    <li v-for="leaf in group.leaves" :key="leaf.page.id">
+                      <div class="app-drawer__row">
+                        <component :is="leaf.href === null ? 'button' : 'a'" v-bind="moduleEntryAttrs(leaf.href)" class="app-drawer__link" :disabled="leaf.href === null" @click="closeDrawer">
+                          <span class="app-drawer__link-title">{{ leaf.title }}</span>
+                        </component>
+                        <button
+                          :aria-pressed="workspaceStore.isFavorite(leaf.favoriteId)"
+                          class="app-drawer__favorite"
+                          :class="{ 'app-drawer__favorite--active': workspaceStore.isFavorite(leaf.favoriteId) }"
+                          type="button"
+                          :aria-label="favoriteLabel(leaf.favoriteId)"
+                          :title="favoriteLabel(leaf.favoriteId)"
+                          @click="toggleFavorite(leaf.favoriteId)"
+                        >
+                          <el-icon><Star /></el-icon>
+                        </button>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
               </li>
             </ul>
-            <div v-for="group in category.groups" :key="group.code" class="app-drawer__group">
-              <p class="app-drawer__group-title">{{ group.title }}</p>
-              <ul class="app-drawer__items">
-                <li v-for="leaf in group.leaves" :key="leaf.page.id">
-                  <div class="app-drawer__row">
-                    <component :is="leaf.href === null ? 'button' : 'a'" v-bind="moduleEntryAttrs(leaf.href)" class="app-drawer__link" :disabled="leaf.href === null" @click="closeDrawer">
-                      <span class="app-drawer__link-title">{{ leaf.title }}</span>
-                    </component>
-                    <button
-                      :aria-pressed="workspaceStore.isFavorite(leaf.favoriteId)"
-                      class="app-drawer__favorite"
-                      :class="{ 'app-drawer__favorite--active': workspaceStore.isFavorite(leaf.favoriteId) }"
-                      type="button"
-                      :aria-label="favoriteLabel(leaf.favoriteId)"
-                      :title="favoriteLabel(leaf.favoriteId)"
-                      @click="toggleFavorite(leaf.favoriteId)"
-                    >
-                      <el-icon><Star /></el-icon>
-                    </button>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </li>
-        </ul>
+          </section>
+        </div>
       </template>
 
       <div class="app-drawer__footer">
@@ -470,6 +537,66 @@ watch(
   gap: var(--omni-space-sm);
   /* 日/韩失败文案较长，不换行会把重试按钮挤出面板宽度，恢复入口就不可点。 */
   flex-wrap: wrap;
+}
+
+.app-drawer__domains {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.app-drawer__domain {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app-drawer__domain-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--omni-radius-md);
+  background: transparent;
+  color: var(--omni-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--omni-bg-subtle);
+    color: var(--omni-text-accent);
+  }
+}
+
+.app-drawer__domain-icon {
+  color: var(--omni-accent-blue);
+}
+
+.app-drawer__domain-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-drawer__domain-count {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--omni-radius-full);
+  background: var(--omni-bg-subtle);
+  color: var(--omni-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.app-drawer__domain--platform {
+  padding-top: 8px;
+  border-top: 1px dashed var(--omni-border-subtle);
 }
 
 .app-drawer__categories {

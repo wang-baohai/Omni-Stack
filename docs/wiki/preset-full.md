@@ -50,7 +50,7 @@ platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl
 | `omni-gateway` | gateway | 统一入口与路由 |
 | `omni-frontend` | platform | Vue 前端 |
 
-catalog 共声明 37 条端口记录、36 个唯一端口（`8080` 同时由 nacos 与 xxl-job 声明）：
+catalog 共声明 38 条端口记录、37 个唯一端口（`8080` 同时由 nacos 与 xxl-job 声明）：
 
 | 模块 | 声明端口 |
 |---|---|
@@ -60,7 +60,7 @@ catalog 共声明 37 条端口记录、36 个唯一端口（`8080` 同时由 nac
 | workflow | 8103, 19903, 9903 |
 | crm | 8104, 19904, 9904 |
 | srm | 8105, 19905, 9905 |
-| master | 8108, 19908 |
+| master | 8108, 19908, 9908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -70,7 +70,7 @@ catalog 共声明 37 条端口记录、36 个唯一端口（`8080` 同时由 nac
 | redis | 6379 |
 | rocketmq | 9876, 10909, 10911, 10912 |
 
-前端入口是 3000，业务服务为 CRM 8104、SRM 8105、采购 8106、资产 8107、工作流 8103。`xxl-job` 与 nacos 都声明 8080；本仓库示例环境通过 `OMNI_XXL_JOB_HOST_PORT=18080` 映射调度中心，通过 `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` 映射 NameServer（见 `.env.example` 的显式变量）。这些不是随机偏移。
+前端入口是 3000，业务服务为工作流 8103、CRM 8104、SRM 8105、采购 8106、资产 8107、主数据 8108。`xxl-job` 与 nacos 都声明 8080；本仓库示例环境通过 `OMNI_XXL_JOB_HOST_PORT=18080` 映射调度中心，通过 `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` 映射 NameServer（见 `.env.example` 的显式变量）。这些不是随机偏移。
 
 ## 收益与代价
 
@@ -79,15 +79,15 @@ catalog 共声明 37 条端口记录、36 个唯一端口（`8080` 同时由 nac
 代价高于单域预设：
 
 - 按 catalog `resourceHints` 求和，最低内存提示 7808 MB、推荐 12544 MB（含 `master` 依赖闭包）。Quick Start 对 full 的初始建议是 12–16 GiB，这是准备预算，不是实测上限；构建峰值、MySQL/RocketMQ 缓存与 JVM 堆会叠加。
-- 17 个服务、36 个唯一端口、6 个业务应用（含主数据）、1 个消息中间件（NameServer + Broker）和 1 个调度中心；启动、健康检查、日志与故障定位面较大。
+- 17 个服务、37 个唯一端口、10 个应用容器（含工作流、CRM、SRM、主数据、采购、资产、认证、基础、网关、前端）、1 个消息中间件（NameServer + Broker）和 1 个调度中心；启动、健康检查、日志与故障定位面较大。
 - 业务前置最多：CRM 的销售数据、SRM 的供应商准入与门户、采购的审批路由/订单/收货、资产的建卡与调拨/处置规则、工作流的模型发布与候选人，以及消息中继和调度执行。
 - “全部容器 healthy”只说明服务在响应，不证明跨模块业务链路已闭环。
 
 ## 前提与配置
 
-- **Docker 与资源**：按 12–16 GiB 准备内存，预留足够磁盘；确认 3000、8100–8107、3306、6379、8080、8848、9848、9876 等端口可用（调度与 NameServer 的宿主映射按 `.env` 显式变量核对）。
+- **Docker 与资源**：按 12–16 GiB 准备内存，预留足够磁盘；确认 3000、8100–8108、3306、6379、8080、8848、9848、9876 等端口可用（调度与 NameServer 的宿主映射按 `.env` 显式变量核对）。
 - **私有 `.env`**：数据库、Redis、Nacos 认证、网关断言、`XXL_JOB_ACCESS_TOKEN`、`XXL_JOB_ADMIN_PASSWORD` 等。不要提交真实值。
-- **Nacos 配置**：`omni-common.yml`、`omni-auth.yml`、`omni-base.yml`、`omni-workflow.yml`、`omni-crm.yml`、`omni-srm.yml`、`omni-procurement.yml`、`omni-asset.yml`、`omni-gateway.yml`；认证开启时所有客户端使用同一套账号/密码。
+- **Nacos 配置**：`omni-common.yml`、`omni-auth.yml`、`omni-base.yml`、`omni-workflow.yml`、`omni-crm.yml`、`omni-srm.yml`、`omni-master.yml`、`omni-procurement.yml`、`omni-asset.yml`、`omni-gateway.yml`；认证开启时所有客户端使用同一套账号/密码。
 - **迁移与种子**：`omni-db-migrator` 一次性执行。共享库已初始化时不要重复导入、重放迁移或清库。
 - **身份**：管理员、`CRM_ADMIN`/`SALES_MANAGER`/`SALES_REP`/`CRM_VIEWER`、`SRM_ADMIN`/`PROCUREMENT_MANAGER`/`PROCUREMENT_STAFF`、`SUPPLIER`，以及资产与工作流相关角色。供应商门户还要求门户关联与邀请。
 - **审批与消息**：审批运行时在 `omni-workflow`；Outbox 中继依赖 `xxl-job`，业务事件依赖 RocketMQ。调度未就绪时，消息写入不等于已投递。
@@ -102,19 +102,21 @@ docker compose --parallel 1 --profile full up -d --build
 docker compose ps
 ```
 
-预期：migrator 执行后退出，mysql/redis/nacos/rocketmq/xxl-job 与全部 9 个应用服务启动，应用 healthy，前端 3000 可访问。该路径会执行迁移与种子，只适用于空库或明确允许初始化的环境。**本页未实测该路径**：验证环境使用 full 已初始化的共享库，空库首次安装保持未验证标注。
+预期：migrator 执行后退出，mysql/redis/nacos/rocketmq/xxl-job 与全部 10 个应用服务（含 `omni-master`）启动，应用 healthy，前端 3000 可访问。该路径会执行迁移与种子，只适用于空库或明确允许初始化的环境。**本页未实测该路径**：验证环境使用 full 已初始化的共享库，空库首次安装保持未验证标注。
 
 ### 已有共享环境的原位全量替换
 
 ```bash
-docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-gateway omni-frontend
-docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-gateway omni-frontend
+docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-crm omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
+docker compose -p omni-stack stop omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr
+docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-crm omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-- `docker compose --parallel 1 ... build`：为 9 个应用构建镜像；不启动 migrator，不重建基础设施。
-- `up -d --no-build --no-deps --force-recreate`：原位替换 9 个应用；不启动依赖、不执行迁移。
+- `docker compose --parallel 1 ... build`：为 10 个应用构建镜像；不启动 migrator，不重建基础设施。
+- `docker stop`：若原环境运行过 `erp-full`，先停用闭包外的 6 个扩展 ERP 服务；基础设施与数据卷保留。
+- `up -d --no-build --no-deps --force-recreate`：原位替换 10 个应用；不启动依赖、不执行迁移。
 - `ps`：核对实际镜像与健康；healthy 只代表服务响应。
 - `curl`：确认前端 200；网关业务路由无令牌应为 401，不是 503。
 
@@ -145,7 +147,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ## 成功判据
 
-- full 闭包的 9 个应用与基础设施 healthy，migrator 按预期退出。
+- full 闭包的 10 个应用与基础设施 healthy，migrator 按预期退出。
 - 前端 3000 返回 200；真实登录成功，各业务菜单按权限出现。
 - CRM、SRM、采购、资产、工作流各至少一个真实入口可打开；有权限的身份可读取种子数据。
 - 跨模块链路以真实接口结果为准；健康检查不等于业务闭环。
@@ -163,7 +165,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 | 现象 | 先检查 | 不要做 |
 |---|---|---|
-| 端口冲突 | 3000/8100–8107/3306/6379/8080/8848/9848/9876 | 改闭包或随机偏移端口 |
+| 端口冲突 | 3000/8100–8108/3306/6379/8080/8848/9848/9876 | 改闭包或随机偏移端口 |
 | Nacos 认证失败 | `.env` 与 Nacos 凭据是否一致 | 关闭认证或写入示例秘密 |
 | 网关 503 | 断言密钥、下游注册、路由配置 | 只改前端地址 |
 | 某业务菜单缺失 | 角色权限、`/api/auth/menus`、对应服务健康 | 直接改数据库菜单/角色 |
@@ -183,7 +185,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 - **已验证**：`preset explain full` 解析出 8 个显式模块与 14 个闭包模块；16 个服务、35 条端口声明/34 个唯一端口来自 catalog；资源提示按模块求和为 7296/11776 MB；源码路径 9 应用镜像构建/原位替换/健康/前端 200/真实登录/全域菜单/停止恢复；生成路径 G6/G7、交付角色自足、9 生成镜像原位替换与真实入口核验、恢复仓库镜像；交付门 `automated-delivery-pass`；Outbox 中继与调度执行由门户入驻 Saga（25 秒内角色分配 COMPLETED）真实佐证。
 - **未验证**：干净空库首次安装；跨模块业务链路深度流程（CRM 转换/赢单、供应链订单收货建卡、审批多级会签的端到端）；发布就绪（`release_ready=false`，译文待指定审校）。
 
-继续阅读[预设总览](presets-overview.md)、[功能导览](feature-tour.md)或[架构事实](../architecture.md)。
+继续阅读[预设总览](presets-overview.md)、[平台使用教程](usage-platform.md)或[架构事实](../architecture.md)。
 
 <details>
 <summary>历史验收口径与覆盖边界说明</summary>

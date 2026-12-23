@@ -86,6 +86,15 @@ export interface MasterPartner {
   status: number
   version: number
   roles: string[]
+  creditCode?: string | null
+  domicileType?: string | null
+  shortName?: string | null
+  partnerCategory?: string | null
+  businessSegment?: string | null
+  approvalStatus?: string | null
+  businessStatus?: string | null
+  blacklisted?: number
+  isInternal?: number
 }
 
 /** 交易伙伴分页查询参数。 */
@@ -171,17 +180,39 @@ export function listPartners(params: MasterPartnerQuery) {
 }
 
 /** 新建交易伙伴。 */
-export function createPartner(data: { partnerCode: string; partnerName: string; partnerType: string; roles: string[] }) {
+export function createPartner(data: {
+  partnerCode: string
+  partnerName: string
+  partnerType: string
+  roles: string[]
+  creditCode?: string
+  shortName?: string
+  domicileType?: string
+  partnerCategory?: string
+  businessSegment?: string
+  asDraft?: boolean
+}) {
   return request.post<ApiResponse<MasterPartner>>('/master/partners', data)
 }
 
 /** 更新交易伙伴。 */
-export function updatePartner(id: number, data: { partnerName: string; partnerType: string; status: number; version: number }) {
+export function updatePartner(
+  id: string | number,
+  data: {
+    partnerName: string
+    partnerType: string
+    status: number
+    version: number
+    creditCode?: string
+    shortName?: string
+    domicileType?: string
+  },
+) {
   return request.put<ApiResponse<MasterPartner>>(`/master/partners/${id}`, data)
 }
 
 /** 追加交易伙伴角色。 */
-export function addPartnerRole(id: number, roleCode: string) {
+export function addPartnerRole(id: string | number, roleCode: string) {
   return request.post<ApiResponse<MasterPartner>>(`/master/partners/${id}/roles`, { roleCode })
 }
 

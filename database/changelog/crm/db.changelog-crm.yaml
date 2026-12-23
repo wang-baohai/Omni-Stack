@@ -7,3 +7,9 @@ databaseChangeLog:
       file: database/changelog/crm/0002-crm-seed.yaml
   - include:
       file: database/changelog/crm/0003-crm-opportunity-status-fix.yaml
+  - include:
+      file: database/changelog/crm/0004-crm-customer-credit-guard.yaml
+  - include:
+      file: database/changelog/crm/0005-crm-customer-orthogonal-blacklist.yaml
+  - include:
+      file: database/changelog/crm/0006-crm-credit-guard-whitespace.yaml

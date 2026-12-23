@@ -18,7 +18,7 @@ docker info >nul 2>&1 || (
 set "OMNI_PRESET=%~1"
 if "%OMNI_PRESET%"=="" set "OMNI_PRESET=full"
 set "OMNI_PRESET_VALID="
-for %%P in (core workflow crm supply-chain full) do if "%OMNI_PRESET%"=="%%P" set "OMNI_PRESET_VALID=1"
+for %%P in (core workflow crm supply-chain full erp-full) do if "%OMNI_PRESET%"=="%%P" set "OMNI_PRESET_VALID=1"
 if not defined OMNI_PRESET_VALID (
     echo [ERROR] 不支持的预设：%OMNI_PRESET%
     exit /b 1

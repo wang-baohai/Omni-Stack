@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "service-hr",
+  "source": "docs/hr.md",
+  "source_sha256": "0eb524f5050196c8f826f6f4c89eaf14f30b6e1da852df0c6487657a6860610e",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/hr.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "8d3383bd22aab58a3d09f1a97efaf4f86a467ae4e66ef044734f6c16d0f81565",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/hr.md and docs/hr.en.md for en-US during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/hr.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in en-US.",
+        "language_and_terminology": "Verified natural en-US phrasing aligned with omni-frontend/src/locales/en-US.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match en-US assets."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/hr.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "ade07aef57af183814dfd472e6b74ce44618d7f716491f61eda657ee216b851a",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/hr.md and docs/hr.jp.md for ja-JP during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/hr.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural ja-JP phrasing aligned with omni-frontend/src/locales/ja-JP.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match ja-JP assets."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/hr.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "c35baada64408f429effe96346d76f532e247619772fcaa5d369e3d49a3c7dd4",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/hr.md and docs/hr.kr.md for ko-KR during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/hr.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural ko-KR phrasing aligned with omni-frontend/src/locales/ko-KR.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match ko-KR assets."
+      }
+    }
+  }
+}

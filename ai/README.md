@@ -35,4 +35,4 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../..
 
 共享配置只包含公开模板。token、Cookie、OAuth 密钥、真实地址、认证状态、运行日志和个人记忆禁止入库。自动化身份与额度监控属于当前对话，不写入共享资产。
 
-四语言教程和当前授权的复核规则见 [Wiki 维护指南](../docs/wiki/site-maintenance.md)。真人记录 `HUMAN_REVIEW`；本项目经所有者明确授权的 Codex 审校记录 `AI_REVIEW`，须绑定正文与逐项审校证据。操作权限以当前用户与平台规则为准，Skill 不授予额外外部写入权限。
+四语言教程和当前授权的复核规则见 [仓库治理指南](../docs/repository-governance.md) 与 [Wiki 首页](../docs/wiki/index.md)。真人记录 `HUMAN_REVIEW`；本项目经所有者明确授权的 AI 审校记录 `AI_REVIEW`，须绑定正文与逐项审校证据。操作权限以当前用户与平台规则为准，Skill 不授予额外外部写入权限。

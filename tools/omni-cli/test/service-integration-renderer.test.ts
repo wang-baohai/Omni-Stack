@@ -72,7 +72,7 @@ describe('service integration renderer', () => {
     assert.equal(registered.source_sha256, createHash('sha256').update(required(byTarget, 'docs/inventory-sample.md')).digest('hex'));
     for (const locale of ['en-US', 'ja-JP', 'ko-KR']) {
       const translation: { path: string; status: string; reviewed_at: unknown; reviewer?: string } = registered.translations[locale]!;
-      assert.ok(required(byTarget, translation.path).startsWith('# Inventory Sample'));
+      assert.match(required(byTarget, translation.path), /^# omni-inventory-sample (?:module maintenance|モジュールの保守|모듈 유지 관리)/);
       assert.equal(translation.status, 'present-unverified');
       assert.equal(translation.reviewed_at, null);
       assert.equal(translation.reviewer, undefined);
@@ -130,9 +130,9 @@ describe('service integration renderer', () => {
       services: Record<string, { ports: string[]; environment: Record<string, string> }>;
     };
     assert.deepEqual(compose.services['omni-inventory-sample']?.ports, [
-      '127.0.0.1:${OMNI_INVENTORY_SAMPLE_HOST_PORT:-8110}:8080',
+      '127.0.0.1:${OMNI_INVENTORY_SAMPLE_HOST_PORT:-8115}:8080',
     ]);
-    assert.equal(compose.services['omni-inventory-sample']?.environment.XXL_JOB_EXECUTOR_PORT, '9910');
+    assert.equal(compose.services['omni-inventory-sample']?.environment.XXL_JOB_EXECUTOR_PORT, '9912');
     // HMAC 继承：生成服务的 compose 段必须强制注入 GATEWAY_ASSERTION_SECRET（缺失即 compose 报错，不容忍 fail-open）。
     assert.match(
       compose.services['omni-inventory-sample']?.environment.GATEWAY_ASSERTION_SECRET ?? '',
@@ -239,6 +239,7 @@ function createGeneratedPackage(): string {
   const parent = mkdtempSync(resolve(tmpdir(), 'omni-cli-render-package-'));
   temporaryDirectories.push(parent);
   const output = resolve(parent, 'inventory-package');
+  // 三个非中文模板已有独立本地化标题；断言必须验证真实模板，而非英文标题或语言包中的显示名。
   applyServiceGeneration(planServiceGeneration(workspaceRoot, 'inventory-sample', {
     output,
     operLog: true,

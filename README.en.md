@@ -59,7 +59,7 @@ docker compose --profile full up -d
 | `observability/` | Optional configuration for metrics, tracing, log collection, dashboards, and alert rules. |
 | `docs/` | Engineering reference, design specifications, four-language VitePress Wiki, and the [source code index](docs/reference/source-map.en.md). |
 | `AGENTS.md` · `ai/` | Project operating rules and canonical shared AI assets (skills, prompts, knowledge, and tool adapters; see the [AI tools guide](ai/README.en.md)). |
-| `.github/workflows/` | GitHub Actions quality gate `quality.yml` covering backend, frontend, docs, AI entry points, migrations, scaffolding, and security checks. |
+| `.github/workflows/` | GitHub Actions quality gate `quality.yml` (container jobs for backend, frontend, CLI contracts, documentation quality and site build). The workflow file does not establish that it has run or passed on GitHub. |
 
 ### Backend Services & Modules
 

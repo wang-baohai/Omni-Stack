@@ -66,6 +66,7 @@ class RfqServiceImplTest {
     @Mock private SrmInternalClient srmInternalClient;
     @Mock private PurchaseOrderService purchaseOrderService;
     @Mock private ReliableMessageRelay reliableMessageRelay;
+    @Mock private com.omni.procurement.client.MasterInternalClient masterInternalClient;
 
     private RfqServiceImpl service;
 
@@ -84,7 +85,8 @@ class RfqServiceImplTest {
     void setUp() {
         service = new RfqServiceImpl(rfqMapper, lineMapper, supplierMapper,
                 requisitionMapper, requisitionLineMapper, srmInternalClient,
-                purchaseOrderService, reliableMessageRelay, new ProcRecordAccessGuard());
+                purchaseOrderService, reliableMessageRelay, new ProcRecordAccessGuard(),
+                masterInternalClient);
         ServiceIdentityContext.set(new ServiceRequestIdentity(7L, 41L, "buyer"));
         ServiceDataScopeContext.set(new ServiceDataScopeContext.ScopeInfo(
                 7L, 41L, "procurement:rfq:create", 12L, "SELF", Set.of(12L), null));
@@ -233,6 +235,7 @@ class RfqServiceImplTest {
     @Test
     void shouldUpdateDraftAndReplaceInvitations() {
         ProcRfq draft = draftRfq(RfqStateMachine.DRAFT);
+        draft.setLegalEntityCode("LE-PILOT-01");
         ProcRfq updated = draftRfq(RfqStateMachine.DRAFT);
         updated.setTitle("更新后的询价");
         updated.setVersion(1);
@@ -292,6 +295,7 @@ class RfqServiceImplTest {
     @Test
     void shouldCancelSentRfqAndExpireInvitations() {
         ProcRfq sent = draftRfq(RfqStateMachine.SENT);
+        sent.setLegalEntityCode("LE-PILOT-01");
         sent.setSentTime(LocalDateTime.now().minusHours(1));
         ProcRfq cancelled = draftRfq(RfqStateMachine.CANCELLED);
         cancelled.setSentTime(sent.getSentTime());
@@ -334,7 +338,9 @@ class RfqServiceImplTest {
     @Test
     void shouldSendRfqAndPublishOutbox() {
         ProcRfq draft = draftRfq(RfqStateMachine.DRAFT);
+        draft.setLegalEntityCode("LE-PILOT-01");
         ProcRfq sent = draftRfq(RfqStateMachine.SENT);
+        sent.setLegalEntityCode("LE-PILOT-01");
         sent.setVersion(1);
         sent.setSentTime(LocalDateTime.now());
         ProcRfqSupplier draftInvitation = invitation(null);
@@ -351,6 +357,18 @@ class RfqServiceImplTest {
         when(srmInternalClient.batch(any(), any())).thenReturn(R.ok(List.of(approvedSupplier())));
         when(rfqMapper.update(any(), any())).thenReturn(1);
         when(supplierMapper.update(any(), any())).thenReturn(1);
+        
+        com.omni.procurement.client.MasterInternalClient.SourceMapping sourceMapping = new com.omni.procurement.client.MasterInternalClient.SourceMapping();
+        sourceMapping.setTargetId(601L);
+        com.omni.procurement.client.MasterInternalClient.PartnerLegalEntityBinding binding = new com.omni.procurement.client.MasterInternalClient.PartnerLegalEntityBinding();
+        binding.setBlacklisted(0);
+        binding.setPartnerStatus(1);
+        binding.setApprovalStatus("APPROVED");
+        binding.setBusinessStatus("ACTIVE");
+        when(masterInternalClient.resolve(41L, 41L, "SRM", "SUPPLIER", "501"))
+                .thenReturn(R.ok(sourceMapping));
+        when(masterInternalClient.partnerLegalEntityBinding(41L, 41L, 601L, "LE-PILOT-01", "SUPPLIER"))
+                .thenReturn(R.ok(binding));
 
         RfqViews.Detail result = service.send(100L, 0);
 
@@ -373,6 +391,7 @@ class RfqServiceImplTest {
     @Test
     void shouldReturnValidatedCurrentQuotationComparison() {
         ProcRfq sent = draftRfq(RfqStateMachine.SENT);
+        sent.setLegalEntityCode("LE-PILOT-01");
         ProcRfqSupplier quoted = invitation(LocalDateTime.now().minusHours(1));
         quoted.setStatus(RfqStateMachine.QUOTED);
         quoted.setQuotationId(701L);
@@ -400,6 +419,7 @@ class RfqServiceImplTest {
     @Test
     void shouldAwardCurrentQuotationAndCreatePurchaseOrder() {
         ProcRfq sent = draftRfq(RfqStateMachine.SENT);
+        sent.setLegalEntityCode("LE-PILOT-01");
         ProcRfq awarded = draftRfq(RfqStateMachine.AWARDED);
         awarded.setVersion(1);
         awarded.setAwardedSupplierId(501L);
@@ -425,6 +445,20 @@ class RfqServiceImplTest {
         rejectedLoser.setStatus(RfqStateMachine.REJECTED);
         PurchaseOrderContracts.QuotationSnapshot quotation = quotation(701L, 501L, 3);
         PurchaseOrderViews.Detail purchaseOrder = purchaseOrder();
+        
+        com.omni.procurement.client.MasterInternalClient.SourceMapping sourceMapping = new com.omni.procurement.client.MasterInternalClient.SourceMapping();
+        sourceMapping.setTargetId(601L);
+        com.omni.procurement.client.MasterInternalClient.PartnerLegalEntityBinding binding = new com.omni.procurement.client.MasterInternalClient.PartnerLegalEntityBinding();
+        binding.setBlacklisted(0);
+        binding.setPartnerStatus(1);
+        binding.setApprovalStatus("APPROVED");
+        binding.setBusinessStatus("ACTIVE");
+        
+        when(masterInternalClient.resolve(41L, 41L, "SRM", "SUPPLIER", "501"))
+                .thenReturn(R.ok(sourceMapping));
+        when(masterInternalClient.partnerLegalEntityBinding(41L, 41L, 601L, "LE-PILOT-01", "SUPPLIER"))
+                .thenReturn(R.ok(binding));
+                
         when(rfqMapper.selectForUpdate(41L, 100L)).thenReturn(sent);
         when(lineMapper.selectList(any())).thenReturn(List.of(rfqLine()));
         when(supplierMapper.selectForUpdateByRfqXml(41L, 100L))
@@ -470,6 +504,7 @@ class RfqServiceImplTest {
     @Test
     void shouldRejectStaleQuotationVersionBeforeCreatingPurchaseOrder() {
         ProcRfq sent = draftRfq(RfqStateMachine.SENT);
+        sent.setLegalEntityCode("LE-PILOT-01");
         ProcRfqSupplier quoted = invitation(LocalDateTime.now().minusHours(1));
         quoted.setStatus(RfqStateMachine.QUOTED);
         quoted.setQuotationId(701L);
@@ -493,6 +528,7 @@ class RfqServiceImplTest {
     @Test
     void shouldRejectQuotationFromUninvitedSupplier() {
         ProcRfq sent = draftRfq(RfqStateMachine.SENT);
+        sent.setLegalEntityCode("LE-PILOT-01");
         ProcRfqSupplier invited = invitation(LocalDateTime.now().minusHours(1));
         when(rfqMapper.selectForUpdate(41L, 100L)).thenReturn(sent);
         when(lineMapper.selectList(any())).thenReturn(List.of(rfqLine()));

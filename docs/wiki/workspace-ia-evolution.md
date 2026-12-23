@@ -14,7 +14,7 @@
 
 ## 二、4 视角分离与路由分流全景
 
-重构后的个人工作台（`/workspace/overview`）以**行动与业务信号优先**为核心原则，将原本混在一起的职责拆分为 4 个互不干扰的视角，并与运维后台形成清晰的受众边界：
+重构后的个人工作台（`/workspace/overview`）以**行动与业务信号优先**为核心原则，把概览、应用目录、审批和个人任务拆成可独立切换的视角。实际页面为 [workspace/index.vue](../../omni-frontend/src/views/workspace/index.vue)，目录组件为 [WorkspaceAppCatalog.vue](../../omni-frontend/src/components/workspace/WorkspaceAppCatalog.vue)，路由守卫见 [router/index.ts](../../omni-frontend/src/router/index.ts)。下列流程只描述路由分流，不表示运维页对纯业务账号公开。
 
 ```mermaid
 flowchart TD
@@ -42,9 +42,9 @@ flowchart TD
 | 路由 / 视角 | 定位与职责 | 可见受众 | 明确禁止事项 |
 | --- | --- | --- | --- |
 | `/workspace/overview`（`overview`） | 行动中枢（待办审批与个人任务状态卡 + 最多 4 张业务信号卡）+ 紧凑个人侧轨（身份、最近访问 Top 6、我的收藏） | 全部内部管理/业务账号 | 禁止平铺 16 个应用瓷砖；禁止首屏预挂载审批/任务表格；禁止用菜单加载态阻塞账户卡 |
-| `/workspace/overview`（`apps`） | 独立全宽应用目录（按 5 域分组 + 关键字过滤 + 收藏切换），与应用抽屉完全同源 | 全部内部管理/业务账号 | 不再重复渲染右侧信息轨（`.ws-side`），把空间留给应用检索 |
+| `/workspace/overview`（`apps`） | 独立全宽应用目录 `WorkspaceAppCatalog`（按 5 域分组 + 关键字过滤 + 收藏切换），与全局应用抽屉使用同一领域定义 | 全部内部管理/业务账号 | 目录只展示当前用户已授权且可见的应用，不凭空补齐未授权模块，也不重复渲染右侧信息轨 |
 | `/workspace/overview`（`approvals` / `jobs`） | 全宽执行面板，首次激活才挂载组件，保留 `#approvals` / `#my-tasks` 锚点兼容 | 按权限可见（`workflow:*` / 登录态） | 禁止无条件 `v-show` 首屏预挂载并发拉取明细列表 |
-| `/admin/dashboard` | 平台技术栈基线与开发/运维诊断页 | 仅具备 `system:*` 或 `monitor:*` 权限的账号 | 无运维权限的纯业务账号一律重定向至 `/workspace` |
+| `/admin/dashboard` | 平台技术栈基线与开发/运维诊断页 | 仅具备平台运维诊断权限的管理账号；仅供应商角色的账号不能进入管理后台 | 资产自助服务受限账号回到资产自助入口；其他无运维权限账号按守卫重定向，不能一律写成 `/workspace` |
 
 ::: tip 为什么保留 `#approvals` 和 `#my-tasks` 锚点兼容？
 很多通知邮件、待办提醒和历史书签里直接链接到了 `/workspace/overview#approvals` 或 `#my-tasks`。工作台在初始化时会解析 URL Hash 并自动切换到对应视角，同时按需挂载该视角组件——既升级了信息架构，又不破坏存量链接。

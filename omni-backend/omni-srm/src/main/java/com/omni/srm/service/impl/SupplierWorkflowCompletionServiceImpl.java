@@ -216,6 +216,8 @@ public class SupplierWorkflowCompletionServiceImpl implements SupplierWorkflowCo
             payload.put("taxNo", supplier.getCreditCode());
         }
         payload.put("status", targetStatus);
+        payload.put("deleted", supplier.getDeleted() == null ? 0 : supplier.getDeleted());
+        payload.put("blacklisted", supplier.getBlacklisted() == null ? 0 : supplier.getBlacklisted());
         payload.put("approvalAttempt", supplier.getApprovalAttempt());
         payload.put("businessKey", source.getBusinessKey());
         payload.put("processInstanceId", source.getProcessInstanceId());

@@ -1,6 +1,6 @@
 # Custom Preset Tutorial
 
-A custom preset is suitable for combining catalog-known modules beyond the five official presets. It uses the same Schema, dependency closure, conflict check, atomic generation and residual check as the official presets.
+A custom preset is suitable for combining catalog-known modules beyond the six official presets. It uses the same Schema, dependency closure, conflict check, atomic generation and residual check as the official presets.
 
 ## 1. Write the YAML
 

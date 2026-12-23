@@ -56,7 +56,7 @@ flowchart LR
                 new LocalDateDeserializer(DATE_FORMATTER));
 ```
 
-상수는 `JacksonConfig.java:36`의 `DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss"`입니다. 클래스는 Jackson 3에도 같은 형식을 `SimpleModule`로 등록하고 `extendMessageConverters`로 MVC 변환기를 통일합니다.
+상수는 `JacksonConfig.java:38`의 `DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss"`입니다. 클래스는 Jackson 3에도 같은 형식을 `SimpleModule`로 등록하고 `extendMessageConverters`로 MVC 변환기를 통일합니다.
 
 ### 경계와 복구
 

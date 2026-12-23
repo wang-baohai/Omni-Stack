@@ -7,6 +7,7 @@ import com.omni.common.core.result.R;
 import com.omni.finance.client.SalesInternalClient;
 import com.omni.finance.dto.ArDtos;
 import com.omni.finance.dto.LedgerDtos;
+import com.omni.finance.dto.PartnerFinanceDtos;
 import com.omni.finance.dto.TaxReceiptDtos;
 import com.omni.finance.entity.FinArBalance;
 import com.omni.finance.entity.FinArInvoice;
@@ -24,8 +25,11 @@ import com.omni.finance.mapper.FinLedgerMapper;
 import com.omni.finance.mapper.FinReceiptAllocationMapper;
 import com.omni.finance.mapper.FinReceiptMapper;
 import com.omni.finance.service.ArService;
+import com.omni.finance.service.CreditControlService;
 import com.omni.finance.service.LedgerPostingService;
 import com.omni.finance.service.TaxInvoiceAllocation;
+import com.omni.finance.service.support.PartnerMasterGuard;
+import com.omni.finance.service.support.PaymentTermResolver;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -40,6 +44,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -61,6 +66,7 @@ public class ArServiceImpl implements ArService {
     private static final BigDecimal ZERO = new BigDecimal("0.00");
     private static final BigDecimal MAX_AMOUNT = new BigDecimal("99999999999999999.99");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ISO_LOCAL_DATE;
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final FinArInvoiceMapper invoiceMapper;
     private final FinArInvoiceLineMapper invoiceLineMapper;
@@ -72,7 +78,10 @@ public class ArServiceImpl implements ArService {
     private final FinLedgerMapper ledgerMapper;
     private final SalesInternalClient salesClient;
     private final LedgerPostingService ledgerPostingService;
+    private final CreditControlService creditControlService;
     private final ProjectProfitAccounting profitAccounting;
+    private final PartnerMasterGuard partnerMasterGuard;
+    private final PaymentTermResolver paymentTermResolver;
 
     @Value("${omni.finance.ledger-code:LEDGER-PILOT-01}")
     private String ledgerCode = "LEDGER-PILOT-01";
@@ -127,6 +136,10 @@ public class ArServiceImpl implements ArService {
         if (tax != null && (!Objects.equals(order.getPartnerId(), tax.receipt().partnerId())
                 || !Objects.equals(order.getLegalEntityCode(), tax.receipt().legalEntityCode()))) {
             throw new BusinessException(409, "外部回执与销售订单的往来方或法人不一致");
+        }
+        if (partnerMasterGuard != null) {
+            partnerMasterGuard.requireInvoiceAllowed(tenantId, order.getPartnerId(),
+                    order.getLegalEntityCode(), tax != null);
         }
         Map<Long, TaxReceiptDtos.Line> taxLines = tax == null ? Map.of() : tax.lines().stream()
                 .collect(Collectors.toMap(TaxReceiptDtos.Line::sourceLineId, Function.identity()));
@@ -188,6 +201,9 @@ public class ArServiceImpl implements ArService {
             }
         }
         String operator = tax == null ? "ar" : tax.operator();
+        PaymentTermResolver.ResolvedPaymentTerm paymentTerm = paymentTermResolver.resolve(
+                tenantId, ledger.getLegalEntityCode(), order.getPartnerId());
+        LocalDate dueDate = paymentTermResolver.computeDueDate(paymentTerm, command.getInvoiceDate());
         FinArInvoice invoice = new FinArInvoice();
         invoice.setTenantId(tenantId);
         invoice.setLedgerId(ledger.getId());
@@ -201,6 +217,8 @@ public class ArServiceImpl implements ArService {
         invoice.setTotalAmount(total);
         invoice.setTaxReceiptId(tax == null ? null : tax.receiptId());
         invoice.setRequestId(command.getRequestId());
+        invoice.setPaymentTermCode(paymentTerm.termCode());
+        invoice.setDueDate(dueDate);
         invoice.setVersion(0);
         invoice.setDeleted(0);
         invoice.setCreateBy(operator);
@@ -234,12 +252,15 @@ public class ArServiceImpl implements ArService {
         balance.setReceivedAmount(ZERO);
         balance.setCreditedAmount(ZERO);
         balance.setOutstandingAmount(total);
+        balance.setPaymentTermCode(paymentTerm.termCode());
+        balance.setDueDate(dueDate);
         balance.setStatus("OPEN");
         balance.setVersion(0);
         balance.setDeleted(0);
         balance.setCreateBy(operator);
         balance.setUpdateBy(operator);
         balanceMapper.insert(balance);
+        creditControlService.occupyOnInvoice(tenantId, ledger, invoice, order.getId());
         if (tax == null) {
             LedgerDtos.VoucherView voucher = ledgerPostingService.post(tenantId, posting(
                     ledger, "SALES_INVOICE", "AR:" + command.getInvoiceNo(),
@@ -300,6 +321,7 @@ public class ArServiceImpl implements ArService {
                 .set(FinReceipt::getReceiptNo, receiptNo));
         receipt.setReceiptNo(receiptNo);
         BigDecimal remaining = amount;
+        List<FinReceiptAllocation> receiptAllocations = new ArrayList<>();
         for (FinArBalance balance : open) {
             if (remaining.signum() <= 0) {
                 break;
@@ -323,8 +345,10 @@ public class ArServiceImpl implements ArService {
             allocation.setCreateBy("ar");
             allocation.setUpdateBy("ar");
             allocationMapper.insert(allocation);
+            receiptAllocations.add(allocation);
             remaining = remaining.subtract(take);
         }
+        creditControlService.releaseOnReceipt(tenantId, ledger, receipt, receiptAllocations);
         LedgerDtos.VoucherView voucher = ledgerPostingService.post(tenantId, posting(
                 ledger, "CUSTOMER_RECEIPT", "RC:" + receiptNo, command.getReceiptDate(),
                 "1002", "1122", amount, "收款 " + receiptNo));
@@ -333,6 +357,83 @@ public class ArServiceImpl implements ArService {
                 .eq(FinReceipt::getId, receipt.getId())
                 .set(FinReceipt::getVoucherId, voucher.getId()));
         receipt.setVoucherId(voucher.getId());
+        return receiptView(receipt);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ArDtos.ReceiptView cancelReceipt(Long tenantId, Long receiptId, ArDtos.CancelReceiptCmd command) {
+        FinReceipt receipt = receiptMapper.selectOne(new LambdaQueryWrapper<FinReceipt>()
+                .eq(FinReceipt::getTenantId, tenantId)
+                .eq(FinReceipt::getId, receiptId)
+                .last("FOR UPDATE"));
+        if (receipt == null) {
+            throw new BusinessException(404, "收款单不存在");
+        }
+        if ("CANCELLED".equals(receipt.getStatus())) {
+            if (command.getRequestId().equals(receipt.getCancelRequestId())) {
+                return receiptView(receipt);
+            }
+            throw new BusinessException(409, "收款单已取消，不得使用不同请求号重复取消");
+        }
+        if (!"CONFIRMED".equals(receipt.getStatus())) {
+            throw new BusinessException(409, "当前收款状态不允许取消: " + receipt.getStatus());
+        }
+        FinLedger ledger = ledgerMapper.selectOne(new LambdaQueryWrapper<FinLedger>()
+                .eq(FinLedger::getTenantId, tenantId)
+                .eq(FinLedger::getId, receipt.getLedgerId())
+                .last("LIMIT 1"));
+        if (ledger == null) {
+            throw new BusinessException(409, "收款单所属账簿不存在");
+        }
+        List<FinReceiptAllocation> allocations = allocationMapper.selectList(
+                new LambdaQueryWrapper<FinReceiptAllocation>()
+                        .eq(FinReceiptAllocation::getTenantId, tenantId)
+                        .eq(FinReceiptAllocation::getReceiptId, receipt.getId())
+                        .orderByAsc(FinReceiptAllocation::getArBalanceId));
+        for (FinReceiptAllocation allocation : allocations) {
+            FinArBalance balance = balanceMapper.selectForUpdate(tenantId, allocation.getArBalanceId());
+            if (balance == null) {
+                continue;
+            }
+            BigDecimal newReceived = balance.getReceivedAmount().subtract(allocation.getAmount()).max(ZERO);
+            BigDecimal newOutstanding = balance.getOutstandingAmount().add(allocation.getAmount());
+            balanceMapper.update(null, new LambdaUpdateWrapper<FinArBalance>()
+                    .eq(FinArBalance::getTenantId, tenantId)
+                    .eq(FinArBalance::getId, balance.getId())
+                    .set(FinArBalance::getReceivedAmount, newReceived)
+                    .set(FinArBalance::getOutstandingAmount, newOutstanding)
+                    .set(FinArBalance::getStatus, newOutstanding.signum() > 0 ? "OPEN" : "PAID")
+                    .setSql("version = version + 1"));
+        }
+        creditControlService.rollbackOnReceiptCancel(tenantId, ledger, receipt, allocations);
+        Long reversalVoucherId = null;
+        if (receipt.getVoucherId() != null) {
+            LedgerDtos.ReverseRequest reverseRequest = new LedgerDtos.ReverseRequest();
+            reverseRequest.setActionId("RC-CANCEL:" + receipt.getReceiptNo() + ":" + command.getRequestId());
+            reverseRequest.setReason(command.getReason());
+            reverseRequest.setBusinessDate(command.getCancelDate());
+            LedgerDtos.VoucherView reversal = ledgerPostingService.reverse(
+                    tenantId, receipt.getVoucherId(), reverseRequest);
+            reversalVoucherId = reversal == null ? null : reversal.getId();
+        }
+        LocalDateTime now = LocalDateTime.now();
+        receiptMapper.update(null, new LambdaUpdateWrapper<FinReceipt>()
+                .eq(FinReceipt::getTenantId, tenantId)
+                .eq(FinReceipt::getId, receipt.getId())
+                .set(FinReceipt::getStatus, "CANCELLED")
+                .set(FinReceipt::getCancelRequestId, command.getRequestId())
+                .set(FinReceipt::getCancelReason, command.getReason())
+                .set(FinReceipt::getCancelledTime, now)
+                .set(FinReceipt::getReversalVoucherId, reversalVoucherId)
+                .set(FinReceipt::getUpdateBy, "ar")
+                .setSql("version = version + 1"));
+        receipt.setStatus("CANCELLED");
+        receipt.setCancelRequestId(command.getRequestId());
+        receipt.setCancelReason(command.getReason());
+        receipt.setCancelledTime(now);
+        receipt.setReversalVoucherId(reversalVoucherId);
         return receiptView(receipt);
     }
 
@@ -375,7 +476,7 @@ public class ArServiceImpl implements ArService {
         if (amount.compareTo(balance.getOutstandingAmount()) > 0) {
             throw new BusinessException(409, "贷项金额超过未清应收");
         }
-        LocalDate creditDate = LocalDate.now();
+        LocalDate creditDate = command.getCreditDate() != null ? command.getCreditDate() : LocalDate.now();
         Long invoiceLineId = resolveCreditLine(ledger, command, creditDate, amount);
         BigDecimal newOutstanding = balance.getOutstandingAmount().subtract(amount);
         balanceMapper.update(null, new LambdaUpdateWrapper<FinArBalance>()
@@ -406,6 +507,8 @@ public class ArServiceImpl implements ArService {
                 .eq(FinCreditNote::getTenantId, tenantId)
                 .eq(FinCreditNote::getId, note.getId())
                 .set(FinCreditNote::getCreditNo, creditNo));
+        note.setCreditNo(creditNo);
+        creditControlService.reverseOnCreditNote(tenantId, ledger, note, balance);
         LedgerDtos.VoucherView voucher = ledgerPostingService.post(tenantId, posting(
                 ledger, "SALES_CREDIT", "CN:" + creditNo, creditDate,
                 "6001", "1122", amount, "贷项 " + creditNo));
@@ -463,6 +566,72 @@ public class ArServiceImpl implements ArService {
         }
         wrapper.orderByAsc(FinArBalance::getId);
         return balanceMapper.selectList(wrapper).stream().map(this::balanceView).toList();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public List<ArDtos.ReceiptView> listReceipts(Long tenantId, Long partnerId) {
+        FinLedger ledger = requireLedger(tenantId);
+        LambdaQueryWrapper<FinReceipt> wrapper = new LambdaQueryWrapper<FinReceipt>()
+                .eq(FinReceipt::getTenantId, tenantId)
+                .eq(FinReceipt::getLedgerId, ledger.getId());
+        if (partnerId != null) {
+            wrapper.eq(FinReceipt::getPartnerId, partnerId);
+        }
+        wrapper.orderByDesc(FinReceipt::getId).last("LIMIT 200");
+        return receiptMapper.selectList(wrapper).stream().map(this::receiptView).toList();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public long openBalanceCountByPartner(Long tenantId, Long partnerId) {
+        Long count = balanceMapper.selectCount(new LambdaQueryWrapper<FinArBalance>()
+                .eq(FinArBalance::getTenantId, tenantId)
+                .eq(FinArBalance::getPartnerId, partnerId)
+                .eq(FinArBalance::getStatus, "OPEN"));
+        return count == null ? 0L : count;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public PartnerFinanceDtos.OverdueSummaryVO overdueSummary(Long tenantId, String legalEntityCode, Long partnerId) {
+        List<FinLedger> ledgers = ledgerMapper.selectList(new LambdaQueryWrapper<FinLedger>()
+                .eq(FinLedger::getTenantId, tenantId)
+                .eq(FinLedger::getLegalEntityCode, legalEntityCode)
+                .eq(FinLedger::getStatus, 1)
+                .orderByAsc(FinLedger::getId));
+        if (ledgers == null || ledgers.isEmpty()) {
+            throw new BusinessException(404, "法人账簿不存在: " + legalEntityCode);
+        }
+        List<Long> ledgerIds = ledgers.stream().map(FinLedger::getId).toList();
+        PaymentTermResolver.ResolvedPaymentTerm term = paymentTermResolver.resolve(
+                tenantId, legalEntityCode, partnerId);
+        LocalDate today = LocalDate.now();
+        LocalDate overdueBefore = today.minusDays(Math.max(0, term.graceDays()));
+        List<FinArBalance> balances = balanceMapper.selectList(new LambdaQueryWrapper<FinArBalance>()
+                .eq(FinArBalance::getTenantId, tenantId)
+                .in(FinArBalance::getLedgerId, ledgerIds)
+                .eq(FinArBalance::getPartnerId, partnerId)
+                .eq(FinArBalance::getStatus, "OPEN")
+                .isNotNull(FinArBalance::getDueDate)
+                .lt(FinArBalance::getDueDate, overdueBefore));
+        BigDecimal total = ZERO;
+        long maxOverdueDays = 0;
+        for (FinArBalance balance : balances) {
+            total = total.add(balance.getOutstandingAmount() == null ? ZERO : balance.getOutstandingAmount());
+            long days = ChronoUnit.DAYS.between(balance.getDueDate(), today);
+            if (days > maxOverdueDays) {
+                maxOverdueDays = days;
+            }
+        }
+        return PartnerFinanceDtos.OverdueSummaryVO.builder()
+                .overdueCount(balances.size())
+                .overdueAmount(total.setScale(2, RoundingMode.HALF_UP).toPlainString())
+                .maxOverdueDays(maxOverdueDays)
+                .blockTriggered(term.overdueBlockEnabled() && !balances.isEmpty())
+                .graceDays(term.graceDays())
+                .ruleLevel(term.sourceLevel())
+                .build();
     }
 
     private BigDecimal deliveredNet(List<SalesInternalClient.FulfillmentView> fulfillments, Long lineId) {
@@ -567,7 +736,16 @@ public class ArServiceImpl implements ArService {
         view.setCurrencyCode(receipt.getCurrencyCode());
         view.setStatus(receipt.getStatus());
         view.setReferenceNo(receipt.getReferenceNo());
+        if (receipt.getLedgerId() != null) {
+            FinLedger ledger = ledgerMapper.selectById(receipt.getLedgerId());
+            if (ledger != null) {
+                view.setLedgerCode(ledger.getLedgerCode());
+            }
+        }
+        view.setReceiveDate(receipt.getConfirmedTime() == null ? null : receipt.getConfirmedTime().format(DATE_TIME));
         view.setVoucherId(receipt.getVoucherId());
+        view.setReversalVoucherId(receipt.getReversalVoucherId());
+        view.setCancelReason(receipt.getCancelReason());
         return view;
     }
 
@@ -582,6 +760,8 @@ public class ArServiceImpl implements ArService {
         view.setCreditedAmount(balance.getCreditedAmount().toPlainString());
         view.setOutstandingAmount(balance.getOutstandingAmount().toPlainString());
         view.setStatus(balance.getStatus());
+        view.setPaymentTermCode(balance.getPaymentTermCode());
+        view.setDueDate(balance.getDueDate() == null ? null : balance.getDueDate().format(DATE));
         return view;
     }
 }

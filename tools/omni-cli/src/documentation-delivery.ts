@@ -13,13 +13,21 @@ interface DocumentEntry {
   translations: Record<string, Translation>; [key: string]: unknown;
 }
 const digest = (content: string | Buffer): string => createHash('sha256').update(content).digest('hex');
-const domainIds = ['workflow', 'crm', 'srm', 'procurement', 'asset'];
+const domainIds = ['workflow', 'crm', 'srm', 'master', 'procurement', 'asset', 'inventory', 'finance', 'sales', 'manufacturing', 'project', 'hr'];
+const sectionDomainIds = ['workflow', 'crm', 'srm', 'procurement', 'asset'];
 const moduleWords: Record<string, RegExp> = {
   workflow: /workflow|工作流|流程模型|会签|ワークフロー|워크플로/i,
   crm: /\bCRM\b|线索转换|商机|リード変換|영업 기회/i,
   srm: /\bSRM\b|supplier-portal|供应商门户|供应商管理|取引先ポータル|공급업체 포털/i,
+  master: /(?:\bMDM\b|master data|主数据|マスタデータ|マスター ?データ|마스터 데이터|omni-master|mdm-|マスタ(?![ーアの])|마스터(?![-\p{L}\p{N}_])|(?:^|\s)master(?:\.md)?(?=\s|$))/iu,
   procurement: /procurement|采购|調達|조달/i,
   asset: /\basset\b|资产|資産|자산/i,
+  inventory: /inventory|库存|庫存|재고|在庫/i,
+  finance: /finance|财务|財務|재무|ファイナンス|auto-posting|erp-auto-posting|自动过账|自動転記|자동 전기/i,
+  sales: /\bsales\b|销售|銷售|販売|매출|영업 관리/i,
+  manufacturing: /manufacturing|生产制造|製造|제조/i,
+  project: /\bproject\b|项目管理|專案|프로젝트/i,
+  hr: /\bHR\b|human resources|人力资源|人力資源|인사 관리|인적 자원/i,
 };
 const localized = {
   '': { scope: '生成预设', excluded: '当前预设未包含', reviewed: '裁剪后的内容需要按当前摘要复核' },
@@ -40,17 +48,31 @@ export function pruneDocumentation(root: string, selected: Set<string>, presetId
   if (!existsSync(manifestPath)) throw new CliError('预设交付缺少文档清单');
   const manifest = parse(readFileSync(manifestPath, 'utf8')) as { documents: DocumentEntry[]; release_policy?: { ai_review_authorization?: { reference?: string } } };
   const aliases: Record<string, string> = { authentication: 'auth', security: 'auth' };
-  const retained = manifest.documents.filter((document) => {
+  const allDocuments = manifest.documents;
+  const retained = allDocuments.filter((document) => {
     const module = aliases[document.module] ?? document.module;
     return !(domainIds.includes(module) || module === 'auth') || selected.has(module);
   }).filter((document) => document.id !== 'guide-scheduling' || selected.has('xxl-job'));
-  for (const document of manifest.documents) {
+  for (const document of allDocuments) {
     if (retained.includes(document)) continue;
     for (const path of [document.source, ...Object.values(document.translations ?? {}).map((translation) => translation.path)]) {
       removeFile(root, path);
     }
   }
   manifest.documents = retained;
+  const documentOwners = new Map<string, string>();
+  for (const document of allDocuments) {
+    const module = aliases[document.module] ?? document.module;
+    if (!domainIds.includes(module)) continue;
+    for (const path of [document.source, ...Object.values(document.translations ?? {}).map((translation) => translation.path)]) {
+      documentOwners.set(path.replaceAll('\\', '/'), module);
+    }
+  }
+  const moduleFromPath = (repositoryPath: string): string | undefined => {
+    const normalized = repositoryPath.replaceAll('\\', '/').replace(/^(?:\.\.\/|\.\/)+/, '');
+    return documentOwners.get(normalized)
+      ?? domainIds.find((id) => new RegExp(`^(?:omni-backend/omni-${id}/|omni-frontend/src/(?:views|api|locales)/${id}(?:/|\\.)|docs/(?:wiki/)?(?:usage-)?${id}\\.)`).test(normalized));
+  };
   const files = globSync('**/*.md', { cwd: root }).filter((path) => !path.split(/[\\/]/).some((segment) => ['node_modules', 'target', 'dist', '.git'].includes(segment)));
   const authorizationReference = manifest.release_policy?.ai_review_authorization?.reference;
   for (const file of files) {
@@ -72,7 +94,20 @@ export function pruneDocumentation(root: string, selected: Set<string>, presetId
       if (marker) { fence = fence ? undefined : marker[1]![0]; return line; }
       if (fence) return line;
       return line.replace(/(!?)\[([^\]]*)\]\(([^)]+)\)/g, (link, image: string, label: string, target: string) => {
-        if (/^(https?:|mailto:|data:)/i.test(target)) return link;
+        const localTarget = target.replace(/^<|>$/g, '');
+        if (/^(https?:|mailto:|data:)/i.test(localTarget)) return link;
+        if (/^file:\/\//i.test(localTarget)) {
+          // 生成工程不保留作者本机绝对路径；改为与当前预设范围一致的仓库相对源码链接。
+          if (!/^file:\/\/\/[a-zA-Z]:\//i.test(localTarget)) throw new CliError(`文档链接必须为仓库相对路径: ${file}: ${target}`);
+          const repositoryPath = decodeURIComponent(localTarget.replace(/^file:\/\/\/[a-zA-Z]:\//i, '')).replace(/\\/g, '/');
+          const repositoryRoot = repositoryPath.slice(0, repositoryPath.search(/[#?]|$/));
+          if (repositoryRoot.split('/').includes('..')) throw new CliError(`文档链接越界: ${file}: ${target}`);
+          const module = moduleFromPath(repositoryRoot);
+          if (module && !selected.has(module)) return `${label} (${text.excluded})`;
+          const destination = resolve(root, repositoryRoot);
+          const relativeLink = relative(dirname(absolute), destination).replaceAll('\\', '/');
+          return `[${label}](${relativeLink}${repositoryPath.slice(repositoryRoot.length)})`;
+        }
         const anchor = target.split('#')[1];
         if (target.startsWith('#')) {
           return anchor && !markdownAnchors(content).has(decodeURIComponent(anchor)) ? `${label} (${text.excluded})` : link;
@@ -89,14 +124,20 @@ export function pruneDocumentation(root: string, selected: Set<string>, presetId
         }
         // 图片缺失是源缺陷，不能以文字隐藏；业务文件缺失仅允许来自已移除模块。
         if (image) throw new CliError(`生成文档缺少图片: ${file}: ${target}`);
-        const omitted = domainIds.some((id) => !selected.has(id) && (moduleWords[id]!.test(label + ' ' + path)));
-        if (!omitted && !/scheduling|调度|スケジュール|스케줄/.test(label + path)) throw new CliError(`生成文档缺少非裁剪资源: ${file}: ${target}`);
+        const prunedWorkflowInitializer = path.endsWith('/omni-workflow/src/main/java/com/omni/workflow/config/RequiredWorkflowModelInitializer.java')
+          && !['srm', 'procurement', 'asset'].some((owner) => selected.has(owner));
+        const linkedDocument = moduleFromPath(child) ?? moduleFromPath(path);
+        const omitted = (linkedDocument !== undefined && !selected.has(linkedDocument))
+          || domainIds.some((id) => !selected.has(id) && moduleWords[id]!.test(label + ' ' + path))
+          // 仓内整改计划、归档与历史验收证据不进入生成工程，链接降级为文字，不伪装成已交付资源。
+          || /^docs\/(?:plans|evidence|archive)\//.test(child.replaceAll('\\', '/'));
+        if (!omitted && !prunedWorkflowInitializer && !/scheduling|调度|スケジュール|스케줄/.test(label + path)) throw new CliError(`生成文档缺少非裁剪资源: ${file}: ${target}`);
         return `${label} (${text.excluded})`;
       });
     }).join('\n');
     if (file.replaceAll('\\', '/') === `README${suffix}.md`) {
       content = content.replace(/--profile full/g, `--profile ${presetId}`);
-      content = content.replace(/^- .*\bCRM\b.*\bSRM\b.*$/gm, (line) => domainIds.every((id) => selected.has(id)) ? line : '');
+      content = content.replace(/^- .*\bCRM\b.*\bSRM\b.*$/gm, (line) => sectionDomainIds.every((id) => selected.has(id)) ? line : '');
     }
     if (/^(?:docs[\\/]|README)/.test(file)) {
       content = content.replace(/^> (?:生成预设|Generated preset|生成プリセット|생성 프리셋):.*\n\n/m, '');
@@ -174,7 +215,7 @@ function pruneDomainSections(content: string, selected: Set<string>): string {
     if (heading) {
       const level = heading[1]!.length;
       if (skippedLevel && level <= skippedLevel) skippedLevel = 0;
-      if (!skippedLevel && domainIds.some((id) => !selected.has(id) && moduleWords[id]!.test(heading[2]!))) skippedLevel = level;
+      if (!skippedLevel && sectionDomainIds.some((id) => !selected.has(id) && moduleWords[id]!.test(heading[2]!))) skippedLevel = level;
     }
     if (!skippedLevel) output.push(line);
   }

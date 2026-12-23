@@ -51,6 +51,8 @@ public final class SrmViewAssembler {
         vo.setCategoryCode(entity.getCategoryCode());
         vo.setLevelCode(entity.getLevelCode());
         vo.setStatus(entity.getStatus());
+        vo.setBlacklisted(entity.getBlacklisted() == null ? 0 : entity.getBlacklisted());
+        vo.setBlacklistReason(entity.getBlacklistReason());
         vo.setAssignedTime(entity.getAssignedTime());
         vo.setLastEvaluationTime(entity.getLastEvaluationTime());
         vo.setProcessInstanceId(entity.getProcessInstanceId());

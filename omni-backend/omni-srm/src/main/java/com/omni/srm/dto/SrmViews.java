@@ -49,6 +49,8 @@ public final class SrmViews {
         private String categoryCode;
         private String levelCode;
         private String status;
+        private Integer blacklisted;
+        private String blacklistReason;
         private LocalDateTime assignedTime;
         private LocalDateTime lastEvaluationTime;
         /** Workflow 流程实例 ID（前端用于查询审批进度）。 */

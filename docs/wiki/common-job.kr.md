@@ -25,7 +25,7 @@
 public void archive() { ... }
 ```
 
-두 애너테이션을 쓰는 실제 예는 Base의 `OperLogArchiver`와 mqlog의 `MqMessageRelayJob`입니다. `UserJobExecuteHandler`는 실행 애너테이션만 있는 개인 작업 공통 진입점이며 시스템 유지보수 목록에 속하지 않습니다.
+현재 저장소에는 **5개의 이중 애너테이션 시스템 작업**이 있습니다: `omni-base`의 `operLogArchiveHandler`(`OperLogArchiver`), `omni-common-mqlog`의 `mqRelayHandler`(`MqMessageRelayJob`, 각 Outbox 서비스의 독립 실행기로 등록), `omni-finance`의 `creditReconciliationJobHandler`와 `creditTempLimitExpiryJobHandler`(여신 자금 풀 대조 및 임시 한도 만료 회수), 그리고 `omni-inventory`의 `warehouseReceiptRetryHandler`(비순차 검품 입고 재시도). `UserJobExecuteHandler`는 실행 애너테이션만 있는 개인 작업 공통 진입점이며 시스템 유지보수 목록에 속하지 않습니다.
 
 ### 구현 원문
 

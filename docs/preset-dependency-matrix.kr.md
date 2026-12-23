@@ -13,7 +13,7 @@
 | workflow | capability | base | rocketmq, xxl-job, master | 없음 | omni-common-workflow, omni-workflow | omni-workflow | workflow |
 | crm | business | base | rocketmq, xxl-job, master | 없음 | omni-crm | omni-crm | crm |
 | srm | business | workflow | rocketmq, xxl-job, procurement | 없음 | omni-srm | omni-srm | srm |
-| master | business | auth, base | 없음 | 없음 | omni-master | omni-master | master |
+| master | business | auth, base | rocketmq, xxl-job, sales, finance, workflow | 없음 | omni-master | omni-master | master |
 | procurement | business | srm, master | rocketmq, xxl-job, finance, workflow | 없음 | omni-procurement | omni-procurement | procurement |
 | asset | business | procurement, srm | rocketmq, xxl-job, master, finance, workflow | 없음 | omni-asset | omni-asset | asset |
 | nacos | infrastructure | platform | mysql | 없음 | 없음 | nacos | 없음 |
@@ -24,7 +24,7 @@
 | rocketmq | infrastructure | 없음 | 없음 | 없음 | 없음 | rocketmq-namesrv, rocketmq-broker | 없음 |
 | inventory | business | auth, base, master | 없음 | 없음 | omni-inventory | omni-inventory | inventory |
 | finance | business | auth, base, master | rocketmq, xxl-job, asset, inventory, manufacturing, procurement, project, sales, srm, workflow | 없음 | omni-finance | omni-finance | finance |
-| sales | business | auth, base, crm, master, inventory | rocketmq, xxl-job | 없음 | omni-sales | omni-sales | sales |
+| sales | business | auth, base, crm, master, inventory, finance | rocketmq, xxl-job | 없음 | omni-sales | omni-sales | sales |
 | manufacturing | business | platform, auth, base, master, inventory, procurement | finance, sales | 없음 | omni-manufacturing | omni-manufacturing | manufacturing |
 | project | business | platform, auth, base | 없음 | 없음 | omni-project | omni-project | project |
 | hr | business | platform, auth, base, workflow | finance | 없음 | omni-hr | omni-hr | hr |

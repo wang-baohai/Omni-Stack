@@ -11,11 +11,11 @@ After reading this tutorial, you will learn how to configure rates, run MRP and 
 
 | Core Page | Primary Capabilities | Key Cross-Module Integration |
 |---|---|---|
-| Manufacturing Overview | Centralizes entries for Production Planning, Work Order Execution, Cost Traceability, and Work Center Rates | Unified daily workspace entry for manufacturing teams |
+| Manufacturing Execution (Overview) | Centralizes entries for Production Planning, Work Order Execution, Cost Traceability, and Work Center Rates | Unified daily workspace entry for manufacturing teams (BOM and work order material return are currently backend APIs) |
 | Work Center Rates | Maintains active hourly rates, approvers, and approval credentials per work center | Baseline for accruing labor and overhead during operation reporting |
-| Production Planning (MRP) | Aggregates sales demand, available stock, and in-transit POs to generate make/buy suggestions | Displays an explicit yellow alert banner when an in-transit material lacks a SKU mapping |
-| Production Work Orders | Executes release, material issue, operation reporting, QC completion, and lot traceability | Coordinates raw material deduction and finished goods receipt with Inventory |
-| Work Order Cost & Traceability | Audits material, labor, completion settlement, and scrap cost entries line by line | Links directly to Finance general ledger voucher IDs (`voucherId`) |
+| Production Planning (MRP) | Aggregates sales demand, available stock, and in-transit POs to generate make/buy suggestions | When an in-transit material lacks a SKU mapping, falls back to `(materialCode, unit)` matching and displays an explicit yellow alert |
+| Production Work Orders | Executes release, material issue, operation reporting (minutes), independent QC completion, and lot traceability | Synchronous Feign integration with Inventory for raw material deduction and finished goods receipt |
+| Work Order Cost & Traceability | Audits material, labor, completion settlement, and scrap cost entries line by line | `OPERATION` and `SCRAP` events write back plain-text Finance voucher IDs (`voucherId`) |
 
 ## End-to-End Business Flow
 
@@ -48,7 +48,7 @@ Before reporting labor hours and accruing labor/overhead costs on work orders, o
 ![MRP Production Planning page: displays plan number, demand window, net shortage, and replenishment/make recommendation lines](../images/en-US/manufacturing-plan-list.png)
 
 ::: warning Why does a yellow warning banner sometimes appear at the top of the planning page?
-When a material on an in-transit purchase order does not yet have a SKU mapping in the master data hub, MRP does not crash and halt plant-wide scheduling. Instead, it skips that in-transit supply line while displaying a prominent yellow warning banner at the top listing all unmapped materials with a direct repair link to `/admin/master/source-mapping`—once you backfill the mapping and re-run the plan, that in-transit supply is included automatically.
+When a material on an in-transit purchase order does not yet have a SKU mapping in the master data hub, MRP **does not skip that in-transit supply line**. Instead, it falls back to matching by `(materialCode, unit)` while displaying a yellow warning banner at the top of the current response page listing all unmapped materials with a direct repair link to `/admin/master/source-mapping` (note: this warning is not persisted and disappears on page refresh; once you backfill the mapping and re-run the plan, it switches to exact matching).
 :::
 
 ## 3. Production Work Order Full-Lifecycle Execution
@@ -58,15 +58,15 @@ When a material on an in-transit purchase order does not yet have a SKU mapping 
 - **Core execution chain**:
   1. **Release**: Lock the BOM materials and routing operations required by the work order;
   2. **Issue Materials**: Coordinate with `omni-inventory` to deduct raw material stock and accumulate material cost at moving weighted average cost;
-  3. **Confirm Operation**: Record actual labor hours and automatically accrue labor/overhead costs using work center rates;
-  4. **QC & Complete**: Record qualified inbound quantity and finished goods lot number, coordinate finished goods receipt into inventory, and trigger Finance WIP settlement; click "Lot Traceability" to trace raw-material-to-finished-goods lot lineage.
+  3. **Confirm Operation**: Record actual working time (**in minutes**), convert and accrue labor/overhead costs using the active work center hourly rate, and post synchronously to Finance;
+  4. **QC & Complete**: Record qualified inbound quantity and finished goods lot number, and synchronously call Inventory to complete finished goods receipt (pilot tenants with independent QC enabled strictly enforce separation of duties between the QC inspector and the work order operator); click "Lot Traceability" to trace raw-material-to-finished-goods lot lineage.
 
 ![Production Work Orders ledger: displays work order number, product SKU, completion progress, ending WIP, and Release/Issue/Report/QC/Complete actions](../images/en-US/manufacturing-work-order.png)
 
 ## 4. Work Order Cost Accumulation & WIP Traceability
 
 - **Where to go**: Left menu "Work Order Cost & Traceability".
-- **What you see**: Inspect material issues, operation labor, completion settlements, and scrap cost details line by line for each work order. Every posted cost entry links directly to its Finance general ledger voucher ID (`voucherId`) for one-click reconciliation.
+- **What you see**: Audit four cost categories line by line per work order: material issue (`MATERIAL`), operation labor (`OPERATION`), completion settlement (`COMPLETION`), and scrap (`SCRAP`). **Scope note**: Only `OPERATION` and `SCRAP` receive synchronous GL voucher ID (`voucherId`) write-backs from Finance (displayed as plain text for reconciliation lookup, without click-through navigation); `MATERIAL` and `COMPLETION` rows have an empty `voucherId` because their inventory vouchers are posted by the Inventory service.
 
 ![Work Order Cost & Traceability page: displays material/labor accumulation details, allocated cost, ending WIP, and Finance voucher IDs](../images/en-US/manufacturing-cost.png)
 

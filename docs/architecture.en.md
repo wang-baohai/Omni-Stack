@@ -87,28 +87,37 @@ XXL-JOB 3.3.1 separates Admin from executors; `omni-common-job` is a library. Ex
 | `omni-common-mqlog` | Outbox, relay, sending strategies and management queries; optional dependencies do not automatically provide every capability to a consumer |
 | `omni-common-operlog` | @OperLog aspect and reliable/direct sending; Auth security audit uses sys_audit_log and does not import this library |
 | `omni-common-workflow` | Flowable auto-configuration and approval SPI, only for the Workflow engine service |
-| `omni-common-service` | Servlet identity, internal APIs, TenantLine/DataScope, Auth settings clients and XSS settings retrieval; currently used by CRM/SRM/Procurement/Asset, while Auth/Base/Workflow retain their own configuration |
+| `omni-common-service` | Servlet identity, internal APIs, TenantLine/DataScope, Auth settings clients and XSS settings retrieval; the direct dependency of `omni-common-service` covers 11 business services (asset, crm, finance, hr, inventory, manufacturing, master, procurement, project, sales, srm). Auth/Base/Workflow/Gateway retain their own configuration; the presence of the dependency does not mean all security capabilities are enabled |
 
-### 4.2 Microservice Modules (8)
+### 4.2 Microservice Modules (15 Long-Running Services and 1 Migrator)
 
-The port column shows default host business ports. Spring Boot containers use `8080` internally.
+The port column shows default host business ports; Spring Boot containers use `8080` internally. Default management ports are auth 19900, base 19901, gateway 19902, workflow 19903; crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, and hr use `MANAGEMENT_PORT` defaulting to 19904–19914 respectively (in the same order as the service table). These are repository configurations, not measured records of live ports from this pass.
 
-| Service | Port | Owned business and fact reference |
+| Service | Business Port | Owned business and fact reference |
 |---|---|---|
 | `omni-auth` | 8100 | Tenant users, RBAC, security audit, login/authorization server, social login and XSS settings; [core flows](core-flows.en.md) |
 | `omni-base` | 8101 | Dictionary, operation logs, jobs and MQ management; [scheduling](scheduling.en.md), [MQ](mq-reliability.en.md) |
-| `omni-gateway` | 8102 | Explicit routes, login JWT, identity-header handling and security headers; [API contract](api-contract.en.md) |
+| `omni-gateway` | 8102 | 26 explicit routes, login JWT, tenant-header validation, identity-header handling and security response headers; [API contract](api-contract.en.md) |
 | `omni-workflow` | 8103 | Models, instances, approvals, candidates and todos; [Workflow](workflow.en.md) |
 | `omni-crm` | 8104 | Leads, customers, contacts, opportunities, activities and conversion; [CRM](crm.en.md) |
 | `omni-srm` | 8105 | Suppliers, evaluation, risk, Portal Saga and quotation collaboration; [SRM](srm.en.md), [design](design/srm-design.en.md) |
-| `omni-procurement` | 8106 | Materials, requisitions, RFQs, purchase orders and receipts; [Procurement design](design/procurement-design.en.md) |
-| `omni-asset` | 8107 | Receipt ingestion, allocation/return, transfer, disposal and history; [Asset design](design/asset-design.en.md) |
+| `omni-procurement` | 8106 | Materials, requisitions, RFQs, purchase orders and receipts; [Procurement design decisions](design/procurement-design.en.md) |
+| `omni-asset` | 8107 | Asset ledger, goods receipt, allocation/return and transfer/disposal approval; [Asset design decisions](design/asset-design.en.md) |
+| `omni-master` | 8108 | Unified business partners, SKUs, legal entities, source mappings and master data governance; [Master](master.en.md) |
+| `omni-inventory` | 8109 | Inventory inbound/outbound/stock balance and stocktaking; [Inventory facts](inventory.en.md) |
+| `omni-finance` | 8110 | General ledger, AR/AP, treasury & tax, period-end closing and partner credit control; [Finance facts](finance.en.md) |
+| `omni-sales` | 8111 | Sales orders, shipment and return collaboration; [Sales facts](sales.en.md) |
+| `omni-manufacturing` | 8112 | Production/manufacturing orders and execution; [Manufacturing facts](manufacturing.en.md) |
+| `omni-project` | 8113 | Project and task management; [Project facts](project.en.md) |
+| `omni-hr` | 8114 | Human resources and payroll foundations; [HR facts](hr.en.md) |
 
-`omni-db-migrator` is a separate executable module for one-shot database creation, Liquibase, seeds and vendor-component bootstrap. It is not a ninth long-running business microservice. The parent reactor has 19 child modules, or 20 Maven projects including the parent.
+`omni-db-migrator` is a separate executable module for one-shot database creation, Liquibase, seeds and vendor-component bootstrap. It is not a long-running business microservice. The parent reactor has 26 child modules, or 27 Maven projects including the parent.
+
+**Runtime switch boundaries**: In source configuration, crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, and hr explicitly set `omni.service.tenant.enabled=true`. `omni.service.data-scope.enabled=true` is explicitly configured in source for crm, srm, procurement, asset, master, finance, project, and hr; inventory, sales, and manufacturing are explicitly `false`. Auth/Base/Workflow/Gateway handle tenant and data scope through their respective implementations or default configurations and cannot be generalized by the domain-service matrix. Enabling the tenant plugin does not prove every table is included in the interception policy, nor does enabling DataScope prove every Mapper is protected; policy classes, annotation entry points and domain documentation provide further evidence.
 
 ### 4.3 Frontend Module
 
-`omni-frontend` is a Vue 3, Pinia 3, Vue Router 5, Element Plus, Axios and Vite 8 SPA. Development and Nginx static serving both default to `3000`. [Frontend patterns](frontend-patterns.en.md) own four-language resources and session/menu responsibilities.
+`omni-frontend` is a Vue 3, Pinia 3, Vue Router 5, Element Plus, Axios and Vite 8 SPA. Development and Nginx static serving both default to `3000`. `src/stores/` currently has 5 setup stores (user, app, permission, workspace, workspaceSignals), rather than one store per business domain; [frontend patterns](frontend-patterns.en.md) own four-language resources, session and menu responsibilities. Both the global drawer and the workspace use the same `WORKSPACE_DOMAIN_DEFS` for business domain grouping: finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]; unregistered codes fall into other, returning only the visible modules passed in. This is navigation categorization, not backend permission or data-scope configuration.
 
 ---
 
@@ -122,13 +131,16 @@ This table summarizes direct `com.omni` dependencies in current POMs, not startu
 | common, common-mybatis, common-redis, common-operlog, common-workflow | common-core |
 | common-mqlog | common-core; common-job (optional) |
 | common-service | common-core, common, common-mybatis, common-redis |
-| auth | common-core, common, common-mybatis, common-redis, common-job, common-mqlog |
-| base | Shared libraries in the auth row + common-operlog |
+| auth | common-core, common-mybatis, common-redis, common-job, common-mqlog (also obtains shared runtime via transitive dependencies) |
+| base | common-core, common-mybatis, common-redis, common-job, common-mqlog, common-operlog |
 | workflow | Shared libraries in the base row + common-workflow |
-| crm, srm, procurement, asset | Shared libraries in the base row + common-service |
+| crm, srm, procurement, asset | common-service, common-core, common-mybatis, common-redis, common-operlog, common-job, common-mqlog |
+| master | common-service, common-redis, common-operlog, common-job, common-mqlog |
+| inventory, finance, sales | common-service, common-operlog, common-job, common-mqlog |
+| manufacturing, project, hr | common-service |
 | gateway | common-redis-reactive |
 
-Module names omit the `omni-` prefix. Core has no other shared-library dependency; that does not imply every library or Gateway depends on core. Maven reactor orders actual dependencies, rather than treating the textual `<modules>` order as the sole dependency relation.
+Module names omit the `omni-` prefix. This is a summary of direct shared-library dependencies and does not replace full POMs; services may also obtain core/common classes via transitive dependencies. `omni-common-mqlog` appears directly in the POMs of 11 services (auth, base, workflow, crm, srm, procurement, asset, master, inventory, finance, sales), whereas the catalog's MQ producers/consumers separately record actual Stream bindings; library dependencies must not be treated as proof that every producer is wired up. Core has no other shared-library dependency; that does not imply every library or Gateway depends on core. Maven reactor orders actual dependencies, rather than treating the textual `<modules>` order as the sole dependency relation.
 
 ### Module-to-Whole Relationship
 
@@ -186,7 +198,7 @@ Auth -> CAPTCHA / tenant-user authentication -> JWT
 Frontend -> Gateway(protected route) -> preauthentication -> business service
 ```
 
-[Core flows](core-flows.en.md) and the [API contract](api-contract.en.md) own CAPTCHA consumption, tenant-local user validation, default roles, Token revocation and protocol differences. The [authentication guide](guides/authentication.en.md) owns operations/recovery. This overview is not a method-call inventory or new login acceptance evidence.
+[Core flows](core-flows.en.md) and the [API contract](api-contract.en.md) own CAPTCHA consumption, tenant-local user validation, default roles, Token revocation and protocol differences; see [Authentication and authorization](wiki/authentication-principles.en.md) for authentication mechanisms and troubleshooting. This overview is not a method-call inventory or new login acceptance evidence.
 
 ### 7.2 MQ Reliable Message Delivery Flow
 
@@ -197,7 +209,7 @@ mqRelayHandler -> MqMessageRelayService -> MessageSender -> Broker
 
 `ReliableMessageRelay.send(bindingName, payload, tenantId)` requires explicit tenantId and commits locally with business writes. The relay scans across tenants; management queries still filter tenantId. Integrated domain consumers separately validate tenants and maintain their own Inbox/idempotency and local transactions; do not assume every consumer has the same implementation.
 
-[MQ reliability](mq-reliability.en.md) owns sending states, backoff, resend and consumer idempotency. [Outbox development](wiki/outbox-development.en.md) owns source walkthroughs. Broker acceptance, completed business consumption and local Outbox commit are separate stages.
+[MQ reliability](mq-reliability.en.md) owns sending states, backoff, resend and consumer idempotency; see [Unified MQ management](wiki/mq-principles.en.md) and [common-mqlog](wiki/common-mqlog.en.md) for source walkthroughs and practice. Broker acceptance, completed business consumption and local Outbox commit are separate stages.
 
 ---
 
@@ -231,7 +243,7 @@ Persistence volume keys are `omni-mysql-data`, `omni-redis-data` and `omni-rocke
 
 ### 9.2 Database Schema
 
-[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java) owns the current nine targets, each entered through `database/changelog/<id>/db.changelog-<id>.yaml`. This table records ownership rather than duplicating full table/column/index inventories.
+[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java) manages 16 targets (14 platform databases plus 2 vendor databases), each entered through `database/changelog/<id>/db.changelog-<id>.yaml`. This table records ownership rather than duplicating full table/column/index inventories.
 
 | id | Database | Owned facts |
 |---|---|---|
@@ -242,10 +254,17 @@ Persistence volume keys are `omni-mysql-data`, `omni-redis-data` and `omni-rocke
 | srm | omni_srm | Suppliers, portal, evaluation/risk and quotation collaboration |
 | procurement | omni_procurement | Requisitions, RFQs, purchase orders, receipts and Inbox |
 | asset | omni_asset | Assets, history, transfer, disposal and Inbox |
+| master | omni_master | Unified business partners, SKUs, legal entities, source mappings and governance |
+| inventory | omni_inventory | Inventory inbound/outbound/stock balance, stocktaking and warehouse receipt compensation |
+| finance | omni_finance | General ledger, AR/AP, treasury & tax, period-end closing and credit control |
+| sales | omni_sales | Sales orders, shipment and return collaboration |
+| manufacturing | omni_manufacturing | Production/manufacturing orders and execution |
+| project | omni_project | Projects and tasks |
+| hr | omni_hr | Human resources and payroll foundations |
 | nacos | nacos_config | Nacos vendor schema and bootstrap |
 | xxl-job | xxl_job | XXL-JOB vendor schema and bootstrap |
 
-Each of the seven business databases has its own Outbox. The sole shared DDL entry is [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml), included by each business changelog. Formal Workflow Compose disables Flowable schema auto-update and uses the vendor migration chain.
+The sole shared DDL entry for the common Outbox table `sys_mq_message` is [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml), aggregated by [db.changelog-common-mq.yaml](../database/changelog/common/db.changelog-common-mq.yaml). Currently, the business databases whose `database/changelog/<id>/db.changelog-<id>.yaml` directly include this shared aggregate are auth, base, workflow, crm, srm, procurement, asset, master, inventory, finance, and sales (11 databases); manufacturing, project, and hr do not currently include it and must not be assumed from older documentation to have the same Outbox write chain enabled. Whether messages are actually enqueued also depends on business calls, async delivery configuration and executor registration. Formal Workflow Compose disables Flowable schema auto-update and uses the vendor migration chain.
 
 `database/changelog/` owns schema, indexes, constraints and forward upgrades. `scripts/sql/seed/` owns idempotent data, guarded by `database/seed/manifest.yaml` digests and natural-key assertions. Domain facts/design sources and migrations own complete structures; architectural excerpts or historical manual SQL are not a second authoritative version.
 
@@ -257,7 +276,7 @@ Each of the seven business databases has its own Outbox. The sole shared DDL ent
 
 Containers communicate through Compose's `<project>_default` bridge, service names and internal ports. The usual business entry is Frontend → Gateway → Servlet services; internal calls, management ports and component protocols do not all traverse Gateway. Common modules are libraries, not separate containers.
 
-Business host ports are 8100–8107, application containers use 8080 and Frontend uses 3000. Default Servlet business host mappings listen only on 127.0.0.1. [Docker deployment](docker-deployment.en.md) owns complete exposure/persistence; an identity assertion does not replace the network boundary.
+Business host ports are 8100–8114 (same order as 4.2), application containers use 8080 and Frontend uses 3000. Default Servlet business host mappings listen only on 127.0.0.1. [Docker deployment](docker-deployment.en.md) owns complete exposure/persistence; an identity assertion does not replace the network boundary.
 
 ### 10.2 Service Discovery Mechanism
 
@@ -265,7 +284,7 @@ Gateway sets discovery.locator.enabled=false and uses explicit routes. Nacos reg
 
 ### 10.3 Environment Variable Override Strategy
 
-Compose injects container addresses/private settings over corresponding application.yml properties. Auth/Base/Workflow and domain services do not use entirely identical variable names; check actual mappings. [Deployment documentation](docker-deployment.en.md) owns AUTH_JWKS_URI, GATEWAY_ASSERTION_SECRET, database/Redis/Nacos authentication and optional Job/MQ switches. [Quick start](guides/quick-start.en.md) owns initialization.
+Compose injects container addresses/private settings over corresponding application.yml properties. Auth/Base/Workflow and domain services do not use entirely identical variable names; check actual mappings. See [deployment documentation](docker-deployment.en.md) and [preset overview](wiki/presets-overview.en.md) for AUTH_JWKS_URI, GATEWAY_ASSERTION_SECRET, database/Redis/Nacos authentication and optional Job/MQ switches.
 
 ---
 
@@ -318,13 +337,13 @@ For ordinary Auth requests, DataScopeResolveFilter calls resolution without perm
 
 Auth's MyBatis chain is DataPermission → OptimisticLock → Pagination, without a general TenantLine. Corresponding Mapper/Service statements and checks own tenant conditions. The local handler maps only sys_user/sys_org_unit/sys_role and adds no row conditions for ALL/TENANT or absent context. User SELF uses id, organizations use current/visible units, and role SELF produces a nonmatching condition.
 
-Current common-service can register TenantLine → DataPermission → OptimisticLock → Pagination under enabled configuration. Tenant policies cover only crm_/srm_/proc_/ast_, excluding sys_mq_message. Request identity and method data scope are established separately and cleared in finally. Domains own aggregate/child mappings, SELF columns, organization mappings and write AccessGuard; this is not universal zero-intrusion SQL protection.
+Current common-service can register TenantLine → DataPermission → OptimisticLock → Pagination under enabled configuration; tenant policies intercept only the business tables declared by each domain, excluding `sys_mq_message`. Request identity and method data scope are established separately and cleared in finally. Domains own aggregate/child mappings, SELF columns, organization mappings and write AccessGuard; this is not universal zero-intrusion SQL protection. Direct dependency on `omni-common-service` covers 11 business services, which does not mean every service enables DataScope: inventory, sales and manufacturing are `false` in source configuration, finance protects only its six declared tables, and the remaining modules follow their respective Handlers and fact documents.
 
 OnlineUserServiceImpl checks online-user scope: ALL can span tenants, while other scopes validate the tenant first. That interface behavior does not imply domain SQL also spans tenants. [Core flows](core-flows.en.md) own detailed request boundaries.
 
 ### 11.4 RBAC Management Flows
 
-Auth maintains roles, permission trees and user-role/organization relationships. New write endpoints, permission seeds, frontend actions and domain scopes must correspond. The [permissions guide](guides/permissions.en.md) owns operations, screenshots and denial branches; architecture does not duplicate an operating tutorial.
+Auth maintains roles, permission trees and user-role/organization relationships. New write endpoints, permission seeds, frontend actions and domain scopes must correspond. See [Data scope and permissions](wiki/tenancy-permissions.en.md) and [Platform tutorials](wiki/usage-platform.en.md) for unified data-scope and permission boundaries; architecture does not duplicate a second operating tutorial.
 
 ---
 
@@ -345,7 +364,7 @@ Auth maintains roles, permission trees and user-role/organization relationships.
 
 ### 13.1 Adding a New OAuth2 Social Login Provider
 
-SocialLoginServiceImpl discovers OAuth2ProviderHandler strategies through a Map; configuration, handlers and username prefixes must agree. Current GitHub/Google/Gitee new users still follow tenant uniqueness and default-role rules. An implementation entry does not prove three external positive authorizations. [Core flows](core-flows.en.md) own protocols; the [authentication guide](guides/authentication.en.md) owns operations.
+SocialLoginServiceImpl discovers OAuth2ProviderHandler strategies through a Map; configuration, handlers and username prefixes must agree. Current GitHub/Google/Gitee new users still follow tenant uniqueness and default-role rules. An implementation entry does not prove three external positive authorizations. [Core flows](core-flows.en.md) own protocol facts; see [Devices and social login](wiki/authentication-device-social.en.md) for social and device authorization.
 
 ### 13.2 Adding XSS Protection to a New Service
 
@@ -353,7 +372,7 @@ A new Servlet service supplies XssConfigProvider SPI. Enabled common-service con
 
 ### 13.3 Adding a New User Task Type
 
-UserJobHandlerRegistry discovers Map entries. The @Component Bean name must equal sys_user_job_type.type_code. User jobs share userJobExecuteHandler, while system jobs declare both @XxlJob and @SystemJobMeta. Scheduling facts own registration compensation, and the [scheduling guide](guides/scheduling.en.md) owns extension steps.
+UserJobHandlerRegistry discovers Map entries. The @Component Bean name must equal sys_user_job_type.type_code. User jobs share userJobExecuteHandler, while system jobs declare both @XxlJob and @SystemJobMeta. See [Distributed scheduling specification](scheduling.en.md) and [Scheduled jobs from the beginning](wiki/distributed-jobs-principles.en.md) for scheduling facts and extension steps.
 
 ---
 

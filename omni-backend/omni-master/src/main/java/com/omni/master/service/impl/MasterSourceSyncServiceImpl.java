@@ -58,10 +58,11 @@ public class MasterSourceSyncServiceImpl implements MasterSourceSyncService {
             MasterRequests.SourceImportRequest request = new MasterRequests.SourceImportRequest();
             request.setRecords(List.of(record));
             MasterViews.ImportResultVO result = masterDataService.importSources(request);
-            log.info("主数据事件同步完成: tenantId={}, eventId={}, domain={}, type={}, sourceId={}, created={}, mapped={}, reviews={}",
+            log.info("主数据事件同步完成: tenantId={}, eventId={}, domain={}, type={}, sourceId={}, created={}, mapped={}, updated={}, reviews={}",
                     tenantId, eventId, record.getSourceDomain(), record.getSourceType(), record.getSourceId(),
                     result == null ? 0 : result.getCreated(),
                     result == null ? 0 : result.getMapped(),
+                    result == null ? 0 : result.getUpdated(),
                     result == null ? 0 : result.getReviews());
             return true;
         } finally {

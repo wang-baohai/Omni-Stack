@@ -6,7 +6,6 @@ import com.omni.common.service.internal.InternalFeignHeadersFactory;
 import feign.RequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -95,7 +94,6 @@ public interface FinanceBudgetClient {
     }
 
     /** Feign 内部认证配置。 */
-    @Configuration
     class FeignConfig {
         /**
          * 注入服务间共享令牌。

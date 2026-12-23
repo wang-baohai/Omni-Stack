@@ -18,7 +18,7 @@
 | 构建与质量门 | `.github/workflows/quality.yml`、Maven Wrapper/POM、前端和 CLI 的 package scripts |
 | 文档语言与复核状态 | `docs/docs-manifest.yaml`；`i18n-review-queue.md` 是派生队列 |
 | 截图场景与覆盖 | `omni-frontend/e2e-docs/screenshot-manifest.yaml`、`screenshot-coverage.yaml` |
-| 本地运行 | 正式 Compose、Dockerfile、[部署说明](docker-deployment.md)、[快速开始](guides/quick-start.md) |
+| 本地运行 | 正式 Compose、Dockerfile、[部署说明](docker-deployment.md)、[预设总览](wiki/presets-overview.md) |
 | 初学者阅读与操作 | [Wiki](wiki/index.md)、`guides/`；不得把教程描述当成新的业务契约 |
 | 共享 AI 资产 | [AI 目录](../ai/README.md)、`ai/manifest.yaml`；`.agents/skills`、`.qoder/skills` 为可校验的派生入口 |
 | 版本与重要历史 | [CHANGELOG](../CHANGELOG.md)、`adr/`、`evidence/`；普通过程检索 Git 历史 |

@@ -55,6 +55,8 @@ RUN --mount=type=cache,id=omni-maven-repository,target=/root/.m2,sharing=locked 
 COPY omni-backend/ .
 COPY scaffold/ /scaffold/
 COPY database/seed/ /database/seed/
+# 运行时/测试事实源：种子 SQL 同时供 BPMN 契约测试与生成器校验读取
+COPY scripts/sql/seed/ /scripts/sql/seed/
 
 # 镜像构建也是发布门禁：当前预设服务 reactor 任一模块测试失败时不得产出镜像。
 # 数据库迁移器由独立镜像携带完整 database/scripts 上下文构建和测试，此处排除它。

@@ -1,6 +1,6 @@
 # Docker Deployment Technical Reference
 
-This page explains the current behavior of the formal Compose files, Dockerfiles, migrator and reverse proxy. The main repository’s full baseline is a reference; generated projects use their own preset scope, Compose model, catalog and seed manifest, without inheriting the main repository’s service counts or previous approval. See [Quick Start](guides/quick-start.en.md) for first startup and the [Wiki](wiki/index.en.md) and [Troubleshooting Guide](guides/troubleshooting.en.md) for operations, expected results and recovery. Under the [current authorization policy](adr/0003-authorized-ai-translation-review.md), actual AI_REVIEW suffices without mandatory human review of four-language documents.
+This page explains the current behavior of the formal Compose files, Dockerfiles, migrator and reverse proxy. The main repository’s full / erp-full baseline is a reference; generated projects use their own preset scope, Compose model, catalog and seed manifest, without inheriting the main repository’s service counts or previous approval. See [Presets Overview](wiki/presets-overview.en.md) for preset selection, and the [Wiki](wiki/index.en.md) and [Observability Integration and Troubleshooting](wiki/observability-practice.en.md) for operations, expected results and recovery. Under the [current authorization policy](adr/0003-authorized-ai-translation-review.md), actual AI_REVIEW suffices without mandatory human review of four-language documents.
 
 ## Table of Contents
 
@@ -8,7 +8,7 @@ This page explains the current behavior of the formal Compose files, Dockerfiles
 - [2. Container Network Topology](#2-container-network-topology)
 - [3. Startup Chain & Health Checks](#3-startup-chain--health-checks)
 - [4. Multi-Stage Build Principles](#4-multi-stage-build-principles)
-- [5. compose.yaml Service-by-Service Breakdown](#5-composeyaml-service-by-service-breakdown)
+- [5. Compose Layered Configuration Breakdown](#5-compose-layered-configuration-breakdown)
 - [6. Environment Variable Override Mechanism](#6-environment-variable-override-mechanism)
 - [7. Nginx Reverse Proxy Configuration](#7-nginx-reverse-proxy-configuration)
 - [8. Data Initialization & Persistence](#8-data-initialization--persistence)
@@ -62,7 +62,7 @@ Source: [compose.apps.yaml](../compose.apps.yaml), [compose.infra.yaml](../compo
 
 ### 3.2 Health Check Configuration Overview
 
-Backend probes use `MANAGEMENT_SERVER_PORT`. Formal Compose sets `19900`–`19907` for the eight services without publishing those ports. The Dockerfile’s `8080` probe fallback does not read application YAML management ports; standalone image runs must explicitly keep them consistent. Startup grace is a probe setting, not a cold-start duration guarantee. The repository adds no separate Frontend health probe.
+Backend probes use `MANAGEMENT_SERVER_PORT`. Formal Compose sets management ports `19900`–`19914` for the 15 services (auth 19900, base 19901, gateway 19902, workflow 19903, crm 19904, srm 19905, procurement 19906, asset 19907, master 19908, inventory 19909, finance 19910, sales 19911, manufacturing 19912, project 19913, hr 19914) without publishing those ports. The Dockerfile’s `8080` probe fallback does not read application YAML management ports; standalone image runs must explicitly keep them consistent. Startup grace is a probe setting, not a cold-start duration guarantee. The repository adds no separate Frontend health probe.
 
 | Service | Probe | Interval / timeout / retries / startup grace |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ EXPOSE 3000
 
 Source: [Dockerfile](../docker/frontend/Dockerfile).
 
-## 5. compose.yaml Service-by-Service Breakdown
+## 5. Compose Layered Configuration Breakdown
 
 `compose.yaml` includes `compose.infra.yaml`, `compose.apps.yaml` and `compose.observability.yaml`, combining services through profiles. Distinguish the standard business model from optional observability. A service has one formal definition. This reference explains boundaries; the Wiki owns complete startup operations.
 
@@ -167,9 +167,9 @@ XXL-JOB Admin v3.3.1 PARAMS configure the database and a nonempty accessToken, n
 Source: [compose.infra.yaml](../compose.infra.yaml), [XxlJobAdminBootstrap.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/XxlJobAdminBootstrap.java).
 <!-- omni:modules:end -->
 
-### 5.6 Backend Microservices (8 services)
+### 5.6 Backend Microservices (15 services)
 
-The main-repository reference includes Auth, Base, Workflow, CRM, SRM, Procurement, Asset and Gateway. Their business container port is 8080, management ports are separate, and application databases are module-specific. Generated projects use retained configuration and the preset scope at the top of the page. The eight-service section title describes the main baseline, not a generated project’s running count. The table projects formal application configuration.
+The main-repository reference includes Auth, Base, Workflow, CRM, SRM, Procurement, Asset, Gateway, Master, Inventory, Finance, Sales, Manufacturing, Project and HR. Their business container port is 8080, management ports are separate, and application databases are module-specific. Generated projects use retained configuration and the preset scope at the top of the page. The 15-service section title describes the main baseline, not a generated project’s running count. The table projects formal application configuration.
 
 | Service | `database` | Current source of truth |
 | --- | --- | --- |
@@ -181,6 +181,15 @@ The main-repository reference includes Auth, Base, Workflow, CRM, SRM, Procureme
 | `omni-procurement` | `omni_procurement` | [application.yml](../omni-backend/omni-procurement/src/main/resources/application.yml) |
 | `omni-asset` | `omni_asset` | [application.yml](../omni-backend/omni-asset/src/main/resources/application.yml) |
 | `omni-gateway` | `—` | [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) |
+| `omni-master` | `omni_master` | [application.yml](../omni-backend/omni-master/src/main/resources/application.yml) |
+| `omni-inventory` | `omni_inventory` | [application.yml](../omni-backend/omni-inventory/src/main/resources/application.yml) |
+| `omni-finance` | `omni_finance` | [application.yml](../omni-backend/omni-finance/src/main/resources/application.yml) |
+| `omni-sales` | `omni_sales` | [application.yml](../omni-backend/omni-sales/src/main/resources/application.yml) |
+| `omni-manufacturing` | `omni_manufacturing` | [application.yml](../omni-backend/omni-manufacturing/src/main/resources/application.yml) |
+| `omni-project` | `omni_project` | [application.yml](../omni-backend/omni-project/src/main/resources/application.yml) |
+| `omni-hr` | `omni_hr` | [application.yml](../omni-backend/omni-hr/src/main/resources/application.yml) |
+
+Business ports are 8100–8114 in the same order as the table above (gateway is 8102 with no business database); inside Compose application containers, all listen on 8080. The `erp-full` profile in `compose.apps.yaml` includes all applications, while `full` and `supply-chain` currently retain the CRM/SRM/Procurement/Asset/Master combination and are not equivalent to `erp-full`; the exact delivery closure is governed by the catalog and preset documentation.
 
 ### 5.7 Frontend
 
@@ -326,7 +335,7 @@ For Nacos v3.1.1, this repository configures an HTTP `GET /nacos/` probe. This d
 
 Distinguish the server HTTP probe from client authentication, instance registration and configuration import. An old actuator path does not replace current Compose declarations. Diagnose actual registration with redacted server/client logs, account configuration and networking.
 
-### 11.2 compose.yaml Configuration
+### 11.2 Configuration in Compose
 
 The formal Nacos probe is curl -sf against container port 8848 at /nacos/, with interval 15s, timeout 5s, retries 5 and start_period 60s. These are settings, not a guarantee of startup within a measured number of seconds.
 
@@ -445,7 +454,7 @@ Source: [Dockerfile](../docker/backend/Dockerfile).
 
 ## 15. Troubleshooting Guide
 
-Identify the failing stage: parsing, pulling, building, migration, startup, health, authentication, business or external services. The [Troubleshooting Guide](guides/troubleshooting.en.md) and [Source Debugging](wiki/source-debugging.en.md) own full operations. These entries explain interpretation boundaries.
+Identify the failing stage: parsing, pulling, building, migration, startup, health, authentication, business or external services. See [Observability Integration and Troubleshooting](wiki/observability-practice.en.md) and [Platform Usage Tutorials](wiki/usage-platform.en.md) for runtime troubleshooting entry points; the entries below explain interpretation boundaries.
 
 ### 15.1 502 Bad Gateway
 
@@ -489,7 +498,7 @@ Formal files are the sole execution source of truth. This section centralizes pr
 
 ### 16.1 Service Port Mapping Table
 
-This is a projection of the main repository’s formal default mappings, listing only explicitly published ports. The eight management ports 19900–19907 have no host mapping. Generated projects use retained local configuration; actual bindings and health require runtime inspection.
+This is a projection of the main repository’s formal default mappings, listing only explicitly published ports. The 15 management ports `19900`–`19914` have no host mapping. Generated projects use retained local configuration; actual bindings and health require runtime inspection.
 
 | Service | Formal default port mapping |
 | --- | --- |
@@ -560,7 +569,7 @@ These entries own orchestration, builds, proxies, migration, seeds, presets, doc
 | [stop.sh](../stop.sh) |
 | [stop.bat](../stop.bat) |
 | [repository-governance.md](repository-governance.md) |
-| [source-map.md](reference/source-map.md) |
+| [source-map.en.md](reference/source-map.en.md) |
 
 ## Appendix: Build Artifact Size Reference
 

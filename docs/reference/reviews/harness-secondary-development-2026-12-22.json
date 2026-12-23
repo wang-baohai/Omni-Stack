@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "harness-secondary-development",
+  "source": "docs/wiki/harness-secondary-development.md",
+  "source_sha256": "b1e369307b1adb71b8efba027c9b6eead8e3b1ff4d8c94d5ddc2f40d125a0246",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/harness-secondary-development.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "1592658086e0c67c0172e9242b347793ed1ed52a175dc6ab18cf5f64af12ad1a",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/wiki/harness-secondary-development.md and docs/wiki/harness-secondary-development.en.md for en-US during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/wiki/harness-secondary-development.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in en-US.",
+        "language_and_terminology": "Verified natural en-US phrasing aligned with omni-frontend/src/locales/en-US.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match en-US assets."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/harness-secondary-development.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "dc31f327758a4db443d109e30d5da3af45011c911f8e9cecc920291bb24a9906",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/wiki/harness-secondary-development.md and docs/wiki/harness-secondary-development.jp.md for ja-JP during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/wiki/harness-secondary-development.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural ja-JP phrasing aligned with omni-frontend/src/locales/ja-JP.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match ja-JP assets."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/harness-secondary-development.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "357cefbca23916901f154a4ad27c22f376a5e78a62acd7b12bbeff05616ece7b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/wiki/harness-secondary-development.md and docs/wiki/harness-secondary-development.kr.md for ko-KR during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/wiki/harness-secondary-development.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural ko-KR phrasing aligned with omni-frontend/src/locales/ko-KR.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match ko-KR assets."
+      }
+    }
+  }
+}

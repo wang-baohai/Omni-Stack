@@ -50,7 +50,7 @@ platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl
 | `omni-gateway` | gateway | 통합 진입점과 라우팅 |
 | `omni-frontend` | platform | Vue 프런트엔드 |
 
-catalog는 37건의 포트 기록, 36개의 고유 포트를 선언합니다(`8080`은 nacos와 xxl-job이 동시 선언).
+catalog는 38건의 포트 기록, 37개의 고유 포트를 선언합니다(`8080`은 nacos와 xxl-job이 동시 선언).
 
 | 모듈 | 선언 포트 |
 |---|---|
@@ -60,7 +60,7 @@ catalog는 37건의 포트 기록, 36개의 고유 포트를 선언합니다(`80
 | workflow | 8103, 19903, 9903 |
 | crm | 8104, 19904, 9904 |
 | srm | 8105, 19905, 9905 |
-| master | 8108, 19908 |
+| master | 8108, 19908, 9908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -70,7 +70,7 @@ catalog는 37건의 포트 기록, 36개의 고유 포트를 선언합니다(`80
 | redis | 6379 |
 | rocketmq | 9876, 10909, 10911, 10912 |
 
-프런트엔드 진입점은 3000이고 업무 서비스는 CRM 8104, SRM 8105, 구매 8106, 자산 8107, 워크플로 8103입니다. `xxl-job`과 nacos는 둘 다 8080을 선언하며, 이 저장소 샘플 환경은 `OMNI_XXL_JOB_HOST_PORT=18080`으로 스케줄링 센터를, `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876`으로 NameServer를 매핑합니다(`.env.example`의 명시 변수 참조). 무작위 오프셋이 아닙니다.
+프런트엔드 진입점은 3000이고 업무 서비스는 워크플로 8103, CRM 8104, SRM 8105, 구매 8106, 자산 8107, 마스터 데이터 8108입니다. `xxl-job`과 nacos는 둘 다 8080을 선언하며, 이 저장소 샘플 환경은 `OMNI_XXL_JOB_HOST_PORT=18080`으로 스케줄링 센터를, `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876`으로 NameServer를 매핑합니다(`.env.example`의 명시 변수 참조). 무작위 오프셋이 아닙니다.
 
 ## 이득과 대가
 
@@ -79,15 +79,15 @@ catalog는 37건의 포트 기록, 36개의 고유 포트를 선언합니다(`80
 대가는 단일 도메인 프리셋보다 높습니다.
 
 - catalog `resourceHints`를 합산하면 최소 메모리 힌트 7808 MB, 권장 12544 MB(`master` 의존성 폐쇄 포함)입니다. Quick Start가 full에 제안하는 초기 값은 12–16 GiB이며, 이는 준비 예산이지 실측 상한이 아닙니다. 빌드 피크, MySQL/RocketMQ 캐시, JVM 힙이 겹칩니다.
-- 17개 서비스, 36개 고유 포트, 6개 업무 앱(마스터 데이터 포함), 1개 메시지 브로커(NameServer + Broker), 1개 스케줄링 센터. 기동, 헬스체크, 로그, 장애 격리 표면이 큽니다.
+- 17개 서비스, 37개 고유 포트, 10개 앱 컨테이너(워크플로, CRM, SRM, 마스터 데이터, 구매, 자산, 인증, 기반, 게이트웨이, 프런트엔드), 1개 메시지 브로커(NameServer + Broker), 1개 스케줄링 센터. 기동, 헬스체크, 로그, 장애 격리 표면이 큽니다.
 - 업무 선행 조건이 가장 많습니다. CRM 영업 데이터, SRM 공급업체 등록 심사와 포털, 구매 승인 경로/주문/입고, 자산 카드 생성과 이전/처분 규칙, 워크플로 모델 게시와 후보자, 메시지 릴레이와 스케줄 실행.
 - "모든 컨테이너 healthy"는 서비스가 응답한다는 뜻일 뿐, 모듈 횡단 업무 체인이 폐루프되었음을 증명하지 않습니다.
 
 ## 전제와 설정
 
-- **Docker와 자원**: 메모리를 12–16 GiB로 준비하고 디스크를 확보하세요. 3000, 8100–8107, 3306, 6379, 8080, 8848, 9848, 9876 포트가 비어 있는지 확인합니다(스케줄러와 NameServer의 호스트 매핑은 `.env` 명시 변수로 대조).
+- **Docker와 자원**: 메모리를 12–16 GiB로 준비하고 디스크를 확보하세요. 3000, 8100–8108, 3306, 6379, 8080, 8848, 9848, 9876 포트가 비어 있는지 확인합니다(스케줄러와 NameServer의 호스트 매핑은 `.env` 명시 변수로 대조).
 - **사유 `.env`**: 데이터베이스, Redis, Nacos 인증, 게이트웨이 단언, `XXL_JOB_ACCESS_TOKEN`, `XXL_JOB_ADMIN_PASSWORD` 등. 실제 값을 커밋하지 마세요.
-- **Nacos 설정**: `omni-common.yml`, `omni-auth.yml`, `omni-base.yml`, `omni-workflow.yml`, `omni-crm.yml`, `omni-srm.yml`, `omni-procurement.yml`, `omni-asset.yml`, `omni-gateway.yml`. 인증이 켜져 있으면 모든 클라이언트가 동일한 계정/비밀번호를 사용합니다.
+- **Nacos 설정**: `omni-common.yml`, `omni-auth.yml`, `omni-base.yml`, `omni-workflow.yml`, `omni-crm.yml`, `omni-srm.yml`, `omni-master.yml`, `omni-procurement.yml`, `omni-asset.yml`, `omni-gateway.yml`. 인증이 켜져 있으면 모든 클라이언트가 동일한 계정/비밀번호를 사용합니다.
 - **마이그레이션과 시드**: `omni-db-migrator`는 1회 실행입니다. 공유 DB가 이미 초기화되었다면 재가져오기, 마이그레이션 재생, DB 삭제를 하지 마세요.
 - **신원**: 관리자, `CRM_ADMIN`/`SALES_MANAGER`/`SALES_REP`/`CRM_VIEWER`, `SRM_ADMIN`/`PROCUREMENT_MANAGER`/`PROCUREMENT_STAFF`, `SUPPLIER`, 그리고 자산과 워크플로 관련 역할. 공급업체 포털은 포털 연결과 초대도 필요합니다.
 - **승인과 메시지**: 승인 런타임은 `omni-workflow`에 있습니다. Outbox 릴레이는 `xxl-job`에, 업무 이벤트는 RocketMQ에 의존합니다. 스케줄러가 준비되지 않았으면 메시지 작성은 전달 완료가 아닙니다.
@@ -102,19 +102,21 @@ docker compose --parallel 1 --profile full up -d --build
 docker compose ps
 ```
 
-예상: migrator가 실행 후 종료되고, mysql/redis/nacos/rocketmq/xxl-job과 9개 앱 서비스가 모두 기동되며, 앱은 healthy이고 프런트엔드 3000에 접근할 수 있습니다. 이 경로는 마이그레이션과 시드를 실행하므로 빈 DB나 초기화가 명시적으로 허용된 환경에만 씁니다. **이 페이지에서는 이 경로를 실측하지 않았습니다**: 검증 환경은 full로 이미 초기화된 공유 DB를 사용하므로 빈 DB 최초 설치는 미검증 표기를 유지합니다.
+예상: migrator가 실행 후 종료되고, mysql/redis/nacos/rocketmq/xxl-job과 10개 앱 서비스(`omni-master` 포함)가 모두 기동되며, 앱은 healthy이고 프런트엔드 3000에 접근할 수 있습니다. 이 경로는 마이그레이션과 시드를 실행하므로 빈 DB나 초기화가 명시적으로 허용된 환경에만 씁니다. **이 페이지에서는 이 경로를 실측하지 않았습니다**: 검증 환경은 full로 이미 초기화된 공유 DB를 사용하므로 빈 DB 최초 설치는 미검증 표기를 유지합니다.
 
 ### 기존 공유 환경에서의 원위치 전체 교체
 
 ```bash
-docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-gateway omni-frontend
-docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-gateway omni-frontend
+docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-crm omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
+docker compose -p omni-stack stop omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr
+docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-crm omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-- `docker compose --parallel 1 ... build`: 9개 앱 이미지를 빌드합니다. migrator를 기동하지 않고 인프라를 재빌드하지 않습니다.
-- `up -d --no-build --no-deps --force-recreate`: 9개 앱을 원위치 교체합니다. 의존 서비스를 기동하지 않고 마이그레이션도 실행하지 않습니다.
+- `docker compose --parallel 1 ... build`: 10개 앱 이미지를 빌드합니다. migrator를 기동하지 않고 인프라를 재빌드하지 않습니다.
+- `docker stop`: 기존 환경에서 `erp-full`을 실행했던 경우 폐쇄 밖 6개 확장 ERP 서비스를 먼저 중지합니다. 인프라와 데이터 볼륨은 유지합니다.
+- `up -d --no-build --no-deps --force-recreate`: 10개 앱을 원위치 교체합니다. 의존 서비스를 기동하지 않고 마이그레이션도 실행하지 않습니다.
 - `ps`: 실제 이미지와 상태를 대조합니다. healthy는 응답만 의미합니다.
 - `curl`: 프런트엔드 200을 확인합니다. 토큰 없는 게이트웨이 업무 라우트는 503이 아니라 401이어야 합니다.
 
@@ -145,7 +147,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ## 성공 기준
 
-- full 폐쇄의 9개 앱과 인프라가 healthy이고 migrator가 예상대로 종료됨.
+- full 폐쇄의 10개 앱과 인프라가 healthy이고 migrator가 예상대로 종료됨.
 - 프런트엔드 3000이 200을 반환하고 실제 로그인이 성공하며 각 업무 메뉴가 권한에 따라 나옴.
 - CRM, SRM, 구매, 자산, 워크플로 각각에 열 수 있는 실제 진입점이 최소 1개 있고 권한이 있는 신원이 시드 데이터를 읽을 수 있음.
 - 모듈 횡단 체인은 실제 API 결과로 판단하며 헬스체크는 업무 폐루프가 아님.
@@ -163,7 +165,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 | 현상 | 먼저 확인 | 하지 말 것 |
 |---|---|---|
-| 포트 사용 중 | 3000/8100–8107/3306/6379/8080/8848/9848/9876 | 폐쇄 변경이나 무작위 포트 오프셋 |
+| 포트 사용 중 | 3000/8100–8108/3306/6379/8080/8848/9848/9876 | 폐쇄 변경이나 무작위 포트 오프셋 |
 | Nacos 인증 실패 | `.env`와 Nacos 자격 증명 일치 여부 | 인증 비활성화, 샘플 비밀 입력 |
 | 게이트웨이 503 | 단언 키, 하위 등록, 라우트 설정 | 프런트엔드 URL만 변경 |
 | 특정 업무 메뉴 누락 | 역할 권한, `/api/auth/menus`, 해당 서비스 상태 | DB 메뉴/역할 직접 편집 |
@@ -183,7 +185,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 - **검증됨**: `preset explain full`가 명시 8개/폐쇄 14개 모듈을 해석. 16개 서비스, 35건 포트 선언/34개 고유 포트는 catalog 출처. 자원 힌트는 모듈 합산 7296/11776 MB. 소스 경로 9개 앱 이미지 빌드/원위치 교체/상태/프런트엔드 200/실제 로그인/전 도메인 메뉴/중지 복원. 생성 경로 G6/G7, 배달 역할 자체 충분성, 생성 이미지 9개 원위치 교체와 실제 진입점 검증, 저장소 이미지 복원. 배달 게이트 `automated-delivery-pass`. Outbox 릴레이와 스케줄 실행은 포털 등록 Saga(25초 내 역할 부여 COMPLETED)로 실증.
 - **미검증**: 깨끗한 빈 DB 최초 설치. 모듈 횡단 업무 체인의 심층 흐름(CRM 전환/수주, 공급망 주문 입고 카드 생성, 다단계 합의를 포함한 승인 엔드투엔드). 공개 준비 완료(`release_ready=false`, 번역문 지정 검토 대기).
 
-이어서 [프리셋 개요](presets-overview.kr.md), [기능 투어](feature-tour.kr.md), [아키텍처 사실](../architecture.kr.md)을 읽으세요.
+이어서 [프리셋 개요](presets-overview.kr.md), [플랫폼 사용 튜토리얼](usage-platform.kr.md), [아키텍처 사실](../architecture.kr.md)을 읽으세요.
 
 <details>
 <summary>과거 인수 기준 및 커버리지 경계 안내</summary>

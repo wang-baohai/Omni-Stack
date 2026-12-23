@@ -78,13 +78,19 @@ Think of the parent as a folder and details as pages. Whether you may read a pag
 
 Domains in the full repository have different mappings:
 
-| Object | Scope basis |
+| Object | Scope basis and data-permission status |
 |---|---|
-| Registered CRM customer and related tables | Their owner and organization columns |
-| SRM supplier/evaluation child resources | Inherit through supplier/evaluation relationships; do not append nonexistent owner columns |
-| Purchase requisition | Requester and requesting organization |
-| RFQ, purchase order, goods receipt, and details | Owner/organization, with details inheriting from their parent |
-| Asset management, my assets, acceptance/return | Management uses owner; personal actions use fixed current_user_id; children inherit through the asset |
+| Auth / Base | Auth uses explicit tenancy + its own data-permission handler; Base isolates dictionaries/logs/jobs by tenant, with ownership checks for personal jobs |
+| Registered CRM customer and related tables | Their respective owner and organization columns (`owner_user_id` / `owner_unit_id`) |
+| SRM supplier and evaluation child resources | Inherit through supplier/evaluation relationships; never append owner columns to tables that lack them |
+| Purchase requisition | Requester and requesting organization (`requester_user_id` / `requester_unit_id`) |
+| RFQ, purchase order, goods receipt, and details | Owner/organization, with details inheriting from their parent; materials/categories/approval routes/configs are tenant-shared |
+| Asset management, my assets, and acceptance/return | Management views use owner; personal actions use fixed `current_user_id`; transfer/disposal/stocktake (`ast_stocktake`) child rows inherit through `ast_asset` |
+| Master Data (`omni-master`) | `data-scope` enabled; `MasterDataPermissionHandler` filters `md_partner_legal_entity` and `md_partner_change_request` by authorized legal entities and row-level scope |
+| Finance (`omni-finance`) | `data-scope` enabled; `FinanceDataPermissionHandler` intercepts 6 business-partner credit-control and settlement parameter tables (`fin_credit_pool`, `fin_credit_ledger`, `fin_credit_limit_request`, `fin_credit_reconciliation_log`, `fin_partner_settlement_rule`, `fin_partner_fx_rate`), filtering by authorized legal entity (plus shared pool `*` / tenant-level default payment-term rules) |
+| Project (`omni-project`) | `data-scope` enabled; `ProjectDataPermissionHandler` combines project membership tables to filter visible projects and tasks; cross-service profitability queries propagate authorization via HMAC-signed `ProjectProfitDelegation` |
+| HR (`omni-hr`) | `data-scope` enabled; `@HrAnyDataScope` supports multi-permission union resolution, and the 3 payroll tables are restricted to `ALL`/`TENANT`; `HrServiceImpl` narrows non-HR roles at the service layer to self and direct reports (`manager_user_id`) |
+| Inventory / Sales / Manufacturing (`omni-inventory`, `omni-sales`, `omni-manufacturing`) | **Only `TenantLine` tenant isolation is enabled (`omni.service.data-scope.enabled=false`)**; no row-level `DataPermissionInterceptor` is attached (access control is enforced via functional permissions, legal-entity boundaries, and business-state guards) |
 
 This describes full-repository responsibilities. Generated projects contain only the selected preset's capabilities; an absent module has no corresponding menus or data.
 

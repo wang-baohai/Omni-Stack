@@ -50,7 +50,9 @@ The gateway's JwkKeyProvider obtains and caches an RSA public key from Auth's JW
     }
 ```
 
-A valid cache is returned immediately; otherwise it fetches the key set. Configuration controls the cache duration. Signature validation on each request does not imply a new network download every time.
+A valid cache is returned immediately; otherwise it fetches the key set. Configuration controls the cache duration. Signature validation on each request does not imply a new network download every time. On the `omni-auth` side, the RSA key pair is encrypted and persisted to Redis via `RedisKeyStoreLoader` using `JWK_ENCRYPT_KEY` (a 32-character AES-256-GCM key), ensuring key consistency across restarts and multiple instances; OAuth2 token issuance and revocation events are written uniformly to the security audit log by `OAuth2TokenEventListener`; and serialized security contexts comply with the Jackson 3 PTV allowlist constraint.
+
+In addition, `omni-auth` exposes 4 groups of internal controllers protected by `X-Internal-Token` for internal services: `InternalUserController`, `InternalWorkflowIdentityController` (13 workflow identity/candidate endpoints), `InternalSecuritySettingsController` (XSS and security configuration origin queries), and `InternalDataScopeController` (authoritative data-scope resolution). Through migration `0052`, the role system covers platform administration, CRM/SRM/Procurement/Asset, all 7 ERP suites, and dedicated BP-MDM-2026 business-partner/credit-control approval roles.
 
 This excerpt does not prove seamless handling of every key-rotation scenario. Check addresses, caching, signing keys, and old-token compatibility against configuration and tests.
 

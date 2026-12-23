@@ -32,25 +32,30 @@ platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl
 flowchart LR
     CORE["基础底座<br/>auth · base · gateway"] --> MDM["master (8108)<br/>主数据枢纽"]
     CORE --> WF["workflow (8103)<br/>审批引擎"]
-    MDM --> SALES["sales (8111)<br/>crm (8104)"]
+    CORE --> CRM["crm (8104)<br/>客户与商机"]
+    MDM --> SALES["sales (8111)"]
+    CRM --> SALES
     MDM --> INV["inventory (8109)"]
-    MDM --> PROC["procurement / srm<br/>asset (8105–8107)"]
+    SALES --> INV
+    MDM --> PROC["srm / procurement / asset<br/>(8105–8107)"]
     MDM --> MFG["manufacturing (8112)"]
+    PROC --> MFG
+    INV --> MFG
     MDM --> FIN["finance (8110)"]
     WF --> HR["hr (8114)"]
     CORE --> PROJ["project (8113)"]
     SALES --> FIN
     INV --> FIN
     PROC --> FIN
-    MFG --> INV
 ```
 
 ## 实际服务与端口一览
 
-21 个闭包模块对应以下核心运行时与业务微服务端口（均经 `omni-gateway` 统一路由，宿主机通过前端 `http://localhost:3000` 访问）：
+21 个闭包模块对应 **23 个 Compose 服务**（15 个后端微服务、1 个前端、1 个一次性迁移器 `omni-db-migrator` 及 6 个基础设施容器），后端容器内部监听端口为 `8080`，宿主机默认映射端口如下（浏览器统一通过前端 `http://localhost:3000` 经 `omni-gateway` 访问）：
 
-| 服务 | 来源模块 | 内部端口 | 核心职责 |
+| 服务 | 来源模块 | 宿主机默认端口 | 核心职责 |
 | --- | --- | --- | --- |
+| `omni-db-migrator` | platform | —（一次性退出） | 16 个数据库目标的 Liquibase 结构迁移与种子初始化 |
 | `omni-frontend` | platform | 3000 | Vue 3 云控制台工作台与全模块界面 |
 | `omni-auth` / `omni-base` / `omni-gateway` | auth / base / gateway | 8100 / 8101 / 8102 | 认证鉴权、RBAC、字典、统一网关 |
 | `omni-workflow` | workflow | 8103 | Flowable BPMN 审批运行时 |
@@ -63,7 +68,7 @@ flowchart LR
 | `omni-manufacturing` | manufacturing | 8112 | BOM、工作中心、MRP 运算与车间生产工单 |
 | `omni-project` | project | 8113 | 项目立项、WBS 任务拆解、工时填报与预算控制 |
 | `omni-hr` | hr | 8114 | 员工档案、组织岗位、考勤排班与薪酬计算 |
-| 基础设施栈 | mysql / redis / nacos / rocketmq / xxl-job | 3306 / 6379 / 8848 / 9876 / 18080 | 数据存储、缓存、注册配置、可靠消息与分布式调度 |
+| 基础设施栈 | mysql / redis / nacos / rocketmq / xxl-job | 3306 / 6379 / 8848 / 19876 / 18080 | 数据存储、缓存、注册配置、可靠消息（namesrv+broker）与分布式调度 |
 
 ## 收益与资源预算
 
@@ -75,8 +80,8 @@ flowchart LR
 所有服务与工具均通过容器启动，不在宿主机直接运行后端或前端开发服务器：
 
 ```bash
-# 1. 启动全栈服务（确保 .env 已按 docs/docker-deployment.md 配置私有密码与密钥）
-docker compose --profile full up -d
+# 1. 启动全栈 7 大 ERP 服务（确保 .env 已按 docs/docker-deployment.md 配置私有密码与密钥）
+docker compose --profile erp-full up -d
 
 # 2. 或通过仓库 CLI 按 erp-full 预设启动源码子集
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev up --preset erp-full --project-name omni-stack

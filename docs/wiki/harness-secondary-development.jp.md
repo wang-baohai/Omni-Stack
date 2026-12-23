@@ -1,6 +1,6 @@
 # Harness による二次開発：小さなタスクを最後まで
 
-本稿は一つのタスクで Harness の五要素をつなぎます。**supply-chain の学習プロジェクトで、CRUD 生成器を使って「素材ブランド」の実行可能な機能を作り、権限、メニュー、ビルドを検証する。** タスクは小さいですが、同じ進め方は他の業務対象にも使えます。以下のコマンドは[スキャフォールド開発ガイド](../guides/scaffold-development.jp.md)に由来します。
+本稿は一つのタスクで Harness の五要素をつなぎます。**supply-chain の学習プロジェクトで、CRUD 生成器を使って「素材ブランド」の実行可能な機能を作り、権限、メニュー、ビルドを検証する。** タスクは小さいですが、同じ進め方は他の業務対象にも使えます。プリセットと拡張の完全な説明は[プリセット総覧](presets-overview.jp.md)と[カスタムプリセットチュートリアル](../custom-preset-tutorial.jp.md)を参照してください。
 
 ## 全体フローとプリセット選択
 
@@ -37,7 +37,7 @@ flowchart LR
 
 1. ルート [AGENTS.md](../../AGENTS.md) のハード制約と完了チェックリスト。
 2. [アーキテクチャとエンジニアリング事実](../architecture.jp.md)の supply-chain モジュール境界。
-3. [購買設計](../design/procurement-design.jp.md)の素材カタログのテーブル、権限、データ範囲規則。
+3. [購買実行エンジニアリング事実](../procurement.jp.md)の素材カタログのテーブル、権限、データ範囲規則。
 
 読み終えたら、素材テーブルがどのサービスに属し、テナント遮断の範囲は何か、書き込みに必要な権限コードは何か、失敗時は何を返すかを言える必要があります。言えなければ読み続け、生成を始めません。
 
@@ -55,6 +55,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 ## 手順 3：生成器の変更内容をプレビューする
 
 ```bash
+cd generated/learning-supply-chain
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm ci
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- generate crud --spec scaffold/specs/material-brand.yaml --check
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- generate crud --spec scaffold/specs/material-brand.yaml --dry-run

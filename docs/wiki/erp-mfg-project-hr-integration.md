@@ -1,38 +1,40 @@
 # 制造 MRP、工单成本与项目/人力跨界归集
 
-本文解析 Omni-Stack 中**制造（`manufacturing`）、项目（`project`）与人力（`hr`）三大业务域向财务总账松耦合归集成本的核心机制**，解决精细化核算到每道工序、每小时工时与每位员工薪资的同时，避免微服务直连财务库及历史数据遭倒算篡改的架构难题。
+本文解析 Omni-Stack 中**制造（`manufacturing`）、项目（`project`）与人力（`hr`）三大业务域向财务总账松耦合归集成本的真实机制与口径边界**，澄清工单凭证回写范围、项目工时管理成本口径与薪酬三阶段三指纹防篡改链路。
 
-## 一、为什么需要松耦合的跨界成本归集机制
+## 一、松耦合跨界归集全景
 
-如果说“采—存—销—财”是商贸企业的骨架，那么**制造、项目与人力**就是把企业成本核算精确到“每一道工序、每一小时工时、每一位员工薪资”的毛细血管。这三个域共同面对一道棘手的架构考题：**它们既要算清各自的业务明细账，又要无缝汇总进财务总账，还绝不能把微服务耦合成一团浆糊。**
-
-为此，Omni-Stack 让三大域各自完成业务侧归集（工单在制品 WIP、项目盈利台账与 SHA-256 冻结的计薪批次），再通过标准凭证事件与审批支付流程单向汇入 `omni-finance` 总账，既保持边界清晰，又保证每一笔成本都能按凭证号下钻核对：
+制造、项目与人力三域均**不建立跨库外键、不嵌入财务逻辑**，而是通过明确的同步 Feign 协议或工作流回执，在保持各自领域自治的同时向财务汇总核算：
 
 ```mermaid
 flowchart LR
-    MFG["制造工单执行<br/>领料与报工归集"] --> WIP["在制品 WIP 核算<br/>完工转产报废入损"]
-    PRJ["项目轻量台账<br/>工时单据与报销"] --> PROFIT["项目盈利视图<br/>按凭证号下钻核对"]
-    HR["人力资源算薪<br/>考勤请假批次冻结"] --> PAY["财务薪酬付款<br/>审批出款生成凭证"]
+    MFG["制造工单（同步 Feign，零 MQ）<br/>发料/报工(分钟)/完工/报废"] --> WIP["WIP 双口径核算<br/>仅 OPERATION/SCRAP 写 voucherId"]
+    PRJ["项目台账与工时（零 MQ）<br/>prj_rate_snapshot 管理成本"] --> PROFIT["项目盈利视图<br/>HMAC ProjectProfitDelegation 四层裁剪"]
+    HR["人力薪酬三阶段（零 Outbox）<br/>输入封存 → 外部导入 → 计提交接"] --> PAY["财务计提凭证与薪酬付款<br/>finance:payroll-payment"]
     WIP --> GL["财务总账汇总<br/>omni-finance"]
     PROFIT --> GL
     PAY --> GL
 ```
 
-## 二、三条跨界归集的设计巧思
+## 二、三大域真实归集边界与设计巧思
 
-### 1. 制造工单：把材料、人工、报废全钉死在单张工单上
-- 工单领料时调用 `omni-inventory` 按当刻移动加权单价出库，成本直接挂入该工单的 `collectedCost`；
-- 工序报工时按当时生效的审批小时费率（`ratePerHour` + `rateApprovalRef`）计提人工/制造费用，**历史费率调整绝不会倒算已完工工单**；
-- 质检完工入库与报废各自生成独立过账动作并记录 `voucherId`，确保每一分在制品余额（`endingWip`）都有凭证可查。
+### 1. 制造工单：同步调用、分钟报工、WIP 双口径与 `voucherId` 精确范围
+- `omni-manufacturing` 全表使用 `manufacturing_` 前缀，**零 MQ / 零 Outbox / 零 `@OperLog`**，与库存领料/完工入库、采购在途供给、财务过账全部采用同步 OpenFeign；
+- **MRP 未映射兜底**：采购在途物料缺少主数据 SKU 映射时不跳过该条供给，而是退化按 `(materialCode, unit)` 兜底匹配，并在当次响应返回非持久化告警清单 `unmappedSupplyWarnings`；
+- **报工与独立质检**：工序报工工时单位为**分钟**，按当刻生效费率（`ratePerHour` + `rateApprovalRef`）计提人工/制造费，历史改率不倒算已完工单；开启 `OMNI_INDEPENDENT_MANUFACTURING_QUALITY_TENANT_ID` 的租户强制校验完工质检职责分离；
+- **`voucherId` 真实适用范围**：四类成本事件中，**仅 `OPERATION`（工序报工）与 `SCRAP`（报废）由财务同步回写 `voucherId`**；`MATERIAL`（发料）与 `COMPLETION`（完工入库）的 `voucherId` 恒为 `null`（存货凭证由库存服务过账生成），且前端工单成本页的 `voucherId` 为纯文本展示。
 
-### 2. 项目盈利：松耦合引用 `projectId`，绝不让项目服务直连财务库
-- 采购订单行、销售订单行与财务项目借支/报销都只携带一个轻量 `projectId`；
-- 项目利润视图在汇总收入、工时成本、费用、采购/库存成本的同时，明确披露计算口径与对应总账凭证号，避免“项目经理的利润表和财务经理的利润表永远对不上”。
+### 2. 项目盈利：工时为管理成本，跨服务 HMAC 委托四层裁剪
+- **工时不是自动总账记账**：项目成员确认工时（`confirmTimesheet`）时仅在 `prj_rate_snapshot` 固化费率快照以核算**管理口径人工成本**，不推送财务自动生成总账凭证（工时侧 `voucherId` 恒为 `null`）；
+- **轻量 `projectId` + HMAC 盈利委托**：采购订单行、销售订单行与财务项目借支/报销付款关联 `projectId`；查询项目盈利时，经 `omni-common-service` 提供的 HMAC 签名委托 `ProjectProfitDelegation` 跨服务调取财务盈利聚合，后端按调用方拥有的 `read` / 明细 / `voucher:list` 四层权限裁剪返回字段与凭证列表，做到“管理成本与总账凭证口径分明、不虚构不混账”。
 
-### 3. 人力与财务：用 `sourceSha256` 锁死计薪输入，严防“算完薪被暗改”
-- `hr_employee` 与 `sys_user` 通过显式 `hr_account_mapping` 解耦（离职封禁登录与保留历史薪酬档案互不冲突）；
-- 请假审批走 `omni-workflow`（`erp-hr-leave-approval`），由 `workflow-domain-event` 异步回写额度；
-- 月底算薪前先冻结计薪输入批次并计算 `sourceSha256` 内容指纹，再交接给财务「薪酬付款」走审批支付——任何事后篡改都能在摘要比对阶段立刻暴露。
+### 3. 人力薪酬：三阶段三 SHA-256 指纹 + `DEPT_LEADER` 直属收窄
+- `hr_employee` 与 `sys_user` 通过显式 `hr_account_mapping` 解耦；服务层 `HrServiceImpl` 将非 HR 管理员（含 `DEPT_LEADER`）的员工与考勤可见范围硬收窄为**本人 + 直属下属（`manager_user_id`）**，敏感字段仅 `HR_ADMIN` / `hr:employee:sensitive` 可见，且工资三表的数据权限限定 `ALL` / `TENANT`；
+- **请假专用审批**：要求 `erp-hr-leave-approval` 模型已发布（非 `DRAFT`），按 `ERP_LEAVE_MANAGER` → `ERP_LEAVE_HR` 规则分派；
+- **薪酬三阶段与三指纹**：
+  1. 封存计薪输入批次 `hr_payroll_input_batch`（生成 `sourceSha256`）；
+  2. 导入外部算薪结果并批准 `hr_payroll_batch`（生成 `contentSha256`）；
+  3. 交接财务生成计提凭证 `hr_payroll_handoff`（携带 `requestSha256`），最后在财务「薪酬付款」（`finance:payroll-payment`）完成付款审批与出账凭证。
 
 ## 三、实景验证入口
 

@@ -14,8 +14,10 @@ import com.omni.common.service.identity.ServiceIdentityContext;
 import com.omni.common.service.identity.ServiceRequestIdentity;
 import com.omni.common.service.internal.ProjectOrderAccess;
 import com.omni.sales.client.CrmInternalClient;
+import com.omni.sales.client.FinanceInternalClient;
 import com.omni.sales.client.MasterInternalClient;
 import com.omni.sales.dto.SalesDtos;
+import com.omni.sales.dto.SalesInternalDtos;
 import com.omni.sales.entity.SalOrder;
 import com.omni.sales.entity.SalOrderLine;
 import com.omni.sales.entity.SalQuote;
@@ -32,6 +34,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -66,6 +71,7 @@ public class SalesOrderServiceImpl implements SalesOrderService {
     private final SalOrderLineMapper orderLineMapper;
     private final CrmInternalClient crmClient;
     private final MasterInternalClient masterClient;
+    private final FinanceInternalClient financeInternalClient;
     private final ProjectOrderAccess projectAccess;
     private final ApprovedTaxProjection taxes;
     private final OrderOpeningStore openingStore;
@@ -196,9 +202,7 @@ public class SalesOrderServiceImpl implements SalesOrderService {
     @Transactional(rollbackFor = Exception.class)
     public SalesDtos.QuoteView createQuote(
             Long tenantId, SalesDtos.CreateQuoteRequest request) {
-        if (!pilotLegalEntity.equals(request.getLegalEntityCode())) {
-            throw new BusinessException(403, "法人不在当前试点授权范围");
-        }
+        requireLegalEntityAccess(tenantId, request.getLegalEntityCode());
         SalQuote existing = quoteMapper.selectOne(new LambdaQueryWrapper<SalQuote>()
                 .eq(SalQuote::getTenantId, tenantId)
                 .eq(SalQuote::getRequestId, request.getRequestId())
@@ -220,6 +224,7 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                 || partner.getRoles() == null || !partner.getRoles().contains("CUSTOMER")) {
             throw new BusinessException(403, "伙伴不具备客户角色，不能引用");
         }
+        requirePartnerAdmission(tenantId, partner, request.getLegalEntityCode());
         List<PreparedLine> prepared = new ArrayList<>();
         Set<Long> verifiedProjects = new HashSet<>();
         BigDecimal total = ZERO;
@@ -318,6 +323,7 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         if (!"DRAFT".equals(quote.getStatus())) {
             throw new BusinessException(409, "报价状态不允许确认");
         }
+        requireLegalEntityAccess(tenantId, quote.getLegalEntityCode());
         CrmInternalClient.OpportunitySummary opportunity = loadOpportunity(
                 tenantId, quote.getOpportunityId());
         if ("LOST".equals(opportunity.getStatus())) {
@@ -333,6 +339,9 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         }
         LocalDate confirmationDate = LocalDate.now();
         quoteLines.forEach(line -> taxes.requireEffective(line.getTaxSnapshotJson(), confirmationDate));
+        MasterInternalClient.PartnerLegalEntityBinding binding = requireConfirmedCustomer(
+                tenantId, quote.getPartnerId(), quote.getLegalEntityCode());
+        requireOverdueGuard(tenantId, quote.getPartnerId(), quote.getLegalEntityCode(), binding);
         SalOrder order = new SalOrder();
         order.setTenantId(tenantId);
         order.setLegalEntityCode(quote.getLegalEntityCode());
@@ -375,6 +384,13 @@ public class SalesOrderServiceImpl implements SalesOrderService {
             line.setUpdateBy("sales");
             orderLineMapper.insert(line);
         }
+        if (!Integer.valueOf(1).equals(binding.getIsInternal())
+                && requireCreditFreeze(tenantId, order, quoteId, request.getConfirmRequestId())) {
+            order.setCreditFrozen(1);
+            orderMapper.update(null, new LambdaUpdateWrapper<SalOrder>()
+                    .eq(SalOrder::getTenantId, tenantId).eq(SalOrder::getId, order.getId())
+                    .set(SalOrder::getCreditFrozen, 1));
+        }
         quoteMapper.update(null, new LambdaUpdateWrapper<SalQuote>()
                 .eq(SalQuote::getTenantId, tenantId)
                 .eq(SalQuote::getId, quoteId)
@@ -382,6 +398,41 @@ public class SalesOrderServiceImpl implements SalesOrderService {
                 .set(SalQuote::getStatus, "CONFIRMED")
                 .setSql("version = version + 1"));
         return orderView(tenantId, order);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public SalesInternalDtos.OpenUnbilledSummary openUnbilledSummary(
+            Long tenantId, String legalEntityCode, Long partnerId, String currencyCode) {
+        List<SalOrder> orders = orderMapper.selectList(new LambdaQueryWrapper<SalOrder>()
+                .eq(SalOrder::getTenantId, tenantId)
+                .eq(SalOrder::getLegalEntityCode, legalEntityCode)
+                .eq(SalOrder::getPartnerId, partnerId)
+                .eq(SalOrder::getCurrencyCode, currencyCode)
+                .eq(SalOrder::getStatus, "CONFIRMED")
+                .eq(SalOrder::getCreditFrozen, 1));
+        SalesInternalDtos.OpenUnbilledSummary summary = new SalesInternalDtos.OpenUnbilledSummary();
+        summary.setOrderCount(orders.size());
+        if (orders.isEmpty()) {
+            summary.setTotalAmount("0.00");
+            return summary;
+        }
+        List<Long> orderIds = orders.stream().map(SalOrder::getId).toList();
+        List<SalOrderLine> lines = orderLineMapper.selectList(new LambdaQueryWrapper<SalOrderLine>()
+                .eq(SalOrderLine::getTenantId, tenantId)
+                .in(SalOrderLine::getOrderId, orderIds));
+        BigDecimal total = BigDecimal.ZERO;
+        for (SalOrderLine line : lines) {
+            BigDecimal quantity = line.getQuantity() == null ? BigDecimal.ZERO : line.getQuantity();
+            BigDecimal returned = line.getReturnedQty() == null ? BigDecimal.ZERO : line.getReturnedQty();
+            BigDecimal remaining = quantity.subtract(returned).max(BigDecimal.ZERO);
+            if (quantity.signum() > 0 && line.getTotalAmount() != null) {
+                total = total.add(line.getTotalAmount().multiply(remaining)
+                        .divide(quantity, 2, java.math.RoundingMode.HALF_UP));
+            }
+        }
+        summary.setTotalAmount(total.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+        return summary;
     }
 
     private void assignOrderNo(SalOrder order) {
@@ -460,7 +511,15 @@ public class SalesOrderServiceImpl implements SalesOrderService {
     /** {@inheritDoc} */
     @Override
     public List<TaxConfigurationContracts.Version> availableTaxConfigurations(Long tenantId, String currency) {
-        return taxes.active(tenantId, pilotLegalEntity, currency, LocalDate.now());
+        return availableTaxConfigurations(tenantId, currency, pilotLegalEntity);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public List<TaxConfigurationContracts.Version> availableTaxConfigurations(
+            Long tenantId, String currency, String legalEntityCode) {
+        String entityCode = StringUtils.hasText(legalEntityCode) ? legalEntityCode.trim() : pilotLegalEntity;
+        return taxes.active(tenantId, entityCode, currency, LocalDate.now());
     }
 
     private CrmInternalClient.OpportunitySummary loadOpportunity(Long tenantId, Long id) {
@@ -503,6 +562,207 @@ public class SalesOrderServiceImpl implements SalesOrderService {
             throw new BusinessException(409, "伙伴不存在");
         }
         return response.getData();
+    }
+
+    /** 确认下单前重新校验伙伴启停、三态准入与法人绑定，防止停用/拉黑后继续成单。 */
+    private MasterInternalClient.PartnerLegalEntityBinding requireConfirmedCustomer(
+            Long tenantId, Long partnerId, String legalEntityCode) {
+        MasterInternalClient.PartnerSummary partner = loadPartner(tenantId, partnerId);
+        if (partner.getStatus() == null || partner.getStatus() != 1
+                || partner.getRoles() == null || !partner.getRoles().contains("CUSTOMER")) {
+            throw new BusinessException(403, "伙伴已停用或不再具备客户角色，不能确认下单");
+        }
+        return requirePartnerAdmission(tenantId, partner, legalEntityCode);
+    }
+
+    /** 客商准入守防线：三态校验（内部客商豁免审批/黑名单）与目标法人 ACTIVE 角色绑定校验。 */
+    private MasterInternalClient.PartnerLegalEntityBinding requirePartnerAdmission(
+            Long tenantId, MasterInternalClient.PartnerSummary partner, String legalEntityCode) {
+        if (partner.getStatus() == null || partner.getStatus() != 1) {
+            throw new BusinessException(403, "伙伴已停用，不能交易");
+        }
+        if (!Integer.valueOf(1).equals(partner.getIsInternal())) {
+            if (!"APPROVED".equals(partner.getApprovalStatus())
+                    || !"ACTIVE".equals(partner.getBusinessStatus())
+                    || Integer.valueOf(1).equals(partner.getBlacklisted())) {
+                throw new BusinessException(403, "伙伴未通过准入、已停用或已列入黑名单，不能交易");
+            }
+        }
+        MasterInternalClient.PartnerLegalEntityBinding binding =
+                loadBinding(tenantId, partner.getId(), legalEntityCode, "CUSTOMER");
+        if (!binding.isBound()) {
+            throw new BusinessException(409,
+                    "PARTNER_LEGAL_ENTITY_NOT_BOUND:" + partner.getId() + ":" + legalEntityCode);
+        }
+        if (!"ACTIVE".equals(binding.getCooperationStatus())) {
+            throw new BusinessException(409,
+                    "PARTNER_LEGAL_ENTITY_NOT_ACTIVE:" + partner.getId() + ":" + legalEntityCode);
+        }
+        return binding;
+    }
+
+    /** 下单逾期硬拦截：非 PREPAID 且非内部客商时查询财务逾期摘要，命中拦截返回 409 PARTNER_AR_OVERDUE。 */
+    private void requireOverdueGuard(Long tenantId, Long partnerId, String legalEntityCode,
+                                     MasterInternalClient.PartnerLegalEntityBinding binding) {
+        if (binding == null || "PREPAID".equals(binding.getSettlementMode())) {
+            return;
+        }
+        MasterInternalClient.PartnerSummary partner = loadPartner(tenantId, partnerId);
+        if (Integer.valueOf(1).equals(partner.getIsInternal())) {
+            return;
+        }
+        R<FinanceInternalClient.OverdueSummary> response;
+        try {
+            response = financeInternalClient.overdueSummary(tenantId, tenantId, legalEntityCode, partnerId);
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "财务逾期校验服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            throw new BusinessException(503, "财务逾期校验服务返回异常");
+        }
+        FinanceInternalClient.OverdueSummary summary = response.getData();
+        if (summary.isBlockTriggered()) {
+            throw new BusinessException(409, "PARTNER_AR_OVERDUE:" + partnerId
+                    + " count=" + summary.getOverdueCount()
+                    + " amount=" + summary.getOverdueAmount()
+                    + " maxOverdueDays=" + summary.getMaxOverdueDays());
+        }
+    }
+
+    /** 下单确认时按订单净额同步冻结信控额度，采用与 quoteId 绑定的确定性幂等键并在事务回滚时补偿解冻。 */
+    private boolean requireCreditFreeze(Long tenantId, SalOrder order, Long quoteId, String confirmRequestId) {
+        String actionId = "SO_FREEZE:Q" + (quoteId == null ? order.getId() : quoteId) + ":" + confirmRequestId;
+        FinanceInternalClient.CreditFreezeRequest freeze = new FinanceInternalClient.CreditFreezeRequest();
+        freeze.setPartnerId(order.getPartnerId());
+        freeze.setLegalEntityCode(order.getLegalEntityCode());
+        freeze.setCurrencyCode(order.getCurrencyCode());
+        freeze.setRoleCode("CUSTOMER");
+        freeze.setAmount(order.getTotalAmount());
+        freeze.setSourceType("SALES_ORDER");
+        freeze.setSourceId(order.getId());
+        freeze.setOrderId(order.getId());
+        freeze.setSourceNo(order.getOrderNo());
+        freeze.setActionId(actionId);
+        R<FinanceInternalClient.CreditFreezeResult> response;
+        try {
+            response = financeInternalClient.precheckAndFreeze(tenantId, freeze);
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "信控服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            throw new BusinessException(503, "信控服务返回异常");
+        }
+        if (!response.getData().isAllowed()) {
+            throw new BusinessException(409, "CREDIT_INSUFFICIENT:" + response.getData().getReason());
+        }
+        if (response.getData().isManaged() && TransactionSynchronizationManager.isActualTransactionActive()) {
+            registerRollbackUnfreeze(tenantId, order, quoteId, confirmRequestId);
+        }
+        return response.getData().isManaged();
+    }
+
+    private void registerRollbackUnfreeze(Long tenantId, SalOrder order, Long quoteId, String confirmRequestId) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status != STATUS_ROLLED_BACK) {
+                    return;
+                }
+                FinanceInternalClient.CreditFreezeRequest comp = new FinanceInternalClient.CreditFreezeRequest();
+                comp.setPartnerId(order.getPartnerId());
+                comp.setLegalEntityCode(order.getLegalEntityCode());
+                comp.setCurrencyCode(order.getCurrencyCode());
+                comp.setRoleCode("CUSTOMER");
+                comp.setAmount(order.getTotalAmount());
+                comp.setSourceType("SALES_ORDER");
+                comp.setSourceId(order.getId());
+                comp.setOrderId(order.getId());
+                comp.setSourceNo(order.getOrderNo());
+                comp.setActionId("SO_FREEZE_COMP:Q" + (quoteId == null ? order.getId() : quoteId)
+                        + ":" + confirmRequestId);
+                comp.setRemark("销售成单事务回滚补偿解冻");
+                try {
+                    financeInternalClient.unfreeze(tenantId, comp);
+                } catch (RuntimeException exception) {
+                    log.error("销售成单回滚补偿解冻失败，需由信控对账或手工重置兜底: tenantId={}, quoteId={}, actionId={}, message={}",
+                            tenantId, quoteId, comp.getActionId(), exception.getMessage());
+                }
+            }
+        });
+    }
+
+    private void requireLegalEntityAccess(Long tenantId, String legalEntityCode) {
+        Long userId;
+        try {
+            userId = ServiceIdentityContext.require().userId();
+        } catch (BusinessException ignored) {
+            return;
+        }
+        if (userId == null || userId <= 0) {
+            return;
+        }
+        if (!loadLegalEntityAccess(tenantId, userId, legalEntityCode)) {
+            throw new BusinessException(403, "法人不在当前用户授权范围");
+        }
+    }
+
+    private MasterInternalClient.PartnerLegalEntityBinding loadBinding(
+            Long tenantId, Long partnerId, String legalEntityCode, String roleCode) {
+        R<MasterInternalClient.PartnerLegalEntityBinding> response;
+        try {
+            response = masterClient.partnerLegalEntityBinding(
+                    tenantId, tenantId, partnerId, legalEntityCode, roleCode);
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "主数据法人绑定服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            throw new BusinessException(503, "主数据法人绑定服务返回异常");
+        }
+        return response.getData();
+    }
+
+    /** 校验当前用户是否被授权使用指定法人；主数据不可用时失败关闭。 */
+    private boolean loadLegalEntityAccess(Long tenantId, Long userId, String legalEntityCode) {
+        R<Boolean> response;
+        try {
+            response = masterClient.legalEntityAccess(tenantId, tenantId, userId, legalEntityCode);
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "主数据法人授权服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            throw new BusinessException(503, "主数据法人授权服务返回异常");
+        }
+        return response.getData();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public long activeReferenceCountByPartner(Long tenantId, Long partnerId) {
+        Long openQuotes = quoteMapper.selectCount(new LambdaQueryWrapper<SalQuote>()
+                .eq(SalQuote::getTenantId, tenantId)
+                .eq(SalQuote::getPartnerId, partnerId)
+                .eq(SalQuote::getStatus, "DRAFT"));
+        List<SalOrder> candidateOrders = orderMapper.selectList(new LambdaQueryWrapper<SalOrder>()
+                .eq(SalOrder::getTenantId, tenantId)
+                .eq(SalOrder::getPartnerId, partnerId)
+                .notIn(SalOrder::getStatus, "CLOSED", "CANCELLED"));
+        long unfulfilledOrders = 0L;
+        if (!candidateOrders.isEmpty()) {
+            List<Long> orderIds = candidateOrders.stream().map(SalOrder::getId).toList();
+            List<SalOrderLine> lines = orderLineMapper.selectList(new LambdaQueryWrapper<SalOrderLine>()
+                    .eq(SalOrderLine::getTenantId, tenantId)
+                    .in(SalOrderLine::getOrderId, orderIds));
+            Set<Long> ordersWithUnfulfilledLines = new HashSet<>();
+            for (SalOrderLine line : lines) {
+                BigDecimal qty = line.getQuantity() == null ? ZERO : line.getQuantity();
+                BigDecimal fulfilled = line.getFulfilledQty() == null ? ZERO : line.getFulfilledQty();
+                if (fulfilled.compareTo(qty) < 0) {
+                    ordersWithUnfulfilledLines.add(line.getOrderId());
+                }
+            }
+            unfulfilledOrders = ordersWithUnfulfilledLines.size();
+        }
+        return (openQuotes == null ? 0L : openQuotes) + unfulfilledOrders;
     }
 
     private MasterInternalClient.SkuSummary loadSku(Long tenantId, Long id) {

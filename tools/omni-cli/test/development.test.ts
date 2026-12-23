@@ -26,14 +26,43 @@ describe('development selection', () => {
   it('passes the exact catalog closure to frontend builds for each preset', () => {
     const compose = YAML.parse(readFileSync(resolve(workspaceRoot, 'compose.apps.yaml'), 'utf8'));
     assert.equal(compose.services['omni-frontend'].build.args.VITE_OMNI_MODULES, '${OMNI_FRONTEND_MODULES:-}');
-    for (const preset of ['core', 'workflow', 'crm', 'supply-chain', 'full']) {
+    for (const preset of ['core', 'workflow', 'crm', 'supply-chain', 'full', 'erp-full']) {
       const selection = planDevelopmentSelection(workspaceRoot, { preset });
       const environment = developmentCommandEnvironment(workspaceRoot, selection);
       assert.equal(environment.OMNI_FRONTEND_MODULES, selection.moduleIds.join(','));
-      assert.equal(environment.OMNI_FRONTEND_MODULES.split(',').includes('crm'), preset === 'crm' || preset === 'full');
-      assert.equal(environment.OMNI_FRONTEND_MODULES.split(',').includes('workflow'), ['workflow', 'supply-chain', 'full'].includes(preset));
+      assert.equal(environment.OMNI_FRONTEND_MODULES.split(',').includes('crm'), preset === 'crm' || ['full', 'erp-full'].includes(preset));
+      assert.equal(environment.OMNI_FRONTEND_MODULES.split(',').includes('workflow'), ['workflow', 'supply-chain', 'full', 'erp-full'].includes(preset));
       assert.equal(Object.keys(environment).some((key) => /PASSWORD|TOKEN|SECRET/.test(key)), false);
     }
+  });
+
+  it('treats erp-full as a full-mode closure with all seven ERP services', () => {
+    const selection = planDevelopmentSelection(workspaceRoot, { preset: 'erp-full' });
+    assert.equal(selection.lite, false);
+    for (const required of [
+      'omni-master', 'omni-inventory', 'omni-finance', 'omni-sales',
+      'omni-manufacturing', 'omni-project', 'omni-hr',
+    ]) assert.ok(selection.services.includes(required), `缺少 ${required}`);
+    for (const required of ['rocketmq-broker', 'xxl-job-admin', 'nacos']) {
+      assert.ok(selection.services.includes(required), `缺少 ${required}`);
+    }
+    assert.throws(() => planDevelopmentSelection(workspaceRoot, { preset: 'erp-full', mode: 'lite' }), /实时消费者|lite/);
+  });
+
+  it('refuses lite for every service with realtime MQ consumers or schedulers', () => {
+    for (const moduleId of ['master', 'inventory', 'finance', 'sales', 'hr']) {
+      assert.throws(
+        () => planDevelopmentSelection(workspaceRoot, { module: moduleId, mode: 'lite' }),
+        /实时消费者|lite/,
+        `lite 不应放行实时消费者模块 ${moduleId}`,
+      );
+    }
+  });
+
+  it('includes grafana-image-renderer in the observability sidecar list', async () => {
+    const { OBSERVABILITY_SERVICES } = await import('../src/development.js');
+    assert.ok(OBSERVABILITY_SERVICES.includes('grafana-image-renderer'));
+    assert.equal(OBSERVABILITY_SERVICES.length, 12);
   });
 
   it('plans the core preset without optional job or message infrastructure', () => {

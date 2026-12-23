@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "mq-reliability",
+  "source": "docs/mq-reliability.md",
+  "source_sha256": "b69bcc5b6e42e8ec7144c3d63b42dab478b3b4e2fa0d69047267b177a6b91a21",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/mq-reliability.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "85860e5500643cadc8739e7c113a870f25da2da0086e9ed3bd4dd8fe56c1a492",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/mq-reliability.md and docs/mq-reliability.en.md for en-US during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/mq-reliability.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in en-US.",
+        "language_and_terminology": "Verified natural en-US phrasing aligned with omni-frontend/src/locales/en-US.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match en-US assets."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/mq-reliability.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "5b838639257fadb340bba09d6470e8f6b69cbdd564ad2d15acdd17e045cb75d4",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/mq-reliability.md and docs/mq-reliability.jp.md for ja-JP during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/mq-reliability.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural ja-JP phrasing aligned with omni-frontend/src/locales/ja-JP.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match ja-JP assets."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/mq-reliability.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "c940214c6f2bfc03d28f4b708c193f699ce482ce651c43bad79bf4ff345faa84",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/mq-reliability.md and docs/mq-reliability.kr.md for ko-KR during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/mq-reliability.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural ko-KR phrasing aligned with omni-frontend/src/locales/ko-KR.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match ko-KR assets."
+      }
+    }
+  }
+}

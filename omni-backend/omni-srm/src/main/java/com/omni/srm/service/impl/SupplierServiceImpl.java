@@ -49,6 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -268,6 +269,7 @@ public class SupplierServiceImpl implements SupplierService {
             throw duplicateCreditCode(exception);
         }
         applyUpdateSnapshot(current, request, name, creditCode);
+        sendSupplierEvent(current, "srm.supplier.updated.v1", null);
         return ownerEnricher.enrichOne(
                 SrmViewAssembler.supplier(current, SrmViewAssembler.canViewPii()));
     }
@@ -423,7 +425,19 @@ public class SupplierServiceImpl implements SupplierService {
         if (!SupplierStatus.BLACKLISTED.name().equals(current.getStatus())) {
             throw new BusinessException(409, "黑名单恢复仅适用于已加入黑名单的供应商");
         }
-        return changeStatus(current, id, request.getVersion(), SupplierStatus.APPROVED, request.getReason());
+        SupplierStatus target = SupplierStatus.APPROVED;
+        if (hasText(current.getPreBlacklistStatus())
+                && !SupplierStatus.BLACKLISTED.name().equals(current.getPreBlacklistStatus())) {
+            try {
+                target = SrmStateMachine.parse(current.getPreBlacklistStatus());
+            } catch (BusinessException ignored) {
+                target = SupplierStatus.APPROVED;
+            }
+        }
+        if (target == SupplierStatus.BLACKLISTED) {
+            target = SupplierStatus.APPROVED;
+        }
+        return changeStatus(current, id, request.getVersion(), target, request.getReason());
     }
 
     /** 加入黑名单。 */
@@ -454,6 +468,23 @@ public class SupplierServiceImpl implements SupplierService {
         SupplierStatus previous = SrmStateMachine.parse(current.getStatus());
         SrmStateMachine.requireTransition(previous, target);
         LambdaUpdateWrapper<SrmSupplier> update = versioned(id, version).set(SrmSupplier::getStatus, target.name());
+        if (target == SupplierStatus.BLACKLISTED && previous != SupplierStatus.BLACKLISTED) {
+            update.set(SrmSupplier::getBlacklisted, 1)
+                    .set(SrmSupplier::getPreBlacklistStatus, previous.name())
+                    .set(SrmSupplier::getBlacklistReason, reason)
+                    .set(SrmSupplier::getBlacklistedTime, LocalDateTime.now());
+            current.setBlacklisted(1);
+            current.setPreBlacklistStatus(previous.name());
+            current.setBlacklistReason(reason);
+        } else if (previous == SupplierStatus.BLACKLISTED && target != SupplierStatus.BLACKLISTED) {
+            update.set(SrmSupplier::getBlacklisted, 0)
+                    .set(SrmSupplier::getPreBlacklistStatus, null)
+                    .set(SrmSupplier::getBlacklistReason, null)
+                    .set(SrmSupplier::getBlacklistedTime, null);
+            current.setBlacklisted(0);
+            current.setPreBlacklistStatus(null);
+            current.setBlacklistReason(null);
+        }
         audit(update);
         requireUpdated(supplierMapper.update(null, update));
         current.setStatus(target.name());
@@ -576,13 +607,18 @@ public class SupplierServiceImpl implements SupplierService {
     private void sendSupplierStatusEvent(
             SrmSupplier supplier, SupplierStatus previous, SupplierStatus target, String reason) {
         String eventType = switch (target) {
-            case APPROVED -> SupplierStatus.PENDING_REVIEW == previous ? "srm.supplier.approved.v1" : null;
+            case APPROVED -> SupplierStatus.PENDING_REVIEW == previous
+                    ? "srm.supplier.approved.v1"
+                    : (SupplierStatus.SUSPENDED == previous ? "srm.supplier.updated.v1" : null);
             case REJECTED -> "srm.supplier.rejected.v1";
-            case SUSPENDED -> "srm.supplier.suspended.v1";
+            case SUSPENDED -> SupplierStatus.BLACKLISTED == previous ? null : "srm.supplier.suspended.v1";
             case BLACKLISTED -> "srm.supplier.blacklisted.v1";
             case ELIMINATED -> "srm.supplier.eliminated.v1";
             default -> null;
         };
+        if (eventType == null && SupplierStatus.BLACKLISTED == previous && target != SupplierStatus.BLACKLISTED) {
+            eventType = "srm.supplier.updated.v1";
+        }
         if (eventType != null) {
             sendSupplierEvent(supplier, eventType, reason);
         }
@@ -592,7 +628,14 @@ public class SupplierServiceImpl implements SupplierService {
         String eventId = UUID.randomUUID().toString();
         Map<String, Object> payload = new HashMap<>();
         payload.put("supplierId", supplier.getId());
+        payload.put("supplierNo", supplier.getSupplierNo());
+        payload.put("name", supplier.getName());
+        if (hasText(supplier.getCreditCode())) {
+            payload.put("taxNo", supplier.getCreditCode());
+        }
         payload.put("status", supplier.getStatus());
+        payload.put("deleted", supplier.getDeleted() == null ? 0 : supplier.getDeleted());
+        payload.put("blacklisted", supplier.getBlacklisted() == null ? 0 : supplier.getBlacklisted());
         if (supplier.getLevelCode() != null) {
             payload.put("levelCode", supplier.getLevelCode());
         }
@@ -609,7 +652,7 @@ public class SupplierServiceImpl implements SupplierService {
                 .aggregateId(supplier.getId())
                 .aggregateVersion(supplier.getVersion())
                 .actorUserId(ServiceIdentityContext.require().userId())
-                .payload(Map.copyOf(payload))
+                .payload(Collections.unmodifiableMap(payload))
                 .build();
         reliableMessageRelay.send("srm-domain-out-0", envelope, supplier.getTenantId(), eventId);
     }
@@ -631,6 +674,8 @@ public class SupplierServiceImpl implements SupplierService {
         target.setCategoryCode(src.getCategoryCode());
         target.setLevelCode(src.getLevelCode());
         target.setStatus(src.getStatus());
+        target.setBlacklisted(src.getBlacklisted());
+        target.setBlacklistReason(src.getBlacklistReason());
         target.setAssignedTime(src.getAssignedTime());
         target.setLastEvaluationTime(src.getLastEvaluationTime());
         target.setProcessInstanceId(src.getProcessInstanceId());

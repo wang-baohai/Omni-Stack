@@ -1,42 +1,52 @@
-# 주문 한 건이 일곱 개 마이크로서비스를 움직이는 법: ERP 크로스 모듈 업·재무 파노라마
+# ERP 크로스 모듈 업·재무 파노라마: 7개 서비스, 3개 협업 경로 및 각각의 근거 경계
 
-이 문서는 Omni-Stack 마이크로서비스 ERP가 **크로스 DB XA 분산 트랜잭션 부재**라는 제약 아래 '동기 방어선 + 비동기 이벤트 수렴' 아키텍처로 7개의 독립 DB 서비스를 협업시켜, 영업 주문부터 재무 월말 마감까지 전 구간에서 발생하는 초과 판매·주문 유실·대사 난항·책임 추적 불가 문제를 어떻게 해결하는지 분석합니다.
+> 이 문서는 아키텍처 가이드이며, 현재 체인이 엔드투엔드로 실행되었거나 업무 검수를 완료했다는 증명이 아닙니다. 현재 사실은 [마스터 데이터](usage-master.kr.md), [재고](usage-inventory.kr.md), [영업](usage-sales.kr.md), [제조](usage-manufacturing.kr.md), [재무](usage-finance.kr.md), [프로젝트](usage-project.kr.md), [인사](usage-hr.kr.md) 및 [핵심 흐름](../core-flows.kr.md)을 참고하세요. 검증되지 않은 구버전 경로를 사실로 보완하지 않습니다.
 
-## 1. 핵심 배경과 크로스 모듈 전 구간 흐름
+## 1. 일곱 개 서비스가 각자 데이터를 소유한다
 
-영업 담당자가 화면에서 '주문 확정' 버튼을 누르는 순간, 시스템은 단순히 `sal_order` 테이블에 행 하나만 넣지 않습니다. 실제 엔터프라이즈 ERP에서는 이 클릭 한 번이 도미노의 첫 조각이 되어 **마스터 데이터 검증, 재고 예약 및 차감, 제조 MRP 부족 자재 산출, 구매 보충 및 입고, 재무 매출채권/매출/원가 자동 전표 기표, 은행 입출금 내역 대사, 그리고 월말 마감과 3대 재무제표 산출**까지 연쇄적으로 움직입니다.
+| 서비스 | 데이터베이스 | 현재 구현 경계 |
+|---|---|---|
+| `omni-master` | `omni_master` | 통합 거래처, SKU, 법인, 소스 매핑, 거래처 거버넌스 및 이벤트; [사실](../master.kr.md) |
+| `omni-inventory` | `omni_inventory` | 수불·재고, 예약/불출, 반품, 이동, 실사 등의 내부 인터페이스 및 재고 변동 이벤트; [사실](../inventory.kr.md) |
+| `omni-finance` | `omni_finance` | 전표, 채권·채무, 정산, 결산, 자동 전기 결과 및 재무 이벤트; [사실](../finance.kr.md) |
+| `omni-sales` | `omni_sales` | 견적, 주문, 예약/출하/반품 이행 및 결과 소비; [사실](../sales.kr.md) |
+| `omni-manufacturing` | `omni_manufacturing` | 생산 제조 전표와 실행; catalog에 현재 실행기 `appName`, 업무 `handler` 또는 MQ producer/consumer가 미등록 상태; [사실](../manufacturing.kr.md) |
+| `omni-project` | `omni_project` | 프로젝트와 작업, 재무 위임 및 권한 경계; [사실](../project.kr.md) |
+| `omni-hr` | `omni_hr` | 인사 및 급여 기반, Workflow 이벤트 소비; catalog에 현재 업무 MQ producer 미등록 상태; [사실](../hr.kr.md) |
 
-모놀리식 데이터베이스라면 이 모든 것을 하나의 거대한 `@Transactional`에 묶을 수 있겠지만, 마이크로서비스 아키텍처에서는 7개의 ERP 서비스가 각자 독립된 데이터베이스(`omni_master`, `omni_inventory`, `omni_finance`, `omni_sales`, `omni_manufacturing`, `omni_project`, `omni_hr`)를 가지며 **크로스 DB XA 분산 락이 존재하지 않습니다**. Omni-Stack은 호출을 '동기 강검증'과 '비동기 신뢰성 이벤트' 두 트랙으로 명확히 분리하며, 전 구간 흐름은 다음과 같습니다.
+위 링크는 해당 모듈의 사실 문서(중국어 사실 원천과 동기화)를 가리키며, 맞춤(pruned) 프로젝트 생성 시 CLI가 선택된 모듈에 따라 해당 행을 제거하거나 일반 텍스트로 전환합니다. 맞춤 프로젝트의 업무 사실은 해당 프로젝트에 실제 유지된 모듈만을 기준으로 합니다.
+
+일곱 개 데이터베이스는 [MigrationTargetCatalog](../../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java)가 관리합니다. 각 서비스는 자신의 데이터베이스 내부에서만 로컬 트랜잭션을 보유하며, 크로스 DB 호출이 동일 트랜잭션을 공유하거나 어떤 단일 고유 멱등 키가 모든 단계의 정확히 한 번 실행을 보장한다는 근거는 없습니다.
+
+## 2. 먼저 검증 가능한 세 가지 경계 보기
 
 ```mermaid
-sequenceDiagram
-    participant CRM as CRM/영업 (sales)
-    participant MDM as 마스터 (master)
-    participant INV as 재고 (inventory)
-    participant MFG as 제조 (mfg)
-    participant FIN as 재무 (finance)
-
-    CRM->>MDM: 고객/SKU 매핑 동기 조회 (누락 시 409 차단)
-    CRM->>INV: 주문 출고 (고유 sourceActionId 포함)
-    INV-->>INV: 행 락 가용량 검증 (마이너스 금지 + 단가 재계산)
-    INV->>FIN: Outbox 이벤트 → 매출원가 전표 생성
-    CRM->>FIN: Outbox 이벤트 → 매출채권·매출 전표 생성
-    CRM->>MFG: MRP 순수요·입고예정 조회 → 작업지시 WIP 집계
+flowchart LR
+    CRM["CRM 고객 이벤트"] --> INBOX["MasterSourceSyncConsumer<br/>md_sync_inbox"]
+    INBOX --> MDM["omni-master<br/>importSources"]
+    MDM --> OUT["거래처 이벤트 Outbox"]
+    INV["재고 예약/불출/반품"] -->|내부 호출| INVDB["omni_inventory<br/>로컬 재고 트랜잭션"]
+    INVDB --> EVT["inventory.stock-movement.confirmed.v1<br/>inventory.supplier-return.confirmed.v1"]
+    EVT --> FIN["FinanceStockMovementConsumer<br/>FinanceSupplierReturnConsumer"]
+    FIN --> RESULT["finance.posting.result.v1"]
 ```
 
-## 2. 직관의 함정 vs 엔지니어링 해법: 마이크로서비스 ERP의 4대 철칙
+1. **마스터 데이터 수렴**: `MasterSourceSyncServiceImpl.syncSourceEvent`는 로컬 트랜잭션에서 서비스 신원을 설정하고 먼저 `md_sync_inbox`(`(tenant_id,event_id)` 고유 제약)에 기록한 뒤 `importSources`로 마스터를 생성하거나 수동 검토로 전환합니다. 중복 키는 건너뛰고 예외 발생 시 롤백 후 `finally`에서 신원을 정리합니다. 인바운드 실패와 업무 거부는 동일한 결과가 아닙니다.
+2. **재고에서 재무로**: Inventory의 재고 변동/공급업체 반품 이벤트는 Finance의 컨슈머가 처리하고, Finance가 전기 결과를 발행합니다. CRM이 Finance를 직접 호출해 매출채권을 생성하는 구조가 아닙니다. 이벤트명, 엔벨로프, 멱등 Inbox 및 실패 재시도는 해당 도메인 소스 코드와 테스트 기준으로 확인해야 합니다.
+3. **마스터 데이터에서 하위로**: `MasterDomainEventPublisher`가 업무 로컬 트랜잭션에서 Outbox에 기록하고 `mqRelayHandler`가 비동기로 전송합니다. 최소 1회 전달(at-least-once)이 하위 처리 완료를 의미하지는 않으며, 영업·재무 등이 각자 소비와 재시도를 처리하고 매핑 누락 시 동작은 도메인 진입점마다 다릅니다.
 
-| 직관적 구현 (장애의 온상) | 실제 운영 장애 사례 | Omni-Stack의 엔지니어링 해법 |
-|---|---|---|
-| 금액을 `double`로 저장하고 Snowflake ID를 JS `number`로 전송 | `0.1 + 0.2 = 0.30000000000000004`로 월말 시산표가 항상 1원 어긋남; 19자리 Snowflake ID가 프론트엔드에서 정밀도 손실로 엉뚱한 전표 번호로 변질 | DB는 모두 `DECIMAL` 사용, **모든 금액/수량/Snowflake ID는 JSON API에서 10진수 문자열로 전송**, 백엔드 전 구간 `BigDecimal` 적용 |
-| 서비스 간 동기 RPC로 5개 DB를 직렬 호출 | 하위 재무 서비스가 2초 지연되면 영업 주문이 타임아웃되고, 재시도 시 재고가 이중 차감됨 | 동기 호출은 **강한 사전 검증**(마스터 매핑 조회, 가용 재고 차감 등)에만 한정; 서비스 간 기표와 수렴은 모두 **Transactional Outbox + RocketMQ + 고유 `sourceActionId` 멱등 소비**로 처리 |
-| 업무 전표 오류 수정 시 원본 재고와 전표를 직접 `UPDATE`로 덮어쓰기 | 감사 시 누가 장부를 수정했는지 추적 불가, 과거 재무제표 수치가 매일 달라짐 | 재고와 재무는 **Append-Only 불변 수불/전표** 원칙 고수: 오류 정정은 신규 반품 수불이나 적색 역분개 전표 발행만 허용 |
-| 각 서비스가 거래처·품목 테이블을 제각각 관리 | 영업과 구매가 서로 다른 명칭을 사용해 월말 연결 결산마다 수작업 Excel VLOOKUP에 의존 | **Hub-and-Spoke 마스터 데이터 허브(`omni-master`)**가 유일한 권위 매핑을 유지하고, 각 도메인은 고유한 행 수준 권한 테이블을 유지 |
+## 3. 잘못 적기 쉬운 네 가지 포인트
 
-::: tip 한 문장으로 파악하는 ERP 아키텍처의 핵심
-**동기 호출은 '방어선'(매핑이 있는가? 재고가 충분한가?)만 지키고, 비동기 이벤트는 '메아리'(전표 기표, 원가 집계, 마스터 동기화)를 담당하며, 모든 단계는 고유 `sourceActionId`로 100번 재실행해도 결과가 완전히 동일함을 보장합니다.**
-:::
+| 오해 | 올바른 서술 방식 |
+|---|---|
+| 모든 JSON 숫자가 문자열이다 | 재무 및 자산의 일부 금액 필드만 10진수 문자열을 명시적으로 요구하며, 모든 수량·일반 ID·전체 API로 일반화할 수 없다. 요청 DTO, DB 타입, 직렬화 규칙을 항목별로 확인한다. |
+| 모든 크로스 도메인 쓰기가 일괄 Outbox다 | 동기 내부 호출도 있고 Outbox, 도메인 이벤트, 결과 이벤트도 있다. 큐 적재·전달·소비·기표는 각각 별도의 상태를 갖는다. Outbox는 로컬 트랜잭션으로 적재 원자성을 보장할 뿐 커밋 즉시 도달을 보장하지 않는다. |
+| 재고와 전표 모두 자유롭게 수정할 수 있다 | 수불/전기 완료 전표의 불변성과 적색 역분개, 실사 차이, 취소/복원은 각자 상태 머신을 가진다. 이번 재무 데이터 권한 수정은 6개 테이블로 한정되며 전체 테이블이 보호된다고 확대할 수 없다. |
+| `sourceActionId`는 모든 호출에 통용되는 만능 키다 | 구체적인 멱등 키, Inbox 고유 제약, 테넌트 및 애그리게잇 귀속은 도메인 구현이 결정한다. 하나의 명칭으로 모든 호출을 설명하거나 모든 장애·동시성 조건에서 100회 재실행 시 완전히 동일하다고 단정할 수 없다. |
 
-## 3. 실전 검증 가이드
+## 4. 주제별 이어 읽기
 
-이 파노라마 아키텍처가 실제 화면에서 동작하는 전 과정을 직접 확인하려면 [마스터 데이터 및 참조 데이터 거버넌스 튜토리얼](usage-master.kr.md)에서 시작해 [영업](usage-sales.kr.md) → [재고](usage-inventory.kr.md) → [제조](usage-manufacturing.kr.md) → [재무 및 월말 마감](usage-finance.kr.md) 순서로 실습해 보세요.
+- [자동 전기와 월말 마감](erp-auto-posting-closing.kr.md): 먼저 업무 이벤트, 전기 결과, 전표, 예외 재실행을 구분하세요. 재무 기능 범위는 [재무 사실](../finance.kr.md)을 기준으로 하며, 해당 모듈이 제외된 맞춤 프로젝트에는 이 기능이 포함되지 않습니다.
+- [재고 평가](erp-inventory-valuation.kr.md): 재고 수량/금액의 기표 경계와 검증된 동작을 구분하며, 설계 비전에서 정밀 원가 알고리즘이 모든 시나리오를 포괄한다고 추론하지 마세요.
+- [제조, 프로젝트 및 인사](erp-mfg-project-hr-integration.kr.md): 범용 재무 집계 능력과 현재 도메인에 구현된 연계 진입점을 구분하세요. producer가 없는 모듈을 이벤트 발행 중인 것처럼 그려서는 안 됩니다.
+- 조작 진입점은 [마스터 데이터](usage-master.kr.md), [영업](usage-sales.kr.md), [재고](usage-inventory.kr.md), [제조](usage-manufacturing.kr.md), [재무](usage-finance.kr.md)를 참고하세요. 튜토리얼 스크린샷과 메뉴 존재가 전 구간 검수를 의미하지는 않습니다.

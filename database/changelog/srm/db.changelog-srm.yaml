@@ -8,3 +8,5 @@ databaseChangeLog:
   # WP-011 S18(P0-2)：forward-only 为 supplier2 建立独立供应商主体与门户关联
   - include:
       file: database/changelog/srm/0003-wp011-second-supplier-portal.yaml
+  - include:
+      file: database/changelog/srm/0004-srm-supplier-orthogonal-blacklist.yaml

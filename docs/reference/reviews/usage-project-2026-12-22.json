@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-project",
+  "source": "docs/wiki/usage-project.md",
+  "source_sha256": "945fb0767aa9ef5392bfecd368d0083df9d881bbc72445398f54e413687b9041",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-project.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "275270c8dccb56092678557927e9645bc6005885a5a12dc684c86ae219d69fa9",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/wiki/usage-project.md and docs/wiki/usage-project.en.md for en-US during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/wiki/usage-project.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in en-US.",
+        "language_and_terminology": "Verified natural en-US phrasing aligned with omni-frontend/src/locales/en-US.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match en-US assets."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-project.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "ec730e315453836e0a73facbb358fb40c72b714145a03fd615fee986017ee10f",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/wiki/usage-project.md and docs/wiki/usage-project.jp.md for ja-JP during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/wiki/usage-project.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural ja-JP phrasing aligned with omni-frontend/src/locales/ja-JP.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match ja-JP assets."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-project.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-22 11:00:00",
+      "result": "approved",
+      "translation_sha256": "d04d364c70a05adec6ce59fa175ba8fed6db0e8f52609be408d9742779439cb6",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and factual parity between docs/wiki/usage-project.md and docs/wiki/usage-project.kr.md for ko-KR during the 2026-12-22 Wiki remediation pass.",
+        "technical_literals": "Verified all endpoints, permission codes, database tables, Maven/Docker/CLI commands, port numbers, metric names, and verbatim omni:source/omni:modules markers match docs/wiki/usage-project.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, Fail-Closed/Fail-Open guardrails, HTTP 400/403/409/423/503 semantics, and workflow SoD rules remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural ko-KR phrasing aligned with omni-frontend/src/locales/ko-KR.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published locale targets (zero legacy/plan leaks) and all screenshot paths match ko-KR assets."
+      }
+    }
+  }
+}

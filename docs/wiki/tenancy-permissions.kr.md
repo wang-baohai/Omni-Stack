@@ -78,13 +78,19 @@ CRM은 등록된 업무 테이블을 먼저 한정한 다음 이번 작업의 �
 
 전체 저장소의 도메인별 매핑은 다릅니다.
 
-| 대상 | 범위 기준 |
+| 대상 | 범위 기준 및 데이터 권한 상태 |
 |---|---|
-| CRM의 등록된 고객 등 업무 테이블 | 각 담당자와 조직 열 |
-| SRM 공급업체·평가 하위 리소스 | 공급업체·평가 관계 상속, 없는 owner 열 추가 금지 |
-| 구매 요청서 | 신청자와 신청 조직 |
-| 견적 요청·구매 주문·입고 및 상세 | 담당자·조직, 상세는 부모를 통해 상속 |
-| 자산 관리·내 자산·인수/반납 | 관리는 owner, 본인 작업은 고정 current_user_id, 하위 기록은 자산을 통해 상속 |
+| Auth / Base | Auth는 명시적 테넌트 + 자체 데이터 권한 처리기, Base는 사전·로그·작업을 테넌트별로 격리하고 개인 작업은 소유 검증 사용 |
+| CRM의 등록된 고객 등 업무 테이블 | 각 담당자와 조직 열(`owner_user_id` / `owner_unit_id`) |
+| SRM 공급업체·평가 하위 리소스 | 공급업체·평가 관계 상속, owner 열이 없는 테이블에 owner 열 추가 금지 |
+| 구매 요청서 | 신청자와 신청 조직(`requester_user_id` / `requester_unit_id`) |
+| 견적 요청·구매 주문·입고 및 상세 | 담당자·조직, 상세는 부모를 통해 상속; 품목·분류·승인 라우팅·설정은 테넌트 공유 |
+| 자산 관리·내 자산·인수/반납 | 관리 뷰는 owner, 본인 작업은 고정 `current_user_id`, 이관·처분·재고실사(`ast_stocktake`) 하위 기록은 `ast_asset`을 통해 상속 |
+| 마스터 데이터(`omni-master`) | `data-scope` 활성화; `MasterDataPermissionHandler`가 `md_partner_legal_entity`와 `md_partner_change_request`를 인가 법인 및 행 수준 범위로 필터링 |
+| 재무(`omni-finance`) | `data-scope` 활성화; `FinanceDataPermissionHandler`가 거래처 여신·정산 설정 6개 테이블(`fin_credit_pool`, `fin_credit_ledger`, `fin_credit_limit_request`, `fin_credit_reconciliation_log`, `fin_partner_settlement_rule`, `fin_partner_fx_rate`)을 가로채어 인가 법인(및 공유 풀 `*` / 테넌트 기본 결제 조건 규칙)으로 필터링 |
+| 프로젝트(`omni-project`) | `data-scope` 활성화; `ProjectDataPermissionHandler`가 프로젝트 멤버 테이블을 결합해 조회 가능한 프로젝트·작업을 필터링하며, 서비스 간 수익 조회는 HMAC 서명 `ProjectProfitDelegation`으로 인가를 전달 |
+| 인사(`omni-hr`) | `data-scope` 활성화; `@HrAnyDataScope`가 다중 권한 합집합 해석을 지원하며 급여 3개 테이블은 `ALL`/`TENANT`로 제한; `HrServiceImpl`이 서비스 계층에서 비 HR 역할을 본인 및 직속 부하(`manager_user_id`)로 좁힘 |
+| 재고 / 영업 / 제조(`omni-inventory`, `omni-sales`, `omni-manufacturing`) | **`TenantLine` 테넌트 격리만 활성화(`omni.service.data-scope.enabled=false`)**하며 행 수준 `DataPermissionInterceptor`를 붙이지 않음(접근 제어는 기능 권한·법인 경계·업무 상태 가드가 담당) |
 
 전체 저장소의 분담이며 생성 프로젝트는 선택한 프리셋의 능력만 포함합니다. 없는 모듈의 메뉴나 데이터를 기대해서는 안 됩니다.
 

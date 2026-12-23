@@ -18,11 +18,12 @@
 ```mermaid
 flowchart LR
     CORE["omni-common-core<br/>共有契約と基底モデル"] --> COMMON["omni-common<br/>Servlet 実行時設定"]
-    COMMON --> SVC["Servlet 業務サービス"]
+    COMMON --> SVC["Servlet 業務サービス（14）"]
     CORE --> SVC
     CORE --> WF["omni-workflow"]
-    CORE --> GW["omni-gateway<br/>契約のみ参照"]
 ```
+
+> 補足：`omni-gateway`（WebFlux）は **`omni-common-core` に依存しません**。そのルートおよび認証フィルタは独自のレスポンス構造と定数を独立して保守します。
 
 ## 統一レスポンスとページング
 
@@ -370,8 +371,19 @@ public class XssConfigProviderImpl implements XssConfigProvider {
 | `InternalOrgDTO` | id、tenantId、parentId、name、type、unitCode、path、status |
 | `InternalDataScopeDTO` | userId、tenantId、permissionCode、primaryUnitId、effectiveScope、accessibleUnitIds、securityVersion |
 | `InternalUserOptionDTO` | id、username、nickname、tenantId、primaryUnitId、avatar |
+| `InternalIdentityUserDTO` / `InternalRoleDTO` / `InternalCandidateRequest` | ワークフローおよび組織身元解決に必要な軽量ユーザー・ロール・候補者一括照会契約 |
 
-実際の呼び出し例：`omni-asset` の `AuthInternalClient` がこれらの型で `/api/internal/user` と `/api/internal/data-scopes` の応答を受け取ります。
+実際の呼び出し例：`omni-asset` の `AuthInternalClient` と `omni-workflow` の `AuthInternalClient` がこれらの型で `/api/internal/user`、`/api/internal/data-scopes`、`/api/internal/workflow/identity/**` の応答を受け取ります。
+
+## ERP・取引先・ワークフローのサービス横断契約族
+
+フルスタック 7 大 ERP と BP-MDM-2026 取引先ガバナンスの導入に伴い、`omni-common-core` に 3 組の純粋なサービス横断契約パッケージが追加されました（自動設定は引き続きなし）：
+
+| 契約パッケージ | コアクラス | 用途 |
+| --- | --- | --- |
+| `com.omni.common.core.finance`（4 クラス） | `AssetOpeningContracts`、`InventoryOpeningContracts`、`StockClosingContracts`、`TaxConfigurationContracts` | 4 次元期首残高設定、在庫月次締め照合、財務税務設定のサービス横断凍結契約 |
+| `com.omni.common.core.partner`（2 クラス） | `EnterpriseProfile`、`EnterpriseVerifyProvider` | 統一取引先企業情報検証および主体プロフィール SPI 契約 |
+| `com.omni.common.core.workflow`（4 クラス） | `PaymentApprovalIntent`、`HrLeaveApprovalIntent`、`StocktakeResolutionIntent`、`ApprovedPayrollNet` | 統制された財務支払・HR 休暇・棚卸処分の承認インテント（SHA-256 ダイジェスト検証付き）および給与支給純額契約 |
 
 ### 境界
 
@@ -395,13 +407,16 @@ public class XssConfigProviderImpl implements XssConfigProvider {
 | 操作ログ契約 | 6 | operlog アスペクトと消費（WP-22） |
 | XSS 設定 SPI | 7 | XssJsonDeserializationTest |
 | テナント供給契約 | 8 | TenantProvisionContractsTest |
-| 内部身元 DTO | 9 | AssetIdentityGuardTest |
+| 内部身元 DTO | 9 | AssetIdentityGuardTest / WorkflowIdentityClientTest |
+| 財務/税務/期首契約（`core.finance`） | 10 | Finance / Asset / Inventory 期首・税務単体テスト |
+| 取引先検証 SPI（`core.partner`） | 11 | Master Partner ガバナンス単体テスト |
+| 統制承認インテント契約（`core.workflow`） | 12 | Workflow / Finance / HR / Inventory 統制承認単体テスト |
 
 次の章 [common](common.jp.md) では、これらの契約が Servlet サービスでどのように自動設定されるかを説明します。
 
 <details>
 <summary>事実境界とソース範囲に関する注記</summary>
 
-事実境界：`omni-common-core/src/main/java` には現在 18 個の Java ファイルがあります。本稿は 9 つの機能族にまとめ、getter・Lombok 生成メソッド・単一 DTO フィールドを独立した能力としては数えません。
+事実境界：`omni-common-core/src/main/java` には現在 31 個の Java ファイルがあります。本稿は 12 の機能族にまとめ、getter・Lombok 生成メソッド・単一 DTO フィールドを独立した能力としては数えません。
 
 </details>

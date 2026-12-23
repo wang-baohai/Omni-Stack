@@ -1,6 +1,6 @@
 # CRM 设计决策与演进边界
 
-> 本页维护 CRM 的设计取舍、实现范围与演进前提。当前状态机、字段、接口和失败行为由 [CRM 事实](../crm.md)、[API 契约](../api-contract.md)与源码维护；操作与截图由 [CRM Wiki](../guides/crm-flow.md)维护。
+> 本页维护 CRM 的设计取舍、实现范围与演进前提。当前状态机、字段、接口和失败行为由 [CRM 事实](../crm.md)、[API 契约](../api-contract.md)与源码维护；操作与截图由 [CRM Wiki](../wiki/usage-crm.md)维护。
 > 原设计日期字段为 2026-07-12，不据此推定当日实现或验收状态。此前完整设计文本保留在 Git 的 `3ef2fbc:docs/design/crm-design.md`；旧阶段结论不能替代当前证据。四语验收遵循[授权 AI_REVIEW](../adr/0003-authorized-ai-translation-review.md)，无需人工翻译复核。
 
 ## 1. 设计结论

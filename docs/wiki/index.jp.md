@@ -9,7 +9,7 @@ Omni-Stack 公式 Wiki へようこそ。ドキュメントは **5 つのチャ�
 | 目的 | おすすめの読み順 |
 |---|---|
 | **初回体験・ローカル起動** | [プロジェクト概要](../../README.jp.md) → [プリセット概要](presets-overview.jp.md) → [プリセット選定ガイド](../preset-quick-selection.jp.md) → [Docker デプロイガイド](../docker-deployment.jp.md) |
-| **業務コンサル・製品体験** | [基盤とワークスペース](usage-platform.jp.md) → [CRM](usage-crm.jp.md) / [SRM ポータル](usage-srm.jp.md) / [調達](usage-procurement.jp.md) / [資産](usage-asset.jp.md) → [マスタ](usage-master.jp.md) → [販売](usage-sales.jp.md) → [在庫](usage-inventory.jp.md) → [製造](usage-manufacturing.jp.md) → [財務月次締め](usage-finance.jp.md) |
+| **業務コンサル・製品体験** | [基盤とワークスペース](usage-platform.jp.md) → [CRM](usage-crm.jp.md) / [SRM ポータル](usage-srm.jp.md) / [調達](usage-procurement.jp.md) / [資産](usage-asset.jp.md) → [マスタ](usage-master.jp.md) → [販売](usage-sales.jp.md) → [在庫](usage-inventory.jp.md) → [製造](usage-manufacturing.jp.md) → [財務月次締め](usage-finance.jp.md) → [プロジェクト管理](usage-project.jp.md) / [人事](usage-hr.jp.md) |
 | **アーキテクト・技術評価** | [ERP 業財パノラマ](erp-architecture-panorama.jp.md) → [マスタデータ統制 MDM](mdm-why-hub-and-spoke.jp.md) → [ワークスペース IA](workspace-ia-evolution.jp.md) → [認証認可](authentication-principles.jp.md) / [マルチテナント](tenancy-principles.jp.md) / [ワークフロー](workflow-principles.jp.md) |
 | **開発者・AI 協働の二次開発** | [Harness とは](harness-what-and-why.jp.md) → [二次開発の実践フロー](harness-secondary-development.jp.md) → [スキャフォールド拡張](../guides/scaffold-development.jp.md) → [システムアーキテクチャ](../architecture.jp.md) & [API 契約](../api-contract.jp.md) |
 

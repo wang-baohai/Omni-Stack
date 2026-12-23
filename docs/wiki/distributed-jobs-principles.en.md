@@ -34,7 +34,7 @@ Idempotency means handling the same work again without repeating an effect that 
 
 ## Two tracks in this project
 
-System jobs ship with the application, such as operation-log archiving and MQ relay, and are managed by authorized administrators. Personal jobs, such as water reminders, are created in My Workspace and belong to their creator in the current tenant.
+System jobs ship with the application; the repository currently has **5 dual-annotated system jobs**: operation-log archiving (`operLogArchiveHandler`), MQ message relay (`mqRelayHandler`, registered independently in each Outbox-enabled service's executor), finance credit-control reconciliation (`creditReconciliationJobHandler`), finance temporary credit-limit expiry reclamation (`creditTempLimitExpiryJobHandler`), and inventory out-of-order quality-inspection receipt retry (`warehouseReceiptRetryHandler`), all maintained by authorized administrators. Personal jobs, such as water reminders, are created in My Workspace and belong to their creator in the current tenant.
 
 Both tracks use XXL-JOB, but their entry points, ownership checks and logs differ. Do not edit personal jobs in native Admin to bypass Workspace ownership checks.
 

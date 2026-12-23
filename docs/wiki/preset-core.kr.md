@@ -86,13 +86,13 @@ DB가 full로 초기화되어 있으면 migrator를 다시 실행하지 않습�
 
 ```bash
 docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-workflow omni-crm omni-srm omni-procurement omni-asset xxl-job-admin rocketmq-broker rocketmq-namesrv
+docker compose -p omni-stack stop omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-master omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr xxl-job-admin rocketmq-broker rocketmq-namesrv
 docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-중지 목록은 현재 환경에 실제 등록된 서비스로 채우고 다른 프리셋을 복사하지 마세요. core에는 workflow, CRM, SRM, 구매, 자산, xxl-job, RocketMQ가 없습니다. mysql/redis/nacos와 데이터는 유지하고 `down -v`나 볼륨 삭제를 하지 않습니다. 검증 후에는 등록된 집합을 `up -d`로 전체 서비스 복원합니다.
+중지 목록은 현재 환경에 실제 등록된 서비스로 채우고 다른 프리셋을 복사하지 마세요. core에는 workflow, CRM, SRM, 구매, 자산, 마스터 데이터와 6대 ERP 업무 서비스가 없으며, xxl-job과 RocketMQ도 없습니다. mysql/redis/nacos와 데이터는 유지하고 `down -v`나 볼륨 삭제를 하지 않습니다. 검증 후에는 등록된 집합을 `up -d`로 전체 서비스 복원합니다.
 
 ## 경로 2: 독립 core 프로젝트 생성
 
@@ -152,7 +152,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 - **검증됨**: core 폐쇄 해석, 8개 서비스 목록, 포트와 자원 힌트, 소스 앱 이미지 빌드, 같은 `omni-stack` 프로젝트에서 auth/base/gateway/frontend 원위치 교체, 서비스 상태, 프런트엔드 200, 실제 CAPTCHA 로그인 200, core 창 메뉴와 워크스페이스 화면(업무 잔존은 공유 DB 부여 기반이라는 결론 포함), full 서비스 집합 복원 후 상태, 생성물 G6/G7, 배달 역할 자체 충분성(소스 없음·socket 없음), 생성물 4개 이미지 원위치 교체와 실제 진입점 검증 및 이후 저장소 이미지 복원, 배달 게이트 `automated-delivery-pass`.
 - **미검증**: 깨끗한 빈 DB 최초 설치, core 시드의 "업무 메뉴 없음" 실행 시 실측(메커니즘과 시드 재단은 증명됨, 실행 시는 독립 빈 DB 환경 대기), 공개 준비 완료(`release_ready=false`, 번역문 지정 검토 대기), 정기 작업 실행(core에 스케줄러 없음).
 
-[프리셋 총람](presets-overview.kr.md) 또는 [최초 기동 가이드](../guides/quick-start.kr.md)로 이어집니다.
+[프리셋 총람](presets-overview.kr.md) 또는 [Docker 배포 가이드](../docker-deployment.kr.md)로 이어집니다.
 
 <details>
 <summary>과거 인수 기준 및 커버리지 경계 안내</summary>

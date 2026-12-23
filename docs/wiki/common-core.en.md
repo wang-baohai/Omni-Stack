@@ -18,11 +18,12 @@ This article walks through each function family as "problem → usage → princi
 ```mermaid
 flowchart LR
     CORE["omni-common-core<br/>Shared contracts & base models"] --> COMMON["omni-common<br/>Servlet runtime config"]
-    COMMON --> SVC["Servlet business services"]
+    COMMON --> SVC["Servlet business services (14)"]
     CORE --> SVC
     CORE --> WF["omni-workflow"]
-    CORE --> GW["omni-gateway<br/>Contracts only"]
 ```
+
+> Note: `omni-gateway` (WebFlux) **does not depend on `omni-common-core`**; its route and authentication filters maintain their own response structures and constants independently.
 
 ## Unified response and pagination
 
@@ -370,8 +371,19 @@ Services querying users, organizations and data scopes need stable JSON structur
 | `InternalOrgDTO` | id, tenantId, parentId, name, type, unitCode, path, status |
 | `InternalDataScopeDTO` | userId, tenantId, permissionCode, primaryUnitId, effectiveScope, accessibleUnitIds, securityVersion |
 | `InternalUserOptionDTO` | id, username, nickname, tenantId, primaryUnitId, avatar |
+| `InternalIdentityUserDTO` / `InternalRoleDTO` / `InternalCandidateRequest` | Slim user, role, and batch candidate query contracts for workflow and org identity resolution |
 
-Real caller: `omni-asset`'s `AuthInternalClient` receives `/api/internal/user` and `/api/internal/data-scopes` responses with these types.
+Real callers: `omni-asset`'s `AuthInternalClient` and `omni-workflow`'s `AuthInternalClient` receive `/api/internal/user`, `/api/internal/data-scopes`, and `/api/internal/workflow/identity/**` responses with these types.
+
+## ERP, partner & workflow cross-service contract families
+
+With the 7 full-stack ERP domains and BP-MDM-2026 business partner governance in place, `omni-common-core` adds three pure cross-service contract packages (still with zero auto-configuration):
+
+| Contract package | Core classes | Purpose |
+| --- | --- | --- |
+| `com.omni.common.core.finance` (4 classes) | `AssetOpeningContracts`, `InventoryOpeningContracts`, `StockClosingContracts`, `TaxConfigurationContracts` | Cross-service frozen contracts for 4-dimensional opening balances, inventory period-close reconciliation, and finance tax configuration |
+| `com.omni.common.core.partner` (2 classes) | `EnterpriseProfile`, `EnterpriseVerifyProvider` | Unified business partner registration verification and enterprise profile SPI contract |
+| `com.omni.common.core.workflow` (4 classes) | `PaymentApprovalIntent`, `HrLeaveApprovalIntent`, `StocktakeResolutionIntent`, `ApprovedPayrollNet` | Controlled finance payment, HR leave, and stocktake resolution approval intents (with SHA-256 digest verification) and approved payroll net contract |
 
 ### Boundaries
 
@@ -395,13 +407,16 @@ Before adding an internal field, confirm all consumers tolerate unknown fields. 
 | Operation log contract | 6 | operlog aspect and consumer (WP-22) |
 | XSS configuration SPI | 7 | XssJsonDeserializationTest |
 | Tenant provisioning contract | 8 | TenantProvisionContractsTest |
-| Internal identity DTOs | 9 | AssetIdentityGuardTest |
+| Internal identity DTOs | 9 | AssetIdentityGuardTest / WorkflowIdentityClientTest |
+| Finance / tax / opening contracts (`core.finance`) | 10 | Finance / Asset / Inventory opening & tax unit tests |
+| Partner verification SPI (`core.partner`) | 11 | Master Partner governance unit tests |
+| Controlled approval intent contracts (`core.workflow`) | 12 | Workflow / Finance / HR / Inventory controlled approval unit tests |
 
 The next article, [common](common.en.md), explains how these contracts are auto-configured in Servlet services.
 
 <details>
 <summary>Fact Boundary & Source Scope Notes</summary>
 
-Evidence boundary: `omni-common-core/src/main/java` currently has 18 Java files. This article groups them into 9 function families and does not count getters, Lombok-generated methods or individual DTO fields as separate capabilities.
+Evidence boundary: `omni-common-core/src/main/java` currently has 31 Java files. This article groups them into 12 function families and does not count getters, Lombok-generated methods or individual DTO fields as separate capabilities.
 
 </details>

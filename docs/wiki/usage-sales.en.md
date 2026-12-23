@@ -2,7 +2,7 @@
 
 After winning a deal in CRM, the sales team's biggest fear is "we signed the contract, but we can't place the order—or we shipped the goods without deducting inventory, and Finance has no idea an AR invoice is due." Omni-Stack Sales Management (`sales`) connects **Sales Quote → Confirmed Sales Order → Inventory Reservation & Outbound Delivery → Customer Return → Accounts Receivable** into a tight closed loop.
 
-After reading this tutorial, you will learn how to create a sales quote from an opportunity, recover in one click from a missing customer master data mapping (`HTTP 409`), and complete outbound fulfillment and customer returns.
+After reading this tutorial, you will learn how to create a sales quote from an opportunity, recover in one click from a missing customer master data mapping (HTTP 409), and complete outbound fulfillment and customer returns.
 
 ## Target Roles & Core Capabilities
 
@@ -12,27 +12,29 @@ After reading this tutorial, you will learn how to create a sales quote from an 
 | Core Page | Primary Capabilities | Key Cross-Module Integration |
 |---|---|---|
 | Sales Overview | Centralizes quick entry cards for Sales Quotes and Order Fulfillment | Daily starting point for sales and fulfillment teams |
-| Sales Quotes | Creates quotes linked to CRM opportunities and standard SKUs, maintains line items, and confirms orders | Triggers a recoverable HTTP 409 block if partner master mapping is missing |
-| Sales Orders & Fulfillment | Tracks confirmed order progress, executes outbound deliveries, and records customer returns | Coordinates inventory deduction/return-in and Finance AR issuance/credit memos |
+| Sales Quotes | Links CRM opportunities, standard SKUs, tax snapshots, and optional `projectId` to create tax-inclusive quotes and confirm orders | **At quote creation**, missing partner mapping triggers a recoverable HTTP 409 block; **at order confirmation**, executes four-layer guardrails and synchronous credit freeze |
+| Sales Orders & Fulfillment | Tracks confirmed order progress, executes inventory reservation/release, outbound delivery, customer returns, and open-order opening balance imports | Synchronous Feign integration with Inventory reservation/outbound/return-in and credit unfreeze; AR invoicing is actively pulled by Finance |
 
 ## End-to-End Business Flow
 
-A sales transaction starts as a quote draft, passes master data mapping validation to become a confirmed order, and then drives warehouse outbound fulfillment, cost settlement, and customer return reversals as needed:
+A sales transaction validates master data mapping when creating a tax-inclusive quote, sequentially clears four risk-control guardrails and freezes credit limits upon order confirmation, then drives warehouse reservation/outbound delivery and customer returns via synchronous calls, while Finance closes the accounting loop through outbound cost events and pull-based AR invoicing:
 
 ```mermaid
 stateDiagram-v2
-    state "Quote Draft" as QuoteDraft
+    state "Mapping Check" as MapCheck
     state "Mapping Blocked" as Blocked
+    state "Quote Draft" as QuoteDraft
     state "Order Confirmed" as Confirmed
-    state "Outbound Fulfillment" as Outbound
+    state "Reserve & Outbound" as Outbound
     state "Customer Return" as Return
 
-    [*] --> QuoteDraft: Pick opp & SKU
-    QuoteDraft --> Blocked: No partner map (409)
-    Blocked --> QuoteDraft: Backfill & retry
-    QuoteDraft --> Confirmed: Confirm order
-    Confirmed --> Outbound: Deduct stock & COGS
-    Outbound --> Return: Return & AR credit
+    [*] --> MapCheck: New quote (createQuote)
+    MapCheck --> Blocked: Missing partner map (409)
+    Blocked --> MapCheck: Backfill mapping & retry
+    MapCheck --> QuoteDraft: Tax-inclusive quote & project
+    QuoteDraft --> Confirmed: Confirm order (4 guardrails + credit freeze)
+    Confirmed --> Outbound: Sync inventory reserve/release/outbound
+    Outbound --> Return: Return-in & credit unfreeze
 ```
 
 ## 1. Sales Overview & Entry
@@ -44,31 +46,38 @@ stateDiagram-v2
 
 ## 2. Creating a Sales Quote & 409 Missing Mapping Recovery
 
-### 2.1 Create a Quote and Confirm the Order
+### 2.1 Create a Tax-Inclusive Quote and Confirm with Four Guardrails
 
 - **Where to go**: Left menu "Sales Quotes".
-- **What to click and fill**: Click "New Quote", enter the CRM Opportunity ID, legal entity code (such as `LE-PILOT-01`), and currency (such as `CNY`), then add quote lines (SKU, quantity, unit price). After saving, click "Confirm Order" in the list to convert it into a formal sales order.
+- **What to click and fill**: Click "New Quote", enter the CRM Opportunity ID, legal entity code (such as `LE-PILOT-01`), and currency (such as `CNY`), then add quote lines (standard SKU, quantity, unit price, tax rate automatically matched and frozen from tax configuration, and optional `projectId`).
+- **Confirm Order (Four Guardrails)**: After saving the quote, click "Confirm Order". Backend `confirmQuote()` executes four strict checks in sequence:
+  1. **Legal Entity Access Permission**: verifies that the current operator is authorized for the target legal entity;
+  2. **Partner Admission & Legal Entity Binding**: queries `omni-master` in real time to verify that the partner is not blacklisted, is approved and active, and is bound to the target legal entity;
+  3. **Overdue AR Hard Block**: queries `omni-finance` in real time and directly blocks the order if the customer has overdue receivables meeting blocking criteria;
+  4. **Synchronous Credit Pool Freeze**: for non-internal partners, calls `omni-finance` with the quote idempotency key `SO_FREEZE` to pre-check and freeze the credit limit (automatically compensating with an unfreeze if the local transaction rolls back on error).
 
 ![Sales Quotes ledger: displays quote number, customer partner, currency, total amount, and Confirm Order action](../images/en-US/sales-quote-list.png)
 
 ### 2.2 What to Do When You Hit HTTP 409 "Missing Customer Master Data Mapping"?
 
-::: warning Why does the system block instead of allowing an unmapped order?
-If a customer does not yet have an `ACTIVE` business partner mapping in the master data hub, forcing an order through would leave downstream Finance AR invoices with no valid partner owner, guaranteeing a reconciliation failure at month-end.
+::: warning Why does the system block an unmapped customer during "Create Quote"?
+If a customer does not yet have an `ACTIVE` business partner mapping in the master data hub, forcing a quote or order through would leave downstream credit control checks and Finance AR invoices with no valid partner owner. Therefore, the system blocks immediately at **`createQuote` (when submitting a new quote)** instead of letting the problem surface only during order conversion.
 :::
 
-Normally, creating a customer in CRM triggers automatic async sync to the master data hub. However, if you place an order within 1 second of creating the customer (before the async queue finishes delivery) or use an unsynced historical customer, clicking "Confirm Order" shows a clear, recoverable guidance dialog:
+Normally, creating a customer in CRM triggers automatic async sync to the master data hub. However, if you create a quote within 1 second of creating the customer (before the async queue finishes delivery) or use an unsynced historical customer, submitting the quote opens a clear, recoverable guidance dialog:
 
-1. The system explicitly identifies the CRM customer ID missing a mapping;
+1. The system explicitly identifies the CRM customer ID missing a mapping (`MASTER_MAPPING_MISSING:CRM:CUSTOMER:<id>`);
 2. If you have master data import permission, click **"Go to Backfill Mapping"** to jump directly to `/admin/master/source-mapping` with source domain `CRM`, type `CUSTOMER`, and the customer ID pre-filled;
-3. After submitting the import, return to the quote and click "Confirm Order" again—the original quote converts smoothly into a formal sales order **without re-entering any quote lines**.
+3. After confirming the import, return to the quote page and resubmit to create the sales quote and proceed to order confirmation.
 
-## 3. Sales Orders, Outbound Fulfillment & Customer Returns
+## 3. Sales Orders, Reservation & Outbound, Customer Returns & Opening Import
 
 - **Where to go**: Left menu "Sales Orders & Fulfillment".
-- **What you see**: The list of confirmed sales orders (as shown, 6 `CONFIRMED` orders at `CNY 600.00` each). Click "Details" on a row to inspect fulfilled and returned quantities per line and execute two key actions:
-  - **Outbound Delivery**: Enter the delivery quantity and a unique action key. The system coordinates with `omni-inventory` to deduct available stock and generate an outbound ledger entry at moving weighted average cost, while driving `omni-finance` to generate AR and revenue/COGS vouchers.
-  - **Customer Return**: Reference the original outbound action ID to record a customer return, coordinating stock return-in and AR credit memo reversal in Finance.
+- **What you see**: The list of confirmed sales orders (as shown, 6 `CONFIRMED` orders at `CNY 600.00` each). Click "Details" on a row to inspect reserved, fulfilled, and returned quantities per line and execute three key actions:
+  - **Inventory Reserve / Release**: synchronously calls `omni-inventory` to lock or release reserved quantity (`reservedQty`) within available stock; note that inventory reservation does not trigger a credit unfreeze;
+  - **Outbound Delivery**: enter the delivery quantity and a unique action key, synchronously calling `omni-inventory` to deduct available stock while Inventory emits an Outbox event to generate cost vouchers; sales AR invoicing is actively pulled from sales fulfillment orders by Finance "Accounts Receivable" (`omni-sales` itself sends zero Outbox messages);
+  - **Customer Return**: reference the original outbound action ID to register a customer return, synchronously calling Inventory for return-in, and releasing the corresponding credit limit via `SO_RETURN_UNFREEZE` when order credit was frozen (`credit_frozen == 1`); Finance synchronously pulls the return order to process red-ink AR credit memos.
+- **Open Sales Order Opening Import**: users with `sales:order:opening` permission can import historical open sales orders via `POST /api/sales/order/opening` for Finance full-ledger opening balance cutover reconciliation.
 
 ![Sales Orders & Fulfillment ledger: displays confirmed sales order numbers, customer partner, amounts, status, and detail drill-down](../images/en-US/sales-order-fulfillment.png)
 

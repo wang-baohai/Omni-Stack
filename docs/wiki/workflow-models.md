@@ -4,7 +4,9 @@
 
 ## 先把画图和发布分开
 
-创建模型时，modelKey 在当前租户唯一，要以字母开头，后续可以包含字母、数字和连字符。初始草稿的业务版本是 0。保存时接收设计器 JSON 和 BPMN XML；后端不会只凭 JSON 自动补出可执行 XML。
+创建模型时，modelKey 在当前租户唯一，HTTP 接口要求以字母开头、后续包含字母、数字和连字符（3 个 BP-MDM/信控内置种子模型 `partner_onboarding_two_stage`、`partner_change_approval`、`credit_temp_limit_approval` 含下划线，由迁移与启动初始化器直接管理）。初始草稿的业务版本是 0。保存时接收设计器 JSON 和 BPMN XML；后端不会只凭 JSON 自动补出可执行 XML。
+
+启动阶段，`RequiredWorkflowModelInitializer` 会对默认租户强制校验并发布全部 **10 个必需模型**（4 个供应链/资产基础模型 + 3 个 ERP 付款/休假/盘点模型 + 3 个客商/信控模型），并对后 3 个模型的旧版本自动升级重发。
 
 发布后再修改，会形成独立草稿，保留旧发布内容。在途实例仍使用原定义。业务模型版本按该模型已有最大版本加一，引擎定义版本则由 Flowable 自己维护；单据自己的版本又是第三回事。
 

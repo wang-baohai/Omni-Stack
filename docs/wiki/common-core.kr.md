@@ -18,11 +18,12 @@
 ```mermaid
 flowchart LR
     CORE["omni-common-core<br/>공유 계약 및 기본 모델"] --> COMMON["omni-common<br/>Servlet 런타임 설정"]
-    COMMON --> SVC["Servlet 업무 서비스"]
+    COMMON --> SVC["Servlet 업무 서비스(14개)"]
     CORE --> SVC
     CORE --> WF["omni-workflow"]
-    CORE --> GW["omni-gateway<br/>계약만 참조"]
 ```
+
+> 안내: `omni-gateway`(WebFlux)는 **`omni-common-core`에 의존하지 않으며**, 라우팅 및 인증 필터가 응답 구조와 상수를 독립적으로 유지합니다.
 
 ## 통일 응답과 페이지네이션
 
@@ -366,8 +367,19 @@ public class XssConfigProviderImpl implements XssConfigProvider {
 | `InternalOrgDTO` | id, tenantId, parentId, name, type, unitCode, path, status |
 | `InternalDataScopeDTO` | userId, tenantId, permissionCode, primaryUnitId, effectiveScope, accessibleUnitIds, securityVersion |
 | `InternalUserOptionDTO` | id, username, nickname, tenantId, primaryUnitId, avatar |
+| `InternalIdentityUserDTO` / `InternalRoleDTO` / `InternalCandidateRequest` | 워크플로 및 조직 신원 해석에 필요한 경량 사용자·역할·후보자 일괄 조회 계약 |
 
-실제 호출 예: `omni-asset`의 `AuthInternalClient`가 이 타입으로 `/api/internal/user`와 `/api/internal/data-scopes` 응답을 받습니다.
+실제 호출 예: `omni-asset`의 `AuthInternalClient`와 `omni-workflow`의 `AuthInternalClient`가 이 타입으로 `/api/internal/user`, `/api/internal/data-scopes`, `/api/internal/workflow/identity/**` 응답을 받습니다.
+
+## ERP 및 거래처/워크플로 서비스 간 계약군
+
+풀스택 7대 ERP와 BP-MDM-2026 거래처 거버넌스 도입에 따라 `omni-common-core`에 3개 순수 서비스 간 계약 패키지가 추가되었습니다(자동 설정은 여전히 없음):
+
+| 계약 패키지 | 핵심 클래스 | 용도 |
+| --- | --- | --- |
+| `com.omni.common.core.finance`(4개 클래스) | `AssetOpeningContracts`, `InventoryOpeningContracts`, `StockClosingContracts`, `TaxConfigurationContracts` | 4차원 기초 잔액 개시, 재고 월마감 대조 및 재무 세무 설정의 서비스 간 동결 계약 |
+| `com.omni.common.core.partner`(2개 클래스) | `EnterpriseProfile`, `EnterpriseVerifyProvider` | 통합 거래처 사업자 검증 및 주체 프로필 SPI 계약 |
+| `com.omni.common.core.workflow`(4개 클래스) | `PaymentApprovalIntent`, `HrLeaveApprovalIntent`, `StocktakeResolutionIntent`, `ApprovedPayrollNet` | 통제된 재무 지급·HR 휴가·실사 처분 승인 의도(SHA-256 다이제스트 검증 포함) 및 급여 순지급액 계약 |
 
 ### 경계
 
@@ -391,13 +403,16 @@ public class XssConfigProviderImpl implements XssConfigProvider {
 | 운영 로그 계약 | 6 | operlog aspect와 소비(WP-22) |
 | XSS 설정 SPI | 7 | XssJsonDeserializationTest |
 | 테넌트 공급 계약 | 8 | TenantProvisionContractsTest |
-| 내부 신원 DTO | 9 | AssetIdentityGuardTest |
+| 내부 신원 DTO | 9 | AssetIdentityGuardTest / WorkflowIdentityClientTest |
+| 재무/세무/기초 계약(`core.finance`) | 10 | Finance / Asset / Inventory 기초·세무 단위 테스트 |
+| 거래처 검증 SPI(`core.partner`) | 11 | Master Partner 거버넌스 단위 테스트 |
+| 통제 승인 의도 계약(`core.workflow`) | 12 | Workflow / Finance / HR / Inventory 통제 승인 단위 테스트 |
 
 다음 장 [common](common.kr.md)은 이 계약들이 Servlet 서비스에서 어떻게 자동 조립되는지 설명합니다.
 
 <details>
 <summary>사실 경계 및 소스 범위 안내</summary>
 
-사실 경계: `omni-common-core/src/main/java`에는 현재 Java 파일이 18개 있습니다. 이 글은 이를 9개 기능군으로 묶고, getter·Lombok 생성 메서드·단일 DTO 필드를 독립 능력으로 세지 않습니다.
+사실 경계: `omni-common-core/src/main/java`에는 현재 Java 파일이 31개 있습니다. 이 글은 이를 12개 기능군으로 묶고, getter·Lombok 생성 메서드·단일 DTO 필드를 독립 능력으로 세지 않습니다.
 
 </details>

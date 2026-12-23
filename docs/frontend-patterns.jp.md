@@ -43,7 +43,7 @@ Vue 3 Composition API、TypeScript、Pinia、Vue Router、Element Plus、vue-i18
 |---|---|
 | [main.ts](../omni-frontend/src/main.ts)、[App.vue](../omni-frontend/src/App.vue) | Pinia/Router/UI/i18n/ディレクティブ/テーマの起動、ルート出口、コンポーネント言語 |
 | `src/api/` | 共有 request.ts と user.ts、dict.ts、`crm-*`、`srm-*`、`procurement-*`、`asset-*` などのサブドメイン |
-| `src/stores/` | user.ts、app.ts、permission.ts |
+| `src/stores/` | user.ts、app.ts、permission.ts、workspace.ts、workspaceSignals.ts |
 | [router/index.ts](../omni-frontend/src/router/index.ts) | 静的・動的ルート、ビュー・アイコン対応、セッション回収、ガード |
 | `src/views/`、`src/components/`、`src/layout/` | 画面、共有コンポーネント、管理レイアウト。OAuth クライアントは system/oauth2 ではなく views/oauth2-client |
 | `src/composables/` | 辞書状態と BPMN ライフサイクル。拡張モジュールは通常の関数も公開可能 |
@@ -75,19 +75,23 @@ Vue 3 Composition API、TypeScript、Pinia、Vue Router、Element Plus、vue-i18
 
 ## 4. 状態管理 (`src/stores/`)
 
-現在の三つの setup store の責務です。
+五つの setup store の実際の責務は次の通りです。
 
-| Store | 状態・永続化 |
+| Store | 現在の状態と永続化 |
 |---|---|
 | [user](../omni-frontend/src/stores/user.ts) | token と username を永続化。isLoggedIn は token の有無だけ、isLoggingOut は明示的終了 |
-| [app](../omni-frontend/src/stores/app.ts) | sidebarCollapsed/theme、omni-theme の既定は dark。初回側欄は768px条件で折りたたみ、側欄状態は永続化しない |
-| [permission](../omni-frontend/src/stores/permission.ts) | permissions/menuTree/menusLoaded/menuLoadState/menuLoadError、メモリ状態と共有メニュー Promise |
+| [app](../omni-frontend/src/stores/app.ts) | sidebarCollapsed/theme。テーマキー omni-theme は未永続化時の既定が light。初回側欄は 768px メディア条件で折りたたみ、側欄状態は永続化しない |
+| [permission](../omni-frontend/src/stores/permission.ts) | permissions/menuTree/menusLoaded/menuLoadState/menuLoadError。メモリ状態と同時メニュー Promise。モジュールレベルの sessionEpoch でリセット前後の非同期メニュー結果を隔離 |
+| [workspace](../omni-frontend/src/stores/workspace.ts) | ワークスペースのお気に入りと最近アクセスを localStorage に永続化（現行バージョン 1）。最近アクセスは recordRecent/recordVisit が管理 |
+| [workspaceSignals](../omni-frontend/src/stores/workspaceSignals.ts) | ワークスペース信号と身元関連状態。アプリドロワーのクリックは emitWorkspaceClick で送信され、surface、moduleCode、bucket、tenantId、userId などの信号フィールドを含み、recent_entry は独立したサーフェス |
 
 nickname/avatar は現在の userStore の項目ではありません。omni-lang は i18n が管理し、appStore に属しません。token だけを消すログアウト例は完全なセッション回収ではありません。
 
 Router の `clearAuthenticatedSession(explicit)` は user.logout、permission.reset、clearDynamicRoutes を順に呼びます。user.logout 自体は token/username のみを消去し、辞書キャッシュは別途 ID 変更を監視します。テーマ helper による HTML dark クラス操作は appStore が明示的に所有する DOM 副作用です。通常の業務 store が自由にページ DOM を操作する方式ではありません。
 
-現在のメニュー要求には辞書キャッシュの Token・世代による応答ガードがありません。reset は状態・Promise 参照を消すだけで送信済み要求を取り消しません。辞書の回帰検証で全共有状態の同等な隔離を証明することはできません。
+現在のメニュー非同期要求は permission store の sessionEpoch を使ってリセット前後の応答を確認し、reset は状態と Promise 参照を消去します。世代ガードは送信済み HTTP 要求のキャンセルではなく、他 store のすべての非同期状態が同等の隔離を持つと推定することもできません。
+
+アプリドロワーとワークスペースのドメイン分類は [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) の `WORKSPACE_DOMAIN_DEFS` を情報源とし、現在は finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow] です。`groupWorkspaceModulesByDomain` は呼び出し元が渡した認可済みかつ可視の項目のみを分類し、空のドメインを除外します。未登録コードは other に分類し、モジュールを捏造しません。ドメイン分類は UI 上の整理であり、認可やサーバー側のデータ範囲ではありません。
 
 ---
 
@@ -102,7 +106,7 @@ Router は `createWebHistory(import.meta.env.BASE_URL)` を使用します。静
 | `/callback`、`/device`、`/device/verify`、`/consent` | 公開ルート。画面・プロトコル固有の検証は残る |
 | `/supplier-portal` | token と portalAccess 方針が必要 |
 | `/menu-load-error` | token が必要。メニュー再試行 |
-| `/admin`、`/admin/dashboard` | 管理レイアウト・既定子画面。管理アクセス方針を適用 |
+| `/admin`、`/admin/dashboard` | 管理レイアウトとプラットフォーム技術ベースライン子画面。`system:*` または `monitor:*` 権限を持つアカウントにのみ開放され、その他の管理側業務アカウントは自動的に `/workspace` へリダイレクト |
 | `/workspace`、`/workspace/overview` | 保護対象。ルートは統合コックピットへ移り、旧承認・ジョブルートは5.1の同一画面内パネルへ移る |
 | `/admin/:pathMatch(.*)*`、`/:pathMatch(.*)*` | それぞれ403/404画面。前者は保護、後者は公開 |
 
@@ -122,7 +126,7 @@ Router は `createWebHistory(import.meta.env.BASE_URL)` を使用します。静
 
 ホームのワークスペース入口は同一オリジンの通常リンクで、新しいタブを `noopener noreferrer` 付きで開きます。既存セッションを共有し、URL に token を入れません。ワークスペースにホーム/Wiki への戻り口はありません。
 
-概要、承認、マイジョブは `/workspace/overview` で既存一覧・フォーム・API を再利用します。旧 `/workspace/approvals`、`/workspace/jobs` は query を保ち、`#approvals`、`#my-tasks` へ移ります。三画面を別々には維持しません。
+概要、アプリカタログ、自分の承認待ち、マイタスクは `/workspace/overview` において 46px 固定追従の二次ナビゲーション（[WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue)）と 68%/32% 非対称 Bento コックピットで同一画面に表示され、既存一覧・フォーム・API を再利用します。アプリカタログは [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) により五つの業務ドメインへ集約されます：財務・税務（finance）、サプライチェーン・販売（crm、srm、procurement、sales、inventory）、製造・プロジェクト（manufacturing、project、asset）、人事・組織（hr）、プラットフォーム・ガバナンス（master、system、base、monitor、job、workflow）。未知モジュールは other に分類されます。分類は渡された認可済みかつ可視のモジュールのみを対象とし、ドメイン内順序を保って上記定義順に出力し、空ドメインを省略し、モジュール捏造や権限拡大を行いません。旧 `/workspace/approvals`、`/workspace/jobs` は query を保ち、それぞれ `#approvals`、`#my-tasks` へ位置合わせします。三画面を別々には維持しません。
 
 ワークスペースのアプリと検索は権限があり実ビューを持つ全メニューが対象で、業務入口は新しいタブを開きます。業務レイアウトに全体アプリボタンやパネルはなく、サイドバーは現在のモジュールに集中します。検索は安定した根 ID `route.meta.appId` で入れるページを絞り、選択時も対象 appId を再確認して同じタブで移動します。無効 ID は候補なしで、URL 接頭辞から推測しません。
 
@@ -177,7 +181,7 @@ myJob.ts/systemJob.ts などの既存入口は残っており、一括改名済�
 
 main が呼ぶ [installElementPlus](../omni-frontend/src/plugins/element-plus.ts) は列挙したコンポーネント、アイコン、loading 指令だけを登録し、全アイコンライブラリは登録しません。Globe は Connection の別名です。iconMap と実際の登録集合を同時に管理します。
 
-main は基本・暗色変数 CSS を読み込み、initTheme/setTheme が document.documentElement の dark クラスを適用します。既定値・永続化は appStore の責務であり、CSS の読込だけでテーマは切り替わりません。検証文言を言語変更に追随させる場合はリアクティブな規則と t() を使い、各画面の実装を参照します。
+main は基本・暗色変数 CSS を読み込み、initTheme/setTheme が document.documentElement の dark クラスを適用します。既定値・永続化は appStore の責務であり、CSS の読込だけでテーマは切り替わりません。グローバルスタイル [styles/index.scss](../omni-frontend/src/styles/index.scss) は Omni Enterprise Cloud の 4 層サーフェス体系（L0 `--omni-bg-canvas`、L1 `--omni-bg-surface`、L2 `--omni-bg-subtle`、L3 `--omni-bg-tile`）と共通ユーティリティクラス（`.omni-page-header`、`.omni-bento-card`、`.omni-bento-group`、`.omni-bento-tile`、`.omni-num`）を採用し、共有ヘッダー [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue) は 52px の 3 分割中央検索レイアウトを採用します。検証文言を言語変更に追随させる場合はリアクティブな規則と t() を使い、各画面の実装を参照します。
 
 ---
 
@@ -207,7 +211,9 @@ XSS 設定 API、エラー、テナントの契約は [API 契約](api-contract.
 
 ## 13. ビジネスモジュール構造パターン
 
-画面、API、任意 Store、四言語 locale を CRM/SRM/Procurement/Asset とプラットフォーム機能ごとに整理します。共有応答型は src/types/api.ts だけで定義します。
+画面、API、任意 Store、四言語 locale をドメインごとに整理し、CRM、SRM、Procurement、Asset、Master、Inventory、Sales、Finance、Manufacturing、Project、HR およびプラットフォーム機能を網羅します。共有応答型は src/types/api.ts だけで定義し、各モジュールで複製しません。
+
+各業務モジュールは「1 つの実 KPI 概要ページ（`overview/index.vue`：権限に応じた並列統計集約 + クイック入口とし、複数業務の `el-tabs` を積み重ねない）+ 各中核ドメイン/伝票ごとの独立した左サイドバーメニューと独立ルート（`views/<module>/<feature>/index.vue`）」の情報アーキテクチャ規約に従います。財務モジュールは `finance:overview` をルートとし、3 つの二次グループディレクトリ（`finance:gl`、`finance:ap-ar`、`finance:treasury-tax`）と 16 の独立業務ページ、計 17 のメニューページで構成されます。`finance:ap-ar` には `finance:partner-finance`（財務取引先と支払条件・為替レート）および `finance:credit-pool`（取引先与信管理と資金プール）を含みます。その他モジュールのフラットなメニュー権限コードと実画面は [menu.ts](../omni-frontend/src/constants/menu.ts) とルーターを正とします。
 
 router の iconMap、constants/menu.ts の menuI18nMap、sys_permission/sys_role_permission、指令、エンドポイント権限を一致させ、シード変更時は manifest 摘要と検証を更新します。接続手順は[開発ガイド](guides/scaffold-development.jp.md)、現在の例は[辞書画面](../omni-frontend/src/views/base/dict/index.vue)と [API](../omni-frontend/src/api/dict.ts)に一本化します。
 
@@ -264,7 +270,7 @@ const { options, loading } = useDictOptions('workflow_category')
 
 [フロントエンド Dockerfile](../docker/frontend/Dockerfile) は Node 22 で構築し、Nginx 1.28 で dist を3000から配信します。現在の [Nginx](../docker/frontend/nginx.conf) は /api/、/oauth2/、/.well-known/ を Docker DNS で omni-gateway:8080 に転送し、index.html の history フォールバックを提供します。
 
-HTML は no-cache/no-store、assets は一年の immutable キャッシュです。add_header を持つ location は安全ヘッダーを明示再定義します。これは設定の事実であり、本段階でサービス起動やプロキシ・キャッシュの動作を確認済みという意味ではありません。操作・永続化は [Docker デプロイ](docker-deployment.jp.md)と[クイックスタート](guides/quick-start.jp.md)に記載します。
+HTML は no-cache/no-store、assets は一年の immutable キャッシュです。add_header を持つ location は安全ヘッダーを明示再定義します。これは設定の事実であり、本段階でサービス起動やプロキシ・キャッシュの動作を確認済みという意味ではありません。配置・永続化操作は [Docker デプロイ](docker-deployment.jp.md)と[プリセット総覧](wiki/presets-overview.jp.md)に記載します。
 
 ---
 
@@ -278,6 +284,6 @@ package.json は build=`vue-tsc -b && vite build`、lint=`eslint . --max-warning
 
 ## 17. トラブルシューティングガイド
 
-[トラブルシューティング](guides/troubleshooting.jp.md)が起動・ネットワーク・ビルド・ログイン・メニュー・言語の操作と復旧、[ソースデバッグ](wiki/source-debugging.jp.md)が呼出関係とブレークポイントを管理します。
+起動・ネットワーク・ビルド・ログイン・メニュー・言語の障害に対する操作と復旧は [Docker デプロイ](docker-deployment.jp.md) と [プラットフォーム利用ガイド](wiki/usage-platform.jp.md) を参照してください。
 
 実際の HTTP/R.code、trace、エラーの取得元を保持し、ID、メニュー状態・ビュー対応、権限、翻訳を区別します。標準ポート変更、共有キャッシュ削除、品質検査無効化で失敗を隠しません。ソース読解、テスト、静的設定、ブラウザー、実業務の証拠は分けて記録します。

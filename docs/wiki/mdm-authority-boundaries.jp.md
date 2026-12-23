@@ -22,8 +22,8 @@ flowchart TB
 |---|---|---|---|
 | **何個のマイクロサービスから消費されるか** | 3つ以上の業務ドメインが横断共有する中核エンティティ | システム全体の任意フォームで使うプルダウン列挙 | 1つの中核ドメインの原価計算・現場運用ルールに強結合 |
 | **データ構造の形態** | 複雑な属性、複数ロール、版数管理、システム間マッピングを持つ | 軽量な `code + label + sort + i18n` のキー値 | ドメイン固有列を持つ（帳簿 ID、税率有効期間、ロケーション階層など） |
-| **代表的な具体例** | 法人 `md_legal_entity`、標準 `md_sku`（単位換算含む）、統一 `md_partner`、ソースマッピング | 単位 `proc_material_unit`、SKU 分類 `md_sku_category`、資産分類 `asset_category`、仕入先分類 `srm_supplier_category` | 倉庫・ロケーション `inv_warehouse`/`inv_location`、勘定科目 `fin_account`、為替 `fin_exchange_rate`、税務設定 `fin_tax_configuration`、作業区単価 `mfg_work_center_rate`、SRM リスク指標 |
-| **メニュー配置** | プラットフォームとガバナンス → マスタデータ管理 | プラットフォームとガバナンス → 辞書とコード | 対応する業務モジュール側サイドバーの独立メニュー |
+| **代表的な具体例** | 法人 `md_legal_entity`、標準 `md_sku`（単位換算含む）、統一取引先 `md_partner` および法人紐付け／変更申請／ガバナンスポリシー／取引先グループ、ソースマッピング | 単位 `proc_material_unit`、SKU 分類 `md_sku_category`、資産分類 `asset_category`、仕入先分類 `srm_supplier_category` | 倉庫・ロケーション `inv_warehouse`/`inv_location`、勘定科目 `fin_account`、為替レート・取引先為替レート `fin_exchange_rate`/`fin_partner_fx_rate`、支払条件・与信資金プール `fin_partner_settlement_rule`/`fin_credit_*`、税務設定 `fin_tax_configuration`、作業区単価 `manufacturing_work_center_rate`、SRM リスク指標 |
+| **メニュー配置** | プラットフォーム統制 → マスタ管理 | プラットフォーム統制 → 辞書・コード | 対応する業務モジュール側サイドバーの独立メニュー |
 
 ::: warning なぜ `asset_category` と `md_sku_category` を統制辞書へ収束させたのか？
 かつて資産台帳の分類や SKU の単位・分類は自由入力の `<el-input>` だったため、同じ「デスクトップ PC」が `PC`、`pc`、`台式机`、`DESKTOP` の4通りに表記揺れし、集計レポートが完全に破綻していました。統制 `<el-select>` とバックエンドの大文字正規表現バリデーションへ収束させたことで、新規入力を標準化しつつ、既存の非標準データも読み取り専用で表示維持する無破壊移行を実現しています。

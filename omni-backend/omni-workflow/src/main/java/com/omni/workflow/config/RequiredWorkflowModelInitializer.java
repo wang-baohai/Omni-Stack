@@ -34,6 +34,10 @@ import java.util.Map;
 public class RequiredWorkflowModelInitializer implements ApplicationRunner {
 
     private static final Long DEFAULT_TENANT_ID = 1L;
+    private static final java.util.Set<String> BP_MDM_MODELS = java.util.Set.of(
+            "partner_onboarding_two_stage",
+            "partner_change_approval",
+            "credit_temp_limit_approval");
     private static final Map<String, String> REQUIRED_MODELS = Map.of(
             "supplier-onboarding", "SRM_SUPPLIER_ONBOARDING",
             "procurement-approval", "purchase",
@@ -41,7 +45,10 @@ public class RequiredWorkflowModelInitializer implements ApplicationRunner {
             "asset-disposal", "ASSET_DISPOSAL",
             PaymentApprovalIntent.MODEL_KEY, PaymentApprovalIntent.MODEL_CATEGORY,
             HrLeaveApprovalIntent.MODEL_KEY, HrLeaveApprovalIntent.MODEL_CATEGORY,
-            StocktakeResolutionIntent.MODEL_KEY, StocktakeResolutionIntent.MODEL_CATEGORY);
+            StocktakeResolutionIntent.MODEL_KEY, StocktakeResolutionIntent.MODEL_CATEGORY,
+            "partner_onboarding_two_stage", "partner_onboarding",
+            "partner_change_approval", "partner_change",
+            "credit_temp_limit_approval", "credit_limit");
 
     private final WfProcessModelMapper modelMapper;
     private final WfProcessModelVersionMapper versionMapper;
@@ -88,7 +95,9 @@ public class RequiredWorkflowModelInitializer implements ApplicationRunner {
 
         WfProcessModelVersion published = model.getCurrentPublishedVersionId() == null
                 ? null : versionMapper.selectById(model.getCurrentPublishedVersionId());
+        boolean needsUpgradePublish = published != null && isLegacyBpMdmVersion(model.getModelKey(), published);
         boolean startable = !categoryChanged
+                && !needsUpgradePublish
                 && published != null
                 && "PUBLISHED".equals(published.getStatus())
                 && published.getProcessDefinitionId() != null
@@ -105,5 +114,20 @@ public class RequiredWorkflowModelInitializer implements ApplicationRunner {
             throw new IllegalStateException("必需流程模型自动发布失败: tenantId="
                     + model.getTenantId() + ", modelKey=" + model.getModelKey(), exception);
         }
+    }
+
+    /**
+     * 判断已发布的客商/信控模型版本是否仍为缺少驳回网关、completionCondition 或专职角色的旧版。
+     */
+    private boolean isLegacyBpMdmVersion(String modelKey, WfProcessModelVersion published) {
+        if (!BP_MDM_MODELS.contains(modelKey)) {
+            return false;
+        }
+        String xml = published.getBpmnXml();
+        if (xml == null || !xml.contains("completionCondition") || xml.contains("PROCUREMENT_MANAGER")) {
+            return true;
+        }
+        return "partner_onboarding_two_stage".equals(modelKey)
+                && (!xml.contains("qualification-result") || !xml.contains("partnerApprovalMode"));
     }
 }

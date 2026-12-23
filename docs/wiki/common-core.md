@@ -18,11 +18,12 @@
 ```mermaid
 flowchart LR
     CORE["omni-common-core<br/>共享契约与基础模型"] --> COMMON["omni-common<br/>Servlet 运行时配置"]
-    COMMON --> SVC["Servlet 业务服务"]
+    COMMON --> SVC["Servlet 业务服务（14 个）"]
     CORE --> SVC
     CORE --> WF["omni-workflow"]
-    CORE --> GW["omni-gateway<br/>仅引用契约"]
 ```
+
+> 说明：`omni-gateway`（WebFlux）**不依赖 `omni-common-core`**，其路由与认证过滤器独立维护响应结构与常量。
 
 ## 统一响应与分页
 
@@ -370,8 +371,19 @@ public class XssConfigProviderImpl implements XssConfigProvider {
 | `InternalOrgDTO` | id、tenantId、parentId、name、type、unitCode、path、status |
 | `InternalDataScopeDTO` | userId、tenantId、permissionCode、primaryUnitId、effectiveScope、accessibleUnitIds、securityVersion |
 | `InternalUserOptionDTO` | id、username、nickname、tenantId、primaryUnitId、avatar |
+| `InternalIdentityUserDTO` / `InternalRoleDTO` / `InternalCandidateRequest` | 工作流与组织身份解析所需精简用户、角色与候选人批量查询契约 |
 
-真实调用例：`omni-asset` 的 `AuthInternalClient` 用这些类型接收 `/api/internal/user` 与 `/api/internal/data-scopes` 的响应。
+真实调用例：`omni-asset` 的 `AuthInternalClient` 与 `omni-workflow` 的 `AuthInternalClient` 用这些类型接收 `/api/internal/user`、`/api/internal/data-scopes` 与 `/api/internal/workflow/identity/**` 的响应。
+
+## ERP 与客商/工作流跨服务契约族
+
+随全栈 7 大 ERP 与 BP-MDM-2026 客商治理落地，`omni-common-core` 新增三组跨服务纯契约包（仍无自动配置）：
+
+| 契约包 | 核心类 | 用途 |
+| --- | --- | --- |
+| `com.omni.common.core.finance`（4 类） | `AssetOpeningContracts`、`InventoryOpeningContracts`、`StockClosingContracts`、`TaxConfigurationContracts` | 四维期初建账、库存月结对账与财务税务配置跨服务冻结契约 |
+| `com.omni.common.core.partner`（2 类） | `EnterpriseProfile`、`EnterpriseVerifyProvider` | 统一客商工商核验与主体档案 SPI 契约 |
+| `com.omni.common.core.workflow`（4 类） | `PaymentApprovalIntent`、`HrLeaveApprovalIntent`、`StocktakeResolutionIntent`、`ApprovedPayrollNet` | 受控财务付款、HR 请假、盘点处置审批意图（含 SHA-256 摘要校验）与薪酬净额契约 |
 
 ### 边界
 
@@ -395,13 +407,16 @@ public class XssConfigProviderImpl implements XssConfigProvider {
 | 操作日志契约 | 6 | operlog 切面与消费（WP-22） |
 | XSS 配置 SPI | 7 | XssJsonDeserializationTest |
 | 租户供给契约 | 8 | TenantProvisionContractsTest |
-| 内部身份 DTO | 9 | AssetIdentityGuardTest |
+| 内部身份 DTO | 9 | AssetIdentityGuardTest / WorkflowIdentityClientTest |
+| 财务/税务/期初契约（`core.finance`） | 10 | Finance / Asset / Inventory 期初与税务单测 |
+| 客商核验 SPI（`core.partner`） | 11 | Master Partner 治理单测 |
+| 受控审批意图契约（`core.workflow`） | 12 | Workflow / Finance / HR / Inventory 受控审批单测 |
 
 下一章 [common](common.md) 讲这些契约在 Servlet 服务里如何被自动装配。
 
 <details>
 <summary>事实边界与源码范围说明</summary>
 
-事实边界：`omni-common-core/src/main/java` 当前有 18 个 Java 文件。本文把它们归为 9 个功能族，不把 getter、Lombok 生成方法或单个 DTO 字段算作独立能力。
+事实边界：`omni-common-core/src/main/java` 当前有 31 个 Java 文件。本文把它们归为 12 个功能族，不把 getter、Lombok 生成方法或单个 DTO 字段算作独立能力。
 
 </details>

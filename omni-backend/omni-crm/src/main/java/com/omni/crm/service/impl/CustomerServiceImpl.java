@@ -30,11 +30,17 @@ import com.omni.common.service.identity.ServiceIdentityContext;
 import com.omni.crm.security.PiiMasker;
 import com.omni.crm.service.CustomerService;
 import com.omni.crm.service.support.CrmAuditSupport;
+import com.omni.crm.service.support.CrmCreditCodeNormalizer;
+import com.omni.crm.service.support.CrmCustomerEventPublisher;
 import com.omni.crm.service.support.CrmOwnerResolver;
 import com.omni.crm.service.support.CrmOwnerEnricher;
 import com.omni.crm.service.support.CrmPermissionScopeExecutor;
 import com.omni.crm.service.support.CrmRecordAccessGuard;
+import com.omni.crm.service.support.MasterReferenceCheckClient;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,6 +67,8 @@ public class CustomerServiceImpl implements CustomerService {
     private final CrmOwnerEnricher ownerEnricher;
     private final CrmPermissionScopeExecutor scopeExecutor;
     private final ReliableMessageRelay reliableMessageRelay;
+    private final CrmCustomerEventPublisher customerEventPublisher;
+    private final MasterReferenceCheckClient masterReferenceCheck;
 
     /** {@inheritDoc} */
     @Override
@@ -115,19 +123,26 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public CrmViews.CustomerVO create(CrmRequests.CreateCustomerRequest request) {
         CrmOwnerResolver.Owner owner = ownerResolver.resolveForCreate(request.getOwnerUserId(), "crm:customer:transfer");
+        String creditCode = CrmCreditCodeNormalizer.normalize(request.getCreditCode());
+        requireCreditCodeAvailable(creditCode, null);
         CrmCustomer customer = new CrmCustomer(); customer.setTenantId(ServiceIdentityContext.requireTenantId());
         customer.setCustomerNo("TMP-" + UUID.randomUUID()); customer.setName(request.getName());
         customer.setNormalizedName(normalize(request.getName())); customer.setCustomerType(request.getCustomerType());
         customer.setIndustryCode(request.getIndustryCode()); customer.setLevelCode(request.getLevelCode());
-        customer.setSourceCode(request.getSourceCode()); customer.setCreditCode(request.getCreditCode());
+        customer.setSourceCode(request.getSourceCode()); customer.setCreditCode(creditCode);
         customer.setWebsite(request.getWebsite()); customer.setPhone(request.getPhone()); customer.setEmail(request.getEmail());
         customer.setRegion(request.getRegion()); customer.setAddress(request.getAddress()); customer.setStatus("POTENTIAL");
         customer.setOwnerUserId(owner.userId()); customer.setOwnerUnitId(owner.unitId());
-        customer.setVersion(0); customer.setDeleted(0); CrmAuditSupport.created(customer); customerMapper.insert(customer);
+        customer.setVersion(0); customer.setDeleted(0); CrmAuditSupport.created(customer);
+        try {
+            customerMapper.insert(customer);
+        } catch (DuplicateKeyException exception) {
+            throw duplicateCreditCode(exception);
+        }
         String number = "C" + customer.getTenantId() + "-" + customer.getId();
         customerMapper.update(null, new LambdaUpdateWrapper<CrmCustomer>().eq(CrmCustomer::getId, customer.getId())
                 .set(CrmCustomer::getCustomerNo, number)); customer.setCustomerNo(number);
-        publishCustomerSyncEvent(customer, "CRM_CUSTOMER_CREATED");
+        customerEventPublisher.publish(customer, "CRM_CUSTOMER_CREATED");
         return ownerEnricher.enrichOne(CrmViewAssembler.customer(customer, CrmViewAssembler.canViewPii()));
     }
 
@@ -135,18 +150,35 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public CrmViews.CustomerVO update(Long id, CrmRequests.UpdateCustomerRequest request) {
-        accessGuard.requireCustomer(id);
+        CrmCustomer current = accessGuard.requireCustomer(id);
+        if (request.getName() != null && !request.getName().equals(current.getName())) {
+            requireAuthority("crm:customer:rename", "缺少客户更名权限");
+        }
         LambdaUpdateWrapper<CrmCustomer> update = versioned(id, request.getVersion());
         setIf(update, request.getName(), CrmCustomer::getName);
         if (request.getName() != null) update.set(CrmCustomer::getNormalizedName, normalize(request.getName()));
         setIf(update, request.getCustomerType(), CrmCustomer::getCustomerType); setIf(update, request.getIndustryCode(), CrmCustomer::getIndustryCode);
         setIf(update, request.getLevelCode(), CrmCustomer::getLevelCode); setIf(update, request.getSourceCode(), CrmCustomer::getSourceCode);
-        setIf(update, request.getCreditCode(), CrmCustomer::getCreditCode); setIf(update, request.getWebsite(), CrmCustomer::getWebsite);
+        setIf(update, request.getWebsite(), CrmCustomer::getWebsite);
         setIf(update, request.getPhone(), CrmCustomer::getPhone); setIf(update, request.getEmail(), CrmCustomer::getEmail);
         setIf(update, request.getRegion(), CrmCustomer::getRegion); setIf(update, request.getAddress(), CrmCustomer::getAddress);
-        audit(update); requireUpdated(customerMapper.update(null, update));
+        if (request.getCreditCode() != null) {
+            String creditCode = CrmCreditCodeNormalizer.normalize(request.getCreditCode());
+            if (!java.util.Objects.equals(creditCode,
+                    CrmCreditCodeNormalizer.normalize(current.getCreditCode()))) {
+                requireAuthority("crm:customer:tax-change", "缺少客户税号变更权限");
+            }
+            requireCreditCodeAvailable(creditCode, id);
+            update.set(CrmCustomer::getCreditCode, creditCode);
+        }
+        audit(update);
+        try {
+            requireUpdated(customerMapper.update(null, update));
+        } catch (DuplicateKeyException exception) {
+            throw duplicateCreditCode(exception);
+        }
         CrmCustomer latest = accessGuard.requireCustomer(id);
-        publishCustomerSyncEvent(latest, "CRM_CUSTOMER_UPDATED");
+        customerEventPublisher.publish(latest, "CRM_CUSTOMER_UPDATED");
         return ownerEnricher.enrichOne(CrmViewAssembler.customer(latest, CrmViewAssembler.canViewPii()));
     }
 
@@ -154,9 +186,10 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public void delete(Long id, Integer version) {
-        accessGuard.requireCustomer(id);
+        CrmCustomer customer = accessGuard.requireCustomer(id);
         Long open = opportunityMapper.countAllOpenByCustomer(id);
         if (open > 0) throw new BusinessException(409, "客户存在开放商机，不能删除");
+        masterReferenceCheck.requireNoActiveReferences(id);
         LambdaUpdateWrapper<CrmCustomer> update = versioned(id, version).set(CrmCustomer::getDeleted, 1);
         audit(update); requireUpdated(customerMapper.update(null, update));
         LocalDateTime now = LocalDateTime.now();
@@ -165,17 +198,20 @@ public class CustomerServiceImpl implements CustomerService {
         opportunityMapper.clearPrimaryContactReferencesByCustomer(id, now, operator);
         contactMapper.softDeleteByCustomer(id, now, operator);
         activityMapper.softDeleteByRoot("CUSTOMER", id, now, operator);
+        customer.setDeleted(1);
+        customerEventPublisher.publish(customer, "CRM_CUSTOMER_DELETED");
     }
 
     /** {@inheritDoc} */
     @Override
     public List<CrmViews.DuplicateCandidateVO> duplicateCheck(CrmRequests.CustomerDuplicateRequest request) {
+        String creditCode = CrmCreditCodeNormalizer.normalize(request.getCreditCode());
         if (!hasText(request.getName()) && !hasText(request.getCreditCode()) && !hasText(request.getPhone())) return List.of();
         LambdaQueryWrapper<CrmCustomer> query = new LambdaQueryWrapper<>();
         query.and(wrapper -> {
             boolean added = false;
             if (hasText(request.getName())) { wrapper.eq(CrmCustomer::getNormalizedName, normalize(request.getName())); added = true; }
-            if (hasText(request.getCreditCode())) { if (added) wrapper.or(); wrapper.eq(CrmCustomer::getCreditCode, request.getCreditCode()); added = true; }
+            if (hasText(creditCode)) { if (added) wrapper.or(); wrapper.eq(CrmCustomer::getCreditCode, creditCode); added = true; }
             if (hasText(request.getPhone())) { if (added) wrapper.or(); wrapper.eq(CrmCustomer::getPhone, request.getPhone()); }
         }).last("LIMIT 10");
         return customerMapper.selectList(query).stream().map(entity -> {
@@ -205,8 +241,24 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public CrmViews.CustomerVO blacklist(Long id, CrmRequests.VersionRequest request) {
         CrmCustomer current = accessGuard.requireCustomer(id);
-        CrmStateMachine.requireCustomerTransition(CustomerStatus.valueOf(current.getStatus()), CustomerStatus.BLACKLISTED);
-        return updateStatus(id, request.getVersion(), CustomerStatus.BLACKLISTED);
+        if (Integer.valueOf(1).equals(current.getBlacklisted())
+                || CustomerStatus.BLACKLISTED.name().equals(current.getStatus())) {
+            throw new BusinessException(409, "客户已在黑名单中");
+        }
+        if (!current.getVersion().equals(request.getVersion())) {
+            throw new BusinessException(409, "记录已被其他用户修改，请刷新后重试");
+        }
+        LambdaUpdateWrapper<CrmCustomer> update = versioned(id, request.getVersion())
+                .set(CrmCustomer::getStatus, CustomerStatus.BLACKLISTED.name())
+                .set(CrmCustomer::getBlacklisted, 1)
+                .set(CrmCustomer::getPreBlacklistStatus, current.getStatus())
+                .set(CrmCustomer::getBlacklistReason, null)
+                .set(CrmCustomer::getBlacklistedTime, LocalDateTime.now());
+        audit(update);
+        requireUpdated(customerMapper.update(null, update));
+        CrmCustomer latest = accessGuard.requireCustomer(id);
+        customerEventPublisher.publish(latest, "CRM_CUSTOMER_UPDATED");
+        return ownerEnricher.enrichOne(CrmViewAssembler.customer(latest, CrmViewAssembler.canViewPii()));
     }
 
     /** {@inheritDoc} */
@@ -214,8 +266,34 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public CrmViews.CustomerVO restoreFromBlacklist(Long id, CrmRequests.VersionRequest request) {
         CrmCustomer current = accessGuard.requireCustomer(id);
-        CrmStateMachine.requireCustomerTransition(CustomerStatus.valueOf(current.getStatus()), CustomerStatus.ACTIVE);
-        return updateStatus(id, request.getVersion(), CustomerStatus.ACTIVE);
+        if (!Integer.valueOf(1).equals(current.getBlacklisted())
+                && !CustomerStatus.BLACKLISTED.name().equals(current.getStatus())) {
+            throw new BusinessException(409, "客户当前不在黑名单中");
+        }
+        if (!current.getVersion().equals(request.getVersion())) {
+            throw new BusinessException(409, "记录已被其他用户修改，请刷新后重试");
+        }
+        String restoreStatus = hasText(current.getPreBlacklistStatus()) ? current.getPreBlacklistStatus() : "ACTIVE";
+        CustomerStatus target;
+        try {
+            target = CustomerStatus.valueOf(restoreStatus);
+        } catch (IllegalArgumentException exception) {
+            target = CustomerStatus.ACTIVE;
+        }
+        if (target == CustomerStatus.BLACKLISTED) {
+            target = CustomerStatus.ACTIVE;
+        }
+        LambdaUpdateWrapper<CrmCustomer> update = versioned(id, request.getVersion())
+                .set(CrmCustomer::getStatus, target.name())
+                .set(CrmCustomer::getBlacklisted, 0)
+                .set(CrmCustomer::getPreBlacklistStatus, null)
+                .set(CrmCustomer::getBlacklistReason, null)
+                .set(CrmCustomer::getBlacklistedTime, null);
+        audit(update);
+        requireUpdated(customerMapper.update(null, update));
+        CrmCustomer latest = accessGuard.requireCustomer(id);
+        customerEventPublisher.publish(latest, "CRM_CUSTOMER_UPDATED");
+        return ownerEnricher.enrichOne(CrmViewAssembler.customer(latest, CrmViewAssembler.canViewPii()));
     }
 
     /** {@inheritDoc} */
@@ -261,7 +339,7 @@ public class CustomerServiceImpl implements CustomerService {
         LambdaUpdateWrapper<CrmCustomer> update = versioned(id, version).set(CrmCustomer::getStatus, status.name());
         audit(update); requireUpdated(customerMapper.update(null, update));
         CrmCustomer latest = accessGuard.requireCustomer(id);
-        publishCustomerSyncEvent(latest, "CRM_CUSTOMER_UPDATED");
+        customerEventPublisher.publish(latest, "CRM_CUSTOMER_UPDATED");
         return ownerEnricher.enrichOne(CrmViewAssembler.customer(latest, CrmViewAssembler.canViewPii()));
     }
 
@@ -282,34 +360,6 @@ public class CustomerServiceImpl implements CustomerService {
         log.setOperatedTime(LocalDateTime.now());
         CrmAuditSupport.created(log);
         ownerLogMapper.insert(log);
-    }
-
-    /** 事务内向 Outbox 发布客户主数据同步事件，驱动 omni-master 自动收敛交易伙伴与映射。 */
-    private void publishCustomerSyncEvent(CrmCustomer customer, String eventType) {
-        if (reliableMessageRelay == null) {
-            return;
-        }
-        String eventId = UUID.randomUUID().toString();
-        Map<String, Object> payload = new java.util.LinkedHashMap<>();
-        payload.put("customerId", customer.getId());
-        payload.put("customerNo", customer.getCustomerNo());
-        payload.put("name", customer.getName());
-        if (hasText(customer.getCreditCode())) {
-            payload.put("taxNo", customer.getCreditCode());
-        }
-        DomainEventEnvelope envelope = DomainEventEnvelope.builder()
-                .eventId(eventId)
-                .eventType(eventType)
-                .occurredAt(LocalDateTime.now())
-                .tenantId(customer.getTenantId())
-                .producer("omni-crm")
-                .aggregateType("CUSTOMER")
-                .aggregateId(customer.getId())
-                .aggregateVersion(customer.getVersion())
-                .actorUserId(ServiceIdentityContext.require().userId())
-                .payload(Map.copyOf(payload))
-                .build();
-        reliableMessageRelay.send("crm-domain-out-0", envelope, customer.getTenantId(), eventId);
     }
 
     private void publishOwnerChangedEvent(CrmCustomer customer, CrmOwnerResolver.Owner owner,
@@ -353,6 +403,32 @@ public class CustomerServiceImpl implements CustomerService {
 
     private void requireUpdated(int rows) {
         if (rows != 1) throw new BusinessException(409, "记录已被其他用户修改，请刷新后重试");
+    }
+
+    /** 校验租户内有效客户信用代码唯一，提前拦截常见重复建档。 */
+    private void requireCreditCodeAvailable(String creditCode, Long excludedCustomerId) {
+        if (creditCode == null) return;
+        Long count = customerMapper.selectCount(new LambdaQueryWrapper<CrmCustomer>()
+                .eq(CrmCustomer::getCreditCode, creditCode)
+                .ne(excludedCustomerId != null, CrmCustomer::getId, excludedCustomerId));
+        if (count != null && count > 0) throw duplicateCreditCode(null);
+    }
+
+    private BusinessException duplicateCreditCode(Throwable cause) {
+        BusinessException exception = new BusinessException(409, "统一社会信用代码已存在");
+        if (cause != null) exception.initCause(cause);
+        return exception;
+    }
+
+    /** 服务层显式校验字段级权限，防止绕过前端置灰直接调用写接口。 */
+    private void requireAuthority(String authority, String message) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean granted = authentication != null && authentication.isAuthenticated()
+                && authentication.getAuthorities().stream()
+                .anyMatch(item -> authority.equals(item.getAuthority()));
+        if (!granted) {
+            throw new BusinessException(403, message);
+        }
     }
 
     private String normalize(String value) { return value.trim().replaceAll("\\s+", "").toLowerCase(Locale.ROOT); }

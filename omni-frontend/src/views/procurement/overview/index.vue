@@ -48,7 +48,7 @@ const orderStatusLabels = computed<Record<string, string>>(() => ({
 const activeOrderCount = computed(() =>
   (summary.value?.purchaseOrderStatusCounts || [])
     .filter((item) => ['SENT', 'CONFIRMED', 'PARTIAL_RECEIVED'].includes(item.status))
-    .reduce((total, item) => total + item.count, 0),
+    .reduce((total, item) => total + Number(item.count || 0), 0),
 )
 
 async function loadSummary() {

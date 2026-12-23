@@ -69,7 +69,7 @@ This table gives positioning only and does not copy the dependency matrix; for s
 
 ## Historical verification snapshot and scope boundaries
 
-The pre-`erp-full` source-path and generated-path measurement records for the original five presets (`core`, `workflow`, `crm`, `supply-chain`, `full`) are archived in the [historical five-preset measurement snapshot](../evidence/historical-five-presets-snapshot.md). Those records preserve historical context only and **cannot replace empty-database installation checks, current full-coverage gates, or cross-module business verification for the current version**.
+The pre-`erp-full` source-path and generated-path measurement records for the original five presets (`core` / `workflow` / `crm` / `supply-chain` / `full`) are archived in the repository evidence file `docs/evidence/historical-five-presets-snapshot.md`. Historical snapshots preserve only the container counts and stage-level context from that time and **cannot replace empty-database first-install checks, current full-coverage gates, or cross-module business closed-loop verification for the current version**.
 
 ## Four questions before choosing
 

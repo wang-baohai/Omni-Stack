@@ -1,10 +1,10 @@
 # Presets, Container Development, and Service Extension
 
-Scope: CLI 0.6.1, service template 1.5.1, CRUD template 1.1.1 and preset delivery template 1.1.0, checked on 2026-10-17. The operator is a local developer; business login is not required. generated is separate learning output, not production seeds. Prepare the Docker tool image, dependencies and working-directory mappings using [Quick Start](quick-start.en.md). Run services, builds, tests and browsers in local Docker. Use a separate learning project without personal uncommitted changes for integration experiments.
+Scope: verified CLI 0.6.1, service template 1.5.1, CRUD template 1.1.1 and preset delivery template 1.1.0. The operator is a local developer; business login is not required. generated is separate learning output, not production seeds. Prepare the Docker tool image, dependencies and working-directory mappings using the [Docker Deployment Guide](../docker-deployment.en.md). Run services, builds, tests and browsers in local Docker. Use a separate learning project without personal uncommitted changes for integration experiments.
 
 ## 1. Choose and generate a preset
 
-A preset selects modules; the catalog computes their dependency closure. preset list should show core, workflow, crm, supply-chain, full. explain crm prints explicit and resolved modules. Read the [Dependency Matrix](../preset-dependency-matrix.en.md) for module and resource budgets.
+A preset selects modules; the catalog computes their dependency closure. `preset list` should list six official presets: `core`, `workflow`, `crm`, `supply-chain`, `full`, `erp-full`; `explain crm` prints explicit and resolved modules. Read the [Dependency Matrix](../preset-dependency-matrix.en.md) for module and resource budgets.
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset list
@@ -82,7 +82,7 @@ CRUD currently generates Chinese documentation and ja-JP/ko-KR terminology YAML,
 
 Disable: choose a smaller dev up closure while retaining code and upgrade paths. Trim: preset create delivers a new project with checked locks, navigation, images and AI rules. Permanently remove: audit reverse dependencies, Gateway/Nacos/Compose, Maven, menu/routes, permissions/seeds, upgrades, consumers and jobs; migrate unique capabilities first. Never edit executed migrations. Existing-data upgrades require their own backup and rollback plan.
 
-For new presets, maintain dependency closure and resource ownership in scaffold/catalog/modules.yaml and scaffold/presets/*.yaml, regenerate matrices, and verify all five presets. See [Custom Presets](../custom-preset-tutorial.en.md), [Maintenance](../preset-maintenance.en.md), and [Upgrade](../preset-upgrade-guide.en.md). Deleting a Maven module alone is incomplete.
+When adding or adjusting presets, maintain dependency closure and resource ownership in scaffold/catalog/modules.yaml and scaffold/presets/*.yaml, regenerate derived matrices, and refresh six-preset verification. See [Custom Presets](../custom-preset-tutorial.en.md), [Maintenance](../preset-maintenance.en.md), and [Upgrade](../preset-upgrade-guide.en.md). Deleting a Maven module alone is incomplete.
 
 ## 6. Validate and clean up
 
@@ -96,7 +96,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev doctor
 ```
 
-Keep volumes. Clean teaching records by this run’s unique business keys. List and verify the exact generated directories and any new personal content before removing owned output. Never overwrite unknown directories or use git clean/reset --hard or global Docker prune. Keep raw logs and tokens outside the repository. See [Source Debugging](../wiki/source-debugging.en.md).
+Keep volumes. Clean teaching records by this run’s unique business keys. List and verify the exact generated directories and any new personal content before removing owned output. Never overwrite unknown directories or use git clean/reset --hard or global Docker prune. Keep raw logs and tokens outside the repository. For runtime troubleshooting and observability entry points, see [Observability Onboarding and Troubleshooting](../wiki/observability-practice.en.md).
 
 ## 7. Compare the actual terminal results
 
@@ -201,7 +201,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 Repeat backend/frontend builds only after relevant source changes; matching valid reports can be reused. Check reactor modules, failures/errors/skipped and frontend exit codes; retain image identity, source digests, time and redacted reports.
 
-Unit/configuration/controller reports prove only their own assertions, not real CAPTCHA, Workflow/MQ, database concurrency or tutorial execution. Real operations follow the [SRM Wiki](srm-flow.en.md) accounts, invitations, unique prefixes and evidence limits. Inspect existing successful business keys before creating again. Database integration requires a disposable environment, never the shared business database.
+Unit/configuration/controller reports prove only their own assertions, not real CAPTCHA, Workflow/MQ, database concurrency or tutorial execution. Real operations follow the [SRM Usage Tutorial](../wiki/usage-srm.en.md) accounts, invitations, unique prefixes and evidence limits. Inspect existing successful business keys before creating again. Database integration requires a disposable environment, never the shared business database.
 
 On failure, reload details/version, inspect role, tenant/owner or ACTIVE PortalUser, and retain trace/error codes. Role-Saga retry and approval-start retry are different capabilities; COMPLETED or an error string does not justify blindly starting business again.
 

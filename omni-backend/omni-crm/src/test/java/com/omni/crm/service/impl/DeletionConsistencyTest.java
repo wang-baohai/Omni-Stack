@@ -3,10 +3,14 @@ package com.omni.crm.service.impl;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.omni.common.core.mq.ReliableMessageRelay;
+import com.omni.common.core.result.BusinessException;
+import com.omni.common.service.identity.ServiceIdentityContext;
+import com.omni.common.service.identity.ServiceRequestIdentity;
 import com.omni.crm.dto.CrmRequests;
 import com.omni.crm.entity.CrmContact;
 import com.omni.crm.entity.CrmCustomer;
 import com.omni.crm.entity.CrmOpportunity;
+import com.omni.crm.entity.CrmOwnerChangeLog;
 import com.omni.crm.mapper.CrmActivityMapper;
 import com.omni.crm.mapper.CrmContactMapper;
 import com.omni.crm.mapper.CrmCustomerMapper;
@@ -16,13 +20,13 @@ import com.omni.crm.mapper.CrmOpportunityMapper;
 import com.omni.crm.mapper.CrmOpportunityStageHistoryMapper;
 import com.omni.crm.mapper.CrmOwnerChangeLogMapper;
 import com.omni.crm.mapper.CrmPipelineStageMapper;
-import com.omni.common.service.identity.ServiceIdentityContext;
-import com.omni.common.service.identity.ServiceRequestIdentity;
 import com.omni.crm.service.CrmTenantInitializer;
+import com.omni.crm.service.support.CrmCustomerEventPublisher;
 import com.omni.crm.service.support.CrmOwnerEnricher;
 import com.omni.crm.service.support.CrmOwnerResolver;
 import com.omni.crm.service.support.CrmPermissionScopeExecutor;
 import com.omni.crm.service.support.CrmRecordAccessGuard;
+import com.omni.crm.service.support.MasterReferenceCheckClient;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -34,11 +38,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.times;
 
 /** CRM 聚合删除一致性单元测试。 */
 @ExtendWith(MockitoExtension.class)
@@ -67,6 +74,8 @@ class DeletionConsistencyTest {
     @Mock private CrmPermissionScopeExecutor scopeExecutor;
     @Mock private CrmTenantInitializer tenantInitializer;
     @Mock private ReliableMessageRelay reliableMessageRelay;
+    @Mock private CrmCustomerEventPublisher customerEventPublisher;
+    @Mock private MasterReferenceCheckClient masterReferenceCheck;
     @InjectMocks private CustomerServiceImpl customerService;
     @InjectMocks private ContactServiceImpl contactService;
     @InjectMocks private OpportunityServiceImpl opportunityService;
@@ -133,9 +142,14 @@ class DeletionConsistencyTest {
     void shouldAuditEveryCascadedOpportunityOwnerChange() {
         identity();
         CrmCustomer customer = new CrmCustomer();
-        customer.setId(10L); customer.setVersion(2); customer.setOwnerUserId(11L); customer.setOwnerUnitId(21L);
+        customer.setId(10L);
+        customer.setVersion(2);
+        customer.setOwnerUserId(11L);
+        customer.setOwnerUnitId(21L);
         CrmOpportunity opportunity = new CrmOpportunity();
-        opportunity.setId(30L); opportunity.setOwnerUserId(12L); opportunity.setOwnerUnitId(22L);
+        opportunity.setId(30L);
+        opportunity.setOwnerUserId(12L);
+        opportunity.setOwnerUnitId(22L);
         when(customerMapper.selectVisibleForUpdate(10L)).thenReturn(customer);
         when(accessGuard.requireCustomer(10L)).thenReturn(customer);
         when(ownerResolver.resolveForCommand(20L)).thenReturn(new CrmOwnerResolver.Owner(20L, 40L));
@@ -143,14 +157,35 @@ class DeletionConsistencyTest {
         when(opportunityMapper.selectAllOpenByCustomer(10L)).thenReturn(List.of(opportunity));
         when(ownerEnricher.enrichOne(any())).thenAnswer(invocation -> invocation.getArgument(0));
         CrmRequests.TransferCustomerRequest request = new CrmRequests.TransferCustomerRequest();
-        request.setOwnerUserId(20L); request.setVersion(2); request.setReason("团队调整");
+        request.setOwnerUserId(20L);
+        request.setVersion(2);
+        request.setReason("团队调整");
         request.setCascadeOpenOpportunities(true);
 
         customerService.transfer(10L, request);
 
         verify(opportunityMapper).syncAllOpenOwnerByCustomer(eq(10L), eq(20L), eq(40L), any(), eq("sales"));
         verify(activityMapper).syncOwnerByOpportunityRoots(eq(List.of(30L)), eq(20L), eq(40L), any(), eq("sales"));
-        verify(ownerLogMapper, times(2)).insert(any(com.omni.crm.entity.CrmOwnerChangeLog.class));
+        verify(ownerLogMapper, times(2)).insert(any(CrmOwnerChangeLog.class));
+    }
+
+    /** 删除客户前如果主数据不可用，应当直接抛出 503 BusinessException 拒绝删除。 */
+    @Test
+    void shouldRejectDeleteWhenMasterReferenceCheckFails() {
+        identity();
+        CrmCustomer customer = new CrmCustomer();
+        customer.setId(10L);
+        customer.setVersion(2);
+        when(accessGuard.requireCustomer(10L)).thenReturn(customer);
+        when(opportunityMapper.countAllOpenByCustomer(10L)).thenReturn(0L);
+        doThrow(new BusinessException(503, "客商主数据服务暂时不可用，无法校验客户引用"))
+                .when(masterReferenceCheck).requireNoActiveReferences(10L);
+
+        assertThatThrownBy(() -> customerService.delete(10L, 2))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo(503);
+
+        verify(customerMapper, never()).update(any(), any());
     }
 
     private static void init(Class<?> entityClass) {

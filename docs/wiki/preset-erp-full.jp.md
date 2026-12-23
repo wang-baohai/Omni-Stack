@@ -32,25 +32,30 @@ platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl
 flowchart LR
     CORE["基盤ベース<br/>auth · base · gateway"] --> MDM["master (8108)<br/>マスタデータハブ"]
     CORE --> WF["workflow (8103)<br/>承認エンジン"]
-    MDM --> SALES["sales (8111)<br/>crm (8104)"]
+    CORE --> CRM["crm (8104)<br/>顧客と商談"]
+    MDM --> SALES["sales (8111)"]
+    CRM --> SALES
     MDM --> INV["inventory (8109)"]
-    MDM --> PROC["procurement / srm<br/>asset (8105–8107)"]
+    SALES --> INV
+    MDM --> PROC["srm / procurement / asset<br/>(8105–8107)"]
     MDM --> MFG["manufacturing (8112)"]
+    PROC --> MFG
+    INV --> MFG
     MDM --> FIN["finance (8110)"]
     WF --> HR["hr (8114)"]
     CORE --> PROJ["project (8113)"]
     SALES --> FIN
     INV --> FIN
     PROC --> FIN
-    MFG --> INV
 ```
 
 ## 実サービスとポート一覧
 
-21 個の閉包モジュールは以下のコアランタイムおよび業務マイクロサービスポートに対応します（すべて `omni-gateway` 経由で統一ルーティングされ、ホストからはフロントエンド `http://localhost:3000` でアクセス）：
+21 個の閉包モジュールは **23 個の Compose サービス**（バックエンドマイクロサービス 15、フロントエンド 1、一度限りのマイグレータ `omni-db-migrator` 1、インフラコンテナ 6）に対応します。バックエンドコンテナの内部待受ポートは `8080` で、ホスト側既定マップポートは以下のとおりです（ブラウザはフロントエンド `http://localhost:3000` から `omni-gateway` 経由で統一アクセス）：
 
-| サービス | 元モジュール | 内部ポート | 主な責務 |
+| サービス | 元モジュール | ホスト既定ポート | 主な責務 |
 | --- | --- | --- | --- |
+| `omni-db-migrator` | platform | —（一回限り終了） | 16 データベース対象に対する Liquibase スキーマ移行とシード初期化 |
 | `omni-frontend` | platform | 3000 | Vue 3 クラウドコンソールワークスペースと全モジュール UI |
 | `omni-auth` / `omni-base` / `omni-gateway` | auth / base / gateway | 8100 / 8101 / 8102 | 認証認可、RBAC、辞書、統一ゲートウェイ |
 | `omni-workflow` | workflow | 8103 | Flowable BPMN 承認ランタイム |
@@ -63,7 +68,7 @@ flowchart LR
 | `omni-manufacturing` | manufacturing | 8112 | BOM、作業区、MRP 計算と現場製造指図 |
 | `omni-project` | project | 8113 | プロジェクト立上げ、WBS 分解、工数入力と予算管理 |
 | `omni-hr` | hr | 8114 | 社員台帳、組織・役職、勤怠シフトと給与計算 |
-| インフラスタック | mysql / redis / nacos / rocketmq / xxl-job | 3306 / 6379 / 8848 / 9876 / 18080 | DB、キャッシュ、サービス発見/設定、信頼メッセージ、分散スケジューラ |
+| インフラスタック | mysql / redis / nacos / rocketmq / xxl-job | 3306 / 6379 / 8848 / 19876 / 18080 | DB、キャッシュ、サービス発見/設定、信頼メッセージ（namesrv+broker）、分散スケジューラ |
 
 ## 利点とリソース予算
 
@@ -75,8 +80,8 @@ flowchart LR
 すべてのサービスとツールはコンテナ内で起動し、ホスト上で直接バックエンドやフロントエンドの開発サーバを起動しないでください。
 
 ```bash
-# 1. フルスタックを起動（.env に docs/docker-deployment.md に沿った秘密パスワードと鍵を設定済みであること）
-docker compose --profile full up -d
+# 1. フルスタック 7 大 ERP サービスを起動（.env に docs/docker-deployment.md に沿った秘密パスワードと鍵を設定済みであること）
+docker compose --profile erp-full up -d
 
 # 2. またはリポジトリ CLI 経由で erp-full プリセットのソースサブセットを起動
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev up --preset erp-full --project-name omni-stack

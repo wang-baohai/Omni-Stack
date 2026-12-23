@@ -69,7 +69,7 @@ flowchart LR
 
 | 서비스 유형 | 선택 | 이유 |
 | --- | --- | --- |
-| Servlet(auth/base/crm/srm/procurement/asset/workflow) | `omni-common-redis` | 블로킹 모델이 스레드 풀과 일치 |
+| Servlet(14개: auth/base/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr) | `omni-common-redis` | 블로킹 모델이 스레드 풀과 일치 |
 | WebFlux(gateway) | `omni-common-redis-reactive` | 이벤트 루프를 막을 수 없음 |
 
 이전: [common-redis](common-redis.kr.md). 다음: [common-service](common-service.kr.md).

@@ -1,6 +1,7 @@
 /**
  * WP-WIKI-02-S02：采集新工作台 IA 与主数据/参照数据治理四语 1440x900 真实截图。
  */
+import assert from 'node:assert/strict'
 import { runCaptureSuite } from './erp-wiki-capture-lib.mjs'
 
 await runCaptureSuite({
@@ -23,9 +24,11 @@ await runCaptureSuite({
       route: '/workspace/overview',
       purpose: '工作台独立全宽应用目录：5 大业务域与 16 个应用模块（master 归入平台与治理，base 显示字典与编码）',
       prepare: async (page) => {
-        const tabs = page.locator('.ws-nav__item, .el-tabs__item, button[role="tab"], a[href*="apps"]')
-        const appsTab = tabs.nth(1)
-        if (await appsTab.isVisible()) await appsTab.click()
+        const appsTab = page.locator('button.ws-subnav__tab[role="tab"]').nth(1)
+        await appsTab.waitFor({ state: 'visible', timeout: 10000 })
+        await appsTab.click()
+        await page.waitForTimeout(400)
+        assert.equal(await appsTab.getAttribute('aria-selected'), 'true', '未能切换至应用目录视角')
       },
     },
     {
@@ -36,8 +39,10 @@ await runCaptureSuite({
       route: '/workspace/overview',
       purpose: '顶栏全局应用抽屉，与工作台应用目录同源展示 5 域 16 模块',
       prepare: async (page) => {
-        const trigger = page.locator('.console-header__apps-btn, button.apps-trigger').first()
-        if (await trigger.isVisible()) await trigger.click()
+        const trigger = page.locator('button.console-header__apps').first()
+        await trigger.waitFor({ state: 'visible', timeout: 10000 })
+        await trigger.click()
+        await page.locator('.el-drawer:visible').first().waitFor({ state: 'visible', timeout: 8000 })
       },
     },
     {
@@ -45,11 +50,14 @@ await runCaptureSuite({
       module: 'platform',
       flow: 'workspace-overview-ia',
       step: 'approvals-view',
-      route: '/workspace/overview',
+      route: '/workspace/overview#approvals',
       purpose: '工作台独立待办审批全宽视角',
       prepare: async (page) => {
-        const tab = page.locator('.ws-nav__item').nth(2)
-        if (await tab.isVisible()) await tab.click()
+        const tab = page.locator('button.ws-subnav__tab[role="tab"]').nth(2)
+        await tab.waitFor({ state: 'visible', timeout: 10000 })
+        if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click()
+        await page.waitForTimeout(400)
+        assert.equal(await tab.getAttribute('aria-selected'), 'true', '未能切换至待办审批视角')
       },
     },
     {
@@ -57,11 +65,15 @@ await runCaptureSuite({
       module: 'platform',
       flow: 'workspace-overview-ia',
       step: 'jobs-view',
-      route: '/workspace/overview',
+      route: '/workspace/overview#my-tasks',
       purpose: '工作台独立个人任务全宽视角',
       prepare: async (page) => {
-        const tab = page.locator('.ws-nav__item').nth(3)
-        if (await tab.isVisible()) await tab.click()
+        const tabs = page.locator('button.ws-subnav__tab[role="tab"]')
+        const tab = tabs.nth((await tabs.count()) - 1)
+        await tab.waitFor({ state: 'visible', timeout: 10000 })
+        if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click()
+        await page.waitForTimeout(400)
+        assert.equal(await tab.getAttribute('aria-selected'), 'true', '未能切换至个人任务视角')
       },
     },
     {

@@ -83,3 +83,8 @@ The application does not decrypt the database record back into the original pass
 | User absent | R.fail(401, ...), failed-attempt count recorded | Check company and username |
 | Wrong password | R.fail(401, "密码错误"), failed-attempt count recorded | Correct the input; repeated failures trigger locking |
 | Online-record failure | WARN only; the issued JWT remains usable | The online-user list may lack the session; this neither disproves login nor proves a missing security audit |
+
+## Tenant Login Failure Policy (D01) and Login Record Projection (D02)
+
+- **D01 Tenant Login Failure Policy**: Each tenant independently maintains its failure window and lockout threshold in `sys_auth_login_policy` (managed via `SystemConfigController` with an optimistic-locking version number to prevent concurrent overwrites). Failed login counts use a Redis Lua script for sliding-window freezing; when Redis is unavailable due to an error, the lock check fails closed with **503 fail-closed** to reject logins and prevent brute-force bypass during cache outages.
+- **D02 Read-Only Login Record Projection**: Authentication events are persisted uniformly to `sys_audit_log` (`omni-auth` does not include `@OperLog`). `LoginRecordController` exposes a read-only login record query projection—bounded to a 90-day query window, masking sensitive fields, and allowing filtering only by whitelisted failure reasons (such as `account_locked`, `invalid_captcha`, `bad_credentials`, `user_disabled`, `tenant_unavailable`, etc.).

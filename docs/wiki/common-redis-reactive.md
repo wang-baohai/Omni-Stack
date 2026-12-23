@@ -69,7 +69,7 @@ flowchart LR
 
 | 服务类型 | 选择 | 原因 |
 | --- | --- | --- |
-| Servlet（auth/base/crm/srm/procurement/asset/workflow） | `omni-common-redis` | 阻塞模型与线程池匹配 |
+| Servlet（14 个：auth/base/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr） | `omni-common-redis` | 阻塞模型与线程池匹配 |
 | WebFlux（gateway） | `omni-common-redis-reactive` | 不能阻塞事件循环 |
 
 上一章：[common-redis](common-redis.md)；下一章：[common-service](common-service.md)。

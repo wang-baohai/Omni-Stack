@@ -14,6 +14,7 @@ import com.omni.common.service.erp.OrderOpeningDtos;
 import com.omni.common.service.erp.OrderOpeningStore;
 import com.omni.procurement.client.AuthInternalClient;
 import com.omni.procurement.client.FinanceBudgetClient;
+import com.omni.procurement.client.MasterInternalClient;
 import com.omni.procurement.client.OpeningStockClient;
 import com.omni.procurement.client.SrmInternalClient;
 import com.omni.procurement.domain.PurchaseOrderStateMachine;
@@ -54,6 +55,7 @@ import com.omni.procurement.service.support.ProcAuditSupport;
 import com.omni.procurement.service.support.ProcRecordAccessGuard;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -85,6 +87,7 @@ import java.util.UUID;
  *
  * @author Omni-Stack Team
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PurchaseOrderServiceImpl implements PurchaseOrderService {
@@ -105,6 +108,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     private final ProcMaterialCategoryMapper categoryMapper;
     private final ProcContractMapper contractMapper;
     private final SrmInternalClient srmInternalClient;
+    private final MasterInternalClient masterInternalClient;
     private final FinanceBudgetClient financeBudgetClient;
     private final AuthInternalClient authInternalClient;
     private final ReliableMessageRelay reliableMessageRelay;
@@ -148,7 +152,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
                 }
                 Long owner = delivery.ownerUserId() == null ? actor.userId() : delivery.ownerUserId();
                 Long unit = units.computeIfAbsent(owner, id -> requireOwnerUnit(actor.tenantId(), id));
-                var supplier = suppliers.computeIfAbsent(source.partnerId(), id -> requireSupplier(actor.tenantId(), id));
+                var supplier = suppliers.computeIfAbsent(source.partnerId(), id -> requireSupplier(actor.tenantId(), batch.legalEntityCode(), id));
                 var order = saveOpeningOrder(batchId, batch, source, supplier, actor.tenantId(), owner, unit);
                 var lines = saveOpeningLines(batch, source, order, actor, projects, materials);
                 result.add(new OrderOpeningDtos.ImportedOrder(order.getId(), order.getPoNo(), source.sourceOrderId(),
@@ -495,7 +499,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
             return replayDirect(tenantId, existing, fingerprint);
         }
         SrmSupplierContracts.Summary supplier =
-                requireSupplier(tenantId, request.getSupplierId());
+                requireSupplier(tenantId, legalEntityCode, request.getSupplierId());
         List<PreparedDirectLine> prepared = prepareDirectLines(tenantId, request, legalEntityCode);
         BigDecimal totalAmount = prepared.stream()
                 .map(PreparedDirectLine::totalPrice)
@@ -628,7 +632,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         }
     }
 
-    private SrmSupplierContracts.Summary requireSupplier(Long tenantId, Long supplierId) {
+    private SrmSupplierContracts.Summary requireSupplier(Long tenantId, String legalEntityCode, Long supplierId) {
         SrmSupplierContracts.BatchRequest batch = new SrmSupplierContracts.BatchRequest();
         batch.setTenantId(tenantId);
         batch.setSupplierIds(List.of(supplierId));
@@ -648,7 +652,65 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         if (!"APPROVED".equals(supplier.getStatus())) {
             throw new BusinessException(409, "供应商未通过准入，不能直接下单");
         }
+        requireBoundSupplierUsable(tenantId, legalEntityCode, supplierId);
         return supplier;
+    }
+
+    /** 若供应商存在主数据映射，则复核其目标法人绑定未停用且未拉黑（兼容无绑定/无主数据）。 */
+    private void requireBoundSupplierUsable(Long tenantId, String legalEntityCode, Long supplierId) {
+        if (masterInternalClient == null || legalEntityCode == null || legalEntityCode.isBlank()) {
+            return;
+        }
+        Long partnerId = resolveSupplierPartner(tenantId, supplierId);
+        if (partnerId == null) {
+            return;
+        }
+        R<MasterInternalClient.PartnerLegalEntityBinding> response;
+        try {
+            response = masterInternalClient.partnerLegalEntityBinding(
+                    tenantId, tenantId, partnerId, legalEntityCode, "SUPPLIER");
+        } catch (FeignException exception) {
+            log.warn("主数据法人绑定复核不可用，按独立预设语义失败关闭: supplierId={}, message={}",
+                    supplierId, exception.getMessage());
+            throw new BusinessException(503, "主数据法人绑定复核服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            return;
+        }
+        MasterInternalClient.PartnerLegalEntityBinding binding = response.getData();
+        if (Integer.valueOf(1).equals(binding.getBlacklisted())) {
+            throw new BusinessException(403, "供应商已被列入黑名单，不能直接下单");
+        }
+        if (!Integer.valueOf(1).equals(binding.getPartnerStatus())) {
+            throw new BusinessException(403, "供应商主数据已停用，不能直接下单");
+        }
+        if (binding.getBusinessStatus() != null && !binding.getBusinessStatus().isBlank() && !"ACTIVE".equals(binding.getBusinessStatus())) {
+            throw new BusinessException(409, "供应商业务状态不是活跃，不能直接下单");
+        }
+        if (binding.getApprovalStatus() != null && !binding.getApprovalStatus().isBlank() && !"APPROVED".equals(binding.getApprovalStatus())) {
+            throw new BusinessException(409, "供应商未通过审批，不能直接下单");
+        }
+        if (binding.isBound()) {
+            if (binding.getCooperationStatus() != null && !binding.getCooperationStatus().isBlank() && !"ACTIVE".equals(binding.getCooperationStatus())) {
+                throw new BusinessException(409, "供应商在该法人下已停用，不能直接下单");
+            }
+        }
+    }
+
+    private Long resolveSupplierPartner(Long tenantId, Long supplierId) {
+        R<MasterInternalClient.SourceMapping> response;
+        try {
+            response = masterInternalClient.resolve(
+                    tenantId, tenantId, "SRM", "SUPPLIER", String.valueOf(supplierId));
+        } catch (FeignException exception) {
+            log.warn("主数据供应商映射解析不可用，跳过法人绑定复核: supplierId={}, message={}",
+                    supplierId, exception.getMessage());
+            return null;
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            return null;
+        }
+        return response.getData().getTargetId();
     }
 
     private Long requireOwnerUnit(Long tenantId, Long userId) {
@@ -1079,6 +1141,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         ProcPurchaseOrder current = requireLocked(tenantId, id);
         PurchaseOrderStateMachine.requireConfirmable(current.getStatus());
         requireVersion(current, version);
+        requireBoundSupplierUsable(tenantId, current.getLegalEntityCode(), current.getSupplierId());
         LocalDateTime now = LocalDateTime.now();
         requireEffectiveTaxes(current, current.getOrderTime() == null
                 ? now.toLocalDate() : current.getOrderTime().toLocalDate());

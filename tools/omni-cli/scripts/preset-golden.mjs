@@ -17,7 +17,7 @@ import { lintFingerprint } from './lint-baseline.mjs';
 import { jdkEnvironment } from './jdk-environment.mjs';
 import { initializeEnvironment } from './init-env.mjs';
 
-const OFFICIAL_PRESETS = ['core', 'workflow', 'crm', 'supply-chain', 'full'];
+const OFFICIAL_PRESETS = ['core', 'workflow', 'crm', 'supply-chain', 'full', 'erp-full'];
 const workspaceRoot = findWorkspaceRoot(resolve(import.meta.dirname, '..'));
 const sourceCatalog = loadCatalog(workspaceRoot);
 const argumentsMap = parseArguments(process.argv.slice(2));

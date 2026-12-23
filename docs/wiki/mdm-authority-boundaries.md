@@ -22,7 +22,7 @@ flowchart TB
 |---|---|---|---|
 | **被多少个微服务消费** | 3 个及以上业务域跨界共享核心实体 | 全站任意表单下拉枚举 | 强绑定 1 个核心领域的核算/作业规则 |
 | **数据结构形态** | 有复杂属性、多角色、版本号与跨系统映射 | 轻量 `code + label + sort + i18n` 键值 | 带领域专属字段（如账簿 ID、税率生效窗口、库位层级） |
-| **典型实例** | 法人 `md_legal_entity`、标准 `md_sku`（含单位换算）、统一 `md_partner`、来源映射 | 单位 `proc_material_unit`、SKU 品类 `md_sku_category`、资产品类 `asset_category`、供应商分类 `srm_supplier_category` | 仓库与库位 `inv_warehouse`/`inv_location`、会计科目 `fin_account`、汇率 `fin_exchange_rate`、税务配置 `fin_tax_configuration`、工作中心费率 `mfg_work_center_rate`、SRM 风险指标 |
+| **典型实例** | 法人 `md_legal_entity`、标准 `md_sku`（含单位换算）、统一客商 `md_partner` 及法人绑定/变更单/治理策略/关联群组、来源映射 | 单位 `proc_material_unit`、SKU 品类 `md_sku_category`、资产品类 `asset_category`、供应商分类 `srm_supplier_category` | 仓库与库位 `inv_warehouse`/`inv_location`、会计科目 `fin_account`、汇率与客商汇率 `fin_exchange_rate`/`fin_partner_fx_rate`、账期与信控资金池 `fin_partner_settlement_rule`/`fin_credit_*`、税务配置 `fin_tax_configuration`、工作中心费率 `manufacturing_work_center_rate`、SRM 风险指标 |
 | **入口位置** | 平台与治理 → 主数据管理 | 平台与治理 → 字典与编码 | 对应业务模块侧边栏独立菜单 |
 
 ::: warning 为什么 `asset_category` 和 `md_sku_category` 要收敛到受控字典？

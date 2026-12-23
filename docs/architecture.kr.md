@@ -87,28 +87,37 @@ XXL-JOB 3.3.1은 Admin과 실행기를 분리하며 `omni-common-job`은 라이�
 | `omni-common-mqlog` | Outbox, 중계, 전송 전략, 관리 조회; optional 의존성만으로 사용하는 서비스의 모든 기능이 활성화되지는 않음 |
 | `omni-common-operlog` | @OperLog 관점과 신뢰 전송/직접 전송; Auth 보안 감사는 sys_audit_log가 관리하며 이 라이브러리를 도입하지 않음 |
 | `omni-common-workflow` | Flowable 자동 구성과 승인 SPI; Workflow 엔진 서비스 전용 |
-| `omni-common-service` | Servlet 신원, 내부 API, TenantLine/DataScope, Auth 설정 클라이언트, XSS 설정 조회; 현재 CRM/SRM/Procurement/Asset이 사용하며 Auth/Base/Workflow는 자체 설정 유지 |
+| `omni-common-service` | Servlet 신원, 내부 API, TenantLine/DataScope, Auth 설정 클라이언트, XSS 설정 조회; `omni-common-service`의 직접 의존성은 11개 업무 서비스(asset, crm, finance, hr, inventory, manufacturing, master, procurement, project, sales, srm)를 포괄함. Auth/Base/Workflow/Gateway는 자체 설정을 유지하며 의존성 존재가 모든 보안 기능 활성화를 뜻하지 않음 |
 
-### 4.2 마이크로서비스 모듈 (8개)
+### 4.2 마이크로서비스 모듈 (상주 서비스 15개 및 마이그레이터 1개)
 
-포트 열은 기본 호스트 업무 포트이며 Spring Boot 컨테이너 내부는 `8080`입니다.
+포트 열은 기본 호스트 업무 포트이며 Spring Boot 컨테이너 내부는 `8080`입니다. 기본 관리 포트는 auth 19900, base 19901, gateway 19902, workflow 19903이며 crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, hr는 각각 `MANAGEMENT_PORT` 기본값 19904–19914(서비스 표와 동일 순서)를 사용합니다. 이는 저장소 구성이며 이번 점검에서 실행 중인 포트를 실측한 기록이 아닙니다.
 
-| 서비스 | 포트 | 소유 업무와 사실 진입점 |
+| 서비스 | 업무 포트 | 소유 업무와 사실 진입점 |
 |---|---|---|
 | `omni-auth` | 8100 | 테넌트 사용자, RBAC, 보안 감사, 로그인/인가 서버, 소셜 로그인, XSS 설정; [핵심 흐름](core-flows.kr.md) |
 | `omni-base` | 8101 | 사전, 운영 로그, 작업, MQ 관리; [스케줄링](scheduling.kr.md), [MQ](mq-reliability.kr.md) |
-| `omni-gateway` | 8102 | 명시 경로, 로그인 JWT, 신원 헤더 처리, 보안 응답 헤더; [API 계약](api-contract.kr.md) |
+| `omni-gateway` | 8102 | 명시 경로 26개, 로그인 JWT, 테넌트 헤더 검증, 신원 헤더 처리, 보안 응답 헤더; [API 계약](api-contract.kr.md) |
 | `omni-workflow` | 8103 | 모델, 인스턴스, 승인, 후보자, 할 일; [Workflow](workflow.kr.md) |
 | `omni-crm` | 8104 | 리드, 고객, 연락처, 영업 기회, 활동과 전환; [CRM](crm.kr.md) |
 | `omni-srm` | 8105 | 공급업체, 평가, 위험, Portal Saga, 견적 협업; [SRM](srm.kr.md), [설계](design/srm-design.kr.md) |
-| `omni-procurement` | 8106 | 자재, 구매 요청, RFQ, 구매 주문과 입고; [조달 설계](design/procurement-design.kr.md) |
-| `omni-asset` | 8107 | 입고 반영, 할당/반환, 이동, 처분과 이력; [자산 설계](design/asset-design.kr.md) |
+| `omni-procurement` | 8106 | 자재, 구매 요청, RFQ, 구매 주문과 입고; [조달 설계 결정](design/procurement-design.kr.md) |
+| `omni-asset` | 8107 | 자산 대장, 입고, 불출/반납 및 이동/처분 승인; [자산 설계 결정](design/asset-design.kr.md) |
+| `omni-master` | 8108 | 통합 거래처, SKU, 법인, 출처 매핑 및 마스터 데이터 거버넌스; [Master](master.kr.md) |
+| `omni-inventory` | 8109 | 재고 입출고/재고 현황 및 실사; [재고 사실](inventory.kr.md) |
+| `omni-finance` | 8110 | 총계정원장, 채권·채무, 자금·세무, 월결산 및 거래처 여신 통제; [재무 사실](finance.kr.md) |
+| `omni-sales` | 8111 | 판매 주문, 출고 및 반품 협업; [판매 사실](sales.kr.md) |
+| `omni-manufacturing` | 8112 | 생산 제조 전표 및 실행; [제조 사실](manufacturing.kr.md) |
+| `omni-project` | 8113 | 프로젝트 및 작업 관리; [프로젝트 사실](project.kr.md) |
+| `omni-hr` | 8114 | 인사 및 급여 기반; [HR 사실](hr.kr.md) |
 
-`omni-db-migrator`는 별도 실행 모듈로 일회성 DB 생성, Liquibase, 시드와 vendor 구성 요소 초기화를 담당합니다. 9번째 상주 업무 서비스가 아닙니다. 부모 reactor는 자식 19개이며 부모를 포함하면 Maven 프로젝트 20개입니다.
+`omni-db-migrator`는 별도 실행 모듈로 일회성 DB 생성, Liquibase, 시드와 vendor 구성 요소 초기화를 담당합니다. 상주 업무 마이크로서비스가 아닙니다. 부모 reactor는 자식 모듈 26개를 포함하며 부모를 합쳐 총 27개 Maven 프로젝트입니다.
+
+**실행 스위치 경계**: 소스 구성에서 crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, hr는 `omni.service.tenant.enabled=true`를 명시적으로 설정합니다. 소스에서 `omni.service.data-scope.enabled=true`를 명시 설정한 서비스는 crm, srm, procurement, asset, master, finance, project, hr이며 inventory, sales, manufacturing은 명시적으로 `false`입니다. Auth/Base/Workflow/Gateway의 테넌트와 데이터 범위는 각 구현 또는 기본 구성으로 처리되므로 도메인 서비스 행렬로 일괄 일반화할 수 없습니다. 테넌트 플러그인 활성화가 모든 테이블의 인터셉트 정책 포함을 증명하지 않으며 DataScope 활성화도 모든 Mapper 보호를 증명하지 않습니다. 정책 클래스, 어노테이션 진입점 및 도메인 문서가 추가 근거입니다.
 
 ### 4.3 프런트엔드 모듈
 
-`omni-frontend`는 Vue 3, Pinia 3, Vue Router 5, Element Plus, Axios, Vite 8 SPA입니다. 개발과 Nginx 정적 서비스는 모두 기본 `3000`입니다. 네 언어 리소스, 세션·메뉴 책임은 [프런트엔드 패턴](frontend-patterns.kr.md)이 관리합니다.
+`omni-frontend`는 Vue 3, Pinia 3, Vue Router 5, Element Plus, Axios, Vite 8 SPA입니다. 개발과 Nginx 정적 서비스는 모두 기본 `3000`입니다. `src/stores/`에는 현재 5개의 setup store(user, app, permission, workspace, workspaceSignals)가 있으며 업무 도메인마다 하나씩 store를 두는 구조가 아닙니다. 네 언어 리소스, 세션·메뉴 책임은 [프런트엔드 패턴](frontend-patterns.kr.md)이 관리합니다. 전역 드로어와 워크스페이스의 업무 도메인 그룹핑은 동일한 `WORKSPACE_DOMAIN_DEFS`를 사용합니다: finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]. 미등록 코드는 other로 분류되며 전달된 가시 모듈만 반환합니다. 이는 내비게이션 분류이며 백엔드 권한이나 데이터 범위 구성이 아닙니다.
 
 ---
 
@@ -122,13 +131,16 @@ XXL-JOB 3.3.1은 Admin과 실행기를 분리하며 `omni-common-job`은 라이�
 | common, common-mybatis, common-redis, common-operlog, common-workflow | common-core |
 | common-mqlog | common-core; common-job (optional) |
 | common-service | common-core, common, common-mybatis, common-redis |
-| auth | common-core, common, common-mybatis, common-redis, common-job, common-mqlog |
-| base | auth 행의 공통 라이브러리 + common-operlog |
+| auth | common-core, common-mybatis, common-redis, common-job, common-mqlog(전이 의존성으로도 공통 런타임 획득) |
+| base | common-core, common-mybatis, common-redis, common-job, common-mqlog, common-operlog |
 | workflow | base 행의 공통 라이브러리 + common-workflow |
-| crm, srm, procurement, asset | base 행의 공통 라이브러리 + common-service |
+| crm, srm, procurement, asset | common-service, common-core, common-mybatis, common-redis, common-operlog, common-job, common-mqlog |
+| master | common-service, common-redis, common-operlog, common-job, common-mqlog |
+| inventory, finance, sales | common-service, common-operlog, common-job, common-mqlog |
+| manufacturing, project, hr | common-service |
 | gateway | common-redis-reactive |
 
-표는 `omni-` 접두사를 생략합니다. core가 다른 공통 라이브러리에 의존하지 않는다고 모든 라이브러리나 Gateway가 core에 의존하는 것은 아닙니다. Maven reactor는 실제 의존성을 정렬하며 `<modules>`의 문자열 순서만을 의존 관계로 취급하지 않습니다.
+표는 `omni-` 접두사를 생략합니다. 이는 직접 공통 라이브러리 의존성 요약이며 전체 POM을 대체하지 않으며 각 서비스는 전이 의존성으로 core/common 클래스를 얻을 수도 있습니다. `omni-common-mqlog`는 11개 서비스(auth, base, workflow, crm, srm, procurement, asset, master, inventory, finance, sales)의 POM에 직접 나타나며, catalog의 MQ producers/consumers가 실제 Stream binding을 별도로 기록하므로 라이브러리 의존성을 모든 송신 측이 연동되었다는 뜻으로 취급할 수 없습니다. core가 다른 공통 라이브러리에 의존하지 않는다고 모든 라이브러리나 Gateway가 core에 의존하는 것은 아닙니다. Maven reactor는 실제 의존성을 정렬하며 `<modules>`의 문자열 순서만을 의존 관계로 취급하지 않습니다.
 
 ### 모듈과 전체의 관계
 
@@ -186,7 +198,7 @@ Auth -> CAPTCHA / tenant-user authentication -> JWT
 Frontend -> Gateway(protected route) -> preauthentication -> business service
 ```
 
-CAPTCHA 소비, 테넌트 내 사용자 검증, 기본 역할, Token 취소와 프로토콜 차이는 [핵심 흐름](core-flows.kr.md)과 [API 계약](api-contract.kr.md), 운영·복구는 [인증 가이드](guides/authentication.kr.md)가 관리합니다. 이 개요는 메서드 호출 목록이나 새 로그인 검증 기록이 아닙니다.
+CAPTCHA 소비, 테넌트 내 사용자 검증, 기본 역할, Token 취소와 프로토콜 차이는 [핵심 흐름](core-flows.kr.md)과 [API 계약](api-contract.kr.md)이 관리하며, 인증 메커니즘과 문제 해결은 [인증과 인가](wiki/authentication-principles.kr.md)를 참조합니다. 이 개요는 메서드 호출 목록이나 새 로그인 검증 기록이 아닙니다.
 
 ### 7.2 MQ 신뢰 메시지 전송 흐름
 
@@ -197,7 +209,7 @@ mqRelayHandler -> MqMessageRelayService -> MessageSender -> Broker
 
 `ReliableMessageRelay.send(bindingName, payload, tenantId)`는 tenantId를 명시하고 업무 쓰기와 로컬 커밋합니다. 중계는 여러 테넌트를 스캔하지만 관리 조회는 tenantId로 제한합니다. 연결된 도메인 소비자는 각각 테넌트, Inbox/멱등성, 로컬 트랜잭션을 검증하며 모든 소비자가 같은 구현이라고 가정하지 않습니다.
 
-전송 상태, 백오프, 재전송, 소비 멱등성은 [MQ 신뢰성](mq-reliability.kr.md), 소스 설명은 [Outbox 개발](wiki/outbox-development.kr.md)이 관리합니다. Broker 수신, 업무 소비 완료, 로컬 Outbox 커밋은 별도 단계입니다.
+전송 상태, 백오프, 재전송, 소비 멱등성은 [MQ 신뢰성](mq-reliability.kr.md)이 관리하며, 소스 해설과 실습은 [통합 MQ 관리](wiki/mq-principles.kr.md)와 [common-mqlog](wiki/common-mqlog.kr.md)를 참조합니다. Broker 수신, 업무 소비 완료, 로컬 Outbox 커밋은 별도 단계입니다.
 
 ---
 
@@ -231,7 +243,7 @@ MySQL 정상 후 일회성 Migrator가 실행되고 정상 종료해야 Nacos, X
 
 ### 9.2 데이터베이스 스키마
 
-[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java)가 현재 9개 대상을 관리하며 각 진입점은 `database/changelog/<id>/db.changelog-<id>.yaml`입니다. 이 표는 책임을 기록하고 전체 테이블 수·열·인덱스 목록을 복제하지 않습니다.
+[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java)가 16개 대상(플랫폼 데이터베이스 14개 및 vendor 데이터베이스 2개)을 관리하며 각 진입점은 `database/changelog/<id>/db.changelog-<id>.yaml`입니다. 이 표는 책임을 기록하고 전체 테이블 수·열·인덱스 목록을 복제하지 않습니다.
 
 | id | 데이터베이스 | 소유 사실 |
 |---|---|---|
@@ -242,10 +254,17 @@ MySQL 정상 후 일회성 Migrator가 실행되고 정상 종료해야 Nacos, X
 | srm | omni_srm | 공급업체, 포털, 평가/위험, 견적 협업 |
 | procurement | omni_procurement | 구매 요청, RFQ, 구매 주문, 입고, Inbox |
 | asset | omni_asset | 자산, 이력, 이동, 처분, Inbox |
+| master | omni_master | 통합 거래처, SKU, 법인, 출처 매핑 및 거버넌스 |
+| inventory | omni_inventory | 재고 입출고/재고 현황, 실사 및 창고 회신 보상 |
+| finance | omni_finance | 총계정원장, 채권·채무, 자금·세무, 월결산 및 여신 통제 |
+| sales | omni_sales | 판매 주문, 출고 및 반품 협업 |
+| manufacturing | omni_manufacturing | 생산 제조 전표 및 실행 |
+| project | omni_project | 프로젝트 및 작업 |
+| hr | omni_hr | 인사 및 급여 기반 |
 | nacos | nacos_config | Nacos vendor 구조와 초기화 |
 | xxl-job | xxl_job | XXL-JOB vendor 구조와 초기화 |
 
-업무 DB 7개는 각각 Outbox를 가집니다. 유일 공통 DDL 진입점은 [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml)이며 각 업무 changelog가 참조합니다. 정식 Workflow Compose는 Flowable schema 자동 갱신을 끄고 vendor 마이그레이션 체인을 사용합니다.
+공통 Outbox 테이블 `sys_mq_message`의 유일한 공통 DDL 진입점은 [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml)이며, 그 집계 진입점은 [db.changelog-common-mq.yaml](../database/changelog/common/db.changelog-common-mq.yaml)입니다. 현재 `database/changelog/<id>/db.changelog-<id>.yaml`에서 이 공통 집계를 직접 참조하는 업무 DB는 auth, base, workflow, crm, srm, procurement, asset, master, inventory, finance, sales(11개)입니다. manufacturing, project, hr는 현재 참조하지 않으므로 과거 문서만 보고 동일한 Outbox 쓰기 체인이 활성화된 것으로 간주할 수 없습니다. 실제 큐 적재 여부는 업무 호출, 비동기 전송 설정 및 실행기 등록에도 달려 있습니다. 정식 Workflow Compose는 Flowable schema 자동 갱신을 끄고 vendor 마이그레이션 체인을 사용합니다.
 
 구조, 인덱스, 제약, 전진 업그레이드는 `database/changelog/`, 멱등 데이터는 `scripts/sql/seed/`가 소유하며 `database/seed/manifest.yaml` 해시와 자연 키 검증으로 관리합니다. 완전한 구조는 도메인 사실/설계와 마이그레이션에서 관리하며 아키텍처 발췌나 과거 수동 SQL을 두 번째 공식 버전으로 삼지 않습니다.
 
@@ -257,7 +276,7 @@ MySQL 정상 후 일회성 Migrator가 실행되고 정상 종료해야 Nacos, X
 
 Compose `<project>_default` bridge, 서비스 이름, 내부 포트로 통신합니다. 일반 업무 진입점은 Frontend → Gateway → Servlet 서비스이며 내부 호출, 관리 포트, 구성 요소 프로토콜이 전부 Gateway를 통과하지는 않습니다. Common은 라이브러리이며 별도 컨테이너가 아닙니다.
 
-업무 호스트는 8100–8107, 앱 내부는 8080, Frontend는 3000입니다. 기본 Servlet 업무 호스트 매핑은 127.0.0.1에서만 수신합니다. 공개·영속화는 [Docker 배포](docker-deployment.kr.md)가 관리하며 신원 어서션은 네트워크 경계를 대체하지 않습니다.
+업무 호스트 포트는 8100–8114(4.2와 동일 순서), 앱 컨테이너는 8080, Frontend는 3000입니다. 기본 Servlet 업무 호스트 매핑은 127.0.0.1에서만 수신합니다. 공개·영속화는 [Docker 배포](docker-deployment.kr.md)가 관리하며 신원 어서션은 네트워크 경계를 대체하지 않습니다.
 
 ### 10.2 서비스 검색 메커니즘
 
@@ -265,7 +284,7 @@ Gateway는 discovery.locator.enabled=false와 명시 경로를 사용합니다. 
 
 ### 10.3 환경 변수 재정의 전략
 
-Compose가 컨테이너 주소/비공개 설정을 application.yml 대응 속성에 덮어씁니다. Auth/Base/Workflow와 도메인의 변수명이 완전히 같지는 않으므로 실제 매핑을 확인합니다. AUTH_JWKS_URI, GATEWAY_ASSERTION_SECRET, DB/Redis/Nacos 인증, 선택 Job/MQ는 [배포 설명](docker-deployment.kr.md), 초기화는 [빠른 시작](guides/quick-start.kr.md)이 관리합니다.
+Compose가 컨테이너 주소/비공개 설정을 application.yml 대응 속성에 덮어씁니다. Auth/Base/Workflow와 도메인의 변수명이 완전히 같지는 않으므로 실제 매핑을 확인합니다. AUTH_JWKS_URI, GATEWAY_ASSERTION_SECRET, DB/Redis/Nacos 인증 및 선택 Job/MQ 스위치는 [배포 설명](docker-deployment.kr.md)과 [프리셋 개요](wiki/presets-overview.kr.md)를 참조합니다.
 
 ---
 
@@ -318,13 +337,13 @@ Auth 일반 요청 DataScopeResolveFilter는 permissionCode 없이 해석하고 
 
 Auth MyBatis 체인은 DataPermission → OptimisticLock → Pagination이며 일반 TenantLine이 없습니다. 테넌트 조건은 해당 Mapper/Service의 실제 문장과 검사가 담당합니다. 로컬 처리기는 sys_user/sys_org_unit/sys_role만 매핑하고 ALL/TENANT나 문맥 부재 시 행 조건을 추가하지 않습니다. 사용자 SELF는 id, 조직은 현재/가시 조직, 역할 SELF는 불일치 조건입니다.
 
-현재 common-service는 활성 설정에 따라 TenantLine → DataPermission → OptimisticLock → Pagination을 등록할 수 있습니다. 테넌트 정책은 crm_/srm_/proc_/ast_만 대상으로 하고 sys_mq_message는 제외합니다. 요청 신원과 메서드 범위를 따로 만들고 finally에서 정리합니다. 집계/자식 테이블, SELF 열, 조직 매핑과 쓰기 AccessGuard는 도메인 책임이며 모든 SQL에 무개입 보호를 제공하는 것은 아닙니다.
+현재 common-service 업무 체인은 활성 설정에 따라 TenantLine → DataPermission → OptimisticLock → Pagination을 등록할 수 있으며, 테넌트 정책은 각 도메인이 선언한 업무 테이블만 인터셉트하고 `sys_mq_message`는 제외합니다. 요청 신원과 메서드 데이터 범위를 따로 만들고 finally에서 정리합니다. 집계 루트/자식 테이블, SELF 열, 조직 매핑과 쓰기 AccessGuard는 도메인 책임이며 모든 SQL에 무개입 보호를 제공하는 것은 아닙니다. `omni-common-service`의 직접 의존성은 11개 업무 서비스를 포괄하지만 모든 서비스가 DataScope를 활성화한 것은 아닙니다. inventory, sales, manufacturing은 소스 구성에서 false이고, finance는 선언한 6개 테이블만 보호하며, 나머지 모듈은 각 Handler와 사실 문서에 따릅니다.
 
 OnlineUserServiceImpl 온라인 사용자 검사는 ALL이면 테넌트를 넘고 나머지는 테넌트를 먼저 확인합니다. 이는 해당 API 사실이며 도메인 SQL도 테넌트를 넘는다는 뜻이 아닙니다. 상세 경계는 [핵심 흐름](core-flows.kr.md)이 관리합니다.
 
 ### 11.4 RBAC 관리 흐름
 
-Auth가 역할, 권한 트리, 사용자-역할/조직 연결을 유지합니다. 새 쓰기 엔드포인트, 권한 시드, 화면 작업, 도메인 범위를 맞춰야 합니다. 절차·이미지·거부 분기는 [권한 가이드](guides/permissions.kr.md)가 관리하며 아키텍처에 별도 운영 튜토리얼을 복제하지 않습니다.
+Auth가 역할, 권한 트리, 사용자-역할/조직 연결을 유지합니다. 새 쓰기 엔드포인트, 권한 시드, 화면 작업, 도메인 범위를 맞춰야 합니다. 데이터 범위와 권한 경계는 [데이터 범위와 권한](wiki/tenancy-permissions.kr.md) 및 [플랫폼 기능 튜토리얼](wiki/usage-platform.kr.md)에서 통합 관리하며 아키텍처에 두 번째 운영 튜토리얼을 복제하지 않습니다.
 
 ---
 
@@ -345,7 +364,7 @@ Auth가 역할, 권한 트리, 사용자-역할/조직 연결을 유지합니다
 
 ### 13.1 새 OAuth2 소셜 로그인 공급자 추가
 
-SocialLoginServiceImpl이 Map에서 OAuth2ProviderHandler를 찾으며 설정, 핸들러, 사용자 이름 접두사를 맞춥니다. 현재 GitHub/Google/Gitee 신규 사용자도 테넌트 고유성과 기본 역할 규칙을 따릅니다. 구현 진입점은 세 제공자의 실제 외부 정상 인가를 증명하지 않습니다. 프로토콜은 [핵심 흐름](core-flows.kr.md), 운영은 [인증 가이드](guides/authentication.kr.md)가 관리합니다.
+SocialLoginServiceImpl이 Map에서 OAuth2ProviderHandler를 찾으며 설정, 핸들러, 사용자 이름 접두사를 맞춥니다. 현재 GitHub/Google/Gitee 신규 사용자도 테넌트 고유성과 기본 역할 규칙을 따릅니다. 구현 진입점은 세 제공자의 실제 외부 정상 인가를 증명하지 않습니다. 프로토콜 사실은 [핵심 흐름](core-flows.kr.md), 소셜 및 기기 인가는 [기기·소셜 로그인](wiki/authentication-device-social.kr.md)을 참조합니다.
 
 ### 13.2 새 서비스에 XSS 보호 추가
 
@@ -353,7 +372,7 @@ SocialLoginServiceImpl이 Map에서 OAuth2ProviderHandler를 찾으며 설정, �
 
 ### 13.3 새 사용자 작업 유형 추가
 
-UserJobHandlerRegistry가 Map으로 구현을 찾고 @Component Bean 이름은 sys_user_job_type.type_code와 같아야 합니다. 사용자 작업은 userJobExecuteHandler를 공유하고 시스템 작업은 @XxlJob와 @SystemJobMeta를 함께 선언합니다. 등록 보상은 스케줄링 사실, 확장 절차는 [가이드](guides/scheduling.kr.md)가 관리합니다.
+UserJobHandlerRegistry가 Map으로 구현을 찾고 @Component Bean 이름은 sys_user_job_type.type_code와 같아야 합니다. 사용자 작업은 userJobExecuteHandler를 공유하고 시스템 작업은 @XxlJob와 @SystemJobMeta를 함께 선언합니다. 스케줄링 사실과 확장 절차는 [분산 스케줄링 규범](scheduling.kr.md)과 [예약 작업의 기초](wiki/distributed-jobs-principles.kr.md)를 참조합니다.
 
 ---
 

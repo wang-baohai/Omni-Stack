@@ -1,7 +1,7 @@
 # SRM サプライヤー関係管理
 
 > 本文書は現行 SRM の境界、データ契約、実装制約を記録し、中国語版を事実の原本とします。変更前に本文と[アーキテクチャ](architecture.jp.md)、[API 契約](api-contract.jp.md)、[バックエンド規約](backend-patterns.jp.md)、[フロントエンド規約](frontend-patterns.jp.md)を読んでください。
-> [原設計と過去の検収](design/srm-design.jp.md)は当時の適用範囲を保持し、現行ソースや実行証拠の代わりにはなりません。操作と実画面は [SRM Wiki](guides/srm-flow.jp.md)、拡張とコンテナテストは[開発 Wiki](guides/scaffold-development.jp.md#9-srm-拡張とコンテナテスト)を参照してください。
+> [原設計と過去の検収](design/srm-design.jp.md)は当時の適用範囲を保持し、現行ソースや実行証拠の代わりにはなりません。操作と実画面は [SRM 使用チュートリアル](wiki/usage-srm.jp.md)、拡張手順は [Harness 二次開発](wiki/harness-secondary-development.jp.md) を参照してください。
 
 [中文](srm.md) · [English](srm.en.md) · [日本語](srm.jp.md) · [한국어](srm.kr.md)
 
@@ -146,12 +146,14 @@ SupplierStatus は REGISTERING、REGISTERING_FAILED、PENDING_REVIEW、APPROVING
 ```text
 ポータル：REGISTERING → ロール Saga 成功 → PENDING_REVIEW
 管理者作成 / REJECTED 再提出 → Workflow 準備・呼出し → STARTED 確認後 APPROVING
-Workflow 完了 → APPROVED / REJECTED
+Workflow 完了 → APPROVED（TMP- 番号を自動本登録化し初回総合リスク評価を初期化）/ REJECTED
 APPROVING 取下げ/取消 → PENDING_REVIEW + NOT_STARTED
-APPROVED → SUSPENDED → APPROVED
-APPROVED → BLACKLISTED → APPROVED
+APPROVED ↔ SUSPENDED
+APPROVED / SUSPENDED → BLACKLISTED（pre_blacklist_status と blacklisted=1 を記録）→ pre_blacklist_status に従い元の状態へ正確に復元
 APPROVED/SUSPENDED → ELIMINATED（終端）
 ```
+
+> **BP-MDM-2026 直交ブラックリスト（`0004`）**：`srm_supplier` に `blacklisted`、`pre_blacklist_status`、`blacklist_reason`、`blacklisted_time` を追加し、`SrmStateMachine` は `SUSPENDED ↔ BLACKLISTED` の遷移に対応。解除時は（一律 `APPROVED` に戻すのではなく）ブラックリスト登録前の状態を正確に復元し、専用状態イベントを伴わない解除時は `srm.supplier.updated.v1` を補完発行します。登録審査承認時は `TMP-` 仮番号を自動本登録化し、初回の総合リスク評価を初期化します。
 
 管理者 create、却下後 submit、ポータルロール成功処理はローカルトランザクション内で SupplierWorkflowCoordinator を同期呼出しします。モデル解決は開始例外捕捉より先で、不在/未公開/照会失敗は作成や Saga 結果をロールバックし得ます。開始呼出し失敗では FAILED 記録を試み、PENDING_REVIEW/FAILED がコミットされ得ます。markStarted/markFailed は REQUIRED で、コミット後開始や分散原子性ではありません。
 
@@ -197,11 +199,11 @@ Auth は SUPPLIER、要求台帳、結果 Outbox を原子的に保存し、完�
 
 ### 5.2 現行パス
 
-77 個のメソッド/パスは現行別名を含み、/api/srm からの相対パスを各項に完全記載しています。
+78 個のメソッド/パスは現行別名を含み、`/api/srm` からの相対パスを各項に完全記載しています。
 
 | Controller | メソッドとパス |
 |---|---|
-| サプライヤー分析 (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` |
+| サプライヤー分析 (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` · `GET /supplier/{supplierId}/performance`（`ProcurementInternalClient` 経由で購買履行統計を集約） |
 | サプライヤー (SupplierController) | `GET /supplier/list` · `GET /supplier/{id}` · `GET /supplier/{id}/overview` · `POST /supplier` · `PUT /supplier/{id}` · `POST /supplier/{id}/transfer` · `DELETE /supplier/{id}` · `POST /supplier/{id}/submit` · `POST /supplier/{id}/withdraw` · `POST /supplier/{id}/cancel` · `POST /supplier/{id}/suspend` · `POST /supplier/{id}/resume` · `POST /supplier/{id}/restore-from-blacklist` · `POST /supplier/{id}/restore` · `POST /supplier/{id}/blacklist` · `POST /supplier/{id}/eliminate` |
 | リスク設定 (RiskIndicatorConfigController) | `GET /risk/config/types` · `POST /risk/config/types` · `PUT /risk/config/types/{id}` · `DELETE /risk/config/types/{id}` · `POST /risk/config/criteria` · `PUT /risk/config/criteria/{id}` · `DELETE /risk/config/criteria/{id}` · `GET /risk/config/thresholds` · `PUT /risk/config/thresholds` |
 | リスク (RiskController) | `GET /risk/list` · `GET /risk/indicators/{supplierId}` · `PUT /risk/indicator/{id}` · `POST /risk/assessment/{supplierId}` · `GET /risk/assessment/history/{supplierId}` |
@@ -230,7 +232,9 @@ DomainEventEnvelope は eventId/eventType/occurredAt/tenantId/producer、aggrega
 
 `ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId)` は明示的 tenantId と既定 REQUIRED でローカル Outbox を書き、Relay が後から Broker に送ります。Relay 停止は Outbox 停止ではありません。eventId は DomainEventEnvelope 最上位の msgKey、Outbox msgId は別生成です。消費者はイベント/意図を原子的に処理します。payload は明示的 ID、版、状態、点数、金額スナップショットを含められますが、完全口座/連絡情報/招待トークンは含めません。
 
-`srm.supplier.registered.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
+現在計 **13 種の Outbox イベント**を配信しています（`srm.supplier.updated.v1` は `SupplierServiceImpl` の管理画面変更およびブラックリスト解除時に補完発行され、`omni-master` の信用コード/名称による名寄せに利用されます。なおポータルの `PUT /portal/profile` による資料変更では現時点で `updated.v1` は発行されません）：
+
+`srm.supplier.registered.v1` · `srm.supplier.updated.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
 
 上記は現行イベント種別で、Outbox 挿入や段階完了は Broker 配送を証明しません。
 
@@ -260,7 +264,7 @@ SRM は Procurement /api/internal/procurement/rfq/invitations と /rfq/{rfqId}/i
 | サプライヤーポータル | [src/views/supplier-portal/index.vue](../omni-frontend/src/views/supplier-portal/index.vue) | 単一ページの作業画面 |
 | 共通部品 | [src/components/srm/SupplierOverview.vue](../omni-frontend/src/components/srm/SupplierOverview.vue) · [src/components/srm/SupplierResourcesDrawer.vue](../omni-frontend/src/components/srm/SupplierResourcesDrawer.vue) · [src/components/srm/EvaluationScorecard.vue](../omni-frontend/src/components/srm/EvaluationScorecard.vue) · [src/components/srm/RiskIndicator.vue](../omni-frontend/src/components/srm/RiskIndicator.vue) · [src/components/srm/RiskDashboard.vue](../omni-frontend/src/components/srm/RiskDashboard.vue) | 360、子資源、採点、リスク |
 
-ApiResponse/PageResult は src/types/api.ts のみから取得します。ボタンは対応 v-permission、最終境界はサーバーです。360 は Drawer、リスク画面は等級フィルターを使います。管理権限のない SUPPLIER は管理ルートからポータルに移りますが、管理権限を持つ複数ロールを一律ポータル専用にはしません。
+ApiResponse/PageResult は src/types/api.ts のみから取得します。ボタンは対応 v-permission、最終境界はサーバーです。360 は Drawer（一覧画面に「統合取引先 360 を表示」エントリを提供し、ステータスとブラックリストの二重タグを同時表示）、リスク画面は等級フィルターを使います。管理権限のない SUPPLIER は管理ルートからポータルに移りますが、管理権限を持つ複数ロールを一律ポータル専用にはしません。
 
 ## 9. ポータル見積契約
 
@@ -272,7 +276,7 @@ ApiResponse/PageResult は src/types/api.ts のみから取得します。ボタ
 
 成功再実行は新たな APPROVED/RFQ 確認より先ですが、DTO/ハッシュ/ポータル関連は必要です。元 Supplier/rfq/意図、COMPLETED、現在版≥目標版を照合して過去目標版でなく現在スナップショットを返し、イベントは再発行しません。履歴再実行は現在の編集可能性や内部 batch 採用を証明せず、同 requestId の異意図は 409 です。
 
-拡張手順は[開発 Wiki](guides/scaffold-development.jp.md#9-srm-拡張とコンテナテスト)、画面/過去画像は[画像索引](wiki/interface-reference.jp.md#srm)を参照し、新実行証拠とは見なしません。
+拡張手順は [Harness 二次開発](wiki/harness-secondary-development.jp.md)、完全な画面操作とスクリーンショットは [SRM 使用チュートリアル](wiki/usage-srm.jp.md) を参照してください。
 
 ## 10. 検証範囲
 

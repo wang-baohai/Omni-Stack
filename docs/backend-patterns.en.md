@@ -227,7 +227,7 @@ Reliable business sending uses omni-common-mqlog with DB and Job capabilities. R
 
 database/changelog/common/0001-mq-schema.yaml solely owns sys_mq_message DDL; historical schema.sql is not the primary creation path. mqRelayHandler declares both @XxlJob and @SystemJobMeta. Relay scans PENDING/FAILED across tenants; external/internal management queries filter tenantId. MessageSender routes by broker_type, with RocketMqMessageSender as the current implementation.
 
-[MQ Reliability](mq-reliability.en.md) owns states, exponential backoff, dead-letter resend/skip and extensions; [Outbox Development](wiki/outbox-development.en.md) owns breakpoints and recovery. Dependencies and annotations do not prove the executor, Broker, consumer and compensation are currently running.
+[MQ Reliability](mq-reliability.en.md) owns states, exponential backoff, dead-letter resend/skip and extensions; see [common-mqlog](wiki/common-mqlog.en.md) and [Unified MQ management](wiki/mq-principles.en.md) for source implementation and recovery. Dependencies and annotations do not prove the executor, Broker, consumer and compensation are currently running.
 
 ## Operation Log (OperLog)
 
@@ -342,8 +342,8 @@ This distinguishes repository YAML from formal Compose. [Deployment](docker-depl
 
 | Item | Current convention or formal Docker value |
 |---|---|
-| server.port / SERVER_PORT | Host entry points 8100–8107; application containers HTTP 8080; Frontend 3000 |
-| spring.application.name | omni-auth/base/gateway/workflow/crm/srm/procurement/asset, per service |
+| `server.port` / `SERVER_PORT` | Default host business entry points 8100–8114 (auth 8100, base 8101, gateway 8102, workflow 8103, crm 8104, srm 8105, procurement 8106, asset 8107, master 8108, inventory 8109, finance 8110, sales 8111, manufacturing 8112, project 8113, hr 8114); application containers HTTP 8080; Frontend 3000 |
+| `spring.application.name` | omni-auth, omni-base, omni-gateway, omni-workflow, omni-crm, omni-srm, omni-procurement, omni-asset, omni-master, omni-inventory, omni-finance, omni-sales, omni-manufacturing, omni-project, omni-hr, per service |
 | spring.datasource.* | Formal mysql:3306, one `omni_<service>_app` account per service scoped to its own schema, password from OMNI_DB_PASSWORD; no business datasource in Gateway |
 | spring.data.redis.* | Formal redis:6379; service-specific database and serialization |
 | spring.cloud.nacos.discovery.server-addr | Formal nacos:8848; Auth/Base/Workflow and domain variable mappings follow their respective configuration |
@@ -405,7 +405,7 @@ Auth depends on both common-core and common. common imports register global advi
 
 ## Troubleshooting Guide
 
-[Troubleshooting](guides/troubleshooting.en.md) owns reproduction, and [Source Debugging](wiki/source-debugging.en.md) owns call paths, variables and breakpoints. Inspect assertions, method permissions, tenant, visibility and transactions separately. Empty lists, 403, 404 and connection errors are different findings.
+See [Integration and troubleshooting](wiki/observability-practice.en.md) and [Docker Deployment Guide](docker-deployment.en.md) for troubleshooting and recovery. Inspect assertions, method permissions, tenant, resource visibility and transaction state separately. Empty lists, 403, 404 and connection errors are different findings.
 
 Follow [AGENTS.md](../AGENTS.md) for local Docker builds, tests and execution. Record container/session handles, exit codes and existing effects; protect logs/configuration. Check active work before continuing. Do not manufacture success through data resets, disabled authorization or shared-resource deletion.
 

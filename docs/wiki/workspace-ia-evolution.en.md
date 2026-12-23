@@ -14,7 +14,7 @@ Early on, with only 4–5 business modules, stacking "all app entries + approval
 
 ## 2. 4-View Separation and Routing Split Panorama
 
-The redesigned personal workspace (`/workspace/overview`) puts **actions and business signals first**, splitting previously entangled responsibilities into 4 non-interfering views with a clear audience boundary from the ops console:
+The redesigned personal workspace (`/workspace/overview`) puts **actions and business signals first**, splitting overview, app catalog, approvals, and personal jobs into independently switchable views. The actual page is [workspace/index.vue](../../omni-frontend/src/views/workspace/index.vue), the catalog component is [WorkspaceAppCatalog.vue](../../omni-frontend/src/components/workspace/WorkspaceAppCatalog.vue), and the route guards are in [router/index.ts](../../omni-frontend/src/router/index.ts). The flow below only describes route splitting and does not imply that the ops page is open to pure business accounts.
 
 ```mermaid
 flowchart TD
@@ -42,9 +42,9 @@ Each view's responsibilities and **explicit prohibitions** are codified in the e
 | Route / View | Role & Responsibilities | Visible Audience | Explicit Prohibitions |
 | --- | --- | --- | --- |
 | `/workspace/overview` (`overview`) | Action hub (pending approval & personal job status cards + at most 4 business signal cards) + compact personal side rail (identity, recent top 6, favorites) | All internal admin/business accounts | Never flatten 16 app tiles; never pre-mount approval/job tables on initial load; never block the account card with menu loading state |
-| `/workspace/overview` (`apps`) | Dedicated full-width app catalog (grouped into 5 domains + keyword filter + favorite toggle), sharing a single source of truth with the app drawer | All internal admin/business accounts | Never re-render the right-hand info rail (`.ws-side`); reserve the full width for app discovery |
+| `/workspace/overview` (`apps`) | Dedicated full-width app catalog `WorkspaceAppCatalog` (grouped into 5 domains + keyword filter + favorite toggle), sharing the same domain definitions with the global app drawer | All internal admin/business accounts | The catalog only shows applications authorized and visible to the current user; never fabricate unauthorized modules, and never re-render the right-hand info rail |
 | `/workspace/overview` (`approvals` / `jobs`) | Full-width execution panel, mounted only on first activation, preserving `#approvals` / `#my-tasks` anchor compatibility | Visible by permission (`workflow:*` / authenticated) | Never unconditionally pre-mount with `v-show` to fire concurrent detail list fetches on initial load |
-| `/admin/dashboard` | Platform tech-stack baseline and dev/ops diagnostics page | Only accounts with `system:*` or `monitor:*` permissions | Pure business accounts without ops permissions always redirect to `/workspace` |
+| `/admin/dashboard` | Platform tech-stack baseline and dev/ops diagnostics page | Only admin accounts with platform ops diagnostic permissions; supplier-only accounts cannot enter the admin console | Asset self-service restricted accounts return to the asset self-service entry; other accounts without ops permissions are redirected by the route guard and cannot be uniformly described as always landing on `/workspace` |
 
 ::: tip Why preserve `#approvals` and `#my-tasks` anchor compatibility?
 Many notification emails, todo reminders, and legacy bookmarks link directly to `/workspace/overview#approvals` or `#my-tasks`. On initialization, the workspace parses the URL hash, automatically switches to the matching view, and mounts that view's component on demand—upgrading the IA without breaking existing links.

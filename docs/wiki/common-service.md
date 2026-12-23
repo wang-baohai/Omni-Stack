@@ -332,6 +332,14 @@ Consumer 处理完成后调用 `InboxMetrics.record(destination, result)`，指�
 - 指标只反映消费结果，不证明 MQ 投递成功。
 - 指标缺失不代表消费失败，可能只是该消费者未接入。
 
+## 9. ERP 跨服务公共协作组件
+
+随 7 大 ERP 服务接入，`omni-common-service` 新增了面向业务服务复用的协作组件（共 11 个业务服务接入本模块：`crm`、`srm`、`procurement`、`asset`、`master`、`inventory`、`finance`、`sales`、`manufacturing`、`project`、`hr`）：
+
+- **期初建账共享存储与 DTO**（`OrderOpeningDtos` / `OrderOpeningStore`）：为采购、销售等订单类期初导入提供统一结构与幂等落库封装；
+- **税务配置投影**（`ApprovedTaxProjection`）：供采购、销售、财务共享已批准税务配置的只读投影结构；
+- **项目归属与盈利委托**（`ProjectOrderAccess` / `ProjectOrderClient` / `ProjectProfitDelegation`）：提供跨服务项目校验及 HMAC 签名的项目盈利查询委托机制。
+
 ## 附：功能族与验证入口
 
 | 功能族 | 验证入口 |
@@ -350,6 +358,6 @@ Consumer 处理完成后调用 `InboxMetrics.record(destination, result)`，指�
 <details>
 <summary>事实边界与源码范围说明</summary>
 
-事实边界：模块 29 个 Java 文件，本文归为 8 个功能族。本轮未启动应用，装配结论以源码条件为准。
+事实边界：模块 35 个 Java 文件，覆盖 11 个业务服务（`crm`/`srm`/`procurement`/`asset`/`master`/`inventory`/`finance`/`sales`/`manufacturing`/`project`/`hr`）。本轮未启动应用，装配结论以源码条件为准。
 
 </details>

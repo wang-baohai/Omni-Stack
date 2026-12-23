@@ -1,10 +1,8 @@
 # CRM 세일즈 파이프라인
 
-[中文](crm.md) | [English](crm.en.md) | [日本語](crm.jp.md)
-
 > 이 문서는 현재 CRM 구현의 경계, 계약, 제약을 기록합니다. 중국어가 사실 원문이며 CRM 코드 변경 전에 읽어야 합니다.
 > 개발 자료: [아키텍처](architecture.kr.md), [API 계약](api-contract.kr.md), [백엔드 규칙](backend-patterns.kr.md), [프론트엔드 규칙](frontend-patterns.kr.md). [초기 설계](design/crm-design.kr.md)는 이력 자료이며 차이가 있으면 현재 소스를 우선합니다.
-> 사용 방법과 실제 화면은 [CRM Wiki](guides/crm-flow.kr.md), 확장과 Docker 테스트는 [개발 Wiki](guides/scaffold-development.kr.md#8-crm-확장-및-컨테이너-테스트)를 참고하세요.
+> 조작 튜토리얼과 실제 화면은 [CRM 사용 튜토리얼](wiki/usage-crm.kr.md), 아키텍처와 확장 절차는 [Harness 2차 개발](wiki/harness-secondary-development.kr.md)을 참고하세요.
 
 CRM은 독립 마이크로서비스 `omni-crm`으로, 세일즈 전단 폐쇄 루프를 담당합니다: 리드 → 팔로우업 → 고객/연락처 → 기회 → 수주 또는 실주. 제품, 견적, 계약, 주문, 청구, 회수, 마케팅 자동화, CS 티켓은 CRM 범위에 포함되지 않습니다.
 
@@ -129,7 +127,7 @@ DataPermission은 명시적 행 수준 쓰기 권한 검사를 대신하지 않�
 |---|---|
 | Overview | `crm:overview:list` |
 | Lead | `crm:lead:list/create/update/delete/assign/convert/disqualify` |
-| Customer | `crm:customer:list/create/update/delete/transfer/status/blacklist` |
+| Customer | `crm:customer:list/create/update/delete/transfer/status/blacklist/rename/tax-change` |
 | Contact | `crm:contact:list/create/update/delete` |
 | Opportunity | `crm:opportunity:list/create/update/delete/assign/stage/reopen` |
 | Activity | `crm:activity:list/create/update/delete/complete/cancel` |
@@ -175,14 +173,19 @@ DISQUALIFIED → FOLLOWING(재활성화)
 
 - 첫 전환은 `QUALIFIED` 상태가 필요; `DISQUALIFIED`는 사유 필수; `CONVERTED`는 최종 상태
 
-### 4.2 Customer 상태
+### 4.2 Customer 상태 및 직교 블랙리스트
 
 ```
-POTENTIAL → ACTIVE → DORMANT / LOST / BLACKLISTED
-DORMANT / LOST / BLACKLISTED → ACTIVE
+POTENTIAL → ACTIVE → DORMANT / LOST
+DORMANT / LOST → ACTIVE
+임의의 비블랙리스트 상태(POTENTIAL / ACTIVE / DORMANT / LOST) → 블랙리스트 등록(blacklisted=1, pre_blacklist_status 기록) → 원래 상태 복원
 ```
 
-기회 수주 시 POTENTIAL을 ACTIVE로 자동 전환할 수 있습니다. 고객에 열린 기회가 있으면 직접 삭제할 수 없습니다. BLACKLISTED는 독립 명령과 `crm:customer:blacklist` 권한을 사용합니다.
+- Opportunity 수주 시 `POTENTIAL`을 `ACTIVE`로 자동 전환할 수 있습니다.
+- **직교 블랙리스트(`0005`)**: `crm_customer`는 `blacklisted`, `pre_blacklist_status`, `blacklist_reason`, `blacklisted_time`으로 블랙리스트 플래그를 독립 관리하며 임의의 비블랙리스트 상태에서의 등록을 지원하고, 해제 시 `pre_blacklist_status` 기준으로 원래 상태를 정확히 복원합니다(모두 `crm:customer:blacklist` 필요).
+- **필드 수준 권한 가드**: `CustomerServiceImpl.update()`는 고객명 변경과 세무번호 변경에 대해 각각 `crm:customer:rename`과 `crm:customer:tax-change`를 강제 검증합니다(권한 없음 시 403 반환).
+- **신용 코드 정규화 및 테넌트 유일 가드(`0004`/`0006`)**: 기록 전 공백 제거 및 대문자 정규화를 수행하며, 생성 열 `active_credit_code_guard`로 동일 테넌트 내 미삭제 고객의 유일성을 보장합니다(충돌 시 409 반환).
+- **삭제 전 서비스 간 참조 방어선**: 삭제 전 열린 기회가 없음을 검증하는 것 외에도 `MasterInternalClient`를 통해 `omni-master` 다운스트림 참조를 검증합니다(참조 존재 시 409, Master 불가 시 503 fail-closed).
 
 ### 4.3 Opportunity 단계
 
@@ -250,6 +253,7 @@ POST /api/crm/lead/{id}/convert
 | 활동 | `GET /activity/list` · `GET /activity/timeline` · `GET /activity/{id}` · `POST /activity` · `PUT /activity/{id}` · `DELETE /activity/{id}` |
 | 활동 명령 | `POST /activity/{id}/complete` · `POST /activity/{id}/cancel` · `POST /activity/{id}/reschedule` |
 | 담당자 후보 | `GET /options/owners` |
+| 내부 기회 인터페이스(`InternalOpportunityController`) | `X-Internal-Token` + `X-Tenant-Id`를 통해 판매/ERP 내부의 기회 컨텍스트 조회용(Gateway를 통해 노출되지 않음) |
 
 ### 5.3 Customer 360 블록별 권한
 
@@ -273,11 +277,15 @@ POST /api/crm/lead/{id}/convert
 
 `DomainEventEnvelope`는 `eventId/eventType/occurredAt/tenantId/producer`, `aggregateType/aggregateId/aggregateVersion`, `actorUserId`, `payload`를 담습니다. eventId는 봉투 최상위 필드로 msgKey에 전달되며 Outbox msgId는 별도 생성됩니다. msgKey가 소비자의 업무 멱등성을 대신하지 않습니다. payload에는 전체 PII를 담지 않습니다.
 
-| eventType | payload |
+CRM은 **단방향 이벤트 발행자**(`crm_customer`에 `partnerId` 열이 없고 Master 역기록 이벤트도 소비하지 않음)이며 총 11종의 이벤트를 발행합니다:
+
+| eventType | payload / 설명 |
 |---|---|
-| `crm.lead.converted.v1` | leadId, customerId, contactId, null 가능한 opportunityId |
-| `crm.opportunity.stage-changed.v1` / `crm.opportunity.won.v1` / `crm.opportunity.lost.v1` | opportunityId, stageId, status |
-| `crm.customer.owner-changed.v1` | customerId, oldOwnerUserId/newOwnerUserId, oldOwnerUnitId/newOwnerUnitId, cascadeOpenOpportunities |
+| `crm.lead.created.v1` / `crm.lead.assigned.v1` / `crm.lead.converted.v1` | 리드 신규 생성·할당·전환(leadId, customerId, contactId, null 가능한 opportunityId) |
+| `crm.opportunity.stage-changed.v1` / `crm.opportunity.won.v1` / `crm.opportunity.lost.v1` | 기회 단계 전이 및 수주/실주(opportunityId, stageId, status) |
+| `crm.activity.completed.v1` | 후속 활동 완료 |
+| `crm.customer.owner-changed.v1` | 고객 담당자 변경(old/newOwnerUserId, old/newOwnerUnitId, cascadeOpenOpportunities) |
+| `CRM_CUSTOMER_CREATED` / `CRM_CUSTOMER_UPDATED` / `CRM_CUSTOMER_DELETED` | `CrmCustomerEventPublisher`가 `crm-domain-event`로 발행(`blacklisted`, `deleted`, `status`, 신용 코드 등 포함)하며 `omni-master`가 신용 코드 우선 규칙으로 통합 거래처 병합에 사용 |
 
 ### 6.3 작업 로그
 
@@ -288,7 +296,7 @@ POST /api/crm/lead/{id}/convert
 CRM 코드를 수정하기 전에 반드시 준수해야 하는 규칙:
 
 1. **테넌트 격리**: 모든 `crm_*` 테이블에는 `tenant_id`가 필수이며, TenantLine은 항상 추가되고, 일반 API는 절대 크로스 테넌트를 허용하지 않습니다
-2. **버전 명령**：기존 레코드의 외부 변경 명령은 tenant + id + version과 영향 행 수 검사를 사용합니다. 생성 번호 보완이나 전용 연쇄 SQL은 각 행의 클라이언트 버전 명령과 다릅니다
+2. **버전 명령**: 기존 레코드의 외부 변경 명령은 tenant + id + version과 영향 행 수 검사를 사용합니다. 생성 번호 보완이나 전용 연쇄 SQL은 각 행의 클라이언트 버전 명령과 다릅니다
 3. **실패 시 차단**: tenant 누락 → 401, scope 누락 → `id=-1`, Auth 사용 불가 → 503, 절대 격하하지 않습니다
 4. **ThreadLocal 정리**: `ServiceIdentityContext`와 `ServiceDataScopeContext`는 반드시 `finally` 블록에서 정리하여 메모리 누수를 방지해야 합니다
 5. **권한 이중 선언**: 쓰기 인터페이스는 `@PreAuthorize`(기능 권한)와 `@ServiceDataScope`(데이터 범위)을 동시에 선언해야 하며, 동일한 전체 권한 코드를 사용합니다
@@ -330,18 +338,18 @@ omni-frontend/src/
 
 - `ApiResponse/PageResult`는 `src/types/api.ts`에서만 가져옵니다
 - 버튼은 `v-permission` 동일 코드 디렉티브를 사용하지만, 백엔드가 최종 보안 경계입니다
-- Customer 360은 Drawer 컴포넌트를 사용합니다
+- Customer 360은 Drawer 컴포넌트를 사용합니다; 고객 목록 페이지에서 「통합 거래처 360 보기」 진입점(`goPartner360`)을 제공하고 상태 열은 비즈니스 상태와 블랙리스트 이중 태그를 함께 표시하며, `crm:pii:view`가 없으면 편집 폼에서 마스킹 필드를 자동으로 편집 비활성화합니다
 - Opportunity 페이지는 테이블 + 칸반 이중 뷰를 제공합니다
 
 ## 9. 확장 및 테스트 안내
 
-애그리거트, 권한, 이벤트와 Docker 테스트 절차는 [개발 Wiki의 CRM 확장](guides/scaffold-development.kr.md#8-crm-확장-및-컨테이너-테스트)으로 옮겼습니다. 현재 파이프라인/단계 API는 읽기 전용입니다. 관리와 기존 기회 마이그레이션은 별도 설계가 필요하며 향후 계획을 현재 기능으로 볼 수 없습니다.
+애그리거트, 권한, 이벤트 추가 및 Docker 테스트 절차는 [Harness 2차 개발](wiki/harness-secondary-development.kr.md) 및 [백엔드 규칙](backend-patterns.kr.md)을 참고하세요. 현재 파이프라인/단계 API는 읽기 전용입니다. 관리 개방과 기존 기회 마이그레이션은 별도 설계가 필요하며 향후 계획을 현재 기능으로 볼 수 없습니다.
 
 ## 10. 검증 경계
 
 단위 테스트는 상태 머신, 전환 재실행, 연쇄 업데이트, PII, 범위 SQL, 보안 실패 분기를 포함합니다. Mock/메모리 잠금은 실제 MySQL 동시성이나 MQ 전달을 증명하지 않습니다. `CrmMysqlInterceptorIntegrationTest`는 `CRM_TEST_MYSQL_URL` 설정 시에만 활성화되고 DB 자격 증명도 필요합니다. `crm_lead`를 생성/삭제하므로 전용 폐기 가능한 테스트 DB만 사용합니다.
 
-최근 재사용 Docker Reactor 보고에는 CRM Surefire 보고 16개, 사례 45개가 있으며 41개 통과, MySQL 4개는 조건부 건너뜀입니다. 이번 보고의 수치이며 고정 커버리지 약속이 아닙니다. 과거 `*IT`는 `WP008_F_ENABLED` 및 독립 환경 보호가 필요하고 이번 기본 테스트 결론에 포함되지 않으므로 무조건 켜면 안 됩니다. 실제 UI/API의 별도 증거 경계는 [CRM Wiki](guides/crm-flow.kr.md)를 참고하세요.
+최근 재사용 Docker Reactor 보고에서 CRM 단위 테스트는 `omni-crm` 모듈에서 `./mvnw clean install`과 함께 실행됩니다. 과거 `*IT`는 `WP008_F_ENABLED` 및 독립 환경 보호가 필요하고 이번 기본 테스트 결론에 포함되지 않으므로 무조건 켜면 안 됩니다. 실제 화면과 조작 흐름은 [CRM 사용 튜토리얼](wiki/usage-crm.kr.md)을 참고하세요.
 
 ## 11. 현재 소스 진입점
 

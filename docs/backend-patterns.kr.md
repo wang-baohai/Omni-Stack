@@ -227,7 +227,7 @@ common-service CachedServiceXssConfigProvider는 캐시 실패 후 Auth를 시�
 
 sys_mq_message DDL의 유일한 소유자는 database/changelog/common/0001-mq-schema.yaml이며 과거 schema.sql은 주 생성 경로가 아닙니다. mqRelayHandler에는 @XxlJob과 @SystemJobMeta를 함께 선언합니다. 중계는 PENDING/FAILED를 모든 테넌트에서 검색하고 내외부 관리 조회는 tenantId로 제한합니다. MessageSender는 broker_type으로 선택하며 현재 구현은 RocketMqMessageSender입니다.
 
-상태, 지수 백오프, 데드레터 재전송·건너뛰기와 확장은 [MQ 신뢰성](mq-reliability.kr.md), 중단점·복구는 [Outbox 개발](wiki/outbox-development.kr.md)에서 관리합니다. 의존성이나 어노테이션만으로 실행기, Broker, 소비와 보상이 현재 동작한다고 증명할 수 없습니다.
+상태, 지수 백오프, 데드레터 재전송·건너뛰기와 확장은 [MQ 신뢰성](mq-reliability.kr.md)에서 관리하며, 소스 구현과 복구는 [common-mqlog](wiki/common-mqlog.kr.md)와 [통합 MQ 관리](wiki/mq-principles.kr.md)를 참조하세요. 의존성이나 어노테이션만으로 실행기, Broker, 소비와 보상이 현재 동작한다고 증명할 수 없습니다.
 
 ## 운영 로그(OperLog)
 
@@ -342,8 +342,8 @@ WebFlux Gateway는 omni-common-redis-reactive만, Servlet은 블로킹 모듈을
 
 | 항목 | 현재 규칙 또는 공식 Docker 값 |
 |---|---|
-| server.port / SERVER_PORT | 호스트 진입점 8100–8107, 앱 컨테이너 HTTP 8080, Frontend 3000 |
-| spring.application.name | omni-auth/base/gateway/workflow/crm/srm/procurement/asset, 서비스별 구성 |
+| `server.port` / `SERVER_PORT` | 기본 호스트 업무 진입점 8100–8114(auth 8100, base 8101, gateway 8102, workflow 8103, crm 8104, srm 8105, procurement 8106, asset 8107, master 8108, inventory 8109, finance 8110, sales 8111, manufacturing 8112, project 8113, hr 8114), 앱 컨테이너 HTTP 8080, Frontend 3000 |
+| `spring.application.name` | omni-auth, omni-base, omni-gateway, omni-workflow, omni-crm, omni-srm, omni-procurement, omni-asset, omni-master, omni-inventory, omni-finance, omni-sales, omni-manufacturing, omni-project, omni-hr(서비스별 구성) |
 | spring.datasource.* | 공식 mysql:3306, 서비스별 `omni_<service>_app`(자체 Schema 전용), 비밀번호 OMNI_DB_PASSWORD, Gateway 업무 데이터소스 없음 |
 | spring.data.redis.* | 공식 redis:6379, DB와 직렬화는 서비스별 |
 | spring.cloud.nacos.discovery.server-addr | 공식 nacos:8848, Auth/Base/Workflow와 도메인 변수 매핑은 각 구성 참조 |
@@ -405,7 +405,7 @@ Auth는 common-core와 common 모두에 의존합니다. common imports가 전�
 
 ## 문제 해결 가이드
 
-[문제 해결](guides/troubleshooting.kr.md)은 재현 절차, [소스 디버깅](wiki/source-debugging.kr.md)은 호출·변수·중단점을 관리합니다. assertion, 메서드 권한, 테넌트, 가시성과 트랜잭션을 따로 확인하며 빈 목록, 403, 404와 연결 실패를 같은 결과로 취급하지 않습니다.
+문제 해결과 복구는 [적용과 문제 해결](wiki/observability-practice.kr.md) 및 [Docker 배포 가이드](docker-deployment.kr.md)를 참조하세요. assertion, 메서드 권한, 테넌트, 리소스 가시성과 트랜잭션 상태를 따로 확인하며 빈 목록, 403, 404와 연결 실패를 같은 결과로 취급하지 않습니다.
 
 [AGENTS.md](../AGENTS.md)에 따라 로컬 Docker에서 빌드·테스트·실행합니다. container/session 핸들, 종료 코드와 기존 부작용을 기록하고 로그·비공개 설정을 보호합니다. 실행 중 작업을 먼저 확인하며 데이터 초기화·권한 비활성화·공유 자원 삭제로 성공을 만들지 않습니다.
 

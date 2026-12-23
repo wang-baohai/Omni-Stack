@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "crm",
+  "source": "docs/crm.md",
+  "source_sha256": "28558256fb59d4a206ddbbb4e4a2b434d60132c8b55c6f7c685d9fe2bcf2cebc",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/crm.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "475fe3e634d1940f47e4f2d5adee0f517690070216b2e3e7d9b294d68c4922d3",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full CRM module facts including section 5.5 BP-MDM-2026 partner sync, orthogonal blacklist, and service-layer rename/tax-change permission guards.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/crm.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "1356ff4bd549fec08ea78b36634194fb774201764bd1602faf4a7fd326ff1ff5",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full CRM module facts including section 5.5 BP-MDM-2026 partner sync, orthogonal blacklist, and service-layer rename/tax-change permission guards.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/crm.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "3d69af2d4f440931b15e9cd9c9baf6abdf822fc73cb382609ca2553b4fa30bb5",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full CRM module facts including section 5.5 BP-MDM-2026 partner sync, orthogonal blacklist, and service-layer rename/tax-change permission guards.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # API 계약
 
 > 이 문서는 응답, 필드, 경로, 식별 헤더와 서비스 간 메시지의 현재 전송 형식을 정의합니다. 실제 동작은 소스, 설정, Controller/DTO가 결정합니다. 예제 ID, 날짜, 주소, 상태는 구조 설명용이며 현재 환경의 데이터나 검증 결과가 아닙니다.
-> 상태 전이와 구현 범위는 각 도메인의 사실·설계 문서에서 관리합니다. 설정, 로그인, 브라우저 작업과 복구는 [Wiki](wiki/index.kr.md) 및 [인증 가이드](guides/authentication.kr.md)를 참조하세요. 로컬 프로토콜 인가와 외부 소셜 로그인은 별개의 흐름입니다.
+> 상태 전이와 구현 범위는 각 도메인의 사실·설계 문서에서 관리합니다. 설정, 로그인, 브라우저 작업과 복구는 [Wiki](wiki/index.kr.md) 및 [인증과 인가](wiki/authentication-principles.kr.md)를 참조하세요. 로컬 프로토콜 인가와 외부 소셜 로그인은 별개의 흐름입니다.
 
 ---
 
@@ -134,7 +134,7 @@ JSON 읽기 오류 매핑은 서비스마다 다릅니다. SRM/Procurement advic
 
 ### 5.1 로컬 개발 환경 경로
 
-현재 [Gateway application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml)의 `spring.cloud.gateway.server.webflux.routes`에는 명시적 경로 12개가 있으며 서비스 검색 자동 라우팅은 비활성화되어 있습니다.
+현재 [Gateway application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml)의 `spring.cloud.gateway.server.webflux.routes`에는 명시적 경로 26개가 있으며 서비스 검색 자동 라우팅은 비활성화되어 있습니다.
 
 | 경로 ID | Path 일치 | 대상 |
 |---|---|---|
@@ -150,8 +150,22 @@ JSON 읽기 오류 매핑은 서비스마다 다릅니다. SRM/Procurement advic
 | `omni-srm` | `/api/srm/**` | `lb://omni-srm` |
 | `omni-procurement` | `/api/procurement/**` | `lb://omni-procurement` |
 | `omni-asset` | `/api/asset/**` | `lb://omni-asset` |
+| `block-internal-master` | `/omni-master/internal/**,/omni-master/api/internal/**` | `no://op` |
+| `omni-master` | `/api/master/**` | `lb://omni-master` |
+| `block-internal-inventory` | `/omni-inventory/internal/**,/omni-inventory/api/internal/**` | `no://op` |
+| `omni-inventory` | `/api/inventory/**` | `lb://omni-inventory` |
+| `block-internal-finance` | `/omni-finance/internal/**,/omni-finance/api/internal/**` | `no://op` |
+| `omni-finance` | `/api/finance/**` | `lb://omni-finance` |
+| `block-internal-sales` | `/omni-sales/internal/**,/omni-sales/api/internal/**` | `no://op` |
+| `omni-sales` | `/api/sales/**` | `lb://omni-sales` |
+| `block-internal-manufacturing` | `/omni-manufacturing/internal/**,/omni-manufacturing/api/internal/**` | `no://op` |
+| `omni-manufacturing` | `/api/manufacturing/**` | `lb://omni-manufacturing` |
+| `block-internal-project` | `/omni-project/internal/**,/omni-project/api/internal/**` | `no://op` |
+| `omni-project` | `/api/project/**` | `lb://omni-project` |
+| `block-internal-hr` | `/omni-hr/internal/**,/omni-hr/api/internal/**` | `no://op` |
+| `omni-hr` | `/api/hr/**` | `lb://omni-hr` |
 
-일반 업무 경로는 `StripPrefix` 없이 전체 경로를 유지합니다. 두 `no://op` 경로는 `SetStatus=404`로 내부 경로를 차단하지만 인증 등 선행 필터가 자체 오류를 먼저 반환할 수 있습니다.
+일반 업무 경로는 `StripPrefix` 없이 전체 경로를 유지합니다. 9개의 `no://op` 경로(앞의 2개와 master, inventory, finance, sales, manufacturing, project, hr용 7개)는 `SetStatus=404`로 내부 경로를 차단하지만 인증 등 선행 필터가 자체 오류를 먼저 반환할 수 있습니다.
 
 ### 5.2 Docker 배포 경로
 
@@ -159,11 +173,13 @@ JSON 읽기 오류 매핑은 서비스마다 다릅니다. SRM/Procurement advic
 
 ### 5.3 AuthFilter 허용 목록
 
-정확한 일치: `/api/auth/login`, `/api/auth/session-login`, `/api/auth/register`, `/api/auth/captcha`, `/api/auth/tenants`, `/favicon.ico`.
+정확한 일치: `/api/auth/login`, `/api/auth/session-login`, `/api/auth/session-check`, `/api/auth/register`, `/api/auth/captcha`, `/api/auth/tenants`, `/favicon.ico`.
 
 접두사 일치: `/api/auth/oauth2/`, `/actuator/`, `/oauth2/`, `/.well-known/`, `/login`, `/error`. startsWith 판정이며 정확한 일치로 바꾸면 안 됩니다. `/api/auth/**` 전체를 공개한다는 의미도 아닙니다.
 
 허용 목록은 이 필터의 JWT 검증만 생략하며 경로, Controller, 하위 권한을 생성하지 않습니다. 공개 요청에서도 위조된 신뢰 헤더와 Bearer Authorization을 제거하고 OAuth2에 필요한 Basic Authorization은 유지하며 `X-Gateway-Forwarded=true`를 설정합니다.
+
+**테넌트 헤더 폴백**: `TenantHeaderValidationFilter`는 AuthFilter(order=-100) 뒤에서 order=100으로 실행되며 `/api/**`만 처리합니다. 위 공개 인증 경로와 모든 `/api/auth/**`는 이 폴백 검사를 건너뛰고 Auth가 직접 테넌트를 처리합니다. 나머지 경로에서 `X-Tenant-Id`가 누락되거나 공백이면 `code=400, data=null`인 HTTP 400 JSON을 반환합니다. 이 필터는 테넌트 소속이나 양의 정수 형식을 검증하지 않으며 하위 서비스 인가도 증명하지 않습니다. 일반 보호 경로의 테넌트 헤더는 검증된 JWT에서 나오며 브라우저가 자체 보고한 값을 신뢰하지 않습니다.
 
 ---
 
@@ -272,7 +288,7 @@ Axios는 `useUserStore().token`에서 `Authorization: Bearer <JWT>`를 설정하
 
 정식 Docker Compose 콜백은 Gateway를 통해 `http://localhost:8102/api/auth/oauth2/{provider}/callback`으로 진입합니다. 운영은 설정된 Frontend/Gateway HTTPS 도메인을 사용합니다. 제공자 등록은 실제 redirect_uri와 일치해야 하며 비공개 컨테이너 주소를 공개 진입점으로 등록하지 않습니다. 시작 단계 인수·제공자·테넌트 검증 실패는 Auth 오류 매핑을 따르므로302를 보장하지 않습니다.
 
-소스: [SocialLoginController](../omni-backend/omni-auth/src/main/java/com/omni/auth/controller/SocialLoginController.java), [OAuth2StateUtils](../omni-backend/omni-auth/src/main/java/com/omni/auth/util/OAuth2StateUtils.java), [Compose 설정](../compose.apps.yaml). 설정·브라우저 절차·실패 재현은 [인증 가이드](guides/authentication.kr.md)가 관리합니다. 로컬 인가 코드·PKCE와 장치 코드는 별도 프로토콜입니다.
+소스: [SocialLoginController](../omni-backend/omni-auth/src/main/java/com/omni/auth/controller/SocialLoginController.java), [OAuth2StateUtils](../omni-backend/omni-auth/src/main/java/com/omni/auth/util/OAuth2StateUtils.java), [Compose 설정](../compose.apps.yaml). 설정·브라우저 절차·실패 재현은 [기기 및 소셜 로그인](wiki/authentication-device-social.kr.md)을 참조하세요. 로컬 인가 코드·PKCE와 장치 코드는 별도 프로토콜입니다.
 
 ---
 
@@ -409,7 +425,7 @@ Base는 Gateway의 `/api/base/**` 경로로 전체 경로 API를 제공한다. �
 }
 ```
 
-설정으로 계산한 결과입니다. `outboxWriteEnabled=true`, `deliveryEnabled = omni.mqlog.relay.enabled && xxl.job.executor.enabled`(두 조회 모두 기본 true)에 따라 mode는 `FULL/OUTBOX_ONLY`입니다. relay 프로세스, XXL-JOB 스케줄, Broker, DB, 메시지 전달 여부를 탐지하지 않습니다. FULL은 관련 스위치 활성화, OUTBOX_ONLY는 적어도 하나의 전달 스위치 비활성화를 뜻합니다. 실제 신뢰성과 복구는 [MQ 신뢰성](mq-reliability.kr.md)을 참조하세요.
+설정으로 계산한 결과입니다. `outboxWriteEnabled=true`, `deliveryEnabled = omni.mqlog.relay.enabled && xxl.job.executor.enabled`(두 조회 모두 기본 true)에 따라 mode는 `FULL/OUTBOX_ONLY`입니다. relay 프로세스, XXL-JOB 스케줄, Broker, DB, 메시지 전달 여부를 탐지하지 않습니다. `FULL`은 관련 스위치 활성화, `OUTBOX_ONLY`는 적어도 하나의 전달 스위치 비활성화를 뜻합니다. 실제 신뢰성과 복구는 [MQ 신뢰성](mq-reliability.kr.md)을 참조하세요.
 
 ---
 
@@ -578,7 +594,7 @@ GET 의 query tenantId, batch 의 body tenantId 는 `X-Tenant-Id` 와 완전히 
 
 - `srm_quotation_request`는 테넌트 내 requestId, 정규화 SHA-256, quotationId, targetVersion을 저장합니다. 과거 COMPLETED 요청은 신규 요청의 공급업체 상태, RFQ, 마감, 초대 행 검증보다 먼저 재생됩니다. 현재 견적 스냅샷을 반환하고 견적·Outbox를 다시 쓰지 않으며 신규 제출 검증 전체를 반복하지 않습니다.
 - 같은 requestId의 hash, supplierId, rfqId가 다르거나 기록이 RESERVED·잘못된 상태이거나 현재 견적이 targetVersion보다 오래되면 업무 409입니다.
-- 신규 요청은 현재 승인된 공급업체가 제출하며 SENT RFQ, INVITED/QUOTED 초대, 미만료 마감을 다시 읽습니다. validUntil은 현재보다 이후이며 RFQ 마감 이상이어야 합니다. 1–200개 행으로 전체 RFQ 행을 누락·추가·중복 없이 포함합니다. 의존성 사용 불가 시 503으로 차단합니다.
+- 신규 요청은 현재 승인된 공급업체가 제출하며 `SENT` RFQ, `INVITED/QUOTED` 초대, 미만료 마감을 다시 읽습니다. validUntil은 현재보다 이후이며 RFQ 마감 이상이어야 합니다. 1–200개 행으로 전체 RFQ 행을 누락·추가·중복 없이 포함합니다. 의존성 사용 불가 시 503으로 차단합니다.
 - `(tenantId, rfqId, supplierId)`당 미삭제 견적은 최대 하나입니다. 최초 version=0은 version 1로 저장하며 수정은 현재 version을 사용하고 충돌은 409입니다.
 - requestHash는 requestId를 제외한 `rfqId/version/validUntil/lines`를 대상으로 합니다. rfqLineId 순으로 정렬하고 단가는 소수 6자리 비지수 문자열로 정규화하며 비고는 trim하고 null/공백을 통일합니다. 원본 JSON 바이트를 직접 해시하지 않습니다. `unitPrice × quantity`를 소수 4자리 HALF_UP으로 반올림한 뒤 합산합니다.
 
@@ -1025,8 +1041,6 @@ DEPARTMENT 는 구매 주문 담당 부서 `ownerUnitId` 를 의미합니다. �
 `currencyCode` 오름차순, 다음으로 동일 통화의 `amount` 내림차순으로 정렬합니다. `amount` 는 항상 JSON 십진 문자열;
 서로 다른 통화는 독립 기록을 유지해야 하며, 서버측과 프론트엔드 모두 직접 더해서는 안 됩니다. 요약의 각 집계 SQL 은 대응하는 구매 요청, RFQ, 구매 주문 또는 입고 집계 루트를 직접 히트하고,
 일반 목록과 동일한 requester/owner DataScope 와 TenantLine 을 적용; 지출 분석은 구매 주문 owner 범위를 사용하며, 집계 쿼리로 데이터 권한을 우회해서는 안 됩니다.
-
----
 
 ## 18. Asset MVP 계약
 

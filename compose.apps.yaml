@@ -78,6 +78,7 @@ services:
       omni-db-migrator:
         condition: service_completed_successfully
     profiles:
+      - erp-full
       - core
       - workflow
       - crm
@@ -142,6 +143,7 @@ services:
       omni-db-migrator:
         condition: service_completed_successfully
     profiles:
+      - erp-full
       - core
       - workflow
       - crm
@@ -208,6 +210,7 @@ services:
       omni-db-migrator:
         condition: service_completed_successfully
     profiles:
+      - erp-full
       - workflow
       - supply-chain
       - full
@@ -271,6 +274,7 @@ services:
       omni-auth:
         condition: service_healthy
     profiles:
+      - erp-full
       - crm
       - full
   omni-gateway:
@@ -316,6 +320,7 @@ services:
       omni-auth:
         condition: service_healthy
     profiles:
+      - erp-full
       - core
       - workflow
       - crm
@@ -383,6 +388,7 @@ services:
       omni-workflow:
         condition: service_healthy
     profiles:
+      - erp-full
       - supply-chain
       - full
   omni-procurement:
@@ -450,6 +456,7 @@ services:
       omni-srm:
         condition: service_healthy
     profiles:
+      - erp-full
       - supply-chain
       - full
   omni-asset:
@@ -518,6 +525,7 @@ services:
       omni-procurement:
         condition: service_healthy
     profiles:
+      - erp-full
       - supply-chain
       - full
   omni-frontend:
@@ -531,6 +539,7 @@ services:
     ports:
       - ${OMNI_FRONTEND_HOST_PORT:-3000}:3000
     profiles:
+      - erp-full
       - core
       - workflow
       - crm
@@ -557,13 +566,23 @@ services:
       OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       NACOS_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
       SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
       SPRING_CLOUD_NACOS_CONFIG_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
       SPRING_CLOUD_NACOS_CONFIG_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
       MYSQL_URL: jdbc:mysql://mysql:3306/omni_master?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      XXL_JOB_ADMIN_ADDRESSES: http://xxl-job-admin:8080/xxl-job-admin
+      XXL_JOB_ADMIN_USERNAME: ${XXL_JOB_ADMIN_USERNAME:?请在 .env 中配置 XXL_JOB_ADMIN_USERNAME}
+      XXL_JOB_ADMIN_PASSWORD: ${XXL_JOB_ADMIN_PASSWORD:?请在 .env 中配置 XXL_JOB_ADMIN_PASSWORD}
+      XXL_JOB_EXECUTOR_ADDRESS: http://omni-master:9908/
+      XXL_JOB_EXECUTOR_IP: omni-master
+      XXL_JOB_EXECUTOR_PORT: "9908"
+      XXL_JOB_ACCESS_TOKEN: ${XXL_JOB_ACCESS_TOKEN:?请在 .env 中配置 XXL_JOB_ACCESS_TOKEN}
+      XXL_JOB_EXECUTOR_ENABLED: ${XXL_JOB_ENABLED:-true}
+      OMNI_MQLOG_RELAY_AUTO_REGISTER: ${OMNI_MQ_RELAY_ENABLED:-true}
+      OMNI_MQLOG_RELAY_ENABLED: ${OMNI_MQ_RELAY_ENABLED:-true}
       MYSQL_USERNAME: omni_master_app
       MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
       REDIS_HOST: redis
@@ -586,9 +605,9 @@ services:
         condition: service_healthy
     profiles:
       - full
-      - core
       - supply-chain
       - master
+      - erp-full
   omni-inventory:
     build:
       context: .
@@ -610,7 +629,7 @@ services:
       OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       NACOS_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
       SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
@@ -650,7 +669,7 @@ services:
       rocketmq-broker:
         condition: service_healthy
     profiles:
-      - full
+      - erp-full
       - inventory
   omni-finance:
     build:
@@ -673,7 +692,7 @@ services:
       OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       NACOS_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
       SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
@@ -715,7 +734,7 @@ services:
       xxl-job-admin:
         condition: service_healthy
     profiles:
-      - full
+      - erp-full
       - finance
   omni-sales:
     build:
@@ -738,7 +757,7 @@ services:
       OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       NACOS_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
       SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
@@ -776,7 +795,7 @@ services:
       xxl-job-admin:
         condition: service_healthy
     profiles:
-      - full
+      - erp-full
       - sales
 
   omni-manufacturing:
@@ -800,7 +819,7 @@ services:
       OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       NACOS_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
       SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
@@ -828,7 +847,7 @@ services:
       omni-master:
         condition: service_healthy
     profiles:
-      - full
+      - erp-full
       - manufacturing
 
   omni-project:
@@ -852,7 +871,7 @@ services:
       OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       NACOS_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
       SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
@@ -877,7 +896,7 @@ services:
       omni-auth:
         condition: service_healthy
     profiles:
-      - full
+      - erp-full
       - project
 
   omni-hr:
@@ -902,7 +921,7 @@ services:
       OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
       NACOS_SERVER_ADDR: nacos:8848
       SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
       SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
@@ -929,5 +948,5 @@ services:
       omni-auth:
         condition: service_healthy
     profiles:
-      - full
+      - erp-full
       - hr

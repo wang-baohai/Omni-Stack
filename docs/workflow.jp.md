@@ -1,6 +1,6 @@
 # ワークフローの現行仕様と実行境界
 
-本書は、現行サービスのモデル、実行、承認、テナント分離、サービス間整合性の規則を管理します。モデリングと画面操作は [ワークフロー開発とモデリング](wiki/workflow-development.jp.md)、画面配置と過去の画像は [画面リファレンス](wiki/interface-reference.jp.md#workflow) を参照してください。リクエスト項目と応答構造は [API 契約](api-contract.jp.md)、配置手順は [Docker デプロイ](docker-deployment.jp.md) が管理します。
+本書は、現行ワークフローサービスのモデル、実行、承認、テナント分離、サービス間整合性の規則を管理します。アーキテクチャ設計と承認原理は [ワークフロー原理](wiki/workflow-principles.jp.md) と [ワークフロー選定と設計](wiki/workflow-design.jp.md)、日常操作は [プラットフォーム管理と基盤利用ガイド](wiki/usage-platform.jp.md) を参照してください。リクエスト項目と応答構造は [API 契約](api-contract.jp.md)、配置手順は [Docker デプロイ](docker-deployment.jp.md) が管理します。
 
 ## 1. サービスと永続化の境界
 
@@ -17,7 +17,7 @@ flowchart LR
   R --> C[業務イベントの受信側]
 ```
 
-`application.yml` はデータベース `omni_workflow`、Redis DB `0`、`history-level: audit`、非同期実行器、`database-schema-update: false` を設定します。正式な構造は移行ツールが管理し、実行時エンジンの自動作成には依存しません。候補者、ID 情報、表示名の取得には `omni_auth` への直接 JDBC アクセスが含まれるため、必要なデータベースアクセス権を配置時に用意します。すべてが Auth HTTP API 経由ではありません。
+`application.yml` はデータベース `omni_workflow`、Redis DB `0`、`history-level: audit`、非同期実行器、`database-schema-update: false` を設定します。正式な構造は移行ツールが管理します。候補者、ユーザーおよび組織の身元、プロセス表示名、CC 受信者は `AuthInternalClient` を通じて Auth の管理された身元 API を呼び出し、プロセスまたはタスクの信頼済みテナントで照会します。ワークフロー実行アカウントは `omni_workflow` にアクセスします。モデル公開の JDBC 行ロックは本サービスのデータベースに置かれます。
 
 ドメイン構造は `database/changelog/workflow/0001-workflow-schema.yaml` にあります。
 
@@ -36,7 +36,7 @@ flowchart LR
 
 ## 2. モデルと版の不変条件
 
-モデル API は `WorkflowModelController` が管理し、`workflow:model:*` 権限を使用します。作成時の modelKey は `^[a-zA-Z][a-zA-Z0-9-]*$` に一致し、テナント内で一意である必要があります。有効モデルと版番号 `0` の `DRAFT` を作成します。初期 designerJson から公開可能な BPMN が自動生成されるわけではありません。
+モデル API は `WorkflowModelController` が管理し、`workflow:model:*` 権限を使用します。HTTP 作成リクエストでは modelKey が `^[a-zA-Z][a-zA-Z0-9-]*$`（アンダースコア不可）に一致し、現テナント内で一意である必要があります。なお、3 つの BP-MDM/与信管理の組み込みモデル（`partner_onboarding_two_stage`、`partner_change_approval`、`credit_temp_limit_approval`）はデータベースシードで初期化され、その `model_key` にはアンダースコアが含まれており、起動イニシャライザが検証して公開します。有効モデルと版番号 `0` の `DRAFT` を作成します。初期 designerJson から公開可能な BPMN が自動生成されるわけではありません。
 
 草稿保存は受信した designerJson と bpmnXml を保存し、XML のダイジェストを計算します。現在のバックエンドは designerJson から XML を生成しません。現在のポインタが `DRAFT` でなければ新しい草稿を作り、過去の公開内容を保持します。状態 `0` のモデルは通常一覧から除外され、`PUBLISHED` 版のあるモデルは直接削除できません。
 
@@ -98,13 +98,15 @@ flowchart LR
 
 ## 4. インスタンス、タスク、承認記録
 
-通常起動は Gateway の主体を使い、異なる simulateUserId/simulateUserName を拒否します。エンジンに入る前に入力変数 `initiator`、`startUserId`、`authenticatedUserId`、`START_USER_ID` を除去し、実際の initiator を設定します。Flowable 認証コンテキストは finally で解除します。modelVersionId 指定時は同テナントの `PUBLISHED` 版とエンジン定義 ID が必要です。processKey のみでは互換の key/テナント起動を使い、モデル台帳の現行公開ポインタとは限りません。
+通常起動は Gateway の主体を使い、異なる simulateUserId/simulateUserName を拒否するとともに、制御対象専用モデル（支払い、休暇、棚卸差異処理など、業務サービスが内部制御エンドポイント経由で起動すべきもの）の直接起動を禁止します。エンジンに入る前に入力変数 `initiator`、`startUserId`、`authenticatedUserId`、`START_USER_ID` および支払い/休暇/棚卸の予約変数を除去し、実際の initiator を設定します。Flowable 認証コンテキストは finally で解除します。modelVersionId 指定時は同テナントの `PUBLISHED` 版とエンジン定義 ID が必要です。processKey のみでは互換の key/テナント起動を使い、モデル台帳の現行公開ポインタとは限りません。
 
 エンジン起動後に拡張レコードを書きます。状態 `1` は実行中、`2` は完了、`0` は中止です。通常起動の requestId/businessType だけでは内部予約の冪等性は得られません。未処理タスク同期はコミット後に実行し、例外は記録するだけでコミット済みインスタンスを戻しません。投影はエンジンの即時状態ではありません。
 
 `ApprovalController` の完了、承認者追加/削除、委任はそれぞれ `workflow:approval:*` 権限を要求し、サービスは現テナントのタスクと正確な assignee も要求します。タスク不在は業務コード `409`、別担当者は `403` です。独立した claim、transfer、withdraw Controller はなく、内部候補資格検査もタスクを自動取得しません。追加/削除/委任対象は数値解析のみで、有効ユーザーや Auth テナント所属の検査済みとはいえません。委任は assignee の設定です。
 
-承認完了は先に意見、タスク局所の approved/comment と実行変数を保存し、MI の承認/却下カウンタを更新してから `taskService.complete()` を呼び、今回の票を完了条件に反映します。追加 variables はその後タスク局所とプロセススコープに設定され、予約名を除外しません。任意のクライアント変数がカウンタや経路値を上書きできないとは保証できません。
+承認完了時、システムは**汎用プロセス**と**制御対象専用プロセス（支払い、HR 休暇、棚卸差異処理、取引先登録/変更および一時与信枠）**の 2 系統のガードを区別します。
+- **汎用プロセス**：先に意見、タスク局所の approved/comment と実行変数を保存し、MI の承認/却下カウンタを更新してから `taskService.complete()` を呼びます。追加 `variables` はこれらの書き込みの後に適用され、現在は予約変数を除外しません。
+- **制御対象専用プロセス**：`WorkflowApprovalServiceImpl` はクライアントが送信した追加 `variables` をすべて **400** で拒否し、承認者追加・削除および委任をすべて **409** で禁止します。さらに完了時に役職ロール、法人権限（`PaymentApprovalMasterClient` 経由で `omni-master` を照会）、および職務分離（SoD：申請者/棚卸確認者/元の提出者の回避）をリアルタイムで再検証し、違反時は **403** を返します。
 
 読み取り API は `GET /api/workflow/process-instance/{processInstanceId}/progress` と `GET /api/workflow/process-instance/{processInstanceId}/approval-records` です。両方が Gateway の `X-Tenant-Id` を明示的に受け、ID とテナントで履歴インスタンスを先に照会します。無効テナントは業務コード `400`、不在/他テナントは共通の `404` で、活動、意見、候補、表示名の読み取り前に拒否します。同テナント参加者 ACL や機能権限の追加はありません。
 
@@ -132,7 +134,7 @@ flowchart LR
 
 `InternalWorkflowController` の八つのメソッドパスは版詳細、区分別現在版、公開版一覧、版の一括解決、承認図プレビュー、起動、担当資格検査、中止を提供します。完全な項目は [API 契約](api-contract.jp.md) が管理します。`X-Internal-Token` と `X-Tenant-Id` を送り、該当する body/query のテナントも一致させます。呼び出し側が実際の startUserId/startUserName を提供し、共有トークンだけでは利用者の認可を証明できません。
 
-内部起動はローカルトランザクションで `wf_process_start_request` を予約し、`(tenant_id, request_id)` と `(tenant_id, business_type, business_key)` を一意制約で守ります。再送は業務識別、modelVersionId、startUserId を比較し、title/startUserName/variables の完全ハッシュは比較しません。STARTED は元インスタンスと replayed=true を返し、応答 requestId は今回のリクエスト由来です。処理中は `409`。同じ requestId の FAILED は再予約できますが、同じ業務キーで requestId だけ変更しても自動的に再試行権を得ません。
+内部起動はローカルトランザクションで `wf_process_start_request` を予約し、`(tenant_id, request_id)` と `(tenant_id, business_type, business_key)` を一意制約で守ります。同一リクエスト/業務の再送では、業務識別、modelVersionId、startUserId の比較に加え、制御対象専用の意図（支払い、休暇、棚卸差異処理および取引先/与信モデル）について凍結スナップショットから算出した **SHA-256 `intentHash`** の照合を強制し、ダイジェスト不一致は即座に拒否します。汎用プロセスでは title、startUserName、通常 variables の完全ハッシュは比較しません。STARTED は元インスタンスと replayed=true を返し、応答 requestId は今回のリクエスト由来です。処理中は `409`。同じ requestId の FAILED は再予約できますが、同じ業務キーで requestId だけ変更しても自動的に再試行権を得ません。
 
 新規起動では公開版を再検査し、`ASSET_TRANSFER`、`ASSET_DISPOSAL`、`SRM_SUPPLIER_ONBOARDING` は category と businessType の完全一致を要求します。内部サービスが変数 requestId/businessType/businessKey を上書きし、通常起動層が起案者変数を上書きします。予約、起動、拡張、markStarted はローカルトランザクション内ですが、業務サービスとの分散原子コミットではありません。
 
@@ -148,7 +150,7 @@ flowchart LR
 
 承認候補は `ERP_PAYMENT_APPROVER` と起案者の主組織を使用します。本番稼働時の崗位確認では、機能権限と `sys_user_role_scope` の組織バインディングを同時に登録します。起案、割当、完了の各アクションは Master の有効な財務法人と有効な権限に基づきます。申請者は候補リストから除外され、完了時に権限を再確認します。候補が空の場合、プロセス起動は失敗し、崗位管理者が権限を補完した後に元の申請で再提出できます。取下げは元の申請者が扱い、承認、取下げ、状態通知のいずれにも実際の処理者が記録されます。
 
-支払い完了イベントは `workflow.process.completed.v1` を継続使用し、`paymentApproval` はリクエスト、モデルバージョン、起案者、実際の処理者、元スナップショットのダイジェストを返します。Workflow は元の完了イベントと同じトランザクションで通知を一度だけ書き込みます。プロジェクト既存の費用承認導入口は引き続き元の業務タイプを使用します。詳細な業務接続と一部の受入状態は [支払いワークパッケージ](plans/erp/business/WP-B06.md) を参照してください。
+支払い完了イベントは `workflow.process.completed.v1` を継続使用し、`paymentApproval` はリクエスト、モデルバージョン、起案者、実際の処理者、元スナップショットのダイジェストを返します。Workflow は元の完了イベントと同じトランザクションで通知を一度だけ書き込みます。プロジェクト既存の費用承認導入口は引き続き元の業務タイプを使用します。財務側の支払い業務制約は [財務現行仕様](finance.jp.md) を参照してください。
 
 ### 6.2. ERP 専用休暇モデル
 
@@ -156,13 +158,25 @@ flowchart LR
 
 BPMN の `omni:assignment` は `ABSOLUTE_UNIT` の `HR_EMPLOYMENT` パラメータでスナップショット組織を読み取ります。有効な直属上司は `ERP_LEAVE_MANAGER` と同一組織の有効な候補バインディングを持つ必要があります。上司の不在、本人申請、代理提出による回避、または上司に有効な崗位がない場合、`ERP_LEAVE_HR` の同一組織権限で割当し、提出者と休暇従業員を除外します。承認時に現在の有効なアカウント、主組織、ロールとバインディングを再確認します。崗位が空の場合、HR は元の割当待ち申請を保持し、崗位が補完された後に元の提出者が再試行します。
 
-専用承認が書き込む `leaveApproval` 通知には元のリクエスト、モデルバージョン、信頼できる起案者、処理者、スナップショットのダイジェストが含まれます。既存インスタンスは現行の完了イベントを送信し続け、HR は保存済みのインスタンス参照で処理します。試行段階では権限記録でロールと候補範囲を維持し、本番有効化時に組織責任者が同一の崗位と報告関係を確認します。[休暇ワークパッケージ](plans/erp/business/WP-B10.md)
+専用承認が書き込む `leaveApproval` 通知には元のリクエスト、モデルバージョン、信頼できる起案者、処理者、スナップショットのダイジェストが含まれます。既存インスタンスは現行の完了イベントを送信し続け、HR は保存済みのインスタンス参照で処理します。試行段階では権限記録でロールと候補範囲を維持し、本番有効化時に組織責任者が同一の崗位と報告関係を確認します。人事側の業務境界は [人事現行仕様](hr.jp.md) を参照してください。
 
 ### 6.3. ERP 棚卸差異処理モデル
 
 `erp-stocktake-resolution` は分類と業務タイプの両方に `ERP_STOCKTAKE_RESOLUTION` を使用します。Finance は処理待ち補助元帳から `stocktakeResolution` スナップショットを生成し、バージョン公開と内部の冪等起動は Workflow を継続使用します。承認ワークベンチには元伝票、初回証憑、金額、原因分類、責任説明、証跡参照、承認科目、計上予定日を表示します。スナップショットのダイジェストは元のリクエストとともに永続化されます。
 
-候補者は申請者の主組織の `ERP_STOCKTAKE_APPROVER` 崗位と有効な法人権限から取得します。申請者と棚卸確認者は除外され、完了時に崗位と法人範囲を再確認します。専用プロセスは Finance からのみ起動でき、承認者は凍結された申請内容を使用し、元の申請者は取下げできます。完了通知は `workflow.process.completed.v1` を継続使用し、`stocktakeResolution` はリクエスト、モデルバージョン、認証された処理者、元スナップショットのダイジェストを含みます。Finance は元の申請と照合して二次証憑と処理待ち残高を決定します。[棚卸ワークパッケージ](plans/erp/business/WP-B05.md)
+候補者は申請者の主組織の `ERP_STOCKTAKE_APPROVER` 崗位と有効な法人権限から取得します。申請者と棚卸確認者は除外され、完了時に崗位と法人範囲を再確認します。専用プロセスは Finance からのみ起動でき、承認者は凍結された申請内容を使用し、元の申請者は取下げできます。完了通知は `workflow.process.completed.v1` を継続使用し、`stocktakeResolution` はリクエスト、モデルバージョン、認証された処理者、元スナップショットのダイジェストを含みます。Finance は元の申請と照合して二次証憑と処理待ち残高を決定します。棚卸と会計処理は [在庫現行仕様](inventory.jp.md) と [財務現行仕様](finance.jp.md) を参照してください。
+
+### 6.4. 取引先登録/変更と一時与信枠モデル（BP-MDM-2026）
+
+エンタープライズ級の取引先ガバナンスと与信資金プールを支えるため、ワークフローは 3 つの制御対象専用モデルを追加しています。いずれも `omni-workflow` の組み込みポリシーで強制保護されます（追加変数禁止 400、承認者追加/削除・委任禁止 409、申請者回避およびロール/法人のリアルタイム再検証 403）。
+
+| モデル Key | 業務起案元 | 承認構造と割当ルール |
+|---|---|---|
+| `partner_onboarding_two_stage` | `omni-master` | 2 段階取引先登録（マスタデータ審査 → 財務再審査）。`ScopedRoleAssignmentListener` が取引先専用の割当分岐を通り、申請者を除外して法人範囲を検証 |
+| `partner_change_approval` | `omni-master` | 取引先の重要項目変更（名称変更/税番号/法人紐付け調整など）の承認。完了イベントは `omni-master` の `PartnerWorkflowConsumer` へ返送され冪等に反映 |
+| `credit_temp_limit_approval` | `omni-finance` | 取引先の一時与信枠申請の承認。割当および完了時に `PaymentApprovalMasterClient` 経由で `omni-master` の法人権限範囲をリアルタイム照合し、結果を `omni-finance` へ返送 |
+
+上記 3 モデルはいずれも `omni-workflow → omni-master` の実行時内部依存（法人の有効状態とユーザー法人権限のリアルタイム照会）を持ち、完了結果は統一して `workflow.process.completed.v1` Outbox 経由でマスタデータまたは財務コンシューマへ返送されます。
 
 ## 7. ソース入口と検証範囲
 
@@ -175,6 +189,6 @@ BPMN の `omni:assignment` は `ABSOLUTE_UNIT` の `HR_EMPLOYMENT` パラメー�
 | `InternalWorkflowServiceImpl` / `WorkflowProcessStartRequestServiceImpl` / `WorkflowCompletionEventServiceImpl` | 内部意図の再送と Outbox ラッチ |
 | `SecurityConfig` / `GatewayPreAuthFilter` / `MybatisPlusConfig` / `XssConfigProviderImpl` | 独立セキュリティ構成と実際の制約 |
 
-初期化器は既定テナント `1` の `supplier-onboarding`、`procurement-approval`、`asset-transfer`、`asset-disposal` を修正/公開します。不在や公開失敗は起動を妨げますが、すべてのテナントと外部依存の準備完了は保証しません。
+起動イニシャライザ（`RequiredWorkflowModelInitializer`）は既定テナント `1` の全 **10 個の必須モデル**（`supplier-onboarding`、`procurement-approval`、`asset-transfer`、`asset-disposal`、`erp-payment-approval`、`erp-hr-leave-approval`、`erp-stocktake-resolution`、`partner_onboarding_two_stage`、`partner_change_approval`、`credit_temp_limit_approval`）を強制補正して公開します。このうち後半 3 つの BP-MDM/与信モデルについては旧版定義も検出し、自動でアップグレード再公開します。モデルの不在や公開失敗は起動を妨げますが、すべてのテナントと外部依存の準備完了は保証しません。
 
 テストはモデル、起動身元、承認、内部プロトコル、完了イベント、テナント境界を対象にします。`ProcessInstanceReadTenantBoundaryTest` は実際の MVC/サービスと模擬履歴で二つの読み取りを検査し、実 Flowable DB/Gateway 統合の代わりにはなりません。`it/Fw*IT` は保護された隔離環境が必要で、既定 Surefire 単体実行には含まれません。Docker ビルド、単体、実承認、ブラウザー画像、メッセージ/通知検証を区別し、過去画像を今回の業務再現証拠にしません。コマンドは [AGENTS.md](../AGENTS.md) に集約します。

@@ -24,7 +24,7 @@ flowchart TB
     B --> C["Shared approval library and Flowable: diagrams, tasks, history"]
 ```
 
-Workflow runs in the separate omni-workflow service on business port 8103. Purchasing, asset and supplier services call internal APIs rather than embedding additional Flowable engines.
+Workflow runs in the separate omni-workflow service on business port 8103. The 6 approval-integrated business services—SRM, Procurement, Asset, Master Data, Finance, and HR—call it through internal APIs rather than embedding another Flowable engine of their own.
 
 omni-common-workflow is a Java library wrapping engine actions, not another approval service. The workflow service checks tenant and current assignee before invoking those actions.
 
@@ -49,6 +49,6 @@ User requests pass the gateway identity chain. Writes additionally check their d
 
 Workflow has its own security configuration and tenant context, rather than the common-service bundle. Its wf_ table interceptor falls back to tenant 1 when context is absent. Raw JDBC and engine queries need their own explicit conditions. Raw definition operations by ID lack a unified tenant ownership check. These limits must remain visible rather than being described as complete isolation.
 
-Candidate and nickname lookups also include direct JDBC reads from Auth's database. The default notification implementation only logs, and a copy record does not prove email or SMS delivery. Deployment, authorization and feature use must reflect these actual boundaries.
+Candidate, organization-scope, and user-nickname lookups have completely removed direct cross-database JDBC access to Auth's database, converging instead on `AuthInternalClient` calls to `omni-auth`'s `InternalWorkflowIdentityController` (13 internal endpoints) and `InternalUserController`; payment, stocktake-disposal, and controlled business-partner/credit-control flows also query `omni-master` in real time via `PaymentApprovalMasterClient` for legal-entity active and authorization status. The default notification implementation only logs, and a copy record does not prove email or SMS delivery. Deployment, authorization and feature use must reflect these actual boundaries.
 
 Continue to [framework source](workflow-framework.en.md), then see how the project adds business rules around engine calls.

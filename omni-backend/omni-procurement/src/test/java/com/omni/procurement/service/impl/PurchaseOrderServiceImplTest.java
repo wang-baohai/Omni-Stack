@@ -81,6 +81,7 @@ class PurchaseOrderServiceImplTest {
                 org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcMaterialCategoryMapper.class),
                 org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcContractMapper.class),
                 org.mockito.Mockito.mock(com.omni.procurement.client.SrmInternalClient.class),
+                org.mockito.Mockito.mock(com.omni.procurement.client.MasterInternalClient.class),
                 financeBudgetClient,
                 org.mockito.Mockito.mock(com.omni.procurement.client.AuthInternalClient.class),
                 reliableMessageRelay, new ProcRecordAccessGuard(),

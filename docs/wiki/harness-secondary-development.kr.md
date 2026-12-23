@@ -1,6 +1,6 @@
 # Harness로 2차 개발하기: 작은 작업을 끝까지
 
-이 글은 하나의 작업으로 Harness의 다섯 요소를 연결합니다. **supply-chain 학습 프로젝트에서 CRUD 생성기로 "자재 브랜드"의 실행 가능한 기능을 만들고 권한, 메뉴, 빌드를 검증합니다.** 작업은 작지만 같은 방식은 다른 업무 객체에도 적용되며, 아래 명령은 [스캐폴드 개발 가이드](../guides/scaffold-development.kr.md)에서 왔습니다.
+이 글은 하나의 작업으로 Harness의 다섯 요소를 연결합니다. **supply-chain 학습 프로젝트에서 CRUD 생성기로 "자재 브랜드"의 실행 가능한 기능을 만들고 권한, 메뉴, 빌드를 검증합니다.** 작업은 작지만 같은 방식은 다른 업무 객체에도 적용할 수 있으며, 전체 프리셋과 확장 설명은 [프리셋 총람](presets-overview.kr.md)과 [커스텀 프리셋 튜토리얼](../custom-preset-tutorial.kr.md)을 참고하세요.
 
 ## 전체 흐름 개요와 프리셋 선택
 
@@ -37,7 +37,7 @@ flowchart LR
 
 1. 루트 [AGENTS.md](../../AGENTS.md)의 하드 제약과 완료 체크리스트.
 2. [아키텍처와 엔지니어링 사실](../architecture.kr.md)의 supply-chain 모듈 경계.
-3. [구매 설계](../design/procurement-design.kr.md)의 자재 카탈로그 테이블, 권한, 데이터 범위 규칙.
+3. [구매 실행 엔지니어링 사실](../procurement.kr.md)의 자재 카탈로그 테이블, 권한, 데이터 범위 규칙.
 
 읽은 뒤 자재 테이블이 어느 서비스에 속하는지, 테넌트 차단 범위, 쓰기에 필요한 권한 코드, 실패 응답을 말할 수 있어야 합니다. 말할 수 없으면 계속 읽고 생성을 시작하지 않습니다.
 
@@ -55,6 +55,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 ## 3단계: 생성기 변경 미리보기
 
 ```bash
+cd generated/learning-supply-chain
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm ci
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- generate crud --spec scaffold/specs/material-brand.yaml --check
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- generate crud --spec scaffold/specs/material-brand.yaml --dry-run

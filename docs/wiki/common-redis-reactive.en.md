@@ -69,7 +69,7 @@ Unified reactive serialization or helper methods would require adding Java code 
 
 | Service type | Choice | Reason |
 | --- | --- | --- |
-| Servlet (auth/base/crm/srm/procurement/asset/workflow) | `omni-common-redis` | blocking model matches the thread pool |
+| Servlet (14: auth/base/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr) | `omni-common-redis` | blocking model matches the thread pool |
 | WebFlux (gateway) | `omni-common-redis-reactive` | must not block the event loop |
 
 Previous: [common-redis](common-redis.en.md); next: [common-service](common-service.en.md).

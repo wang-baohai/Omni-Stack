@@ -50,7 +50,9 @@
     }
 ```
 
-有効なキャッシュがあれば返し、なければ鍵集合を取得します。保持時間は設定で決まります。毎回の署名検証は毎回のネットワーク取得を意味しません。
+有効なキャッシュがあれば返し、なければ鍵集合を取得します。保持時間は設定で決まります。毎回の署名検証は毎回のネットワーク取得を意味しません。`omni-auth` 側では、RSA 鍵ペアが `RedisKeyStoreLoader` と `JWK_ENCRYPT_KEY`（32 文字の AES-256-GCM 鍵）により暗号化されて Redis に永続化され、複数インスタンスや再起動後も鍵の一貫性を保ちます。OAuth2 トークンの発行・失効イベントは `OAuth2TokenEventListener` がセキュリティ監査へ統一記録し、シリアライズされるセキュリティコンテキストは Jackson 3 PTV ホワイトリスト制約に従います。
+
+さらに、`omni-auth` は内部サービス向けに `X-Internal-Token` で保護された 4 組の内部コントローラーを公開しています：`InternalUserController`、`InternalWorkflowIdentityController`（13 個のワークフロー身元・候補エンドポイント）、`InternalSecuritySettingsController`（XSS およびセキュリティ設定のオリジン参照）、`InternalDataScopeController`（データ範囲の権威解決）。ロール体系はマイグレーション `0052` を経て、プラットフォーム管理、CRM/SRM/調達/資産、フルスタック 7 大 ERP、および BP-MDM-2026 取引先・与信管理専用の承認ロールまで網羅しています。
 
 全鍵ローテーションが無停止で処理できる証拠でもありません。接続先、キャッシュ、署名鍵、古いトークンの互換性は設定とテストで確認します。
 

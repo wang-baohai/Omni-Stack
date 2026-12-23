@@ -159,7 +159,7 @@ Auth가 새 테넌트를 개통하면 `tenant.provision-requested.v1`을 발행�
 
 ### 구현 요점
 
-- `TenantModuleProvisioner` Bean이 있을 때만 handler와 Function을 조립(`MqLogAutoConfiguration.java:101-118`).
+- `TenantModuleProvisioner` Bean이 있을 때만 handler와 Function을 조립(`MqLogAutoConfiguration.java:101-122`).
 - `requestId + moduleId`로 영수증을 조회해 있으면 건너뜁니다.
 - 초기화, `SUCCESS` 영수증, 성공 결과 Outbox는 같은 트랜잭션으로 커밋합니다. 실패하면 먼저 롤백한 뒤 독립 트랜잭션으로 `FAILED` 영수증과 실패 결과 메시지를 저장합니다.
 - 결과 이벤트는 결정적 ID를 사용해 재전송 대조가 가능합니다.
@@ -180,6 +180,12 @@ Auth가 새 테넌트를 개통하면 `tenant.provision-requested.v1`을 발행�
 - 내부 토큰 누락·오류는 401.
 - 외부 관리 화면 조회는 각 서비스의 `MqMessageController`가 `X-Tenant-Id`로 수행합니다.
 
+## 부록: ERP 재고 전기 이벤트 프로젝션 및 릴레이 자동 등록
+
+Outbox 핵심 클래스 외에 이 모듈은 다음도 제공합니다:
+- `StockPostingEvent` / `StockPostingProjection`: 구매·재고 등 서비스가 재고 전기 결과 이벤트와 로컬 프로젝션 구조를 일관되게 담기 위한 공용 정의;
+- `MqRelayJobRegistrar`: XXL-JOB이 활성화되고 조건이 충족될 때 해당 서비스의 `mqRelayHandler` 작업을 스케줄링 센터에 멱등으로 자동 등록.
+
 ## 부록: 상태와 처리
 
 | 상태 | 의미 | 처리 |
@@ -196,6 +202,6 @@ Auth가 새 테넌트를 개통하면 `tenant.provision-requested.v1`을 발행�
 <details>
 <summary>사실 경계 및 소스 범위 안내</summary>
 
-소스 범위: Java 파일 15개. 백오프·데드레터는 `MqMessageRelayService`에 근거합니다. 소스와 상태 설명만으로 실제 환경의 메시지 전달 성공을 증명할 수 없습니다.
+소스 범위: Java 파일 17개. 백오프·데드레터는 `MqMessageRelayService`에 근거합니다. 소스와 상태 설명만으로 실제 환경의 메시지 전달 성공을 증명할 수 없습니다.
 
 </details>

@@ -25,7 +25,7 @@
 public void archive() { ... }
 ```
 
-二つのアノテーションの実例は Base の `OperLogArchiver` と mqlog の `MqMessageRelayJob` です。`UserJobExecuteHandler` は実行用アノテーションだけを持つ個人ジョブの共通入口で、システム保守一覧には属しません。
+現在のリポジトリには **5 つの二重アノテーション付きシステムタスク**があります：`omni-base` の `operLogArchiveHandler`（`OperLogArchiver`）、`omni-common-mqlog` の `mqRelayHandler`（`MqMessageRelayJob`、各 Outbox サービスの独立実行器ごとに登録）、`omni-finance` の `creditReconciliationJobHandler` と `creditTempLimitExpiryJobHandler`（与信資金プール照合と一時与信枠の期限回収）、および `omni-inventory` の `warehouseReceiptRetryHandler`（順不同の検品入庫リトライ）。`UserJobExecuteHandler` は実行用アノテーションだけを持つ個人ジョブの共通入口で、システム保守一覧には属しません。
 
 ### 実装原文
 

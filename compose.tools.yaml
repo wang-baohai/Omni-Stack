@@ -46,11 +46,22 @@ services:
     command: ["npm", "run", "build"]
   documentation:
     image: node:22-bookworm
-    working_dir: /workspace/docs
+    working_dir: /workspace
     volumes:
       - .:/workspace
       - docs-modules:/workspace/docs/node_modules
-    command: ["sh", "-c", "npm ci && npm test && npm run build"]
+      - cli-modules:/workspace/tools/omni-cli/node_modules
+    command:
+      - sh
+      - -c
+      - >-
+        npm ci --prefix /workspace/docs &&
+        npm --prefix /workspace/docs test &&
+        npm --prefix /workspace/tools/omni-cli ci &&
+        npm --prefix /workspace/tools/omni-cli run docs:preset:check &&
+        npm --prefix /workspace/tools/omni-cli run docs:quality &&
+        npm --prefix /workspace/tools/omni-cli run test:quality-gates &&
+        npm --prefix /workspace/docs run build
 volumes:
   cli-modules:
   frontend-modules:

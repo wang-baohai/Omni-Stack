@@ -8,14 +8,14 @@ import { copyReferencedUpstreamAssets, upstreamAssetRoute } from './publish-upst
 export const locales = ['zh-CN', 'en-US', 'ja-JP', 'ko-KR']
 
 /** 章节标识保持稳定；WIKI-14..16 为 ERP 业财闭环、主数据治理与工作台 IA 专题。 */
-export const WIKI_SECTIONS = ['WIKI-01', 'WIKI-02', 'WIKI-03', 'WIKI-04', 'WIKI-05', 'WIKI-06', 'WIKI-07', 'WIKI-08', 'WIKI-09', 'WIKI-10', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16']
+export const WIKI_SECTIONS = ['WIKI-01', 'WIKI-02', 'WIKI-03', 'WIKI-04', 'WIKI-05', 'WIKI-06', 'WIKI-07', 'WIKI-08', 'WIKI-10', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16']
 
 /**
  * 阅读顺序按 5 大频道递进：
  * 1. 快速开始（WIKI-01, WIKI-04）
  * 2. 使用教程（WIKI-03，内含 4 个业务域子组）
  * 3. 架构与专题（WIKI-14..16 业务架构置顶，随后 WIKI-05/06/07/12/13/11/10/08 按依赖递进）
- * 4. 二次开发与 Harness（WIKI-02，兼容保留 WIKI-09 紧随其后）
+ * 4. 二次开发与 Harness（WIKI-02；原 WIKI-09 已退役，不再分配新文章）
  * 5. 工程事实（engineering，内含 平台核心事实 / 业务域工程事实 2 个子组）
  */
 export const WIKI_DISPLAY_ORDER = [
@@ -34,7 +34,6 @@ export const WIKI_DISPLAY_ORDER = [
   'WIKI-10',
   'WIKI-08',
   'WIKI-02',
-  'WIKI-09',
   'engineering',
 ]
 
@@ -48,8 +47,8 @@ const USAGE_SUBGROUPS = [
 
 /** 工程事实按平台核心与业务领域拆分的二级分组映射。 */
 const ENGINEERING_SUBGROUPS = [
-  { key: 'platform', ids: ['architecture', 'api-contract', 'core-flows', 'backend-patterns', 'frontend-patterns', 'workflow', 'scheduling', 'mq-reliability', 'observability'] },
-  { key: 'domains', ids: ['crm', 'srm', 'procurement-design', 'asset-design', 'service-master', 'service-inventory', 'service-finance', 'service-sales', 'service-manufacturing', 'service-project', 'service-hr'] },
+  { key: 'platform', ids: ['architecture', 'api-contract', 'core-flows', 'backend-patterns', 'frontend-patterns', 'workflow', 'scheduling', 'mq-reliability', 'observability', 'source-map', 'preset-maintenance', 'repository-governance', 'adr-0001-scaffold-upgrade-foundations', 'adr-wiki-ai-assets', 'adr-0003-authorized-ai-translation-review', 'adr-0004-authorized-workbuddy-translation-review', 'adr-0005-authorized-antigravity-translation-review', 'adr-0006-native-alertmanager-localization'] },
+  { key: 'domains', ids: ['crm', 'srm', 'procurement', 'asset', 'crm-design', 'srm-design', 'procurement-design', 'asset-design', 'service-master', 'service-inventory', 'service-finance', 'service-sales', 'service-manufacturing', 'service-project', 'service-hr', 'partner-mdm-architecture', 'mdm-governance', 'workspace-ia'] },
 ]
 
 /** 顶部 5 大频道导航候选入口；按当前工程已发布页面动态解析，确保任意裁剪预设均无死链。 */

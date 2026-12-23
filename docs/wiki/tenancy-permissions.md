@@ -78,13 +78,19 @@ CRM 的处理器先限定自己登记的业务表，再读取当前操作的数�
 
 完整工程里，各领域有不同的对应关系：
 
-| 对象 | 范围依据 |
+| 对象 | 范围依据与数据权限状态 |
 |---|---|
-| CRM 已登记的客户等业务表 | 各自的负责人和组织字段 |
+| Auth / Base | Auth 显式租户 + 自有数据权限处理器；Base 按租户隔离字典/日志/任务，个人任务使用归属校验 |
+| CRM 已登记的客户等业务表 | 各自的负责人和组织字段（`owner_user_id` / `owner_unit_id`） |
 | SRM 供应商及评估相关子资源 | 对应供应商/评估关系继承，不能给没有 owner 的表追加 owner 列 |
-| 采购请购单 | 申请人、申请组织 |
-| 询价、采购单、收货单及明细 | 负责人/组织，明细通过所属主记录继承 |
-| 资产管理、我的资产与接受/归还 | 管理视图使用 owner；本人动作固定 current_user_id；子记录通过资产继承 |
+| 采购请购单 | 申请人、申请组织（`requester_user_id` / `requester_unit_id`） |
+| 询价、采购单、收货单及明细 | 负责人/组织，明细通过所属主记录继承；物料/分类/审批路由/配置租户共享 |
+| 资产管理、我的资产与接受/归还 | 管理视图使用 owner；本人动作固定 `current_user_id`；调拨/处置/盘点（`ast_stocktake`）子记录通过 `ast_asset` 继承 |
+| 主数据（`omni-master`） | 启用 `data-scope`；`MasterDataPermissionHandler` 对 `md_partner_legal_entity` 与 `md_partner_change_request` 按授权法人与行级范围过滤 |
+| 财务（`omni-finance`） | 启用 `data-scope`；`FinanceDataPermissionHandler` 拦截 6 张客商信控与结算参数表（`fin_credit_pool`、`fin_credit_ledger`、`fin_credit_limit_request`、`fin_credit_reconciliation_log`、`fin_partner_settlement_rule`、`fin_partner_fx_rate`），按授权法人（及共享池 `*` / 租户级默认账期规则）过滤 |
+| 项目（`omni-project`） | 启用 `data-scope`；`ProjectDataPermissionHandler` 结合项目成员表过滤可见项目与任务，跨服务盈利查询经 HMAC 签名 `ProjectProfitDelegation` 传递授权 |
+| 人力（`omni-hr`） | 启用 `data-scope`；`@HrAnyDataScope` 支持多权限并集解析，工资三表限 `ALL`/`TENANT`；`HrServiceImpl` 服务层对非 HR 角色收窄为本人及直属下属（`manager_user_id`） |
+| 库存 / 销售 / 制造（`omni-inventory`、`omni-sales`、`omni-manufacturing`） | **仅启用 `TenantLine` 租户隔离，`omni.service.data-scope.enabled=false`**，不附加行级 `DataPermissionInterceptor`（访问控制由功能权限、法人边界与业务状态守卫承担） |
 
 这张表解释完整仓库的领域分工。生成项目只包含所选预设的业务能力，不应在缺少对应模块时期待同样的菜单或数据。
 

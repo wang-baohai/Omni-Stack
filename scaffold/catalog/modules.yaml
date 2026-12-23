@@ -127,10 +127,10 @@ modules:
     composeServices: [ omni-workflow ]
     database:
       changelogs: [ database/changelog/workflow/db.changelog-workflow.yaml, database/changelog/vendor/flowable/0001-flowable-8.0.0-schema.yaml, database/changelog/vendor/flowable/0002-flowable-8.0.0-properties.yaml ]
-      seedSourceIds: [ workflow-bootstrap, workflow-payment-model-seed, workflow-payment-role-seed, workflow-hr-leave-model-seed, workflow-hr-leave-role-seed, workflow-stocktake-resolution-model ]
+      seedSourceIds: [ workflow-bootstrap, workflow-payment-model-seed, workflow-payment-role-seed, workflow-hr-leave-model-seed, workflow-hr-leave-role-seed, workflow-stocktake-resolution-model, workflow-partner-approval-seed, workflow-credit-approval-seed, workflow-partner-credit-v2-seed ]
     tenantProvisioning: event
     permissionRoots: [ workflow ]
-    provisioningSeedIds: [ workflow-permission-catalog, workflow-role-catalog, workflow-model-catalog, workflow-payment-approver-catalog, workflow-payment-model-catalog, workflow-hr-leave-roles, workflow-hr-leave-model-catalog, workflow-stocktake-resolution-model-catalog ]
+    provisioningSeedIds: [ workflow-permission-catalog, workflow-role-catalog, workflow-model-catalog, workflow-payment-approver-catalog, workflow-payment-model-catalog, workflow-hr-leave-roles, workflow-hr-leave-model-catalog, workflow-stocktake-resolution-model-catalog, workflow-partner-model-catalog, workflow-credit-model-catalog, workflow-partner-approval-roles ]
     nacosConfigs: [ omni-workflow.yml ]
     ports: [ 8103, 19903, 9903 ]
     mq:
@@ -215,20 +215,23 @@ modules:
     dependencies:
       - auth
       - base
-    optionalModules: []
+    optionalModules: [ rocketmq, xxl-job, sales, finance, workflow ]
     conflicts: []
     backendModules:
       - omni-master
     frontend:
       viewGlobs:
         - omni-frontend/src/views/master
-      componentGlobs: []
+      componentGlobs:
+        - omni-frontend/src/components/partner
       apiGlobs:
         - omni-frontend/src/api/master.ts
+        - omni-frontend/src/api/partner-enterprise.ts
       i18nGlobs:
         - omni-frontend/src/locales/*.ts
       i18nPrefixes:
         - master
+        - partnerMdm
     gatewayRoutes:
       - omni-master
       - block-internal-master
@@ -237,7 +240,7 @@ modules:
     database:
       changelogs:
         - database/changelog/master/db.changelog-master.yaml
-      seedSourceIds: [ master-bootstrap, master-sku-partner ]
+      seedSourceIds: [ master-bootstrap, master-sku-partner, auth-master-partner-enterprise-permissions, auth-partner-governance-permissions, auth-payment-term-fx-permissions, auth-partner-approval-roles-and-grants ]
     tenantProvisioning: none
     permissionRoots:
       - master
@@ -247,16 +250,19 @@ modules:
     ports:
       - 8108
       - 19908
+      - 9908
     mq:
       producers:
+        - master-domain-event
         - operlog-topic
       consumers:
         - crm-domain-event
         - srm-domain-event
         - procurement-domain-event
+        - workflow-domain-event
     xxl:
-      handlers: []
-      appNames: []
+      handlers: [ mqRelayHandler ]
+      appNames: [ omni-master ]
     docs:
       - docs/master.md
       - docs/master.en.md
@@ -530,6 +536,7 @@ modules:
     ports:
       - 8109
       - 19909
+      - 9909
     mq:
       producers:
         - operlog-topic
@@ -539,8 +546,11 @@ modules:
         - procurement-warehouse-receipt-event
         - procurement-warehouse-return-event
     xxl:
-      handlers: []
-      appNames: []
+      handlers:
+        - mqRelayHandler
+        - warehouseReceiptRetryHandler
+      appNames:
+        - omni-inventory
     docs:
       - docs/inventory.md
       - docs/inventory.en.md
@@ -585,12 +595,14 @@ modules:
       componentGlobs: []
       apiGlobs:
         - omni-frontend/src/api/finance.ts
+        - omni-frontend/src/api/finance-credit.ts
         - omni-frontend/src/api/tax.ts
       i18nGlobs:
         - omni-frontend/src/locales/*.ts
       i18nPrefixes:
         - finance
         - financeBank
+        - financeCredit
         - financePage
         - financePayroll
         - financeStatements
@@ -604,7 +616,7 @@ modules:
     database:
       changelogs:
         - database/changelog/finance/db.changelog-finance.yaml
-      seedSourceIds: [ finance-bootstrap, auth-finance-invoice-rematch-permission, auth-project-finance-permissions, auth-project-profit-detail-permission, auth-finance-payment-approval-permissions, auth-project-payment-permissions, auth-payroll-payment-permissions, auth-bank-account-control-permission, auth-finance-tax-configuration-permissions, auth-finance-tax-posting-permission, auth-finance-tax-recovery-permission, auth-inventory-opening-permission, auth-subledger-opening-permission, auth-finance-asset-opening-permission, auth-finance-opening-cutover-permission, finance-stocktake-accounting, finance-stocktake-resolution-accounting ]
+      seedSourceIds: [ finance-bootstrap, auth-finance-invoice-rematch-permission, auth-project-finance-permissions, auth-project-profit-detail-permission, auth-finance-payment-approval-permissions, auth-project-payment-permissions, auth-payroll-payment-permissions, auth-bank-account-control-permission, auth-finance-tax-configuration-permissions, auth-finance-tax-posting-permission, auth-finance-tax-recovery-permission, auth-inventory-opening-permission, auth-subledger-opening-permission, auth-finance-asset-opening-permission, auth-finance-opening-cutover-permission, finance-stocktake-accounting, finance-stocktake-resolution-accounting, auth-credit-control-permissions ]
     tenantProvisioning: none
     permissionRoots:
       - finance
@@ -628,6 +640,8 @@ modules:
     xxl:
       handlers:
         - mqRelayHandler
+        - creditReconciliationJobHandler
+        - creditTempLimitExpiryJobHandler
       appNames:
         - omni-finance
     docs:
@@ -656,6 +670,7 @@ modules:
       - crm
       - master
       - inventory
+      - finance
     optionalModules:
       - rocketmq
       - xxl-job

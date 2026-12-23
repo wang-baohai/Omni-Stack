@@ -1,6 +1,9 @@
 # 采购执行模块架构与实现基线
 
-> 本页保留 2026-07-27 的原设计日期、分期和重要决策，同时记录当前源码约束；中文为事实源。原验收结论只适用于当时范围，不能替代当前运行证据或发布验收。四语复核按授权 AI_REVIEW/HUMAN_REVIEW 分别记录，见 [ADR 0003](../adr/0003-authorized-ai-translation-review.md)。
+> [!IMPORTANT]
+> **现行工程事实已收敛至顶层文档 [采购执行工程事实](../procurement.md)**。本页仅作为 2026-07-27 MVP 原始设计决策与历史快照保留（后续 `0004`~`0012` 迁移新增的直采、关单、退货/换货补发、合同、期初导入、税务快照、独立质检与 Master/Finance 联动契约均以 [采购执行工程事实](../procurement.md) 与当前源码为准）。
+
+> 本页保留 2026-07-27 的原设计日期、分期和重要决策；中文为事实源。原验收结论只适用于当时范围，不能替代当前运行证据或发布验收。
 
 > 原记录状态（2026-07-27）：MVP 已实现并完成验证
 > 项目：Omni-Stack
@@ -9,7 +12,7 @@
 
 设计依据：`README.md`，以及 `docs/` 中 architecture、api-contract、backend-patterns、frontend-patterns、core-flows、scheduling、workflow、mq-reliability、docker-deployment 全部主题文档；同时参照 `docs/design/srm-design.md` 的 SRM 供应商模型。
 
-操作、账号和截图见[采购 Wiki](../guides/procurement-flow.md)；扩展和 Docker 工具入口见[开发 Wiki](../guides/scaffold-development.md)。当前源码按[源码索引](../reference/source-map.md)导航。
+操作、账号和截图见 [采购管理使用教程](../wiki/usage-procurement.md)；现行工程契约见 [采购执行工程事实](../procurement.md)；当前源码按[源码索引](../reference/source-map.md)导航。
 
 [中文](procurement-design.md) · [English](procurement-design.en.md) · [日本語](procurement-design.jp.md) · [한국어](procurement-design.kr.md)
 
@@ -450,7 +453,7 @@ Overview 摘要固定返回审批中的请购数量、截止时间内仍有 `INV
 | Controller | 方法与路径 |
 |---|---|
 | 内部资产候选 (InternalAssetCandidateController) | `GET /api/internal/procurement/goods-receipt/asset-candidates` |
-| 内部采购在途 (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`，按租户及法人计算有效待交量，详见 [计划供给契约](../plans/erp/contracts.md#9-wp-401-采购未交供给与计划物料) |
+| 内部采购在途 (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`，按租户及法人计算有效待交量，现行契约见 [采购执行工程事实](../procurement.md) |
 | 内部邀请 (InternalRfqInvitationController) | `GET /api/internal/procurement/rfq/invitations` · `GET /api/internal/procurement/rfq/{rfqId}/invitation` |
 
 ### 7.3 端点与 DataScope permission 映射

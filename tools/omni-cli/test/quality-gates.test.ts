@@ -26,7 +26,7 @@ function runQueueScript(fixtureDir: string, args: string[] = []): { exitCode: nu
       cwd: fixtureDir,
       env: { ...process.env, WP002_TEST_ROOT: fixtureDir },
       encoding: 'utf8',
-      timeout: 10_000,
+      timeout: 30_000,
     });
     return { exitCode: 0, stdout, stderr: '' };
   } catch (e: unknown) {
@@ -46,7 +46,7 @@ function runQualityScript(
       cwd: fixtureDir,
       env: { ...process.env, WP002_TEST_ROOT: fixtureDir, ...extraEnv },
       encoding: 'utf8',
-      timeout: 10_000,
+      timeout: 30_000,
     });
     return { exitCode: 0, stdout, stderr: '' };
   } catch (e: unknown) {

@@ -97,7 +97,7 @@ docker compose ps
 
 ```bash
 docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-crm omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-workflow omni-srm omni-procurement omni-asset xxl-job-admin rocketmq-broker rocketmq-namesrv
+docker compose -p omni-stack stop omni-workflow omni-srm omni-procurement omni-asset omni-master omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr xxl-job-admin rocketmq-broker rocketmq-namesrv
 docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-crm omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
@@ -126,7 +126,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ## 初回利用
 
-1. `http://localhost:3000` を開き、開発テナントを選び、シードアカウントと**今回表示された CAPTCHA** を入力します。ローカルのデモ管理者は `admin` です（パスワードは[初回起動チュートリアル](../guides/quick-start.jp.md)を参照）。古い CAPTCHA を再利用したり、認証バイパスを使ったりしないでください。
+1. `http://localhost:3000` を開き、開発テナントを選び、シードアカウントと**今回表示された CAPTCHA** を入力します。ローカルのデモ管理者は `admin` です（既定シードと起動手順は[Docker デプロイガイド](../docker-deployment.jp.md)を参照）。古い CAPTCHA を再利用したり、認証バイパスを使ったりしないでください。
 2. Wiki ホームは元のタブに残し、マイワークスペースを別タブで開きます。アプリ一覧から CRM を新しいタブで開くと、概要、見込み客、顧客、連絡先、商談、フォローアップなど CRM のメニューだけが表示されます。権限は引き続き `/api/auth/menus` に基づきます。
 3. 推奨する操作順：見込み客の作成 → フォローアップ記録 → 見込み客の変換（顧客/連絡先/商談を生成）→ 商談ステージの推進 → 受注または失注 → 顧客と連絡先の保守。デモデータには一部の変換結果が含まれ、そのまま閲覧できます。新規記録は今回の操作が返す ID を基準にしてください。
 4. メニューが見えるのに一覧が空の場合は、現在のテナントとデータ範囲を確認します。`SALES_REP` は本人データ、`SALES_MANAGER` は部門以下、`CRM_ADMIN`/`CRM_VIEWER` はテナント単位です。他人のデータが見えないのはデータ権限が機能している可能性があり、API 障害とは限りません。

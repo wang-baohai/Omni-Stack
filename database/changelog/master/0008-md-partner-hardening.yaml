@@ -1,0 +1,171 @@
+databaseChangeLog:
+  - changeSet:
+      id: master-0008-md-partner-guards
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：md_partner 软删内部法人唯一守卫、信用代码去全空白规范化守卫与停用运行态回填
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              UPDATE `md_partner`
+              SET `credit_code` = UPPER(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(`credit_code`), ' ', ''), '\t', ''), '\r', ''), '\n', ''))
+              WHERE `credit_code` IS NOT NULL AND `credit_code` <> '';
+              UPDATE `md_partner`
+              SET `business_status` = 'INACTIVE'
+              WHERE `deleted` = 0 AND `status` = 0 AND `business_status` = 'ACTIVE';
+              ALTER TABLE `md_partner`
+                DROP INDEX `uk_md_partner_internal_entity`,
+                DROP INDEX `uk_md_partner_domestic_credit`,
+                DROP COLUMN `active_credit_code_guard`,
+                ADD COLUMN `active_internal_entity_guard` bigint
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN `linked_legal_entity_id` ELSE NULL END)) STORED
+                  COMMENT '未删除内部法人唯一守卫',
+                ADD COLUMN `active_credit_code_guard` varchar(64) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN ((`deleted` = 0) AND (`domicile_type` = 'DOMESTIC') AND (`credit_code` IS NOT NULL) AND (`credit_code` <> ''))
+                    THEN UPPER(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(`credit_code`), ' ', ''), '\t', ''), '\r', ''), '\n', ''))
+                    ELSE NULL END)) STORED
+                  COMMENT '境内有效信用代码唯一守卫（去全部空白并大写）',
+                ADD UNIQUE KEY `uk_md_partner_internal_entity` (`tenant_id`,`active_internal_entity_guard`),
+                ADD UNIQUE KEY `uk_md_partner_domestic_credit` (`tenant_id`,`active_credit_code_guard`);
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: master-0008-ple-guard
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：md_partner_legal_entity 软删唯一守卫与法人编码/归属索引
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `md_partner_legal_entity`
+                DROP INDEX `uk_md_ple_unique`,
+                ADD COLUMN `active_ple_guard` varchar(128) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN CONCAT(`partner_id`, ':', `legal_entity_id`, ':', `role_code`) ELSE NULL END)) STORED
+                  COMMENT '未删除客商法人角色唯一守卫',
+                ADD UNIQUE KEY `uk_md_ple_unique` (`tenant_id`,`active_ple_guard`),
+                ADD KEY `idx_md_ple_entity_code` (`tenant_id`,`legal_entity_code`,`role_code`),
+                ADD KEY `idx_md_ple_owner` (`tenant_id`,`owner_unit_id`,`owner_user_id`);
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: master-0008-ext-code-guard
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：md_partner_ext_code 软删唯一守卫
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `md_partner_ext_code`
+                DROP INDEX `uk_md_partner_ext`,
+                ADD COLUMN `active_ext_guard` varchar(220) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN CONCAT(`ext_system`, ':', `legal_entity_id`, ':', `ext_code`) ELSE NULL END)) STORED
+                  COMMENT '未删除外部系统编码唯一守卫',
+                ADD UNIQUE KEY `uk_md_partner_ext` (`tenant_id`,`active_ext_guard`);
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: master-0008-tax-profile-default-guard
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：md_partner_tax_profile 唯一默认税档生成列守卫
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `md_partner_tax_profile`
+                ADD COLUMN `default_tax_guard` bigint
+                  GENERATED ALWAYS AS ((CASE WHEN ((`default_flag` = 1) AND (`deleted` = 0)) THEN `partner_id` ELSE NULL END)) STORED
+                  COMMENT '每伙伴唯一默认税务档案守卫',
+                ADD UNIQUE KEY `uk_md_partner_tax_default` (`tenant_id`,`default_tax_guard`);
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: master-0008-group-guards
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：md_partner_group 与 md_partner_group_member 软删唯一守卫
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `md_partner_group`
+                DROP INDEX `uk_md_partner_group_code`,
+                ADD COLUMN `active_group_code_guard` varchar(64) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN `group_code` ELSE NULL END)) STORED
+                  COMMENT '未删除群组编码唯一守卫',
+                ADD UNIQUE KEY `uk_md_partner_group_code` (`tenant_id`,`active_group_code_guard`);
+              ALTER TABLE `md_partner_group_member`
+                ADD KEY `idx_md_pgm_group` (`tenant_id`,`group_id`),
+                DROP INDEX `uk_md_partner_group_member`,
+                ADD COLUMN `active_pgm_guard` varchar(80) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN CONCAT(`group_id`, ':', `partner_id`) ELSE NULL END)) STORED
+                  COMMENT '未删除群组成员唯一守卫',
+                ADD UNIQUE KEY `uk_md_partner_group_member` (`tenant_id`,`active_pgm_guard`);
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: master-0008-policy-and-change-request-guards
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：md_partner_policy 与 md_partner_change_request 软删唯一守卫、幂等键与数据权限列
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `md_partner_policy`
+                DROP INDEX `uk_md_policy`,
+                ADD COLUMN `active_policy_guard` varchar(160) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN CONCAT(`business_segment`, ':', `role_code`, ':', `partner_category`) ELSE NULL END)) STORED
+                  COMMENT '未删除治理策略唯一守卫',
+                ADD UNIQUE KEY `uk_md_policy` (`tenant_id`,`active_policy_guard`);
+              ALTER TABLE `md_partner_change_request`
+                ADD COLUMN `client_request_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '客户端幂等请求 ID' AFTER `request_no`,
+                ADD COLUMN `submitted_user_id` bigint DEFAULT NULL COMMENT '提交人用户 ID（数据权限与 SoD）' AFTER `workflow_start_status`,
+                ADD COLUMN `submitted_unit_id` bigint DEFAULT NULL COMMENT '提交人主组织 ID（数据权限）' AFTER `submitted_user_id`,
+                ADD COLUMN `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '关联我方法人编码（数据权限）' AFTER `submitted_unit_id`,
+                ADD COLUMN `reject_reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '驳回或撤回原因' AFTER `completed_time`,
+                ADD COLUMN `workflow_start_error` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '工作流启动失败诊断' AFTER `workflow_start_status`,
+                DROP INDEX `uk_md_change_request_no`,
+                ADD COLUMN `active_change_req_no_guard` varchar(64) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN `request_no` ELSE NULL END)) STORED
+                  COMMENT '未删除变更单号唯一守卫',
+                ADD COLUMN `active_client_req_guard` varchar(128) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN ((`deleted` = 0) AND (`client_request_id` IS NOT NULL) AND (`client_request_id` <> '')) THEN `client_request_id` ELSE NULL END)) STORED
+                  COMMENT '未删除客户端幂等键守卫',
+                ADD UNIQUE KEY `uk_md_change_request_no` (`tenant_id`,`active_change_req_no_guard`),
+                ADD UNIQUE KEY `uk_md_change_client_req` (`tenant_id`,`active_client_req_guard`),
+                ADD KEY `idx_md_change_submitter` (`tenant_id`,`submitted_unit_id`,`submitted_user_id`);
+      rollback:
+        - sql:
+            sql: SELECT 1;

@@ -35,4 +35,4 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../..
 
 공유 설정은 공개 템플릿만 포함합니다. token, Cookie, OAuth 키, 비공개 주소, 인증 상태, 로그, 개인 메모리를 커밋하지 않습니다. 자동화 신원과 할당량 모니터링은 대화에 속하며 공유 자산에 넣지 않습니다.
 
-4개 언어 튜토리얼과 현재 승인된 검토 정책은 [Wiki 유지보수 안내](../docs/wiki/site-maintenance.kr.md)를 참조합니다. 사람의 검토는 `HUMAN_REVIEW`를 사용하며, 이 프로젝트 소유자가 명시적으로 승인한 Codex 검토는 `AI_REVIEW`를 사용하고 본문 및 문서별 검토 증거의 해시와 연결합니다. 현재 사용자 허가와 플랫폼 규칙이 작업을 관리하며 Skill은 추가 외부 쓰기 권한을 부여하지 않습니다.
+4개 언어 튜토리얼과 현재 승인된 검토 정책은 [저장소 거버넌스 안내](../docs/repository-governance.md) 및 [Wiki 홈](../docs/wiki/index.kr.md)을 참조합니다. 사람의 검토는 `HUMAN_REVIEW`를 사용하며, 이 프로젝트 소유자가 명시적으로 승인한 AI 검토는 `AI_REVIEW`를 사용하고 본문 및 문서별 검토 증거의 해시와 연결합니다. 현재 사용자 허가와 플랫폼 규칙이 작업을 관리하며 Skill은 추가 외부 쓰기 권한을 부여하지 않습니다.

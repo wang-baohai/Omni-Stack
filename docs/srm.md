@@ -1,7 +1,7 @@
 # SRM 供应商关系管理
 
 > 本文记录当前 SRM 的服务边界、数据契约和实现约束；中文为事实源。修改 SRM 前先读本文及[架构](architecture.md)、[API 契约](api-contract.md)、[后端规范](backend-patterns.md)、[前端规范](frontend-patterns.md)。
-> [原设计与历史验收](design/srm-design.md) 保留其原适用范围，不能替代当前源码和运行证据。操作与真实截图见 [SRM Wiki](guides/srm-flow.md)，扩展和容器测试见[开发 Wiki](guides/scaffold-development.md#9-srm-扩展与容器测试)。
+> [原设计与历史验收](design/srm-design.md) 保留其原适用范围，不能替代当前源码和运行证据。操作与真实截图见 [SRM 使用教程](wiki/usage-srm.md)，扩展步骤见 [Harness 二次开发](wiki/harness-secondary-development.md)。
 
 [中文](srm.md) · [English](srm.en.md) · [日本語](srm.jp.md) · [한국어](srm.kr.md)
 
@@ -146,12 +146,14 @@ SupplierStatus 有 9 个值：REGISTERING、REGISTERING_FAILED、PENDING_REVIEW�
 ```text
 门户：REGISTERING → 角色 Saga 成功 → PENDING_REVIEW
 管理员创建 / REJECTED 重新提交 → 准备并调用 Workflow → 确认 STARTED 后 APPROVING
-Workflow 完成 → APPROVED / REJECTED
+Workflow 完成 → APPROVED（自动转正 TMP- 编号并初始化首条综合风险评估）/ REJECTED
 APPROVING 撤回/取消 → PENDING_REVIEW + NOT_STARTED
-APPROVED → SUSPENDED → APPROVED
-APPROVED → BLACKLISTED → APPROVED
+APPROVED ↔ SUSPENDED
+APPROVED / SUSPENDED → BLACKLISTED（记录 pre_blacklist_status 与 blacklisted=1）→ 按 pre_blacklist_status 精准恢复原态
 APPROVED/SUSPENDED → ELIMINATED（终态）
 ```
+
+> **BP-MDM-2026 正交黑名单（`0004`）**：`srm_supplier` 新增 `blacklisted`、`pre_blacklist_status`、`blacklist_reason`、`blacklisted_time`，`SrmStateMachine` 支持 `SUSPENDED ↔ BLACKLISTED` 流转，解禁时恢复拉黑前原态（而非一律回到 `APPROVED`）；离开黑名单且无专用状态事件时补发 `srm.supplier.updated.v1`。准入通过时自动转正 `TMP-` 临时编号并初始化首条综合风险评估。
 
 管理员 create、驳回后 submit 和门户角色成功处理都在本地事务内同步调用 SupplierWorkflowCoordinator。模型解析在启动异常捕获之前，缺失/未发布/查询失败可回滚本地创建或 Saga 结果；启动调用失败则尝试标记 FAILED，可能提交 PENDING_REVIEW/FAILED。markStarted/markFailed 使用 REQUIRED，不能写成“提交后启动且全链路原子”。
 
@@ -197,11 +199,11 @@ Auth 原子增加 SUPPLIER 角色、请求账本和结果 Outbox；完成重放�
 
 ### 5.2 当前路径
 
-以下 77 个方法/路径包含当前别名，均相对 /api/srm，不从前一项补全路径。
+以下 78 个方法/路径包含当前别名，均相对 `/api/srm`，不从前一项补全路径。
 
 | Controller | 方法与路径 |
 |---|---|
-| 供应商洞察 (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` |
+| 供应商洞察 (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` · `GET /supplier/{supplierId}/performance`（经 `ProcurementInternalClient` 聚合采购履约统计） |
 | 供应商 (SupplierController) | `GET /supplier/list` · `GET /supplier/{id}` · `GET /supplier/{id}/overview` · `POST /supplier` · `PUT /supplier/{id}` · `POST /supplier/{id}/transfer` · `DELETE /supplier/{id}` · `POST /supplier/{id}/submit` · `POST /supplier/{id}/withdraw` · `POST /supplier/{id}/cancel` · `POST /supplier/{id}/suspend` · `POST /supplier/{id}/resume` · `POST /supplier/{id}/restore-from-blacklist` · `POST /supplier/{id}/restore` · `POST /supplier/{id}/blacklist` · `POST /supplier/{id}/eliminate` |
 | 风险配置 (RiskIndicatorConfigController) | `GET /risk/config/types` · `POST /risk/config/types` · `PUT /risk/config/types/{id}` · `DELETE /risk/config/types/{id}` · `POST /risk/config/criteria` · `PUT /risk/config/criteria/{id}` · `DELETE /risk/config/criteria/{id}` · `GET /risk/config/thresholds` · `PUT /risk/config/thresholds` |
 | 风险 (RiskController) | `GET /risk/list` · `GET /risk/indicators/{supplierId}` · `PUT /risk/indicator/{id}` · `POST /risk/assessment/{supplierId}` · `GET /risk/assessment/history/{supplierId}` |
@@ -230,7 +232,9 @@ OwnerResolver 在创建/转移时校验 Auth 用户启用、同租户、主组�
 
 事务显式调用 `ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId)` 写本地 Outbox；默认 REQUIRED 传播，Relay 后续发送 Broker。停 Relay 不等于停 Outbox 写入。eventId 在 DomainEventEnvelope 顶层，作为 msgKey 传递；Outbox msgId 独立生成，消费者仍须原子处理事件/业务意图。payload 可含明确的 ID、版本、状态、评分或金额快照，不含完整账户、手机、邮箱、邀请令牌。
 
-`srm.supplier.registered.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
+当前共发布 **13 类 Outbox 事件**（`srm.supplier.updated.v1` 由 `SupplierServiceImpl` 管理端修改与解禁补发，供 `omni-master` 按信用代码/名称归并；注意门户 `PUT /portal/profile` 修改资料暂不发 `updated.v1`）：
+
+`srm.supplier.registered.v1` · `srm.supplier.updated.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
 
 以上是当前事件类型；Outbox 插入与阶段完成均不证明 Broker 投递成功。
 
@@ -260,7 +264,7 @@ SRM 查询门户 RFQ 调用 Procurement 的 /api/internal/procurement/rfq/invita
 | 供应商门户 | [src/views/supplier-portal/index.vue](../omni-frontend/src/views/supplier-portal/index.vue) | 单页面工作台 |
 | 共享组件 | [src/components/srm/SupplierOverview.vue](../omni-frontend/src/components/srm/SupplierOverview.vue) · [src/components/srm/SupplierResourcesDrawer.vue](../omni-frontend/src/components/srm/SupplierResourcesDrawer.vue) · [src/components/srm/EvaluationScorecard.vue](../omni-frontend/src/components/srm/EvaluationScorecard.vue) · [src/components/srm/RiskIndicator.vue](../omni-frontend/src/components/srm/RiskIndicator.vue) · [src/components/srm/RiskDashboard.vue](../omni-frontend/src/components/srm/RiskDashboard.vue) | 360、子资源、评分及风险组件 |
 
-共享 ApiResponse/PageResult 仅来自 src/types/api.ts；按钮用对应 v-permission，后端是最终边界。360 用 Drawer，风险看板按等级筛选。SUPPLIER 且无管理权限时管理路由跳门户；拥有管理权限的多角色账号不受“只能看门户”的绝对限制。
+共享 ApiResponse/PageResult 仅来自 src/types/api.ts；按钮用对应 v-permission，后端是最终边界。360 用 Drawer（列表页提供「查看统一客商 360」入口并同时展示状态与黑名单双标签），风险看板按等级筛选。SUPPLIER 且无管理权限时管理路由跳门户；拥有管理权限的多角色账号不受“只能看门户”的绝对限制。
 
 ## 9. 门户报价契约
 
@@ -272,7 +276,7 @@ SRM 查询门户 RFQ 调用 Procurement 的 /api/internal/procurement/rfq/invita
 
 成功重放在新的 APPROVED/RFQ 校验之前，仍需通过 DTO/哈希和门户关联，核对原 supplier/rfq/意图、COMPLETED 状态及当前报价版本不小于目标版本；返回当前报价快照而非旧目标快照，不重发事件。历史重放不证明报价当前仍可更新或内部 batch 仍会采用它；同 requestId 异意图返回 409。
 
-扩展步骤见[开发 Wiki](guides/scaffold-development.md#9-srm-扩展与容器测试)。界面说明与历史报价图片见[图片索引](wiki/interface-reference.md#srm)，不作为本次新执行证据。
+扩展步骤见 [Harness 二次开发](wiki/harness-secondary-development.md)，完整界面操作与截图见 [SRM 使用教程](wiki/usage-srm.md)。
 
 ## 10. 验证边界
 

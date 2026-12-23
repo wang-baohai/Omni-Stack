@@ -23,15 +23,19 @@ class SrmStateMachineTest {
                 SupplierStatus.REJECTED, SupplierStatus.PENDING_REVIEW)).doesNotThrowAnyException();
     }
 
-    /** 黑名单只能从已批准进入并恢复到已批准。 */
+    /** 黑名单支持从已批准/暂停进入，并可精准恢复到拉黑前状态。 */
     @Test
     void shouldRestrictBlacklistTransitions() {
         assertThatCode(() -> SrmStateMachine.requireTransition(
                 SupplierStatus.APPROVED, SupplierStatus.BLACKLISTED)).doesNotThrowAnyException();
         assertThatCode(() -> SrmStateMachine.requireTransition(
                 SupplierStatus.BLACKLISTED, SupplierStatus.APPROVED)).doesNotThrowAnyException();
+        assertThatCode(() -> SrmStateMachine.requireTransition(
+                SupplierStatus.SUSPENDED, SupplierStatus.BLACKLISTED)).doesNotThrowAnyException();
+        assertThatCode(() -> SrmStateMachine.requireTransition(
+                SupplierStatus.BLACKLISTED, SupplierStatus.SUSPENDED)).doesNotThrowAnyException();
         assertThatThrownBy(() -> SrmStateMachine.requireTransition(
-                SupplierStatus.SUSPENDED, SupplierStatus.BLACKLISTED))
+                SupplierStatus.ELIMINATED, SupplierStatus.BLACKLISTED))
                 .isInstanceOf(BusinessException.class)
                 .extracting("code").isEqualTo(409);
     }

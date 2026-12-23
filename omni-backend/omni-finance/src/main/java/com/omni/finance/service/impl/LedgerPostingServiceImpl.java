@@ -404,7 +404,10 @@ public class LedgerPostingServiceImpl implements LedgerPostingService {
         posting.setSourceDomain(original.getSourceDomain());
         posting.setSourceActionId(request.getActionId());
         posting.setPostingType("REVERSAL");
-        posting.setBusinessDate(path == PostingPath.OPENING_CORRECTION ? original.getBusinessDate() : LocalDate.now());
+        LocalDate reversalDate = path == PostingPath.OPENING_CORRECTION
+                ? original.getBusinessDate()
+                : (request.getBusinessDate() != null ? request.getBusinessDate() : LocalDate.now());
+        posting.setBusinessDate(reversalDate);
         posting.setCurrencyCode(original.getCurrencyCode());
         posting.setMemo(request.getReason());
         List<LedgerDtos.PostingLine> lines = new ArrayList<>();

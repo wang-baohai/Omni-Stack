@@ -86,13 +86,13 @@ docker compose ps
 
 ```bash
 docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-workflow omni-crm omni-srm omni-procurement omni-asset xxl-job-admin rocketmq-broker rocketmq-namesrv
+docker compose -p omni-stack stop omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-master omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr xxl-job-admin rocketmq-broker rocketmq-namesrv
 docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-停用列表按当前环境实际登记的服务填写，不要照抄其他预设；core 不包含 workflow、CRM、SRM、采购、资产、xxl-job 与 RocketMQ。mysql/redis/nacos 与数据保留，不执行 `down -v`、不清卷。验证结束后按登记集合 `up -d` 恢复全部服务。
+停用列表按当前环境实际登记的服务填写，不要照抄其他预设；core 不包含 workflow、CRM、SRM、采购、资产、主数据与 6 大 ERP 业务服务，也不包含 xxl-job 与 RocketMQ。mysql/redis/nacos 与数据保留，不执行 `down -v`、不清卷。验证结束后按登记集合 `up -d` 恢复全部服务。
 
 ## 路径二：生成独立的 core 工程
 
@@ -152,7 +152,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 - **已验证**：core 闭包解析、8 服务清单、端口与资源提示；源码应用镜像构建；在同一 `omni-stack` 项目内原位替换 auth/base/gateway/frontend；服务健康、前端 200、真实验证码登录 200；core 窗口菜单与工作台界面（含业务残留为共享库授权驱动的结论）；恢复 full 服务集合后健康；生成物 G6/G7、交付角色自足（无源仓/无 socket）、生成物四镜像原位替换与真实入口核验、替换后恢复仓库镜像；交付门 `automated-delivery-pass`。
 - **未验证**：干净空库首次安装；core 种子下“无业务菜单”的运行时实测（机制与种子裁剪已证明，运行时待独立空库环境）；发布就绪（`release_ready=false`，译文待指定审校）；调度任务执行（core 不含调度中心）。
 
-继续阅读[预设总览](presets-overview.md)或[首次启动教程](../guides/quick-start.md)。
+继续阅读[预设总览](presets-overview.md)或[Docker 部署指南](../docker-deployment.md)。
 
 <details>
 <summary>历史验收口径与覆盖边界说明</summary>

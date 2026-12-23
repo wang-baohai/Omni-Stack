@@ -21,26 +21,37 @@ spring:
         username: ${NACOS_USERNAME:nacos}
         password: ${NACOS_PASSWORD:nacos}
     function:
-      definition: crmCustomerSync;srmSupplierSync;procurementMaterialSync
+      definition: crmCustomerSync;srmSupplierSync;procurementMaterialSync;partnerWorkflowEvent
     stream:
       rocketmq:
         binder:
           name-server: ${ROCKETMQ_NAME_SERVER:localhost:9876}
+        bindings:
+          partnerWorkflowEvent-in-0:
+            consumer:
+              consume-from-where: CONSUME_FROM_FIRST_OFFSET
       bindings:
         operlog-out-0:
           destination: operlog-topic
           content-type: application/json
         crmCustomerSync-in-0:
           destination: crm-domain-event
-          group: omni-master-sync-group
+          group: omni-master-crm-sync-group
           content-type: application/json
         srmSupplierSync-in-0:
           destination: srm-domain-event
-          group: omni-master-sync-group
+          group: omni-master-srm-sync-group
           content-type: application/json
         procurementMaterialSync-in-0:
           destination: procurement-domain-event
-          group: omni-master-sync-group
+          group: omni-master-proc-sync-group
+          content-type: application/json
+        master-domain-out-0:
+          destination: master-domain-event
+          content-type: application/json
+        partnerWorkflowEvent-in-0:
+          destination: workflow-domain-event
+          group: omni-master-workflow-group
           content-type: application/json
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -100,10 +111,32 @@ omni:
     tenant:
       enabled: true
     data-scope:
-      enabled: false
+      enabled: true
     xss:
       enabled: true
+  master:
+    enterprise-verify:
+      provider: ${ENTERPRISE_VERIFY_PROVIDER:mock}
+      url: ${ENTERPRISE_VERIFY_URL:}
+      app-key: ${ENTERPRISE_VERIFY_APP_KEY:}
+      timeout-ms: ${ENTERPRISE_VERIFY_TIMEOUT_MS:2000}
 
 logging:
   level:
     com.omni.master: info
+
+xxl:
+  job:
+    access-token: ${XXL_JOB_ACCESS_TOKEN:}
+    admin:
+      addresses: ${XXL_JOB_ADMIN_ADDRESSES:http://localhost:8088/xxl-job-admin}
+      username: ${XXL_JOB_ADMIN_USERNAME:admin}
+      password: ${XXL_JOB_ADMIN_PASSWORD:123456}
+    executor:
+      enabled: ${XXL_JOB_ENABLED:true}
+      appname: omni-master
+      address: ${XXL_JOB_EXECUTOR_ADDRESS:}
+      ip: ${XXL_JOB_EXECUTOR_IP:}
+      port: ${XXL_JOB_EXECUTOR_PORT:9908}
+      log-path: ${XXL_JOB_LOG_PATH:./logs/xxl-job}
+      log-retention-days: ${XXL_JOB_LOG_RETENTION_DAYS:30}

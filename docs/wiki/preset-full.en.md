@@ -50,7 +50,7 @@ The 15 modules map to these 17 Compose services (including `omni-master`):
 | `omni-gateway` | gateway | Unified entry and routing |
 | `omni-frontend` | platform | Vue frontend |
 
-The catalog declares 37 port records and 36 unique ports (`8080` is declared by both nacos and xxl-job):
+The catalog declares 38 port records and 37 unique ports (`8080` is declared by both nacos and xxl-job):
 
 | Module | Declared ports |
 |---|---|
@@ -60,7 +60,7 @@ The catalog declares 37 port records and 36 unique ports (`8080` is declared by 
 | workflow | 8103, 19903, 9903 |
 | crm | 8104, 19904, 9904 |
 | srm | 8105, 19905, 9905 |
-| master | 8108, 19908 |
+| master | 8108, 19908, 9908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -70,7 +70,7 @@ The catalog declares 37 port records and 36 unique ports (`8080` is declared by 
 | redis | 6379 |
 | rocketmq | 9876, 10909, 10911, 10912 |
 
-The frontend entry is 3000; business services are CRM 8104, SRM 8105, procurement 8106, asset 8107 and workflow 8103. Both `xxl-job` and nacos declare 8080; this repository's sample environment maps the scheduling center through `OMNI_XXL_JOB_HOST_PORT=18080` and the NameServer through `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` (see the explicit variables in `.env.example`). These are not random offsets.
+The frontend entry is 3000; business services are workflow 8103, CRM 8104, SRM 8105, procurement 8106, asset 8107, and master data 8108. Both `xxl-job` and nacos declare 8080; this repository's sample environment maps the scheduling center through `OMNI_XXL_JOB_HOST_PORT=18080` and the NameServer through `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` (see the explicit variables in `.env.example`). These are not random offsets.
 
 ## Benefits and costs
 
@@ -79,15 +79,15 @@ The benefit is getting every business domain at once: one set of tenants, RBAC, 
 The cost is higher than single-domain presets:
 
 - Summing catalog `resourceHints`, the minimum memory hint is 7808 MB and the recommended 12544 MB (including the `master` dependency closure). Quick Start's initial suggestion for full is 12–16 GiB; that is a preparation budget, not a measured ceiling — build peaks, MySQL/RocketMQ caches and JVM heaps stack on top.
-- 17 services, 36 unique ports, 6 business applications (including master data), 1 message broker (NameServer + Broker) and 1 scheduling center; a larger surface for start-up, health checks, logs and fault isolation.
+- 17 services, 37 unique ports, 10 application containers (workflow, CRM, SRM, master data, procurement, asset, auth, base, gateway, frontend), 1 message broker (NameServer + Broker) and 1 scheduling center; a larger surface for start-up, health checks, logs and fault isolation.
 - The most business prerequisites: CRM sales data, SRM supplier admission and portal, procurement approval routes/orders/receipts, asset card creation and transfer/disposal rules, workflow model publishing and candidates, plus message relay and schedule execution.
 - "All containers healthy" only proves services respond; it does not prove cross-module business loops are closed.
 
 ## Prerequisites and configuration
 
-- **Docker and resources**: budget 12–16 GiB memory and enough disk; confirm ports 3000, 8100–8107, 3306, 6379, 8080, 8848, 9848 and 9876 are free (host mappings for scheduling and NameServer follow the explicit `.env` variables).
+- **Docker and resources**: budget 12–16 GiB memory and enough disk; confirm ports 3000, 8100–8108, 3306, 6379, 8080, 8848, 9848 and 9876 are free (host mappings for scheduling and NameServer follow the explicit `.env` variables).
 - **Private `.env`**: database, Redis, Nacos authentication, gateway assertion, `XXL_JOB_ACCESS_TOKEN`, `XXL_JOB_ADMIN_PASSWORD`, etc. Never commit real values.
-- **Nacos configuration**: `omni-common.yml`, `omni-auth.yml`, `omni-base.yml`, `omni-workflow.yml`, `omni-crm.yml`, `omni-srm.yml`, `omni-procurement.yml`, `omni-asset.yml`, `omni-gateway.yml`; when authentication is enabled all clients use the same credentials.
+- **Nacos configuration**: `omni-common.yml`, `omni-auth.yml`, `omni-base.yml`, `omni-workflow.yml`, `omni-crm.yml`, `omni-srm.yml`, `omni-master.yml`, `omni-procurement.yml`, `omni-asset.yml`, `omni-gateway.yml`; when authentication is enabled all clients use the same credentials.
 - **Migration and seeds**: `omni-db-migrator` runs once. When the shared database is already initialized, do not re-import, replay migrations or clear it.
 - **Identities**: administrator, `CRM_ADMIN`/`SALES_MANAGER`/`SALES_REP`/`CRM_VIEWER`, `SRM_ADMIN`/`PROCUREMENT_MANAGER`/`PROCUREMENT_STAFF`, `SUPPLIER`, plus asset and workflow roles. The supplier portal additionally requires a portal association and an invitation.
 - **Approvals and messaging**: the approval runtime lives in `omni-workflow`; the Outbox relay depends on `xxl-job`, and business events depend on RocketMQ. While scheduling is not ready, a written message does not mean delivered.
@@ -102,19 +102,21 @@ docker compose --parallel 1 --profile full up -d --build
 docker compose ps
 ```
 
-Expected: the migrator exits after running; mysql/redis/nacos/rocketmq/xxl-job and all 9 application services start; applications are healthy and frontend 3000 is reachable. This path runs migrations and seeds and is only for an empty database or an environment explicitly allowed to initialize. **This page did not run this path**: the verification environment uses a shared database already initialized by full, so first install on an empty database stays marked unverified.
+Expected: the migrator exits after running; mysql/redis/nacos/rocketmq/xxl-job and all 10 application services (including `omni-master`) start; applications are healthy and frontend 3000 is reachable. This path runs migrations and seeds and is only for an empty database or an environment explicitly allowed to initialize. **This page did not run this path**: the verification environment uses a shared database already initialized by full, so first install on an empty database stays marked unverified.
 
 ### In-place full replacement on an existing shared environment
 
 ```bash
-docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-gateway omni-frontend
-docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-gateway omni-frontend
+docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-crm omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
+docker compose -p omni-stack stop omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr
+docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-crm omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-- `docker compose --parallel 1 ... build`: builds images for the 9 applications; does not start the migrator or rebuild infrastructure.
-- `up -d --no-build --no-deps --force-recreate`: replaces the 9 applications in place; no dependency start-up, no migration.
+- `docker compose --parallel 1 ... build`: builds images for the 10 applications; does not start the migrator or rebuild infrastructure.
+- `docker stop`: if the original environment ran `erp-full`, stop the 6 extended ERP services outside the closure first; infrastructure and data volumes remain.
+- `up -d --no-build --no-deps --force-recreate`: replaces the 10 applications in place; no dependency start-up, no migration.
 - `ps`: checks actual images and health; healthy only means the service responds.
 - `curl`: confirms frontend 200; gateway business routes without a token should be 401, not 503.
 
@@ -145,7 +147,7 @@ Early historical stage: the source path completed 9 application image builds and
 
 ## Success criteria
 
-- The 9 applications and infrastructure in the full closure are healthy, and the migrator exited as expected.
+- The 10 applications and infrastructure in the full closure are healthy, and the migrator exited as expected.
 - Frontend 3000 returns 200; real login succeeds and each business menu appears per permission.
 - CRM, SRM, procurement, asset and workflow each have at least one real entry that opens; authorized identities can read seed data.
 - Cross-module chains are judged by real API results; health checks do not equal business closure.
@@ -163,7 +165,7 @@ Early historical stage: the source path completed 9 application image builds and
 
 | Symptom | Check first | Do not |
 |---|---|---|
-| Port conflict | 3000/8100–8107/3306/6379/8080/8848/9848/9876 | Change the closure or randomly offset ports |
+| Port conflict | 3000/8100–8108/3306/6379/8080/8848/9848/9876 | Change the closure or randomly offset ports |
 | Nacos authentication fails | Whether `.env` and Nacos credentials match | Disable authentication or write sample secrets |
 | Gateway 503 | Assertion keys, downstream registration, route configuration | Only change the frontend address |
 | A business menu is missing | Role permissions, `/api/auth/menus`, the service's health | Edit database menus/roles directly |
@@ -183,7 +185,7 @@ Early historical stage: the source path completed 9 application image builds and
 - **Verified**: `preset explain full` resolves 8 explicit and 14 closure modules; 16 services and 35 port declarations/34 unique ports from the catalog; resource hints summed per module at 7296/11776 MB; source path 9-application image build/in-place replacement/health/frontend 200/real login/full-domain menus/stop-restore; generated path G6/G7, delivery-role self-sufficiency, in-place replacement of the 9 generated images with real entry verification, and restoration of repository images; delivery gate `automated-delivery-pass`; Outbox relay and schedule execution evidenced for real by the portal enrollment Saga (role assignment COMPLETED within 25 seconds).
 - **Unverified**: first install on a clean empty database; deep cross-module business flows (CRM conversion/won, supply-chain order-receipt-card, multi-level countersign approval end-to-end); release readiness (`release_ready=false`, translations pending designated review).
 
-Continue with [the preset overview](presets-overview.en.md), [the feature tour](feature-tour.en.md) or [architecture facts](../architecture.en.md).
+Continue with [the presets overview](presets-overview.en.md), [the platform usage tutorial](usage-platform.en.md) or [architecture facts](../architecture.en.md).
 
 <details>
 <summary>Historical acceptance criteria and coverage boundary notes</summary>

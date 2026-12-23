@@ -1,6 +1,6 @@
 # 主数据治理规范与跨模块收敛契约
 
-> **文档状态**：权威设计规范（对应实施计划 `MDM-GOV-2026`，见 [docs/plans/mdm-governance/plan.md](../plans/mdm-governance/plan.md)）  
+> **文档状态**：权威设计规范（对应 `MDM-GOV-2026` 与 `BP-MDM-2026` 演进基线）  
 > **适用范围**：`omni-master`、`omni-base`、`omni-crm`、`omni-srm`、`omni-procurement`、`omni-sales`、`omni-manufacturing`、`omni-inventory`、`omni-finance`、`omni-asset` 与 `scaffold/catalog/modules.yaml`
 
 ---
@@ -11,9 +11,10 @@
 
 | 数据类别 | 唯一权威模块 | 权威表 / 字典 | 前端治理菜单（权限码） | 业务域消费方式 |
 | --- | --- | --- | --- | --- |
-| 法人组织 | `omni-master` | `md_legal_entity` | 法人组织（`master:legal-entity`） | 财务、采购、销售、库存按 ID 引用 |
+| 法人实体 | `omni-master` | `md_legal_entity` | 法人实体（`master:legal-entity`） | 财务、采购、销售、库存按 ID 引用；我方法人自动同步 `INT-*` 内部客商 |
 | 标准 SKU 与单位换算 | `omni-master` | `md_sku`、`md_unit_conversion` | 标准 SKU（`master:sku`） | 销售、库存、制造按 `skuId` / 来源映射解析 |
-| 统一交易伙伴与角色 | `omni-master` | `md_partner`、`md_partner_role` | 交易伙伴（`master:partner`） | 销售、财务、供应链按 `partnerId` / 来源映射解析 |
+| 统一客商、法人绑定与治理 | `omni-master` | `md_partner`、`md_partner_role`、`md_partner_legal_entity`、`md_partner_change_request`、`md_partner_policy`、`md_partner_group` | 统一客商（`master:partner`）、客商审核台（`master:partner-review`）、客商治理策略（`master:partner-policy`）、关联客商群组（`master:partner-group`） | 销售、财务、供应链按 `partnerId` / 来源映射与法人绑定校验 |
+| 客商财务参数与信控资金池 | `omni-finance` | `fin_payment_term`、`fin_partner_settlement_rule`、`fin_partner_fx_rate`、`fin_credit_pool`、`fin_credit_ledger` | 财务客商与账期汇率（`finance:partner-finance`）、客商信控与资金池（`finance:credit-pool`） | 销售下单四重防线、应收到期日计算与资金池冻结解冻 |
 | 跨模块来源映射与冲突复核 | `omni-master` | `md_source_mapping`、`md_match_review`、`md_sync_inbox` | 来源映射（`master:source-mapping`） | 事件自动收敛 + 人工批量导入与复核裁决 |
 | 平台枚举与受控字典 | `omni-base` | `sys_dict_type`、`sys_dict_data` | 字典与编码 → 字典管理（`base:dict`） | `proc_material_unit`、`asset_category`、`md_sku_category`、`srm_supplier_category` 等统一由前端 `<el-select>` 消费 |
 | 仓库与库位 | `omni-inventory` | `inv_warehouse`、`inv_location` | 仓库与库位（`inventory:warehouse`） | 库存域独立维护，受 `inventory:warehouse:list/manage` 控制 |
@@ -31,7 +32,7 @@
 
 ## 2. 事件驱动主数据收敛契约（Hub-and-Spoke）
 
-CRM 客户、SRM 核准供应商、采购物料的新增与变更，在各自本地事务内通过既有 `ReliableMessageRelay`（Transactional Outbox）投递至 RocketMQ，`omni-master` 通过独立消费组 `omni-master-sync-group` 消费并经 `md_sync_inbox(tenant_id, event_id)` 保证严格幂等。
+CRM 客户、SRM 核准供应商、采购物料的新增与变更及工作流回执，在各自本地事务内通过既有 `ReliableMessageRelay`（Transactional Outbox）投递至 RocketMQ，`omni-master` 通过 **4 个独立消费组**（分别对应 CRM、SRM、采购与工作流回执）消费并经 `md_sync_inbox(tenant_id, event_id)` 保证严格幂等，同时通过 `MasterDomainEventPublisher` 向 `master-domain-event` 广播 v2 客商出站事件。
 
 | 来源域（`sourceDomain`） | 来源类型（`sourceType`） | 发布服务与 Outbox Binding | RocketMQ Topic | 触发事件类型 | 核心载荷字段 | Master 落库策略 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -50,7 +51,7 @@ CRM 客户、SRM 核准供应商、采购物料的新增与变更，在各自本
 
 | 下游服务 | 场景 | 处理策略 | 契约约定 |
 | --- | --- | --- | --- |
-| `omni-sales` | 创建销售订单解析 CRM 客户映射缺失 | **严格拦截（HTTP 409）** 防脏单 | 异常消息携带稳定标识 `MASTER_MAPPING_MISSING:CRM:CUSTOMER:<customerId>`；前端捕获后弹窗引导直达 `/admin/master/source-mapping?domain=CRM&type=CUSTOMER&sourceId=<customerId>`（受 `master:mapping:import` 权限门控） |
+| `omni-sales` | 创建销售报价（`createQuote`）解析 CRM 客户映射缺失 | **严格拦截（HTTP 409）** 防脏单 | 异常消息携带稳定标识 `MASTER_MAPPING_MISSING:CRM:CUSTOMER:<customerId>`；前端捕获后弹窗引导直达 `/admin/master/source-mapping?domain=CRM&type=CUSTOMER&sourceId=<customerId>`（受 `master:mapping:import` 权限门控） |
 | `omni-manufacturing` | MRP 计算匹配采购在途物料映射缺失 | **容错降级 + 显式告警** | 记录 `@Slf4j` 结构化 `log.warn`，并在 `PlanView.unmappedSupplyWarnings` 返回未映射物料摘要；前端展示 `<el-alert type="warning">` 与映射页跳转链接 |
 
 ---

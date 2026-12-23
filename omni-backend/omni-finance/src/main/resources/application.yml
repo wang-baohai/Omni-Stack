@@ -52,6 +52,9 @@ spring:
           payrollPaymentWorkflowFunction-in-0:
             consumer:
               consume-from-where: CONSUME_FROM_FIRST_OFFSET
+          creditLimitWorkflowFunction-in-0:
+            consumer:
+              consume-from-where: CONSUME_FROM_FIRST_OFFSET
       bindings:
         operlog-out-0:
           destination: operlog-topic
@@ -89,8 +92,12 @@ spring:
           destination: workflow-domain-event
           group: omni-finance-payroll-payment-workflow
           content-type: application/json
+        creditLimitWorkflowFunction-in-0:
+          destination: workflow-domain-event
+          group: omni-finance-credit-limit-workflow
+          content-type: application/json
     function:
-      definition: inventoryStockMovementFunction;inventorySupplierReturnFinanceFunction;projectFinanceWorkflowFunction;supplierPaymentWorkflowFunction;stocktakeResolutionWorkflowFunction;payrollPaymentWorkflowFunction
+      definition: inventoryStockMovementFunction;inventorySupplierReturnFinanceFunction;projectFinanceWorkflowFunction;supplierPaymentWorkflowFunction;stocktakeResolutionWorkflowFunction;payrollPaymentWorkflowFunction;creditLimitWorkflowFunction
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: ${MYSQL_URL:jdbc:mysql://localhost:3306/omni_finance?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
@@ -149,7 +156,7 @@ omni:
     tenant:
       enabled: true
     data-scope:
-      enabled: false
+      enabled: true
     xss:
       enabled: true
   finance:

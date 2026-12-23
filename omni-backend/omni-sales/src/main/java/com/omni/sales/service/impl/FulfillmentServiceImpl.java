@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.omni.common.core.result.BusinessException;
 import com.omni.common.core.result.R;
 import com.omni.sales.client.InventoryInternalClient;
+import com.omni.sales.client.FinanceInternalClient;
 import com.omni.sales.dto.FulfillmentDtos;
 import com.omni.sales.entity.SalFulfillment;
 import com.omni.sales.entity.SalOrder;
@@ -42,6 +43,7 @@ public class FulfillmentServiceImpl implements FulfillmentService {
     private final SalOrderLineMapper lineMapper;
     private final SalFulfillmentMapper fulfillmentMapper;
     private final InventoryInternalClient inventoryClient;
+    private final FinanceInternalClient financeInternalClient;
 
     @Value("${omni.sales.pilot-warehouse-code:WH-PILOT-01}")
     private String warehouseCode = "WH-PILOT-01";
@@ -91,6 +93,49 @@ public class FulfillmentServiceImpl implements FulfillmentService {
         fulfillment.setUpdateBy("sales");
         fulfillmentMapper.insert(fulfillment);
         return view(fulfillment);
+    }
+
+    /** 客户销退时同步释放对应的在途冻结额度（仅针对已冻结信控的订单，按订单 ID 绑定上限与确定性幂等键）。 */
+    private void requireReturnUnfreeze(Long tenantId, Long orderId, SalOrderLine line,
+                                       BigDecimal quantity, String commandActionId) {
+        if (financeInternalClient == null) {
+            return;
+        }
+        SalOrder order = orderMapper.selectOne(new LambdaQueryWrapper<SalOrder>()
+                .eq(SalOrder::getTenantId, tenantId).eq(SalOrder::getId, orderId).last("LIMIT 1"));
+        if (order == null || !Integer.valueOf(1).equals(order.getCreditFrozen())
+                || line.getQuantity() == null || line.getQuantity().signum() <= 0
+                || line.getTotalAmount() == null) {
+            return;
+        }
+        BigDecimal amount = line.getTotalAmount().multiply(quantity)
+                .divide(line.getQuantity(), 2, RoundingMode.HALF_UP);
+        if (amount.signum() <= 0) {
+            return;
+        }
+        FinanceInternalClient.CreditFreezeRequest request = new FinanceInternalClient.CreditFreezeRequest();
+        request.setPartnerId(order.getPartnerId());
+        request.setLegalEntityCode(order.getLegalEntityCode());
+        request.setCurrencyCode(order.getCurrencyCode());
+        request.setRoleCode("CUSTOMER");
+        request.setAmount(amount);
+        request.setSourceType("SALES_RETURN");
+        request.setSourceId(orderId);
+        request.setOrderId(orderId);
+        request.setSourceNo(order.getOrderNo());
+        request.setActionId("SO_RETURN_UNFREEZE:" + orderId + ":" + commandActionId);
+        R<FinanceInternalClient.CreditFreezeResult> response;
+        try {
+            response = financeInternalClient.unfreeze(tenantId, request);
+        } catch (FeignException exception) {
+            throw new BusinessException(503, "信控服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            throw new BusinessException(503, "信控服务返回异常");
+        }
+        if (!response.getData().isAllowed()) {
+            throw new BusinessException(409, "CREDIT_UNFREEZE_FAILED:" + response.getData().getReason());
+        }
     }
 
     /** {@inheritDoc} */
@@ -233,6 +278,7 @@ public class FulfillmentServiceImpl implements FulfillmentService {
         fulfillment.setCreateBy("sales");
         fulfillment.setUpdateBy("sales");
         fulfillmentMapper.insert(fulfillment);
+        requireReturnUnfreeze(tenantId, orderId, line, quantity, command.getActionId());
         return view(fulfillment);
     }
 

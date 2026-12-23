@@ -1,36 +1,44 @@
-# Document-Driven Auto-Posting: From GR Accrual & Three-Way Match to Month-End Period Lock
+# Document-Driven Auto-Posting: From GR Accrual, Three-Way Match, and Opening Cutover to Month-End Period Lock
 
-This article breaks down `omni-finance`'s **document-event-driven auto-posting engine, zero-tolerance three-way matching, and immutable-voucher month-end period lock**, addressing core pain points of traditional accounting: error-prone manual voucher entry at month-end, premature payments on over-billed or over-shipped purchases, tampered historical vouchers, and late documents corrupting published statements.
+This article breaks down `omni-finance`'s **document-event-driven auto-posting engine, direct-reversal block on 7 controlled subledger voucher types, zero-tolerance three-way matching, four-dimensional opening cutover (HTTP 423), two-phase stocktake approval, and immutable-voucher month-end period lock**, solving core pain points of traditional finance: slow and error-prone manual voucher entry at month-end, premature payments on over-billed or over-shipped purchases, bypassing subledgers to reverse vouchers directly, and late documents corrupting published statements.
 
-## 1. How General Ledger Vouchers "Grow" Automatically From Business Documents
+## 1. Why General Ledger Vouchers Can "Grow" Automatically From Business Documents
 
-In traditional software, after business operators finish their transactions, accountants have to manually key hundreds of documents into journal vouchers at month-end—which is not only slow, but notoriously prone to account and amount mistakes. In Omni-Stack's `omni-finance`, **95% of general ledger vouchers are never typed by hand; they "grow" automatically from business events carrying a unique `sourceActionId` across procurement, inventory, sales, manufacturing, project, and HR according to posting rules**.
+In traditional software, after business staff finish transactions, accountants must manually key hundreds of documents into accounting vouchers at month-end—slow and prone to account and amount mistakes. In Omni-Stack's `omni-finance`, the vast majority of general ledger vouchers "grow" automatically according to posting rules from business events or controlled synchronous calls carrying a unique `sourceActionId` across procurement, inventory, sales, manufacturing, project, and HR.
 
-When a business event enters the posting rule engine, the system automatically validates rule version, accounting period status, and debit-credit balance: compliant documents persist directly as immutable `POSTED` vouchers; missing accounts, missing FX rates, or locked periods isolate the event into `fin_posting_exception` for investigation and original-key replay; corrections always go through `/voucher/{id}/reverse` to issue red-ink reversals; and month-end closes with subledger-to-GL reconciliation, trial balance verification, and period locking:
+When a business event enters the posting rule engine (`LedgerPostingServiceImpl`), the system automatically validates rule version, ledger opening cutover status, accounting period status, and debit-credit balance: compliant documents persist directly as immutable `POSTED` vouchers; missing accounts, missing exchange rates, inactive opening cutover, or locked periods isolate the entry into the `fin_posting_exception` queue for troubleshooting and original-key replay; corrections to ordinary manual vouchers initiate red-ink reversals through `/voucher/{id}/reverse`; and month-end closes with subledger-to-GL reconciliation, trial balance verification, and accounting period locking:
 
 ```mermaid
 flowchart LR
-    EV["Business Event<br/>Unique idempotency key"] --> RULE["Posting Rule Engine<br/>Check version & period"]
-    RULE -- "Open & balanced" --> POST["Immutable Voucher<br/>Status: POSTED"]
-    RULE -- "Missing acct / locked" --> EX["Exception Queue<br/>Replay with same key"]
-    POST -- "Error found" --> REV["Red-Ink Reversal<br/>Never edit original"]
-    POST --> CLOSE["Month-End Close<br/>Trial balance & lock"]
+    EV["Business Event / Sync Trigger<br/>Unique idempotency key"] --> RULE["Posting Rule Engine<br/>Check cutover, version & period"]
+    RULE -- "Open & balanced" --> POST["Persist Immutable Voucher<br/>Status: POSTED"]
+    RULE -- "Missing acct / locked / not cut over" --> EX["Posting Exception Queue<br/>Replay with same key"]
+    POST -- "Manual voucher correction" --> REV["Red-Ink Reversal (7 subledgers blocked)<br/>Never edit original"]
+    POST --> CLOSE["Month-End Close & Recon<br/>Trial balance & lock"]
 ```
 
-## 2. Three Most Common Financial Design Traps
+## 2. Five Most Critical Financial Protection Mechanisms
 
-### 1. Why Are Accounting Vouchers Strictly Forbidden from `UPDATE`?
-- **Intuitive trap**: If a voucher amount is wrong, why not just open the form, edit it, and hit save?
-- **Engineering solution**: Accounting laws and internal audit controls require **every posted entry to remain permanently traceable**. In `omni-finance`, once a voucher is `POSTED`, it becomes an immutable fact; corrections must invoke the reversal endpoint to generate a red-ink voucher with opposite debits and credits, followed by a new positive voucher from the corrected business document. Any auditor can reconstruct the complete audit trail at a glance.
+### 1. Immutable Vouchers and Direct-Reversal Prohibition on 7 Controlled Subledger Voucher Types
+- Once a voucher is `POSTED`, `UPDATE` is strictly forbidden;
+- Furthermore, `LedgerPostingServiceImpl` blocks calling `/voucher/{id}/reverse` directly from the general ledger on **7 controlled subledger voucher types** (vouchers automatically generated by AP invoices, AR/receipts, stocktake suspense/resolution, payroll accrual/payment, bank reconciliation, tax posting, and opening cutover), requiring cancellation, red-ink reversal, or offset to start from the originating business subledger so GL and subledger books never diverge.
 
-### 2. Why Does Procurement Invoicing Enforce Zero-Tolerance Three-Way Matching?
-- Suppose the warehouse received 6 units (`GR`), the purchase order was for 10 units (`PO`), and the supplier sends an invoice for 8 units (`Invoice`).
-- If you only check against the PO (8 ≤ 10), finance ends up prepaying for 2 units that never arrived! During three-way matching, `omni-finance` strictly compares quantities and unit prices across `PO / GR / Invoice`. Any excess quantity or price immediately routes to the exception variance queue; only after approval and `rematch` against the original document does the system reverse the GR accrual and book formal accounts payable.
+### 2. Four-Dimensional Opening Setup and Cutover Freeze (HTTP 423)
+- Ledger go-live opening balances are centrally controlled by `OpeningCutoverController`, validating four-dimensional reconciliation and trial balance across **inventory opening, AP/AR partner opening, fixed asset opening, and open purchase/sales orders**;
+- Once cutover verification (`verify`) passes and activation (`activate`) locks the ledger's opening watermark, any attempt to tamper with activated opening data is rejected with **HTTP 423 (Locked)**.
 
-### 3. Why Perform Subledger-to-GL Reconciliation and Period Locking Before Month-End Close?
-- If November's statements have already been sent to the CEO, and on December 5th a late backdated November event writes directly into November, last month's income statement silently changes!
-- Before closing, `omni-finance` runs automated reconciliation checks (unmatched bank transactions, unresolved posting exceptions, and pending stocktake items all block closing). Once closed, the period is locked and an immutable financial statement snapshot is frozen; any late-arriving events are routed to `fin_posting_exception` so finance can replay them into the next open period.
+### 3. Zero-Tolerance Three-Way Matching on Purchase Invoices and the Tax Engine
+- During three-way matching, `omni-finance` enforces comparison of quantities and unit prices across `PO / GR / Invoice`; any excess quantity or price immediately lands in the variance exception queue and reverses the GR accrual to book formal AP only after approval and `rematch` against the original document;
+- External tax configurations (`fin_tax_configuration`) sync to read-only projections in Procurement and Sales upon publication, while external tax receipts are verified, batch-reconciled, and posted for credit recovery/offset via `TaxReceiptController`.
 
-## 3. Hands-On Walkthrough
+### 4. Two-Phase Stocktake Variance Approval and Controlled Bank Binding
+- After an inventory stocktake is confirmed, only the initial voucher lands in `fin_stocktake_pending`; Finance must trigger the dedicated `erp-stocktake-resolution` workflow approved by `ERP_STOCKTAKE_APPROVER` before generating the secondary reclassification voucher and clearing the pending balance;
+- Bank statement import and matching (`BankController`) validates bank account bindings to business partners/legal entities, and unmatched items or pending variances directly block period-end closing.
 
-To see step-by-step screenshots of general ledger vouchers, posting exception replay, three-way matching, bank reconciliation, and period-end closing, read the [Finance & Month-End Closing Tutorial](usage-finance.en.md).
+### 5. Pre-Closing Subledger-to-GL Reconciliation and Period Lock
+- Before closing, the system enforces checks on unmatched bank statements, unresolved posting exceptions, and pending stocktake items; once closed, the period is locked and an immutable financial statement snapshot is frozen, with late-arriving events routed to `fin_posting_exception` so Finance can decide when to replay them into the next open period.
+- Note: Backend APIs for multi-ledger (`MultiLedgerController`), budget control (`BudgetController`), and financial fixed-asset depreciation (`FixedAssetController`) are ready; the frontend currently focuses on the 17 core pages, with standalone menus to be exposed as needed.
+
+## 3. Live Verification Entry Points
+
+To view live UI screens for general ledger vouchers, posting exception replay, three-way matching, credit pools, bank reconciliation, and period-end closing, read the [Finance & Month-End Closing Tutorial](usage-finance.en.md) and [Finance Engineering Facts](../finance.en.md).

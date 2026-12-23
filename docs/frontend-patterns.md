@@ -43,7 +43,7 @@
 |---|---|
 | [main.ts](../omni-frontend/src/main.ts)、[App.vue](../omni-frontend/src/App.vue) | Pinia、Router、UI、i18n、指令、主题启动；根路由出口与组件语言 |
 | `src/api/` | 共享 request.ts；按子域拆分的 user.ts、dict.ts、`crm-*`、`srm-*`、`procurement-*`、`asset-*` 等 |
-| `src/stores/` | user.ts、app.ts、permission.ts |
+| `src/stores/` | user.ts、app.ts、permission.ts、workspace.ts、workspaceSignals.ts |
 | [router/index.ts](../omni-frontend/src/router/index.ts) | 静态/动态路由、视图/图标映射、会话清理和导航守卫 |
 | `src/views/`、`src/components/`、`src/layout/` | 页面、复用组件、管理布局；OAuth 客户端实际在 views/oauth2-client，不在 system/oauth2 |
 | `src/composables/` | 字典状态与 BPMN 生命周期；扩展读写也可导出普通函数 |
@@ -75,19 +75,23 @@
 
 ## 4. 状态管理 (`src/stores/`)
 
-三个 setup store 的实际职责为：
+五个 setup store 的实际职责为：
 
 | Store | 当前状态与持久化 |
 |---|---|
 | [user](../omni-frontend/src/stores/user.ts) | token、username 均持久化；isLoggedIn 只判断 token 存在；isLoggingOut 标记显式退出 |
-| [app](../omni-frontend/src/stores/app.ts) | sidebarCollapsed、theme；主题键 omni-theme，默认 dark；初次侧栏按768px媒体条件收起，不持久化侧栏 |
-| [permission](../omni-frontend/src/stores/permission.ts) | permissions、menuTree、menusLoaded、menuLoadState、menuLoadError；内存状态与并发菜单 Promise |
+| [app](../omni-frontend/src/stores/app.ts) | sidebarCollapsed、theme；主题键 omni-theme，未持久化时默认 light；初次侧栏按768px媒体条件收起，不持久化侧栏 |
+| [permission](../omni-frontend/src/stores/permission.ts) | permissions、menuTree、menusLoaded、menuLoadState、menuLoadError；内存状态与并发菜单 Promise；模块级 sessionEpoch 用于隔离重置前后的异步菜单结果 |
+| [workspace](../omni-frontend/src/stores/workspace.ts) | 工作台收藏与最近访问，持久化到 localStorage，当前版本为 1；最近访问由 recordRecent/recordVisit 维护 |
+| [workspaceSignals](../omni-frontend/src/stores/workspaceSignals.ts) | 工作台信号与身份相关状态；应用抽屉点击经 emitWorkspaceClick 上报，包含 surface、moduleCode、bucket、tenantId、userId 等信号字段，recent_entry 是独立表面 |
 
 nickname/avatar 不是 userStore 当前字段，语言由 i18n 的 omni-lang 管理，不属于 appStore。不要把精简 token-only logout 示例当作完整会话回收。
 
 路由层 `clearAuthenticatedSession(explicit)` 依次调用 user.logout、permission.reset 和 clearDynamicRoutes。user.logout 自身只清 token/username；字典缓存另外观察身份变化。appStore 通过专属主题 helper 更新 HTML dark 类，此职责是明确的 DOM 副作用；普通业务 store 不应随意操作页面 DOM。
 
-当前菜单异步请求没有字典缓存的 Token/代次回填守卫；reset 清状态/Promise 引用，不等于已取消发出的请求。字典回归不能证明所有共享状态均有相同隔离能力。
+当前菜单异步请求使用 permission store 的 sessionEpoch 检查重置前后的响应，reset 清状态和 Promise 引用；代次守卫不等于取消已经发出的 HTTP 请求，也不能据此推断其他 store 的所有异步状态均有同等隔离。
+
+应用抽屉与工作台的域分组来源为 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) 的 `WORKSPACE_DOMAIN_DEFS`，当前为 finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]。`groupWorkspaceModulesByDomain` 只对调用方传入的已授权可见条目分组，剔除空域；未登记编码归 other，不凭空创建模块。域分组是界面归类，不是授权或服务端数据范围。
 
 ---
 
@@ -122,7 +126,7 @@ Router 使用 `createWebHistory(import.meta.env.BASE_URL)`。静态只表示预�
 
 首页“我的工作台”使用同源原生链接在新标签打开，带 `noopener noreferrer`；沿用既有会话，不在 URL 携带 token。工作台不提供首页/Wiki 返回入口。
 
-概览、应用目录、待我审批、我的任务在 `/workspace/overview` 通过 46px 吸顶二级导航（[WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue)）与 68%/32% 非对称 Bento 驾驶舱同页展示，复用原列表、表单和 API；应用目录通过 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) 按业务域（核心运营、财务核算、供应链与制造、人力与项目、系统与流程）聚合且自动裁剪空域。旧 `/workspace/approvals`、`/workspace/jobs` 保留 query 并分别定位 `#approvals`、`#my-tasks`，不另维护三套页面。
+概览、应用目录、待我审批、我的任务在 `/workspace/overview` 通过 46px 吸顶二级导航（[WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue)）与 68%/32% 非对称 Bento 驾驶舱同页展示，复用原列表、表单和 API；应用目录通过 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) 按五个业务域聚合：财务与税务（finance）、供应链与产销（crm、srm、procurement、sales、inventory）、制造与项目（manufacturing、project、asset）、人力与组织（hr）、平台与治理（master、system、base、monitor、job、workflow）。未知模块归入 other。分组只处理传入的已授权且可见模块，保留域内顺序并按上述定义顺序输出、跳过空域，不伪造模块或扩大权限。旧 `/workspace/approvals`、`/workspace/jobs` 保留 query 并分别定位 `#approvals`、`#my-tasks`，不另维护三套页面。
 
 工作台的“应用”抽屉与搜索覆盖全部已授权且有实际视图的菜单；目录和抽屉的业务入口打开新标签。业务布局不挂全局“应用”按钮或抽屉，侧栏聚焦当前模块，搜索按当前 `route.meta.appId` 的稳定根 ID 过滤可进入页面；选择时再次核对目标 appId，并在当前标签导航。无效 appId 返回空候选，不按 URL 前缀猜归属。
 
@@ -209,7 +213,7 @@ XSS 配置页、API 与错误/租户约束见 [API 契约](api-contract.md)。�
 
 页面、API、可选 Store 与四语 locale 按领域组织，覆盖 CRM、SRM、Procurement、Asset、Master、Inventory、Sales、Finance、Manufacturing、Project、HR 及平台功能。响应类型唯一归 src/types/api.ts，模块不得复制。
 
-各业务模块遵循「1 个真实 KPI 概览页（`overview/index.vue`，按权限并发聚合统计 + 快捷入口，不堆叠多业务 `el-tabs`）+ 每个核心领域/单据独立左侧菜单与独立路由（`views/<module>/<feature>/index.vue`）」的信息架构规范；财务模块额外采用「财务概览 + 3 个可折叠二级分组目录（`finance:gl`、`finance:ap-ar`、`finance:treasury-tax`）+ 11 个独立业务页」的三级侧栏树。
+各业务模块遵循「1 个真实 KPI 概览页（`overview/index.vue`，按权限并发聚合统计 + 快捷入口，不堆叠多业务 `el-tabs`）+ 每个核心领域/单据独立左侧菜单与独立路由（`views/<module>/<feature>/index.vue`）」的信息架构规范。财务模块以 `finance:overview` 为根，包含 3 个二级分组目录（`finance:gl`、`finance:ap-ar`、`finance:treasury-tax`）和 16 个独立业务页，共 17 个菜单页；`finance:ap-ar` 包含 `finance:partner-finance`（财务客商与账期汇率）和 `finance:credit-pool`（客商信控与资金池）。其余模块的扁平菜单权限码和实际页面以 [menu.ts](../omni-frontend/src/constants/menu.ts) 与路由为准。
 
 router 的 iconMap、constants/menu.ts 的 menuI18nMap、后端 sys_permission/sys_role_permission、按钮指令与端点权限保持一致；种子修改同步 manifest 摘要与断言。接入步骤统一维护在[脚手架开发](guides/scaffold-development.md)，实例参考[字典页面](../omni-frontend/src/views/base/dict/index.vue)与[字典 API](../omni-frontend/src/api/dict.ts)。
 
@@ -266,7 +270,7 @@ const { options, loading } = useDictOptions('workflow_category')
 
 [前端 Dockerfile](../docker/frontend/Dockerfile) 以 Node 22 构建、Nginx 1.28 交付 dist，监听3000。当前 [Nginx](../docker/frontend/nginx.conf) 把 /api/、/oauth2/、/.well-known/ 代理到 omni-gateway:8080，以 Docker DNS 解析，并提供 history 的 index.html 回退。
 
-HTML 配置 no-cache/no-store，assets 为一年 immutable 缓存；声明 add_header 的 location 显式重列安全头。以上是当前配置，不是本轮已启动服务、已验证代理或缓存行为的宣称。部署和持久化操作归 [Docker 部署](docker-deployment.md)与[快速开始](guides/quick-start.md)。
+HTML 配置 no-cache/no-store，assets 为一年 immutable 缓存；声明 add_header 的 location 显式重列安全头。以上是当前配置，不是本轮已启动服务、已验证代理或缓存行为的宣称。部署和持久化操作归 [Docker 部署](docker-deployment.md) 与 [预设总览](wiki/presets-overview.md)。
 
 ---
 
@@ -280,6 +284,6 @@ package.json 定义 build=`vue-tsc -b && vite build`、lint=`eslint . --max-warn
 
 ## 17. 故障排查指南
 
-[排错指南](guides/troubleshooting.md)维护启动、网络、构建、登录、菜单与语言故障的操作和恢复；[源码调试](wiki/source-debugging.md)维护调用链和断点。
+启动、网络、构建、登录、菜单与语言故障的操作和恢复见 [Docker 部署](docker-deployment.md) 与 [平台使用教程](wiki/usage-platform.md)。
 
 诊断保留真实 HTTP/R.code、trace 与错误来源，分别核对身份、菜单状态/视图映射、权限和翻译；不能用改默认端口、清共享缓存或关质量门掩盖失败。源码阅读、测试、静态配置、浏览器与真实业务证据须分开记录。

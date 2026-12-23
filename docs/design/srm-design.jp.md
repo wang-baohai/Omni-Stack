@@ -6,7 +6,7 @@
 > 原設計日：2026-07-27
 > 現在の役割：設計判断、実装済みベースラインのスナップショット、重要な履歴を保持します。現在の規則は SRM 事実文書で一元管理します。
 
-現在の [SRM](../srm.jp.md)、[機能案内](../wiki/feature-tour.jp.md)、[ソース索引](../reference/source-map.jp.md)、[開発ガイド](../guides/scaffold-development.jp.md) を参照してください。前提、資格、手順、画面、復旧は Wiki の役割です。設計判断は保持し、要件や過去の計画を今回の検収証拠としません。関連資料：[主要フロー](../core-flows.jp.md)、[Workflow](../workflow.jp.md)、[調達設計](procurement-design.jp.md)、[資産設計](asset-design.jp.md)。
+現在の [SRM](../srm.jp.md)、[SRM 操作ガイド](../wiki/usage-srm.jp.md)、[ソース索引](../reference/source-map.jp.md)、[開発ガイド](../guides/scaffold-development.jp.md) を参照してください。前提、資格、手順、画面、復旧は Wiki の役割です。設計判断は保持し、要件や過去の計画を今回の検収証拠としません。関連資料：[主要フロー](../core-flows.jp.md)、[Workflow](../workflow.jp.md)、[調達事実](../procurement.jp.md)、[資産事実](../asset.jp.md)。
 
 文書の責務：本ページの実装表、状態機械、権限、API の説明は、コミット `9b23ab972f1dcac4116ae95fb5cd56442e2961e4` でレビュー済みの設計ベースラインのスナップショットとして保持します。実装結果を原設計日にさかのぼって記録するものではありません。以後の現行契約は [SRM 事実文書](../srm.jp.md) のみで管理し、本ページを別個に変更できる事実源にはしません。長期的な設計判断が変わる場合は本ページを更新し、現行の事実や ADR との関係を明記します。操作手順と実行証拠は引き続き Wiki に置きます。
 

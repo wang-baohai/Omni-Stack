@@ -1,10 +1,10 @@
 # 프리셋, 컨테이너 개발과 서비스 확장
 
-범위: 2026-10-17에 확인한 CLI 0.6.1, 서비스 템플릿 1.5.1, CRUD 템플릿 1.1.1, 프리셋 배포 템플릿 1.1.0. 작업자는 로컬 개발자이며 업무 로그인이 필요하지 않습니다. generated는 독립 학습 출력이며 정식 seed가 아닙니다. [첫 시작](quick-start.kr.md)에서 Docker 도구 이미지, 의존성과 작업 디렉터리 매핑을 준비합니다. 서비스, 빌드, 테스트와 브라우저는 로컬 Docker에서 실행하며 개인 미커밋 변경이 있는 정식 작업 공간에서 통합을 실험하지 않습니다.
+범위: 확인된 CLI 0.6.1, 서비스 템플릿 1.5.1, CRUD 템플릿 1.1.1, 프리셋 배포 템플릿 1.1.0. 작업자는 로컬 개발자이며 업무 로그인이 필요하지 않습니다. generated는 독립 학습 출력이며 정식 seed가 아닙니다. [Docker 배포 가이드](../docker-deployment.kr.md)에 따라 Docker 도구 이미지, 의존성과 작업 디렉터리 매핑을 준비합니다. 서비스, 빌드, 테스트와 브라우저는 로컬 Docker에서 실행하며 개인 미커밋 변경이 있는 정식 작업 공간에서 통합을 실험하지 않습니다.
 
 ## 1. 프리셋 선택과 생성
 
-프리셋은 모듈을 선택하고 catalog가 의존 폐포를 계산합니다. preset list에는 core, workflow, crm, supply-chain, full이 나옵니다. explain crm의 explicit와 resolved를 확인하세요. 모듈 구성과 자원 예산은 [의존성 매트릭스](../preset-dependency-matrix.kr.md)를 참조합니다.
+프리셋은 모듈을 선택하고 catalog가 의존 폐포를 계산합니다. `preset list`는 6종의 정식 프리셋(`core`, `workflow`, `crm`, `supply-chain`, `full`, `erp-full`)을 출력하며 `explain crm`은 explicit와 resolved를 표시합니다. 모듈 구성과 자원 예산은 [의존성 매트릭스](../preset-dependency-matrix.kr.md)를 기준으로 합니다.
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset list
@@ -82,7 +82,7 @@ CRUD는 현재 중국어 설명과 ja-JP/ko-KR 용어 YAML을 생성하며 완�
 
 비활성화: 작은 dev up 폐포를 선택하고 코드와 업그레이드 경로를 유지합니다. 잘라내기: preset create로 잠금, 탐색, 이미지와 AI 규칙을 포함한 새 프로젝트를 전달합니다. 영구 제거: 역의존, Gateway/Nacos/Compose, Maven, 메뉴/라우트, 권한/seed, 업그레이드, consumer와 job을 조사하고 고유 기능을 먼저 옮깁니다. 실행한 migration은 수정하지 않습니다. 기존 데이터 업그레이드는 별도 백업 및 복구 계획이 필요합니다.
 
-scaffold/catalog/modules.yaml과 scaffold/presets/*.yaml의 의존 폐포와 자원 소유권을 관리하고 파생 표 및 다섯 프리셋 검증을 갱신합니다. [사용자 프리셋](../custom-preset-tutorial.kr.md), [유지 관리](../preset-maintenance.kr.md), [업그레이드](../preset-upgrade-guide.kr.md)를 참고하세요. Maven module만 지우면 완료되지 않습니다.
+프리셋을 추가하거나 조정할 때는 scaffold/catalog/modules.yaml과 scaffold/presets/*.yaml의 의존 폐포와 자원 소유권을 관리하고 파생 매트릭스 및 6개 프리셋 검증을 갱신합니다. [사용자 프리셋](../custom-preset-tutorial.kr.md), [유지 관리](../preset-maintenance.kr.md), [업그레이드](../preset-upgrade-guide.kr.md)를 참고하세요. Maven module만 지우면 완료되지 않습니다.
 
 ## 6. 검증과 정리
 
@@ -96,7 +96,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev doctor
 ```
 
-볼륨을 보존합니다. 이번 실행의 고유 업무 키로 학습 데이터를 정리합니다. generated의 정확한 대상과 추가 개인 파일을 확인한 후 소유한 출력만 삭제합니다. 알 수 없는 디렉터리 덮어쓰기, git clean/reset --hard, Docker 전역 prune을 하지 않습니다. 원시 로그와 token은 저장소 밖에 둡니다. [소스 디버깅](../wiki/source-debugging.kr.md)을 참고하세요.
+볼륨을 보존합니다. 이번 실행의 고유 업무 키로 학습 데이터를 정리합니다. generated의 정확한 대상과 추가 개인 파일을 확인한 후 소유한 출력만 삭제합니다. 알 수 없는 디렉터리 덮어쓰기, git clean/reset --hard, Docker 전역 prune을 하지 않습니다. 원시 로그와 token은 저장소 밖에 둡니다. 런타임 문제 해결 및 관측성 진입점은 [관측성 연동과 문제 해결](../wiki/observability-practice.kr.md)을 참고하세요.
 
 ## 7. 실제 터미널 결과와 비교
 
@@ -201,7 +201,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 해당 소스가 바뀔 때만 빌드를 반복하고 해시 일치 유효 보고는 재사용합니다. Reactor, failures/errors/skipped, 프론트 종료 코드를 확인하며 이미지 식별자, 소스 해시, 시각, 민감값을 가린 보고를 보존합니다.
 
-단위/설정/Controller 보고는 각 단언 범위만 증명하며 실제 CAPTCHA, Workflow/MQ, DB 동시성이나 안내 절차 실행을 증명하지 않습니다. 실제 작업은 [SRM Wiki](srm-flow.kr.md)의 계정, 초대, 고유 접두사, 증거 경계를 따릅니다. 성공한 업무 키는 먼저 조회하고 다시 생성하지 않습니다. DB 통합은 폐기 가능한 환경만 사용하고 공유 업무 DB를 대상으로 하지 않습니다.
+단위/설정/Controller 보고는 각 단언 범위만 증명하며 실제 CAPTCHA, Workflow/MQ, DB 동시성이나 안내 절차 실행을 증명하지 않습니다. 실제 작업은 [SRM 사용 튜토리얼](../wiki/usage-srm.kr.md)의 계정, 초대, 고유 접두사, 증거 경계를 따릅니다. 성공한 업무 키는 먼저 조회하고 다시 생성하지 않습니다. DB 통합은 폐기 가능한 환경만 사용하고 공유 업무 DB를 대상으로 하지 않습니다.
 
 실패하면 상세/version, 역할, tenant/owner 또는 ACTIVE PortalUser를 확인하고 trace/오류 코드를 보존합니다. 역할 Saga 재시도와 승인 시작 재시도는 다른 기능이므로 COMPLETED나 오류 문자열만으로 재시작하지 않습니다.
 

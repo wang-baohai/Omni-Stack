@@ -524,7 +524,8 @@ function getNextFireTime(cronExpression: string): string {
     <el-dialog
       v-model="formDialogVisible"
       :title="isEdit ? t('workspace.editJob') : t('workspace.createJob')"
-      width="700px">
+      width="700px"
+      append-to-body>
       <el-form :model="form" label-width="120px">
         <el-form-item :label="t('userJob.jobName')">
           <el-input v-model="form.jobName" />
@@ -556,7 +557,8 @@ function getNextFireTime(cronExpression: string): string {
     <el-dialog
       v-model="logDialogVisible"
       :title="`${t('workspace.executionLogs')} — ${logJobName}`"
-      width="800px">
+      width="800px"
+      append-to-body>
       <el-table v-loading="logLoading" :data="logData" stripe border size="small">
         <el-table-column prop="fireTime" :label="t('userJobLog.fireTime')" width="170" />
         <el-table-column prop="executeTimeMs" :label="t('userJobLog.executeTimeMs')" width="130" align="right" />

@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "service-finance",
+  "source": "docs/finance.md",
+  "source_sha256": "7ed79a69ba8ffeca083724c812eeee286f9cd1f0f292c42665f8326764fc41db",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/finance.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "23ac47371eb7b542074c269dce540b764cb0f8130242a70c7f3a8b3dd1c35950",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full omni-finance engineering facts including section 5 BP-MDM-2026 payment terms, partner FX rates, Option A prepaid credit buffer, receipt cancellation rollback, @ServiceDataScope, and XXL-JOB handlers.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/finance.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "5ee3ecdf44be34c9d15be4dc49aca7c84a137ddd14f7af232b8a63c3a37d2922",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full omni-finance engineering facts including section 5 BP-MDM-2026 payment terms, partner FX rates, Option A prepaid credit buffer, receipt cancellation rollback, @ServiceDataScope, and XXL-JOB handlers.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/finance.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "2bb1bfc5b13f78f21c567e65c31c7ebeed9cce794cd262417c5336d14657a92c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full omni-finance engineering facts including section 5 BP-MDM-2026 payment terms, partner FX rates, Option A prepaid credit buffer, receipt cancellation rollback, @ServiceDataScope, and XXL-JOB handlers.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    }
+  }
+}

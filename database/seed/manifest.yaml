@@ -1,4 +1,4 @@
-version: "1.0.21-erp-business"
+version: "1.0.22-partner-mdm-hardening"
 digestAlgorithm: "SHA-256"
 
 # 正式种子文件摘要是迁移输入契约；任何变更必须新增 changeSet 并同步版本和摘要。
@@ -33,6 +33,18 @@ sources:
     module: workflow
     resource: scripts/sql/seed/workflow-hr-leave-approval.sql
     sha256: "84bc7e20af9e13200c74cfde11f48ff8409359a5c7f0076a6dc2872938dc78f2"
+  - id: workflow-partner-approval-seed
+    module: workflow
+    resource: scripts/sql/seed/workflow-partner-approval.sql
+    sha256: "21c127246b00fca7df8b21c7c61d34fa651818d9c10eff4113cc1927aa6a1f89"
+  - id: workflow-credit-approval-seed
+    module: workflow
+    resource: scripts/sql/seed/workflow-credit-approval.sql
+    sha256: "5b3c30926d80853b04face6904286b3534e43461eb0fb9838b0b085ccb3108f2"
+  - id: workflow-partner-credit-v2-seed
+    module: workflow
+    resource: scripts/sql/seed/workflow-partner-credit-v2.sql
+    sha256: "b93481ffdb811f7bc51cc97c2d546556b8f8218be4e8e3547fdddba7b9ee62a8"
   - id: crm-bootstrap
     module: crm
     resource: scripts/sql/seed/crm.sql
@@ -61,6 +73,26 @@ sources:
     module: auth
     resource: scripts/sql/seed/master-sku-partner-permissions.sql
     sha256: 1069cbab867e9cec5865a98a9c33673ba64f587a8456e87bb5128766cf4efc82
+  - id: auth-master-partner-enterprise-permissions
+    module: auth
+    resource: scripts/sql/seed/master-partner-enterprise-permissions.sql
+    sha256: 36b38a8b5847466162c1434c90a4d1b18d5fe4a55941d3cd6e41f6ed1a358cc4
+  - id: auth-partner-governance-permissions
+    module: auth
+    resource: scripts/sql/seed/partner-governance-permissions.sql
+    sha256: e62115eeb175a28148e186e9c5387eebc344de663ef34c4a668fcc77d6ab8cbc
+  - id: auth-payment-term-fx-permissions
+    module: auth
+    resource: scripts/sql/seed/payment-term-fx-permissions.sql
+    sha256: ffacc3f8f331f6e8d982870a3e60114f90d8e7ef38c107c3aeb0e603c04cef5d
+  - id: auth-credit-control-permissions
+    module: auth
+    resource: scripts/sql/seed/credit-control-permissions.sql
+    sha256: 65083423672c69c74e7dacd114153b2c362beb2de5dbe8f9e14b557cc221eaca
+  - id: auth-partner-approval-roles-and-grants
+    module: auth
+    resource: scripts/sql/seed/partner-approval-roles-and-grants.sql
+    sha256: "f9c887eeac90c1bb40b69cbf5475897d223ac10ed8b31191122cbd832a059682"
   - id: master-bootstrap
     module: master
     resource: scripts/sql/seed/master.sql
@@ -398,6 +430,32 @@ assertions:
     expectedRows: 1
     expectedSha256: "49ed41886b516967b1398e0484bdac8ae82e7d7b56867c8e0692355edada382a"
 
+  - id: workflow-partner-model-catalog
+    module: workflow
+    database: omni_workflow
+    query: >-
+      SELECT CONCAT_WS('|', model.model_key, model.category) AS seed_key FROM wf_process_model model WHERE model.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND model.model_key IN ('partner_onboarding_two_stage', 'partner_change_approval') AND EXISTS (SELECT 1 FROM wf_process_model_version version WHERE version.model_id = model.id AND version.tenant_id = model.tenant_id)
+    expectedRows: 2
+    expectedSha256: "12cd129841e448f9211a7994be8727daf832628ae420c4465a54ea43e76a056d"
+
+  - id: workflow-credit-model-catalog
+    module: workflow
+    database: omni_workflow
+    query: >-
+      SELECT CONCAT_WS('|', model.model_key, model.category) AS seed_key FROM wf_process_model model WHERE model.tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') AND model.model_key = 'credit_temp_limit_approval' AND EXISTS (SELECT 1 FROM wf_process_model_version version WHERE version.model_id = model.id AND version.tenant_id = model.tenant_id)
+    expectedRows: 1
+    expectedSha256: "5a3273aa7380db968d49f6bcbcd4748887e70564b3350cf18506de1785aa00c5"
+
+  - id: workflow-partner-approval-roles
+    module: workflow
+    provisioning:
+      roleCodes: [ PARTNER_QUALIFICATION_APPROVER, PARTNER_FINANCE_APPROVER, CREDIT_LIMIT_APPROVER ]
+    database: omni_auth
+    query: >-
+      SELECT role_code AS seed_key FROM sys_role WHERE tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND status = 1 AND role_code IN ('PARTNER_QUALIFICATION_APPROVER', 'PARTNER_FINANCE_APPROVER', 'CREDIT_LIMIT_APPROVER')
+    expectedRows: 3
+    expectedSha256: "af0218d12d58bba933a33858e37c28c9374ffac6cbde7074213802e33acf939f"
+
   - id: workflow-hr-leave-roles
     module: workflow
     provisioning:
@@ -449,8 +507,8 @@ assertions:
     database: omni_auth
     query: >-
       SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'crm' OR permission.permission_code LIKE 'crm:%')
-    expectedRows: 41
-    expectedSha256: "d5e5f319dc9d05ef5cacc8825d44d525c64d467c8879dce0cd82479c9c3989b3"
+    expectedRows: 43
+    expectedSha256: "078c7f275f1bb2b16e9534a4c135b1427229f9251a8739b5af6405748185d57a"
 
   - id: crm-default-config
     module: crm
@@ -598,8 +656,8 @@ assertions:
     module: auth
     database: omni_auth
     query: SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'master' OR permission.permission_code LIKE 'master:%')
-    expectedRows: 24
-    expectedSha256: "91ec7f116b32f1daef3598ad1c733cbcb393c33593ab449922cacca6c12828d7"
+    expectedRows: 42
+    expectedSha256: "f320020dbd2e074f2614675e4126a689130507cdc19547e15ca19c23d022c6b8"
   - id: master-pilot-entity
     module: master
     database: omni_master
@@ -640,8 +698,8 @@ assertions:
     module: auth
     database: omni_auth
     query: SELECT CONCAT_WS('|', permission.permission_code, permission.type, COALESCE(parent.permission_code, '')) AS seed_key FROM sys_permission permission LEFT JOIN sys_permission parent ON parent.id = permission.parent_id WHERE permission.tenant_id = (SELECT id FROM sys_tenant WHERE tenant_code = 'default') AND (permission.permission_code = 'finance' OR permission.permission_code LIKE 'finance:%') AND permission.permission_code NOT IN ('finance:tax:read', 'finance:tax:configure', 'finance:tax:import', 'finance:tax:post', 'finance:tax:recover', 'finance:opening:inventory', 'finance:opening:subledger', 'finance:opening:asset', 'finance:opening:cutover')
-    expectedRows: 60
-    expectedSha256: "5d487d94afacc976f3fcf8a4654a4dc8f95ca802bc2bd29877c2ce914947fa0f"
+    expectedRows: 75
+    expectedSha256: "78a706f644d1ca88ae3406854ecd8425c18703c26c99f1bd049314ae9ff89943"
   - id: auth-finance-tax-configuration-grants
     module: finance
     database: omni_auth

@@ -26,7 +26,7 @@ describe('preset generator', () => {
     const target = resolve(temporaryRoot, 'core-project');
     const plan = planPresetGeneration(workspaceRoot, 'core', target);
 
-    assert.deepEqual(plan.omittedModules, ['workflow', 'crm', 'srm', 'procurement', 'asset', 'xxl-job', 'rocketmq']);
+    assert.deepEqual(plan.omittedModules, ['workflow', 'crm', 'srm', 'master', 'procurement', 'asset', 'xxl-job', 'rocketmq', 'inventory', 'finance', 'sales', 'manufacturing', 'project', 'hr']);
     const transientDirectory = resolve(workspaceRoot, 'docs/.vitepress/.temp');
     const transientFile = resolve(transientDirectory, `preset-test-${process.pid}.txt`);
     mkdirSync(transientDirectory, { recursive: true });
@@ -84,13 +84,19 @@ describe('preset generator', () => {
     assert.equal(existsSync(resolve(target, 'omni-frontend/e2e-docs/flows/supply-chain-teaching.flows.spec.ts')), false);
     assert.equal(existsSync(resolve(target, 'docs/reference/evidence/supply-chain-2026-10-09.json')), false);
     assert.equal(existsSync(resolve(target, 'docs/guides/asset-flow.jp.md')), false);
+    assert.equal(existsSync(resolve(target, 'docs/plans/wiki-gap-remediation-plan.md')), false,
+      '生成工程不得携带引用未交付模块的仓内整改计划');
+    assert.equal(existsSync(resolve(target, 'docs/evidence/final-acceptance.md')), false,
+      '仓内历史验收证据不属于生成工程交付规范');
     assert.equal(existsSync(resolve(target, 'docs/images/zh-CN/procurement-overview.png')), false);
     assert.ok(existsSync(resolve(target, 'docs/images/zh-CN/auth-login.png')), '保留认证正文与取证依赖的图片');
     const docsManifest = parse(readFileSync(resolve(target, 'docs/docs-manifest.yaml'), 'utf8')) as { documents: Array<{ module: string }>; release_policy: { ai_review_authorization: { reference: string; reference_sha256: string } } };
     assert.equal(docsManifest.documents.some((entry) => ['crm', 'srm', 'procurement', 'asset', 'workflow'].includes(entry.module)), false);
     const authorization = docsManifest.release_policy.ai_review_authorization;
-    assert.equal(digest(resolve(target, authorization.reference)), authorization.reference_sha256, '生成工程必须保留有效授权依据的原始摘要');
-    assert.equal(readFileSync(resolve(target, authorization.reference), 'utf8'), readFileSync(resolve(workspaceRoot, authorization.reference), 'utf8'));
+    const authorizationBytes = readFileSync(resolve(target, authorization.reference));
+    const authorizationDigest = createHash('sha256').update(authorizationBytes.toString('utf8').replace(/\r\n?/g, '\n'), 'utf8').digest('hex');
+    assert.equal(authorizationDigest, authorization.reference_sha256, '生成工程必须保留有效授权依据的规范文本摘要，不能改变授权内容');
+    assert.deepEqual(authorizationBytes, readFileSync(resolve(workspaceRoot, authorization.reference)), '授权依据必须与源文件逐字节一致，不能改写或重新编码');
     const screenshots = parse(readFileSync(resolve(target, 'omni-frontend/e2e-docs/screenshot-manifest.yaml'), 'utf8')) as { screenshots: Array<{ module: string; route: string }> };
     assert.equal(screenshots.screenshots.some((entry) => entry.route.startsWith('/admin/procurement/')), false);
     assert.equal(screenshots.screenshots.some((entry) => entry.module === 'scheduling-workspace'), false, 'XXL-JOB 未交付时不得残留其截图登记');
@@ -152,8 +158,8 @@ describe('preset generator', () => {
   it('preserves every applicable full screenshot obligation independently of available evidence', () => {
     const temporaryRoot = mkdtempSync(resolve(tmpdir(), 'omni-preset-generator-'));
     temporaryRoots.push(temporaryRoot);
-    const target = resolve(temporaryRoot, 'full-project');
-    applyPresetGeneration(workspaceRoot, planPresetGeneration(workspaceRoot, 'full', target));
+    const target = resolve(temporaryRoot, 'erp-full-project');
+    applyPresetGeneration(workspaceRoot, planPresetGeneration(workspaceRoot, 'erp-full', target));
     assert.equal(readFileSync(resolve(target, 'omni-frontend/src/utils/crm-activity-labels.ts'), 'utf8'),
       readFileSync(resolve(workspaceRoot, 'omni-frontend/src/utils/crm-activity-labels.ts'), 'utf8'),
       '选入 CRM 时必须原样保留其专用工具');
@@ -161,7 +167,7 @@ describe('preset generator', () => {
     assert.deepEqual(
       parse(readFileSync(resolve(target, coveragePath), 'utf8')),
       parse(readFileSync(resolve(workspaceRoot, coveragePath), 'utf8')),
-      'full 不得因当前缺少截图/终端证据删除流程、状态或 gaps，也不得提升覆盖状态',
+      'erp-full 不得因当前缺少截图/终端证据删除流程、状态或 gaps，也不得提升覆盖状态',
     );
   });
 

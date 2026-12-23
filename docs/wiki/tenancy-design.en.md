@@ -53,7 +53,7 @@ When reading an implementation, identify which path it uses instead of relying o
 
 ## Why global content still needs protection
 
-Tenant directories, global permission-code catalogs, personal-job types, and Nacos/XXL-JOB infrastructure are not all ordinary records owned by one company.
+Tenant directories (`sys_tenant`), personal-job type catalogs (`sys_user_job_type`), OAuth2 client registrations, and infrastructure such as Nacos and XXL-JOB are not all ordinary business records owned by one company. By contrast, although `sys_permission` is often mistaken for a global catalog, its current table schema actually enforces `tenant_id NOT NULL` and is cloned from a template during new-tenant provisioning orchestration—making it a tenant-isolated permission tree.
 
 Shared content has a different management boundary. It does not grant anonymous or ordinary business requests unrestricted read/write access. A relay scanning multiple tenants' messages does not justify cross-tenant business queries.
 

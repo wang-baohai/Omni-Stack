@@ -8,6 +8,7 @@ import com.omni.common.core.result.BusinessException;
 import com.omni.common.core.result.PageResult;
 import com.omni.common.core.result.R;
 import com.omni.procurement.client.SrmInternalClient;
+import com.omni.procurement.client.MasterInternalClient;
 import com.omni.procurement.domain.RequisitionStateMachine;
 import com.omni.procurement.domain.RfqStateMachine;
 import com.omni.procurement.dto.PurchaseOrderContracts;
@@ -36,6 +37,7 @@ import com.omni.procurement.service.support.ProcAuditSupport;
 import com.omni.procurement.service.support.ProcRecordAccessGuard;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +59,7 @@ import java.util.UUID;
  * @author Omni-Stack Team
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class RfqServiceImpl implements RfqService {
 
@@ -73,6 +76,7 @@ public class RfqServiceImpl implements RfqService {
     private final PurchaseOrderService purchaseOrderService;
     private final ReliableMessageRelay reliableMessageRelay;
     private final ProcRecordAccessGuard accessGuard;
+    private final MasterInternalClient masterInternalClient;
 
     /** {@inheritDoc} */
     @Override
@@ -306,6 +310,8 @@ public class RfqServiceImpl implements RfqService {
         }
         validateSuppliers(tenantId, preflightInvitations.stream()
                 .map(ProcRfqSupplier::getSupplierId).toList());
+        requireBoundSuppliersUsable(tenantId, visible.getLegalEntityCode(),
+                preflightInvitations.stream().map(ProcRfqSupplier::getSupplierId).toList());
 
         ProcRfq current = requireLocked(tenantId, id);
         RfqStateMachine.requireSendable(current.getStatus());
@@ -381,6 +387,7 @@ public class RfqServiceImpl implements RfqService {
                 && winner.getQuotationVersion() > selected.getVersion()) {
             throw new BusinessException(409, "供应商邀请报价版本晚于当前报价，请稍后重试");
         }
+        requireBoundSupplierUsable(tenantId, current.getLegalEntityCode(), winner.getSupplierId());
 
         PurchaseOrderRequests.AwardTerms terms = toAwardTerms(request);
         PurchaseOrderViews.Detail purchaseOrder = purchaseOrderService.createFromAward(
@@ -481,6 +488,75 @@ public class RfqServiceImpl implements RfqService {
             result.add(new SupplierSnapshot(supplierId, supplierName));
         }
         return List.copyOf(result);
+    }
+
+    /** 逐个复核受邀供应商在目标法人下的主数据绑定（独立预设无 Master 时跳过）。 */
+    private void requireBoundSuppliersUsable(Long tenantId, String legalEntityCode, List<Long> supplierIds) {
+        if (masterInternalClient == null || legalEntityCode == null || legalEntityCode.isBlank()) {
+            return;
+        }
+        for (Long supplierId : supplierIds) {
+            requireBoundSupplierUsable(tenantId, legalEntityCode, supplierId);
+        }
+    }
+
+    /** 若供应商存在主数据映射，则复核其目标法人绑定未停用且未拉黑（兼容无绑定/无主数据）。 */
+    private void requireBoundSupplierUsable(Long tenantId, String legalEntityCode, Long supplierId) {
+        if (masterInternalClient == null || legalEntityCode == null || legalEntityCode.isBlank()) {
+            return;
+        }
+        Long partnerId = resolveSupplierPartner(tenantId, supplierId);
+        if (partnerId == null) {
+            return;
+        }
+        R<MasterInternalClient.PartnerLegalEntityBinding> response;
+        try {
+            response = masterInternalClient.partnerLegalEntityBinding(
+                    tenantId, tenantId, partnerId, legalEntityCode, "SUPPLIER");
+        } catch (FeignException exception) {
+            log.warn("主数据法人绑定复核不可用，按独立预设语义失败关闭: supplierId={}, message={}",
+                    supplierId, exception.getMessage());
+            throw new BusinessException(503, "主数据法人绑定复核服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            return;
+        }
+        MasterInternalClient.PartnerLegalEntityBinding binding = response.getData();
+        if (Integer.valueOf(1).equals(binding.getBlacklisted())) {
+            throw new BusinessException(403, "供应商已被列入黑名单，不能继续询价/定点");
+        }
+        if (!Integer.valueOf(1).equals(binding.getPartnerStatus())) {
+            throw new BusinessException(403, "供应商主数据已停用，不能继续询价/定点");
+        }
+        if (binding.getBusinessStatus() != null && !binding.getBusinessStatus().isBlank() && !"ACTIVE".equals(binding.getBusinessStatus())) {
+            throw new BusinessException(409, "供应商业务状态不是活跃，不能继续询价/定点");
+        }
+        if (binding.getApprovalStatus() != null && !binding.getApprovalStatus().isBlank() && !"APPROVED".equals(binding.getApprovalStatus())) {
+            throw new BusinessException(409, "供应商未通过审批，不能继续询价/定点");
+        }
+        if (binding.isBound()) {
+            if (binding.getCooperationStatus() != null && !binding.getCooperationStatus().isBlank() && !"ACTIVE".equals(binding.getCooperationStatus())) {
+                throw new BusinessException(409, "供应商在该法人下已停用，不能继续询价/定点");
+            }
+        }
+    }
+
+    private Long resolveSupplierPartner(Long tenantId, Long supplierId) {
+        R<MasterInternalClient.SourceMapping> response;
+        try {
+            response = masterInternalClient.resolve(
+                    tenantId, tenantId, "SRM", "SUPPLIER", String.valueOf(supplierId));
+        } catch (FeignException.NotFound exception) {
+            return null;
+        } catch (FeignException exception) {
+            log.warn("主数据供应商映射解析不可用，失败关闭: supplierId={}, message={}",
+                    supplierId, exception.getMessage());
+            throw new BusinessException(503, "主数据供应商映射解析服务暂时不可用");
+        }
+        if (response == null || response.getCode() != 200 || response.getData() == null) {
+            return null;
+        }
+        return response.getData().getTargetId();
     }
 
     private List<PurchaseOrderContracts.QuotationSnapshot> fetchCurrentQuotations(

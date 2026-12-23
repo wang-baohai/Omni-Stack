@@ -1,6 +1,6 @@
 # 예약 작업 제약
 
-이 문서는 예약 작업의 사실과 엔지니어링 제약을 정의합니다. 기초 개념, 프레임워크 원문, 프로젝트 구현, 실제 화면은 [XXL-JOB 독립 장](wiki/distributed-jobs-principles.kr.md), 기존 세부 조작은 [예약 작업 튜토리얼](guides/scheduling.kr.md), 실행 설정은 [Docker 배포](docker-deployment.kr.md)를 참고하세요.
+이 문서는 예약 작업의 사실과 엔지니어링 제약을 정의합니다. 기초 개념, 프레임워크 원문, 프로젝트 구현, 실제 화면은 [XXL-JOB 독립 장](wiki/distributed-jobs-principles.kr.md)과 [워크벤치 예약 작업 사용 가이드](wiki/distributed-jobs-usage.kr.md), 실행 설정은 [Docker 배포](docker-deployment.kr.md)를 참고하세요.
 
 ## 1. 경계와 데이터 소유권
 
@@ -18,7 +18,7 @@
 - 시스템 메서드에는 `@XxlJob("handlerName")`과 `@SystemJobMeta(...)`가 모두 필요합니다. 하나라도 빠지면 `SystemJobRegistry`에 포함되지 않습니다.
 - `SystemJobRegistry.scan()`이 메타데이터를 수집합니다. 실행기가 활성화되면 `XxlJobAutoConfiguration.systemJobAutoRegistrar()`가 없는 작업을 등록하고 기존 Cron/매개변수는 유지합니다.
 - 서비스에는 `omni-common-job`이 필요합니다. 자동 구성은 classpath의 `XxlJobSpringExecutor`를 요구합니다. 실행기 Bean과 등록 Runner는 `xxl.job.executor.enabled=false`이면 비활성화됩니다.
-- 서비스별로 AppName을 구분합니다. 같은 handler 이름은 서로 다른 실행기 그룹에 존재할 수 있습니다. 등록, 조회, 삭제에는 올바른 그룹이 필요합니다.
+- 서비스별로 AppName을 구분합니다. 같은 handler 이름은 서로 다른 실행기 그룹에 공존할 수 있으며, 등록·조회·삭제에는 올바른 실행기 그룹이 필요합니다. catalog에 appName이 기록된 서비스는 auth, base, workflow, crm, srm, master, procurement, asset, inventory, finance, sales이며, manufacturing, project, hr은 현재 실행기 appName이나 업무 handler가 기록되어 있지 않으므로 전체 배포라는 이유만으로 예약 작업이 등록되었다고 가정하면 안 됩니다. 소스의 시스템 작업에는 Base의 `operLogArchiveHandler`, common-mqlog의 `mqRelayHandler`, Finance의 `creditReconciliationJobHandler` 및 `creditTempLimitExpiryJobHandler`가 포함되며, `userJobExecuteHandler`는 개인 작업 공통 진입점이지 시스템 작업 메타데이터가 아닙니다. Inventory의 `WarehouseReceiptRetryJob`은 `@XxlJob("warehouseReceiptRetryHandler")`와 `@SystemJobMeta`를 모두 선언하고 catalog에도 해당 handler가 등록되어 있으며, 등록 메서드는 `xxl.job.executor.enabled`가 true일 때 `ApplicationReadyEvent`로 시작하여 기존 실행기 그룹을 재사용합니다.
 - `/api/job/system-job/list`는 `job:system-job:list`, 등록/시작/중지/트리거/삭제는 `job:system-job:manage`가 필요합니다. 목록 상태는 `UNREGISTERED`, `RUNNING`, `STOPPED`입니다. 원격 목록 조회 실패 시에도 `UNREGISTERED`로 돌아갈 수 있으므로 이 표시만으로 원격 부재를 입증할 수 없습니다.
 - 시스템 결과는 개인 로그가 아닌 XXL-JOB 로그에서 확인합니다. 트리거 성공 응답은 예약 서버의 접수만 의미합니다.
 

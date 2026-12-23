@@ -44,6 +44,8 @@ tenant_id、username、status=1 を同時に使い、別会社の同名アカウ
 
 アサーションは身元の出所を下流が確認する署名材料です。現在は userId、tenantId、username、発行時刻を署名し、ロール・権限ヘッダー、メソッド、アドレス、本文は含みません。再送防止用のランダム識別子 nonce もありません。ロールと権限はゲートウェイの除去・再設定と信頼するサービスネットワークにも依存し、要求全体への署名ではありません。
 
+`AuthFilter`（`order = -100`）の後、ゲートウェイはさらに `/api/**` パスのテナントヘッダー最終ガードとして `TenantHeaderValidationFilter`（`order = 100`）を実行します。認証公開ホワイトリストと全 `/api/auth/**` パスをスキップし、その他の保護された業務リクエストで `X-Tenant-Id` が欠落または空白の場合は即座に HTTP 400 JSON（`code=400, data=null`）を返して、空テナントのリクエストが下流サービスへ通過するのを防ぎます。
+
 ## 第三段階：出所を検証してから今回の身元を保持する
 
 common-service の通常業務チェーンでは、GatewayPreAuthenticationFilter がアサーション、時刻、平文ヘッダーとの一致を確認して認証を作ります。その後 ServiceIdentityFilter が利用者・テナント ID の正整数を確認し、ServiceIdentityContext へ保持します。
@@ -90,7 +92,7 @@ common-service はテナント能力が有効なら次を登録します。会�
 
 requireTenantId は有効な身元がなければ失敗し、既定の会社を想像しません。appliesTo は「このサービスのテナント業務表か」を答えます。
 
-完全なリポジトリでは CRM、SRM、購買、資産が crm_、srm_、proc_、ast_ を対象にします。sys_mq_message を除外するのは、中継が他社の未送信メッセージも走査するためです。全表に tenant_id があるとは限りません。
+完全なリポジトリでは、`common-service` を導入した 11 の業務サービスすべてで `TenantLine` テナントインターセプトが有効です：CRM（`crm_`）、SRM（`srm_`）、購買（`proc_`）、資産（`ast_`）、および 7 大 ERP サービスすべて——マスターデータ（`md_`）、在庫（`inv_`）、財務（`fin_`）、販売（`sales_`）、製造（`manufacturing_`）、プロジェクト（`prj_`）、人事（`hr_`）。これらのポリシーはいずれも `sys_mq_message`（Outbox を持つサービス）をインターセプトしません。さもないと、クロステナントのバックグラウンド中継が他社の未送信メッセージを取りこぼすためです。すべての表に `tenant_id` があるという仮定を一律に当てはめないでください。
 
 ## 同じプロジェクトにも別の経路がある
 

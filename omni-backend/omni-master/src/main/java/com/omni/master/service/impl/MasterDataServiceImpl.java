@@ -27,6 +27,8 @@ import com.omni.master.mapper.MdSkuMapper;
 import com.omni.master.mapper.MdSourceMappingMapper;
 import com.omni.master.mapper.MdUnitConversionMapper;
 import com.omni.master.service.MasterDataService;
+import com.omni.master.service.support.MasterDomainEventPublisher;
+import com.omni.master.service.PartnerCoreService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -59,6 +61,8 @@ public class MasterDataServiceImpl implements MasterDataService {
     private final MdPartnerRoleMapper partnerRoleMapper;
     private final MdSourceMappingMapper sourceMappingMapper;
     private final MdMatchReviewMapper matchReviewMapper;
+    private final MasterDomainEventPublisher domainEventPublisher;
+    private final PartnerCoreService partnerCoreService;
     private final ObjectMapper objectMapper;
 
     /** {@inheritDoc} */
@@ -199,7 +203,7 @@ public class MasterDataServiceImpl implements MasterDataService {
     /** {@inheritDoc} */
     @Override
     public MasterViews.SkuVO internalSkuSummary(Long tenantId, Long id) {
-        return runAsInternalTenant(tenantId, () -> toSkuVO(requireSku(tenantId, id)));
+        return com.omni.master.security.MasterSystemScope.runAsSystem(tenantId, () -> toSkuVO(requireSku(tenantId, id)));
     }
 
     /** {@inheritDoc} */
@@ -255,101 +259,43 @@ public class MasterDataServiceImpl implements MasterDataService {
     /** {@inheritDoc} */
     @Override
     public PageResult<MasterViews.PartnerVO> pagePartners(MasterRequests.PartnerQuery query) {
-        Long tenantId = ServiceIdentityContext.requireTenantId();
-        LambdaQueryWrapper<MdPartner> wrapper = new LambdaQueryWrapper<MdPartner>()
-                .eq(MdPartner::getTenantId, tenantId)
-                .eq(query.getStatus() != null, MdPartner::getStatus, query.getStatus())
-                .and(StringUtils.hasText(query.getKeyword()), item -> item
-                        .like(MdPartner::getPartnerCode, query.getKeyword())
-                        .or().like(MdPartner::getPartnerName, query.getKeyword()));
-        if (StringUtils.hasText(query.getRoleCode())) {
-            List<Long> partnerIds = partnerRoleMapper.selectList(new LambdaQueryWrapper<MdPartnerRole>()
-                            .eq(MdPartnerRole::getTenantId, tenantId)
-                            .eq(MdPartnerRole::getRoleCode, query.getRoleCode())
-                            .eq(MdPartnerRole::getStatus, 1))
-                    .stream().map(MdPartnerRole::getPartnerId).toList();
-            if (partnerIds.isEmpty()) {
-                return new PageResult<>(List.of(), 0, query.getSize(), query.getPage());
-            }
-            wrapper.in(MdPartner::getId, partnerIds);
-        }
-        wrapper.orderByAsc(MdPartner::getPartnerCode);
-        Page<MdPartner> page = partnerMapper.selectPage(new Page<>(query.getPage(), query.getSize()), wrapper);
-        return new PageResult<>(page.getRecords().stream().map(this::toPartnerVO).toList(),
-                page.getTotal(), page.getSize(), page.getCurrent());
+        return partnerCoreService.pagePartners(query);
     }
 
     /** {@inheritDoc} */
     @Override
     public MasterViews.PartnerVO getPartner(Long id) {
-        return toPartnerVO(requirePartner(ServiceIdentityContext.requireTenantId(), id));
+        return partnerCoreService.getPartner(id);
     }
 
     /** {@inheritDoc} */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public MasterViews.PartnerVO createPartner(MasterRequests.PartnerCreateRequest request) {
-        Long tenantId = ServiceIdentityContext.requireTenantId();
-        String code = request.getPartnerCode().trim().toUpperCase(Locale.ROOT);
-        Long existing = partnerMapper.selectCount(new LambdaQueryWrapper<MdPartner>()
-                .eq(MdPartner::getTenantId, tenantId).eq(MdPartner::getPartnerCode, code));
-        if (existing != null && existing > 0) {
-            throw new BusinessException(409, "伙伴编码已存在: " + code);
-        }
-        MdPartner partner = new MdPartner();
-        partner.setTenantId(tenantId);
-        partner.setPartnerCode(code);
-        partner.setPartnerName(request.getPartnerName().trim());
-        partner.setNormalizedName(normalize(request.getPartnerName()));
-        partner.setPartnerType(StringUtils.hasText(request.getPartnerType()) ? request.getPartnerType() : "COMPANY");
-        partner.setStatus(1);
-        partner.setVersion(0);
-        partner.setDeleted(0);
-        partnerMapper.insert(partner);
-        for (String role : new LinkedHashSet<>(request.getRoles())) {
-            ensureRole(tenantId, partner.getId(), role);
-        }
-        return toPartnerVO(partner);
+        return partnerCoreService.createPartner(request);
     }
 
     /** {@inheritDoc} */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public MasterViews.PartnerVO updatePartner(Long id, MasterRequests.PartnerUpdateRequest request) {
-        Long tenantId = ServiceIdentityContext.requireTenantId();
-        MdPartner current = requirePartner(tenantId, id);
-        if (!current.getVersion().equals(request.getVersion())) {
-            throw new BusinessException(409, "伙伴已被修改，请刷新后重试");
-        }
-        int updated = partnerMapper.update(null, new LambdaUpdateWrapper<MdPartner>()
-                .eq(MdPartner::getTenantId, tenantId).eq(MdPartner::getId, id)
-                .eq(MdPartner::getVersion, request.getVersion())
-                .set(MdPartner::getPartnerName, request.getPartnerName().trim())
-                .set(MdPartner::getNormalizedName, normalize(request.getPartnerName()))
-                .set(StringUtils.hasText(request.getPartnerType()), MdPartner::getPartnerType, request.getPartnerType())
-                .set(MdPartner::getStatus, request.getStatus())
-                .set(MdPartner::getUpdateTime, LocalDateTime.now())
-                .setSql("version = version + 1"));
-        if (updated == 0) {
-            throw new BusinessException(409, "伙伴已被修改，请刷新后重试");
-        }
-        return toPartnerVO(requirePartner(tenantId, id));
+        return partnerCoreService.updatePartner(id, request);
     }
 
     /** {@inheritDoc} */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public MasterViews.PartnerVO addPartnerRole(Long id, MasterRequests.PartnerRoleRequest request) {
-        Long tenantId = ServiceIdentityContext.requireTenantId();
-        MdPartner partner = requirePartner(tenantId, id);
-        ensureRole(tenantId, id, request.getRoleCode());
-        return toPartnerVO(partner);
+        return partnerCoreService.addPartnerRole(id, request);
     }
 
     /** {@inheritDoc} */
     @Override
     public MasterViews.PartnerVO internalPartnerSummary(Long tenantId, Long id) {
-        return runAsInternalTenant(tenantId, () -> toPartnerVO(requirePartner(tenantId, id)));
+        return partnerCoreService.internalPartnerSummary(tenantId, id);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public long internalPartnerActiveReferences(Long tenantId, Long partnerId) {
+        return partnerCoreService.internalPartnerActiveReferences(tenantId, partnerId);
     }
 
     /** {@inheritDoc} */
@@ -360,6 +306,7 @@ public class MasterDataServiceImpl implements MasterDataService {
         List<MasterViews.ImportItemVO> items = new ArrayList<>();
         int created = 0;
         int mapped = 0;
+        int updated = 0;
         int replayed = 0;
         int reviews = 0;
         for (MasterRequests.SourceRecord record : request.getRecords()) {
@@ -374,14 +321,21 @@ public class MasterDataServiceImpl implements MasterDataService {
                     continue;
                 }
                 if ("PARTNER".equals(targetType)) {
-                    MdPartner partner = findPartner(tenantId, existing.getTargetId());
-                    if (partner == null) {
+                    MdPartner mappedPartner = findPartner(tenantId, existing.getTargetId());
+                    if (mappedPartner == null) {
                         recordReview(tenantId, record, List.of(), "映射目标伙伴不存在");
                         reviews++;
                         items.add(item(record, "REVIEW", targetType, existing.getTargetId()));
                         continue;
                     }
-                    ensureRole(tenantId, partner.getId(), roleOf(record));
+                    String outcome = syncMappedPartner(tenantId, record, mappedPartner);
+                    switch (outcome) {
+                        case "UPDATED" -> updated++;
+                        case "REVIEW" -> reviews++;
+                        default -> replayed++;
+                    }
+                    items.add(item(record, outcome, targetType, mappedPartner.getId()));
+                    continue;
                 }
                 replayed++;
                 items.add(item(record, "REPLAY", targetType, existing.getTargetId()));
@@ -395,7 +349,7 @@ public class MasterDataServiceImpl implements MasterDataService {
                     sku.setTenantId(tenantId);
                     sku.setSkuCode(record.getSourceCode().trim().toUpperCase(Locale.ROOT));
                     sku.setSkuName(record.getSourceName().trim());
-                    sku.setBaseUnit(StringUtils.hasText(record.getUnit()) ? record.getUnit().trim() : "件");
+                    sku.setBaseUnit(StringUtils.hasText(record.getUnit()) ? record.getUnit().trim() : "");
                     sku.setStatus(1);
                     sku.setVersion(0);
                     sku.setDeleted(0);
@@ -408,54 +362,28 @@ public class MasterDataServiceImpl implements MasterDataService {
                 items.add(item(record, isNew ? "CREATED" : "MAPPED", "SKU", sku.getId()));
                 continue;
             }
-            List<MdPartner> candidates = partnerMapper.selectList(new LambdaQueryWrapper<MdPartner>()
-                    .eq(MdPartner::getTenantId, tenantId)
-                    .eq(MdPartner::getNormalizedName, normalize(record.getSourceName()))
-                    .eq(MdPartner::getStatus, 1));
-            if (candidates.size() > 1) {
-                recordReview(tenantId, record, candidates, "同名伙伴存在多个候选");
+            List<MdPartner> candidates = findPartnersByNormalizedName(tenantId, normalize(record.getSourceName()));
+            PartnerResolution resolution = resolvePartner(tenantId, record, candidates);
+            if (resolution.reviewReason() != null) {
+                recordReview(tenantId, record, resolution.candidates(), resolution.reviewReason());
                 reviews++;
                 items.add(item(record, "REVIEW", "PARTNER", null));
                 continue;
             }
-            MdPartner partner;
-            boolean partnerCreated = false;
-            if (candidates.size() == 1) {
-                partner = candidates.get(0);
-                mapped++;
-            } else {
-                MdPartner codeOwner = findPartnerByCode(tenantId, record.getSourceCode());
-                if (codeOwner != null && !codeOwner.getNormalizedName().equals(normalize(record.getSourceName()))) {
-                    recordReview(tenantId, record, List.of(codeOwner), "来源编码已被不同主体占用");
-                    reviews++;
-                    items.add(item(record, "REVIEW", "PARTNER", codeOwner.getId()));
-                    continue;
-                }
-                if (codeOwner != null) {
-                    partner = codeOwner;
-                    mapped++;
-                } else {
-                    partner = new MdPartner();
-                    partner.setTenantId(tenantId);
-                    partner.setPartnerCode(record.getSourceCode().trim().toUpperCase(Locale.ROOT));
-                    partner.setPartnerName(record.getSourceName().trim());
-                    partner.setNormalizedName(normalize(record.getSourceName()));
-                    partner.setPartnerType(StringUtils.hasText(record.getPartnerType())
-                            ? record.getPartnerType() : "COMPANY");
-                    partner.setStatus(1);
-                    partner.setVersion(0);
-                    partner.setDeleted(0);
-                    partnerMapper.insert(partner);
-                    created++;
-                    partnerCreated = true;
-                }
-            }
+            MdPartner partner = resolution.partner();
             ensureRole(tenantId, partner.getId(), roleOf(record));
             insertMapping(tenantId, record, "PARTNER", partner.getId());
-            items.add(item(record, partnerCreated ? "CREATED" : "MAPPED", "PARTNER", partner.getId()));
+            if (resolution.created()) {
+                created++;
+                items.add(item(record, "CREATED", "PARTNER", partner.getId()));
+            } else {
+                mapped++;
+                items.add(item(record, "MAPPED", "PARTNER", partner.getId()));
+            }
         }
         return MasterViews.ImportResultVO.builder()
-                .total(items.size()).created(created).mapped(mapped).replayed(replayed).reviews(reviews)
+                .total(items.size()).created(created).mapped(mapped).updated(updated)
+                .replayed(replayed).reviews(reviews)
                 .items(items).build();
     }
 
@@ -548,6 +476,236 @@ public class MasterDataServiceImpl implements MasterDataService {
         });
     }
 
+    /**
+     * 同步已映射伙伴：来源更名或补录信用代码时更新主体；上游停拉黑/删除时停用对应角色，并写Outbox 事件     *
+     * @param tenantId 租户 ID
+     * @param record   来源记录
+     * @param partner  当前映射的伙     * @return {@code UPDATED}、{@code REPLAY} {@code REVIEW}
+     */
+    private String syncMappedPartner(Long tenantId, MasterRequests.SourceRecord record, MdPartner partner) {
+        String incomingCode = normalizeCreditCode(record.getTaxNo());
+        String currentCode = normalizeCreditCode(partner.getCreditCode());
+        if (incomingCode != null && currentCode != null && !incomingCode.equals(currentCode)) {
+            recordReview(tenantId, record, List.of(partner), "来源信用代码与已映射伙伴不一致");
+            return "REVIEW";
+        }
+        if (incomingCode != null && !incomingCode.equals(currentCode)) {
+            MdPartner codeOwner = findPartnersByCreditCode(tenantId, incomingCode).stream()
+                    .filter(item -> !item.getId().equals(partner.getId()))
+                    .findFirst().orElse(null);
+            if (codeOwner != null) {
+                recordReview(tenantId, record, List.of(partner, codeOwner), "来源信用代码已被其他伙伴占用");
+                return "REVIEW";
+            }
+        }
+        String incomingName = record.getSourceName().trim();
+        boolean changed = false;
+        LambdaUpdateWrapper<MdPartner> update = new LambdaUpdateWrapper<MdPartner>()
+                .eq(MdPartner::getTenantId, tenantId).eq(MdPartner::getId, partner.getId())
+                .set(MdPartner::getUpdateTime, LocalDateTime.now())
+                .setSql("version = version + 1");
+        if (!incomingName.equals(partner.getPartnerName())) {
+            update.set(MdPartner::getPartnerName, incomingName)
+                    .set(MdPartner::getNormalizedName, normalize(incomingName));
+            partner.setPartnerName(incomingName);
+            partner.setNormalizedName(normalize(incomingName));
+            changed = true;
+        }
+        if (incomingCode != null && !incomingCode.equals(currentCode)) {
+            update.set(MdPartner::getCreditCode, incomingCode);
+            partner.setCreditCode(incomingCode);
+            changed = true;
+        }
+        if (record.getBlacklisted() != null
+                && !java.util.Objects.equals(record.getBlacklisted(), partner.getBlacklisted())) {
+            update.set(MdPartner::getBlacklisted, record.getBlacklisted());
+            partner.setBlacklisted(record.getBlacklisted());
+            changed = true;
+        }
+        String role = roleOf(record);
+        boolean roleChanged = isUpstreamInactive(record)
+                ? disableRole(tenantId, partner.getId(), role)
+                : ensureRole(tenantId, partner.getId(), role);
+        if (changed) {
+            partnerMapper.update(null, update);
+        }
+        if (changed || roleChanged) {
+            partner.setVersion(partner.getVersion() == null ? 1 : partner.getVersion() + 1);
+            domainEventPublisher.publishPartnerUpdated(partner, activeRoles(tenantId, partner.getId()));
+            return "UPDATED";
+        }
+        return "REPLAY";
+    }
+
+    /**
+     * 解析新来源应归并或创建的伙伴（信用代码优先，其次归一化名称，冲突一律转人工复核）     *
+     * @param tenantId   租户 ID
+     * @param record     来源记录
+     * @param nameOwners 同名候选伙     * @return 伙伴归并结果
+     */
+    private PartnerResolution resolvePartner(Long tenantId, MasterRequests.SourceRecord record,
+                                             List<MdPartner> nameOwners) {
+        String incomingCode = normalizeCreditCode(record.getTaxNo());
+        String normalizedName = normalize(record.getSourceName());
+        if (incomingCode != null) {
+            List<MdPartner> codeOwners = findPartnersByCreditCode(tenantId, incomingCode);
+            if (codeOwners.size() > 1) {
+                return PartnerResolution.reviewed("信用代码对应多个伙伴候选", codeOwners);
+            }
+            if (codeOwners.size() == 1) {
+                return PartnerResolution.resolved(codeOwners.get(0));
+            }
+            if (nameOwners.size() > 1) {
+                return PartnerResolution.reviewed("同名伙伴存在多个候选", nameOwners);
+            }
+            if (nameOwners.size() == 1) {
+                MdPartner candidate = nameOwners.get(0);
+                if (normalizeCreditCode(candidate.getCreditCode()) != null) {
+                    return PartnerResolution.reviewed("同名伙伴已占用其他信用代码", nameOwners);
+                }
+                fillCreditCode(tenantId, candidate, incomingCode);
+                return PartnerResolution.resolved(candidate);
+            }
+            return resolvePartnerBySourceCode(tenantId, record, incomingCode, normalizedName);
+        }
+        if (nameOwners.size() > 1) {
+            return PartnerResolution.reviewed("同名伙伴存在多个候选", nameOwners);
+        }
+        if (nameOwners.size() == 1) {
+            return PartnerResolution.resolved(nameOwners.get(0));
+        }
+        return resolvePartnerBySourceCode(tenantId, record, null, normalizedName);
+    }
+
+    /**
+     * 无信用代码或信用代码未命中时按来源编码归并，编码已被其他主体占用则转人工复核     *
+     * @param tenantId       租户 ID
+     * @param record         来源记录
+     * @param incomingCode   规范化信用代码，可为     * @param normalizedName 归一化名     * @return 伙伴归并结果
+     */
+    private PartnerResolution resolvePartnerBySourceCode(Long tenantId, MasterRequests.SourceRecord record,
+                                                         String incomingCode, String normalizedName) {
+        MdPartner codeOwner = findPartnerByCode(tenantId, record.getSourceCode());
+        if (codeOwner != null) {
+            if (!normalizedName.equals(codeOwner.getNormalizedName())) {
+                return PartnerResolution.reviewed("来源编码已被不同主体占用", List.of(codeOwner));
+            }
+            String ownerCode = normalizeCreditCode(codeOwner.getCreditCode());
+            if (incomingCode != null && ownerCode != null && !incomingCode.equals(ownerCode)) {
+                return PartnerResolution.reviewed("来源编码对应伙伴已占用其他信用代码", List.of(codeOwner));
+            }
+            if (incomingCode != null && ownerCode == null) {
+                fillCreditCode(tenantId, codeOwner, incomingCode);
+            }
+            return PartnerResolution.resolved(codeOwner);
+        }
+        MdPartner partner = new MdPartner();
+        partner.setTenantId(tenantId);
+        partner.setPartnerCode(record.getSourceCode().trim().toUpperCase(Locale.ROOT));
+        partner.setPartnerName(record.getSourceName().trim());
+        partner.setNormalizedName(normalizedName);
+        partner.setPartnerType(StringUtils.hasText(record.getPartnerType()) ? record.getPartnerType() : "COMPANY");
+        partner.setCreditCode(incomingCode);
+        partner.setDomicileType("DOMESTIC");
+        partner.setStatus(1);
+        partner.setVersion(0);
+        partner.setDeleted(0);
+        partnerMapper.insert(partner);
+        return PartnerResolution.created(partner);
+    }
+
+    /** 为伙伴补录信用代码并推进版本。 */
+    private void fillCreditCode(Long tenantId, MdPartner partner, String creditCode) {
+        partnerMapper.update(null, new LambdaUpdateWrapper<MdPartner>()
+                .eq(MdPartner::getTenantId, tenantId).eq(MdPartner::getId, partner.getId())
+                .set(MdPartner::getCreditCode, creditCode)
+                .set(MdPartner::getUpdateTime, LocalDateTime.now())
+                .setSql("version = version + 1"));
+        partner.setCreditCode(creditCode);
+    }
+
+    /** 停用伙伴角色；角色不存在或已停用时返{@code false}。 */
+    private boolean disableRole(Long tenantId, Long partnerId, String role) {
+        String normalized = role.trim().toUpperCase(Locale.ROOT);
+        MdPartnerRole existing = partnerRoleMapper.selectOne(new LambdaQueryWrapper<MdPartnerRole>()
+                .eq(MdPartnerRole::getTenantId, tenantId)
+                .eq(MdPartnerRole::getPartnerId, partnerId)
+                .eq(MdPartnerRole::getRoleCode, normalized)
+                .last("LIMIT 1"));
+        if (existing == null || (existing.getStatus() != null && existing.getStatus() == 0)) {
+            return false;
+        }
+        partnerRoleMapper.update(null, new LambdaUpdateWrapper<MdPartnerRole>()
+                .eq(MdPartnerRole::getTenantId, tenantId).eq(MdPartnerRole::getId, existing.getId())
+                .set(MdPartnerRole::getStatus, 0)
+                .set(MdPartnerRole::getUpdateTime, LocalDateTime.now())
+                .setSql("version = version + 1"));
+        return true;
+    }
+
+    /** 查询伙伴当前有效角色编码。 */
+    private List<String> activeRoles(Long tenantId, Long partnerId) {
+        return partnerRoleMapper.selectList(new LambdaQueryWrapper<MdPartnerRole>()
+                        .eq(MdPartnerRole::getTenantId, tenantId)
+                        .eq(MdPartnerRole::getPartnerId, partnerId)
+                        .eq(MdPartnerRole::getStatus, 1)
+                        .orderByAsc(MdPartnerRole::getRoleCode))
+                .stream().map(MdPartnerRole::getRoleCode).toList();
+    }
+
+    /** 按规范化信用代码查询候选伙伴（与生成列守卫一致：去空白转大写）。 */
+    private List<MdPartner> findPartnersByCreditCode(Long tenantId, String creditCode) {
+        return partnerMapper.selectList(new LambdaQueryWrapper<MdPartner>()
+                .eq(MdPartner::getTenantId, tenantId)
+                .apply("UPPER(TRIM(credit_code)) = {0}", creditCode));
+    }
+
+    /** 按归一化名称查询候选伙伴。 */
+    private List<MdPartner> findPartnersByNormalizedName(Long tenantId, String normalizedName) {
+        return partnerMapper.selectList(new LambdaQueryWrapper<MdPartner>()
+                .eq(MdPartner::getTenantId, tenantId)
+                .eq(MdPartner::getNormalizedName, normalizedName));
+    }
+
+    /** 上游是否已删除或进入终止/暂停/拉黑状态。 */
+    private boolean isUpstreamInactive(MasterRequests.SourceRecord record) {
+        if (record.getDeleted() != null && record.getDeleted() == 1) {
+            return true;
+        }
+        String status = normalizeStatus(record.getStatus());
+        return status != null && Set.of("BLACKLISTED", "ELIMINATED", "DELETED", "SUSPENDED").contains(status);
+    }
+
+    /** 规范化上游状态。 */
+    private String normalizeStatus(String status) {
+        return StringUtils.hasText(status) ? status.trim().toUpperCase(Locale.ROOT) : null;
+    }
+
+    /** 规范化统一社会信用代码：去除全部空白并转大写。 */
+    private String normalizeCreditCode(String creditCode) {
+        if (!StringUtils.hasText(creditCode)) {
+            return null;
+        }
+        return creditCode.replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
+    }
+
+    /** 伙伴归并结果：命中伙伴、是否新建、复核原因与候选快照。 */
+    private record PartnerResolution(MdPartner partner, boolean created, String reviewReason,
+                                     List<MdPartner> candidates) {
+
+        static PartnerResolution reviewed(String reason, List<MdPartner> candidates) {
+            return new PartnerResolution(null, false, reason, candidates);
+        }
+
+        static PartnerResolution resolved(MdPartner partner) {
+            return new PartnerResolution(partner, false, null, List.of());
+        }
+
+        static PartnerResolution created(MdPartner partner) {
+            return new PartnerResolution(partner, true, null, List.of());
+        }
+    }
+
     private void insertConversion(Long tenantId, Long skuId, String from, String to, java.math.BigDecimal factor) {
         MdUnitConversion conversion = new MdUnitConversion();
         conversion.setTenantId(tenantId);
@@ -561,7 +719,7 @@ public class MasterDataServiceImpl implements MasterDataService {
         conversionMapper.insert(conversion);
     }
 
-    private void ensureRole(Long tenantId, Long partnerId, String role) {
+    private boolean ensureRole(Long tenantId, Long partnerId, String role) {
         String normalized = role.trim().toUpperCase(Locale.ROOT);
         MdPartnerRole existing = partnerRoleMapper.selectOne(new LambdaQueryWrapper<MdPartnerRole>()
                 .eq(MdPartnerRole::getTenantId, tenantId)
@@ -572,9 +730,11 @@ public class MasterDataServiceImpl implements MasterDataService {
             if (existing.getStatus() != null && existing.getStatus() == 0) {
                 partnerRoleMapper.update(null, new LambdaUpdateWrapper<MdPartnerRole>()
                         .eq(MdPartnerRole::getId, existing.getId()).set(MdPartnerRole::getStatus, 1)
+                        .set(MdPartnerRole::getUpdateTime, LocalDateTime.now())
                         .setSql("version = version + 1"));
+                return true;
             }
-            return;
+            return false;
         }
         MdPartnerRole roleRecord = new MdPartnerRole();
         roleRecord.setTenantId(tenantId);
@@ -584,6 +744,7 @@ public class MasterDataServiceImpl implements MasterDataService {
         roleRecord.setVersion(0);
         roleRecord.setDeleted(0);
         partnerRoleMapper.insert(roleRecord);
+        return true;
     }
 
     private void validateSource(MasterRequests.SourceRecord record) {
@@ -735,12 +896,7 @@ public class MasterDataServiceImpl implements MasterDataService {
     }
 
     private <T> T runAsInternalTenant(Long tenantId, Supplier<T> supplier) {
-        ServiceIdentityContext.set(new ServiceRequestIdentity(0L, tenantId, "internal"));
-        try {
-            return supplier.get();
-        } finally {
-            ServiceIdentityContext.clear();
-        }
+        return com.omni.master.security.MasterSystemScope.runAsSystem(tenantId, supplier);
     }
 
     private MasterViews.SkuVO toSkuVO(MdSku sku) {
@@ -766,24 +922,6 @@ public class MasterDataServiceImpl implements MasterDataService {
                 .status(sku.getStatus())
                 .version(sku.getVersion())
                 .conversions(conversions)
-                .build();
-    }
-
-    private MasterViews.PartnerVO toPartnerVO(MdPartner partner) {
-        List<String> roles = partnerRoleMapper.selectList(new LambdaQueryWrapper<MdPartnerRole>()
-                        .eq(MdPartnerRole::getTenantId, partner.getTenantId())
-                        .eq(MdPartnerRole::getPartnerId, partner.getId())
-                        .eq(MdPartnerRole::getStatus, 1)
-                        .orderByAsc(MdPartnerRole::getRoleCode))
-                .stream().map(MdPartnerRole::getRoleCode).toList();
-        return MasterViews.PartnerVO.builder()
-                .id(partner.getId())
-                .partnerCode(partner.getPartnerCode())
-                .partnerName(partner.getPartnerName())
-                .partnerType(partner.getPartnerType())
-                .status(partner.getStatus())
-                .version(partner.getVersion())
-                .roles(roles)
                 .build();
     }
 

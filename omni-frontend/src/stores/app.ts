@@ -40,9 +40,9 @@ function applyThemeClass(theme: 'light' | 'dark') {
 export const useAppStore = defineStore('app', () => {
   /** 手机端初次加载时收起侧栏，避免覆盖当前页面。 */
   const sidebarCollapsed = ref(window.matchMedia('(max-width: 768px)').matches)
-  /** 当前主题，从 localStorage 读取或使用默认暗色模式 */
+  /** 当前主题，从 localStorage 读取，默认浅色云控制台基调 */
   const theme = ref<'light' | 'dark'>(
-    (localStorage.getItem(THEME_KEY) as 'light' | 'dark') || 'dark',
+    (localStorage.getItem(THEME_KEY) as 'light' | 'dark') || 'light',
   )
 
   /** 切换侧边栏折叠状态 */
@@ -70,6 +70,6 @@ export const useAppStore = defineStore('app', () => {
  * 从 localStorage 读取存储的主题偏好并应用到 HTML 根元素。
  */
 export function initTheme() {
-  const stored = (localStorage.getItem(THEME_KEY) as 'light' | 'dark') || 'dark'
+  const stored = (localStorage.getItem(THEME_KEY) as 'light' | 'dark') || 'light'
   applyThemeClass(stored)
 }

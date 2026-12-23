@@ -1,6 +1,6 @@
 # 핵심 비즈니스 플로우
 
-> 요청·이벤트 호출 관계와 상태, 트랜잭션, 인가, 멱등성, 실패 불변 조건을 관리합니다. 절차·이미지는 [Wiki](wiki/index.kr.md)와 도메인 가이드, 중단점은 [소스 디버깅](wiki/source-debugging.kr.md)을 참조하세요.
+> 요청·이벤트 호출 관계와 상태, 트랜잭션, 인가, 멱등성, 실패 불변 조건을 관리합니다. 절차와 스크린샷은 [Wiki](wiki/index.kr.md) 및 각 도메인 튜토리얼을, 원리와 소스 코드는 [아키텍처 및 심층 주제](wiki/authentication-principles.kr.md)를 참조하세요.
 > 아키텍처 개요는 [architecture.kr.md](architecture.kr.md)를 참조하십시오. Docker 배포 구성은 [docker-deployment.kr.md](docker-deployment.kr.md)를 참조하십시오. API 계약은 [api-contract.kr.md](api-contract.kr.md)를 참조하십시오.
 
 ## Flow 1: 사용자 로그인 (사용자명 + 비밀번호 + 캡차 + JWT)
@@ -673,6 +673,7 @@ interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
 ### 현재 상태
 
 - SQL 매핑, 일반 요청 해석, 특정 권한을 기준으로 한 해석에는 위와 같은 별도 진입점이 있습니다. 새 테이블이나 서비스는 자체 테넌트와 소유권 경계를 명시해야 합니다.
+- 소스 설정에서 DataScope가 명시적으로 활성화된 도메인은 CRM, SRM, Procurement, Asset, Master, Finance, Project, HR이며, Inventory, Sales, Manufacturing은 명시적으로 false입니다. Finance의 `FinanceDataPermissionHandler`는 여섯 개 테이블만 보호합니다. 신용 풀, 원장, 한도 신청, 대사 로그는 인가 법인 및 공유 풀 `*`을 포함하며 신청에는 요청자 범위도 중첩되고 대사 로그는 풀 소유권을 상속합니다. 정산 규칙과 파트너 환율은 인가 법인 기준으로만 필터링하며 환율은 `*`을 허용하지 않고, 정산 규칙은 테넌트 기본값을 읽기 전용으로 두고 쓰기는 대상 법인 또는 더 넓은 관리 범위로 검증합니다. Auth/Base/Workflow/Gateway는 이 일련의 업무 Handler를 사용하지 않으므로(각 도메인 문서 참조) 본 Flow의 행 필터링을 모든 서비스와 테이블로 일반화할 수 없습니다.
 - 온라인 사용자 목록과 강제 로그아웃은 앞 절의 서비스 검증을 유지합니다. SQL 가로채기는 Redis 인가를 대신하지 않습니다.
 - 현재 소스와 회귀 진입점을 제공합니다. 소스 설명, 단위 테스트, 실제 DB 또는 HTTP/E2E 인수 검증은 실제 증거 범위에 따라 평가해야 합니다.
 
@@ -756,7 +757,7 @@ sequenceDiagram
 - 세 생성 입구 모두 `USER_CREATED` 감사 이벤트를 발행합니다. 소셜 콜백은 활성 상태 확인, 권한 조회, JWT 발급과 온라인 기록을 시도합니다. 기존 외부 연결은 연결된 사용자를 불러오며 연결 조회 자체에는 테넌트 조건이 없습니다.
 - 여기서는 소스 동작과 실패 경계를 기록합니다. 실제 등록, 역할 확인과 제공자 승인은 인증 가이드를 참고합니다. 소스 경로나 단위 테스트는 실제 외부 승인 성공 콜백을 대체하지 않습니다.
 
-[인증 가이드](guides/authentication.kr.md)
+[인증 및 인가 심층 주제](wiki/authentication-principles.kr.md)
 
 ---
 
@@ -818,13 +819,13 @@ Controller는 Gateway가 주입한 `X-Tenant-Id`를 갱신·삭제·전환 서�
 
 생성 DTO는 `ruleName`, `ruleType`, `pattern`의 빈 값만 검사하고 서비스가 pattern에 `Pattern.compile()`을 수행합니다. 갱신은 pattern을 제출할 때 재검증합니다. ruleType 열거형 검증은 없으며 알 수 없는 실행 형식은 정화기가 건너뜁니다. 권위 있는 실행 설정은 `enabled=1` 규칙만 `sort_order` 오름차순으로 읽습니다.
 
-Auth provider는 Redis 두 값이 모두 있어야 적중으로 처리합니다. 키 하나가 없거나 규칙 JSON 파싱에 실패하면 `getAuthoritativeSettings()`로 원본을 읽고 30분 캐시를 채웁니다. 권위 조회는 설정이 없거나 꺼져 있으면 비활성 상태와 빈 규칙을 반환하며 레코드를 만들지 않습니다. 관리용 `getSettings()`와 동작이 다릅니다.
+Auth provider는 Redis 두 값이 모두 있어야 적중으로 처리합니다. 키 하나가 없거나 규칙 JSON 파싱에 실패하면 `getAuthoritativeSettings()`로 원본을 읽고 30분 캐시를 채웁니다. 권위 조회는 설정이 없거나 꺼져 있으면 `enabled=false`와 빈 규칙을 반환하며 레코드를 만들지 않습니다. 관리용 `getSettings()`와 동작이 다릅니다.
 
 공유 Servlet Starter provider는 캐시 예외 후 Auth를 시도하고 원본 조회 실패나 유효한 결과 부재 시 태그·이벤트 속성·위험 프로토콜의 로컬 기본 규칙을 반환합니다. 명시적인 비활성 권위 설정은 유지합니다. Auth 자체 provider의 Redis 읽기 예외는 전파되므로 공유 Starter의 대체 처리를 모든 구현에 적용할 수 없습니다.
 
 각 쓰기 메서드는 DB 트랜잭션 안에서 `xss:enabled:{tenantId}`와 `xss:rules:{tenantId}`를 동기 삭제합니다. 캐시 무효화와 DB 커밋은 별도 작업입니다. 화면 조작과 복구 절차는 보안·감사 가이드에서 관리합니다.
 
-[보안·감사 가이드](guides/system-security-audit.kr.md)
+[보안 및 감사 심층 주제](wiki/logging-audit.kr.md)
 
 ### 주요 구성 요소
 
@@ -839,7 +840,7 @@ Auth provider는 Redis 두 값이 모두 있어야 적중으로 처리합니다.
 
 ### 현재 상태
 
-- Servlet 파라미터, 두 JSON 모듈, 규칙 관리와 보안 응답 헤더의 소스 입구가 있습니다. 실제 정화는 헤더, 설정, 유효 규칙과 읽기 경로에 따릅니다.
+- Servlet 파라미터, 두 JSON 모듈, 규칙 관리와 보안 응답 헤더의 소스 입구가 있습니다. 실제 정화는 헤더, 설정, 유효 규칙과 읽기 경로에 따릅니다. 현재 `XssConfigProvider` 구현은 Auth, Base, Workflow 각각의 `XssConfigProviderImpl`과 common-service의 `CachedServiceXssConfigProvider`입니다. 새 서비스는 여전히 SPI 구현을 제공하고 구성을 확인해야 하며, 의존성 선언만으로 모든 요청이 보호된다고 간주할 수 없습니다.
 - 테넌트 격리는 명시적 테넌트 조회와 규칙 소속 검사로 적용합니다. Auth의 일반 DataScope 인터셉터는 사용자·조직·역할 테이블만 매핑합니다.
 - MockMvc/메모리 대체, JSON/HTTP 통합과 실제 배포 검증을 구분합니다. 화면 캡처나 빌드 성공만으로 모든 입력과 동시성 검증을 증명하지 않습니다.
 
@@ -1038,7 +1039,7 @@ flowchart TD
 - 새 메시지는 aspect에서 `eventId`를 생성하고, ID가 없는 과거 메시지는 서비스에서 안정적인 legacy 식별자를 생성한다. 핫·콜드 테이블은 각각 `event_id` 고유 키를 가진다. consumer는 중복 키 예외를 처리하고 다른 예외는 미들웨어로 다시 발생시킨다.
 - 대상 회귀 테스트는 실제 사전 Controller/Service와 실제 aspect의 테넌트 유출 상황을 검증한다. 소스 확인과 단위 회귀는 실제 MQ·DB 아카이브 트랜잭션·스케줄 동시성 검증을 대체하지 않는다.
 
-[MQ](mq-reliability.kr.md) / [XXL-JOB](scheduling.kr.md) / [소스 및 제약](guides/system-security-audit.kr.md)
+[MQ](mq-reliability.kr.md) / [XXL-JOB](scheduling.kr.md) / [작업 로그와 보안 감사](wiki/logging-audit.kr.md)
 
 ---
 
@@ -1113,7 +1114,7 @@ sequenceDiagram
 - XXL ID가 연결된 경우 Cron/파라미터 수정·상태·삭제는 원격 호출 후 로컬 저장을 수행한다. 이름만 바꾸면 스케줄러 설명은 갱신하지 않는다. 접수 응답 손실이나 정리 결과 불명 시 로컬 연결을 유지하고 먼저 대조한다.
 - 시작 동기화는 활성 상태이며 XXL ID가 없는 로컬 행을 조회하고 정식 시드만 구분하지 않는다. 등록 결과 불명 상태의 대조를 대신하거나 확인 없는 재시작·재생성을 정당화하지 않는다.
 
-[XXL-JOB](scheduling.kr.md) / [Wiki](guides/scheduling.kr.md)
+[XXL-JOB](scheduling.kr.md) / [분산 예약 작업 심층 주제](wiki/distributed-jobs-principles.kr.md)
 
 ---
 
@@ -1219,7 +1220,7 @@ sequenceDiagram
 - 개인 로그 tenantId는 실행 파라미터에서 온다. 워크벤치는 먼저 부모를 검증한다. 로그는 ID 내림차순이며 통계는 작업 연관을 통해 현재 테넌트와 생성자로 제한한다.
 - 이 절은 현재 구현과 경계를 설명한다. 소스 확인과 기존 단위 검증만으로 이번에 실제 Cron·브라우저 알림·외부 효과를 새로 검증했다고 주장하지 않는다.
 
-[XXL-JOB](scheduling.kr.md) / [Wiki](guides/scheduling.kr.md)
+[XXL-JOB](scheduling.kr.md) / [분산 예약 작업 심층 주제](wiki/distributed-jobs-principles.kr.md)
 
 ---
 
@@ -1339,7 +1340,7 @@ flowchart LR
 
 ---
 
-배포·문제 해결 단계는[인증](guides/authentication.kr.md), [Docker 배포](docker-deployment.kr.md), [운영](guides/operations-upgrade.kr.md)으로 옮겼습니다. 소셜 콜백은 브라우저에서 접근 가능한 Gateway를 거치고 Compose 내부는 서비스 이름으로 연결합니다. Auth 감사, JWT/JWK, 기능 권한, 데이터 범위의 경계는 이 페이지의 각 Flow를 기준으로 합니다.
+배포 및 문제 해결 절차는 [인증 및 인가 심층 주제](wiki/authentication-principles.kr.md), [Docker 배포](docker-deployment.kr.md) 및 [관측 가능성 적용과 문제 해결](wiki/observability-practice.kr.md)을 참조하세요. 소셜 콜백은 브라우저에서 접근 가능한 Gateway를 거치고 Compose 내부는 서비스 이름으로 연결합니다. Auth 감사, JWT/JWK, 기능 권한, 데이터 범위의 경계는 이 페이지의 각 Flow를 기준으로 합니다.
 
 ## Flow 15: SRM 공급업체 진입 승인
 

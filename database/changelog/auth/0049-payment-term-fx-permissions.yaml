@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0049-payment-term-fx-permissions
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      comment: BP-MDM-2026 WP-BP-04：客商建档预判重、付款条件与客商自定义汇率权限，授予 SUPER_ADMIN
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/payment-term-fx-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

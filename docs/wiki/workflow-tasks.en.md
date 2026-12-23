@@ -52,7 +52,12 @@ ${rejectedCount > 0 || approvedCount >= requiredApprovals}
 
 Default ALL initially requires all candidates; ANY sets the threshold to 1. The expression also allows a rejection to end this activity. Handwritten BPMN must provide appropriate completion conditions and rejection routing. Setting ALL or ANY alone does not teach the engine the whole business rule.
 
-Additional variables are applied afterward to task and process scope, without filtering reserved counter or routing keys. Do not claim clients can never overwrite critical variables. An extension should design an allowlist and rejection tests.
+For approval actions and additional variable control, the service currently divides guards into two categories:
+
+| Flow category | Additional `variables` | Add signer / Remove signer / Delegate | Real-time recheck and SoD |
+|---|---|---|---|
+| **General flows** | Written after built-in counters; reserved keys are currently not filtered (custom extensions must apply an allowlist) | Allowed (checked by functional permission and assignee) | Checks same tenant and exact assignee |
+| **Controlled dedicated flows** (payment, HR leave, stocktake disposal, business-partner onboarding/change, temporary credit limit) | **400 rejects** any client-supplied additional variables | **409 disables** add signer, remove signer, and delegate | **403 strictly checks** role, legal-entity authorization (`omni-master`), and requester/counter recusal (SoD) |
 
 ## What signer changes and delegation actually change
 

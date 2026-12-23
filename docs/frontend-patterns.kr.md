@@ -43,7 +43,7 @@ Vue 3 Composition API, TypeScript, Pinia, Vue Router, Element Plus, vue-i18n과 
 |---|---|
 | [main.ts](../omni-frontend/src/main.ts), [App.vue](../omni-frontend/src/App.vue) | Pinia/Router/UI/i18n/지시자/테마 시작, 루트 출력과 컴포넌트 언어 |
 | `src/api/` | 공유 request.ts와 user.ts, dict.ts, `crm-*`, `srm-*`, `procurement-*`, `asset-*` 하위 도메인 |
-| `src/stores/` | user.ts, app.ts, permission.ts |
+| `src/stores/` | user.ts, app.ts, permission.ts, workspace.ts, workspaceSignals.ts |
 | [router/index.ts](../omni-frontend/src/router/index.ts) | 정적·동적 경로, 뷰·아이콘 매핑, 세션 정리와 가드 |
 | `src/views/`, `src/components/`, `src/layout/` | 페이지, 공유 컴포넌트, 관리 레이아웃. OAuth 클라이언트는 system/oauth2가 아닌 views/oauth2-client |
 | `src/composables/` | 사전 상태와 BPMN 생명 주기. 확장 모듈은 일반 함수도 내보낼 수 있음 |
@@ -75,19 +75,23 @@ Vue 3 Composition API, TypeScript, Pinia, Vue Router, Element Plus, vue-i18n과 
 
 ## 4. 상태 관리 (`src/stores/`)
 
-현재 세 setup store의 책임입니다.
+다섯 setup store의 실제 책임은 다음과 같습니다.
 
-| Store | 상태/영속화 |
+| Store | 현재 상태와 영속화 |
 |---|---|
 | [user](../omni-frontend/src/stores/user.ts) | token·username 영속화, isLoggedIn은 token 존재만 검사, isLoggingOut은 명시적 종료 |
-| [app](../omni-frontend/src/stores/app.ts) | sidebarCollapsed/theme, omni-theme 기본 dark, 초기 사이드바는768px 조건으로 접고 영속화하지 않음 |
-| [permission](../omni-frontend/src/stores/permission.ts) | permissions/menuTree/menusLoaded/menuLoadState/menuLoadError, 메모리 상태와 공유 메뉴 Promise |
+| [app](../omni-frontend/src/stores/app.ts) | sidebarCollapsed/theme, 테마 키 omni-theme은 미영속화 시 기본 light, 초기 사이드바는 768px 미디어 조건으로 접고 영속화하지 않음 |
+| [permission](../omni-frontend/src/stores/permission.ts) | permissions/menuTree/menusLoaded/menuLoadState/menuLoadError, 메모리 상태와 동시 메뉴 Promise, 모듈 수준 sessionEpoch로 초기화 전후 비동기 메뉴 결과를 격리 |
+| [workspace](../omni-frontend/src/stores/workspace.ts) | 워크스페이스 즐겨찾기와 최근 방문을 localStorage에 영속화(현재 버전 1), 최근 방문은 recordRecent/recordVisit로 관리 |
+| [workspaceSignals](../omni-frontend/src/stores/workspaceSignals.ts) | 워크스페이스 신호 및 신원 관련 상태, 앱 서랍 클릭은 emitWorkspaceClick으로 전송하며 surface·moduleCode·bucket·tenantId·userId 등 신호 필드를 포함하고 recent_entry는 독립 표면 |
 
 nickname/avatar는 현재 userStore 필드가 아닙니다. omni-lang은 i18n이 관리하며 appStore 소속이 아닙니다. token만 지우는 예제는 전체 세션 정리가 아닙니다.
 
 Router의 `clearAuthenticatedSession(explicit)`는 user.logout, permission.reset, clearDynamicRoutes를 순서대로 호출합니다. user.logout 자체는 token/username만 지우며 사전 캐시는 별도로 신원 변경을 관찰합니다. appStore의 테마 helper가 HTML dark 클래스를 바꾸는 것은 명확하게 소유한 DOM 부수 효과입니다. 일반 업무 store가 페이지 DOM을 임의로 조작해서는 안 됩니다.
 
-현재 메뉴 요청에는 사전 캐시의 Token·세대 응답 가드가 없습니다. reset은 상태·Promise 참조를 지울 뿐 이미 보낸 요청을 취소하지 않습니다. 사전 회귀 테스트로 모든 공유 상태가 같은 격리 능력을 가진다고 증명할 수 없습니다.
+현재 메뉴 비동기 요청은 permission store의 sessionEpoch를 사용해 초기화 전후의 응답을 검사하며 reset은 상태와 Promise 참조를 비웁니다. 세대 가드가 이미 보낸 HTTP 요청의 취소를 의미하지는 않으며 다른 store의 모든 비동기 상태도 동일한 격리를 갖춘다고 추정할 수 없습니다.
+
+앱 서랍과 워크스페이스의 도메인 그룹핑 출처는 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts)의 `WORKSPACE_DOMAIN_DEFS`이며 현재는 finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]입니다. `groupWorkspaceModulesByDomain`은 호출자가 전달한 인가된 가시 항목만 그룹핑하고 빈 도메인은 제거하며, 미등록 코드는 other로 분류하고 모듈을 임의로 생성하지 않습니다. 도메인 그룹핑은 UI 분류이지 인가나 서버 측 데이터 범위가 아닙니다.
 
 ---
 
@@ -102,7 +106,7 @@ Router는 `createWebHistory(import.meta.env.BASE_URL)`를 사용합니다. 정�
 | `/callback`, `/device`, `/device/verify`, `/consent` | 공개 경로, 페이지·프로토콜 자체 검증 유지 |
 | `/supplier-portal` | token과 portalAccess 정책 필요 |
 | `/menu-load-error` | token 필요, 메뉴 재시도 |
-| `/admin`, `/admin/dashboard` | 관리 레이아웃·기본 자식 페이지, 관리 신원 정책 적용 |
+| `/admin`, `/admin/dashboard` | 관리 레이아웃과 플랫폼 기술 기준선 하위 페이지. `system:*` 또는 `monitor:*` 권한이 있는 계정에만 개방되며 나머지 관리 측 업무 계정은 자동으로 `/workspace`로 리다이렉트 |
 | `/workspace`, `/workspace/overview` | 보호 경로. 루트는 통합 조종석으로 이동하며 이전 승인·작업 경로는 5.1의 같은 화면 내 패널로 이동 |
 | `/admin/:pathMatch(.*)*`, `/:pathMatch(.*)*` | 각각403/404페이지, 전자는 보호·후자는 공개 |
 
@@ -122,7 +126,7 @@ Router는 `createWebHistory(import.meta.env.BASE_URL)`를 사용합니다. 정�
 
 홈의 워크스페이스는 동일 출처의 기본 링크로 `noopener noreferrer`를 사용해 새 탭을 엽니다. 기존 세션을 공유하고 URL에 token을 넣지 않습니다. 워크스페이스에는 홈/Wiki 복귀 진입점이 없습니다.
 
-개요, 승인, 내 작업은 `/workspace/overview`에서 기존 목록·양식·API를 재사용합니다. 이전 `/workspace/approvals`, `/workspace/jobs`는 query를 보존해 `#approvals`, `#my-tasks`로 이동하며 세 화면을 따로 유지하지 않습니다.
+개요, 앱 디렉터리, 내 승인 대기, 내 작업은 `/workspace/overview`에서 46px 상단 고정 2차 내비게이션([WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue))과 68%/32% 비대칭 Bento 조종석으로 같은 화면에 표시되며 기존 목록·양식·API를 재사용합니다. 앱 디렉터리는 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts)를 통해 5개 업무 도메인으로 집계합니다: 재무 및 세무(finance), 공급망 및 판매(crm, srm, procurement, sales, inventory), 제조 및 프로젝트(manufacturing, project, asset), 인사 및 조직(hr), 플랫폼 및 거버넌스(master, system, base, monitor, job, workflow). 알 수 없는 모듈은 other로 분류합니다. 그룹핑은 전달된 인가·가시 모듈만 처리하고 도메인 내 순서를 유지하며 위 정의 순서대로 출력하고 빈 도메인은 건너뛰며 모듈을 조작하거나 권한을 확장하지 않습니다. 이전 `/workspace/approvals`, `/workspace/jobs`는 query를 보존해 각각 `#approvals`, `#my-tasks`로 위치 이동하며 세 화면을 따로 유지하지 않습니다.
 
 워크스페이스 앱과 검색은 권한이 있고 실제 뷰가 있는 전체 메뉴가 대상이며 업무 진입점은 새 탭을 엽니다. 업무 레이아웃에는 전체 앱 버튼이나 패널이 없고 사이드바는 현재 모듈에 집중합니다. 검색은 안정적인 루트 ID `route.meta.appId`로 진입 가능한 페이지를 필터링하고 선택 시 대상 appId를 다시 확인해 현재 탭에서 이동합니다. 잘못된 ID는 빈 후보이며 URL 접두사로 추측하지 않습니다.
 
@@ -177,7 +181,7 @@ myJob.ts/systemJob.ts 같은 기존 진입점은 그대로 있으며 일괄 이�
 
 main이 호출하는 [installElementPlus](../omni-frontend/src/plugins/element-plus.ts)는 나열된 컴포넌트·아이콘·loading 지시자만 등록하며 전체 아이콘 라이브러리를 등록하지 않습니다. Globe는 Connection 별칭입니다. iconMap과 실제 등록 집합을 함께 관리합니다.
 
-main은 기본·다크 변수 CSS를 읽고 initTheme/setTheme가 document.documentElement의 dark 클래스를 적용합니다. 기본값·영속화는 appStore 책임이며 CSS import만으로 테마가 바뀌지는 않습니다. 검증 문구가 언어 변경을 따라야 하면 반응형 규칙과 t()를 사용하며 각 페이지 구현을 확인합니다.
+main은 기본·다크 변수 CSS를 읽고 initTheme/setTheme가 document.documentElement의 dark 클래스를 적용합니다. 기본값·영속화는 appStore 책임이며 CSS import만으로 테마가 바뀌지는 않습니다. 전역 스타일 [styles/index.scss](../omni-frontend/src/styles/index.scss)는 Omni Enterprise Cloud 4계층 표면 체계(L0 `--omni-bg-canvas`, L1 `--omni-bg-surface`, L2 `--omni-bg-subtle`, L3 `--omni-bg-tile`)와 공통 유틸리티 클래스(`.omni-page-header`, `.omni-bento-card`, `.omni-bento-group`, `.omni-bento-tile`, `.omni-num`)를 채택하고, 공유 상단 바 [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue)는 52px 3단 중앙 검색 레이아웃을 사용합니다. 검증 문구가 언어 변경을 따라야 하면 반응형 규칙과 t()를 사용하며 각 페이지 구현을 확인합니다.
 
 ---
 
@@ -207,7 +211,9 @@ XSS 설정 API·오류·테넌트 규칙은 [API 계약](api-contract.kr.md)이 
 
 ## 13. 비즈니스 모듈 구조 패턴
 
-페이지, API, 선택 Store, 네 언어 locale을 CRM/SRM/Procurement/Asset과 플랫폼 도메인별로 구성합니다. 공유 응답 타입은 src/types/api.ts에서만 정의합니다.
+페이지, API, 선택 Store, 네 언어 locale을 도메인별로 구성하며 CRM, SRM, Procurement, Asset, Master, Inventory, Sales, Finance, Manufacturing, Project, HR 및 플랫폼 기능을 포괄합니다. 공유 응답 타입은 src/types/api.ts에서만 정의하며 모듈에서 복제할 수 없습니다.
+
+각 업무 모듈은 “1개의 실제 KPI 개요 페이지(`overview/index.vue`: 권한 기반 병렬 통계 집계 + 빠른 진입점, 다중 업무 `el-tabs` 적층 금지) + 핵심 도메인/전표별 독립 좌측 메뉴와 독립 라우트(`views/<module>/<feature>/index.vue`)” 정보 아키텍처 규범을 따릅니다. 재무 모듈은 `finance:overview`를 루트로 하며 3개의 2차 그룹 디렉터리(`finance:gl`, `finance:ap-ar`, `finance:treasury-tax`)와 16개의 독립 업무 페이지, 총 17개 메뉴 페이지를 포함합니다. `finance:ap-ar`에는 `finance:partner-finance`(재무 거래처 및 결제조건·환율)와 `finance:credit-pool`(거래처 신용통제 및 자금 풀)이 포함됩니다. 나머지 모듈의 평면 메뉴 권한 코드와 실제 페이지는 [menu.ts](../omni-frontend/src/constants/menu.ts)와 라우터를 기준으로 합니다.
 
 router iconMap, constants/menu.ts menuI18nMap, sys_permission/sys_role_permission, 지시자와 엔드포인트 권한을 일치시키고 시드 변경 시 manifest 해시·검증을 갱신합니다. 통합 절차는 [개발 가이드](guides/scaffold-development.kr.md), 현재 예제는 [사전 페이지](../omni-frontend/src/views/base/dict/index.vue)와 [API](../omni-frontend/src/api/dict.ts)에서 관리합니다.
 
@@ -264,7 +270,7 @@ const { options, loading } = useDictOptions('workflow_category')
 
 [프런트엔드 Dockerfile](../docker/frontend/Dockerfile)은 Node 22로 빌드하고 Nginx 1.28로 dist를 3000에서 제공합니다. 현재 [Nginx](../docker/frontend/nginx.conf)는 /api/, /oauth2/, /.well-known/을 Docker DNS로 omni-gateway:8080에 전달하고 index.html history 폴백을 제공합니다.
 
-HTML은 no-cache/no-store, assets는 1년 immutable 캐시입니다. add_header가 있는 location은 보안 헤더를 명시적으로 다시 정의합니다. 이는 설정 사실이며 이번 단계에서 서비스를 시작하거나 프록시·캐시 동작을 검증했다는 주장이 아닙니다. 운영·영속화는 [Docker 배포](docker-deployment.kr.md)와 [빠른 시작](guides/quick-start.kr.md)에 둡니다.
+HTML은 no-cache/no-store, assets는 1년 immutable 캐시입니다. add_header가 있는 location은 보안 헤더를 명시적으로 다시 정의합니다. 이는 설정 사실이며 이번 단계에서 서비스를 시작하거나 프록시·캐시 동작을 검증했다는 주장이 아닙니다. 배포·영속화 작업은 [Docker 배포](docker-deployment.kr.md)와 [프리셋 개요](wiki/presets-overview.kr.md)에 둡니다.
 
 ---
 
@@ -278,6 +284,6 @@ package.json은 build=`vue-tsc -b && vite build`, lint=`eslint . --max-warnings 
 
 ## 17. 문제 해결 가이드
 
-[문제 해결](guides/troubleshooting.kr.md)은 시작·네트워크·빌드·로그인·메뉴·언어 운영과 복구를, [소스 디버깅](wiki/source-debugging.kr.md)은 호출 관계와 중단점을 관리합니다.
+시작, 네트워크, 빌드, 로그인, 메뉴 및 언어 장애에 대한 운영과 복구는 [Docker 배포](docker-deployment.kr.md)와 [플랫폼 사용 튜토리얼](wiki/usage-platform.kr.md)을 참고합니다.
 
 실제 HTTP/R.code, trace, 오류 출처를 유지하고 신원, 메뉴 상태·뷰 매핑, 권한, 번역을 구분합니다. 기본 포트 변경, 공유 캐시 삭제, 품질 검사 비활성화로 실패를 숨기지 않습니다. 소스 읽기, 테스트, 정적 설정, 브라우저, 실제 업무 증거는 구별해 기록합니다.

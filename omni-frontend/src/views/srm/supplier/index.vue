@@ -2,6 +2,7 @@
 /** SRM 供应商管理页面，包含供应商 CRUD、状态机操作和 360 视图。 */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import {
@@ -32,6 +33,7 @@ import { useDictOptions } from '@/composables/useDictOptions'
 import { usePermissionStore } from '@/stores/permission'
 
 const { t } = useI18n()
+const router = useRouter()
 const permissionStore = usePermissionStore()
 const { options: categoryOptions, loading: categoryLoading } = useDictOptions('srm_supplier_category')
 const loading = ref(false)
@@ -73,6 +75,10 @@ const form = reactive<SaveSupplierRequest>({
 const ownerOptions = ref<OwnerOption[]>([])
 const ownerLoading = ref(false)
 const overviewDrawerVisible = ref(false)
+/** 跳转统一客商 360 入口. */
+function goPartner360(row: SrmSupplier) {
+  void router.push({ path: '/admin/master/partner', query: { keyword: row.creditCode || row.name } })
+}
 const resourcesDrawerVisible = ref(false)
 const selectedSupplier = ref<SrmSupplier | null>(null)
 const maskedSupplierFields = ref(new Set<'phone' | 'email'>())
@@ -436,9 +442,12 @@ onMounted(() => {
         <el-table-column :label="t('srmEvaluationPage.level')" width="110">
           <template #default="{ row }">{{ levelLabel[row.levelCode] || row.levelCode }}</template>
         </el-table-column>
-        <el-table-column :label="t('srmSupplierOverview.status')" width="120">
+        <el-table-column :label="t('srmSupplierOverview.status')" width="160">
           <template #default="{ row }">
             <el-tag :type="statusType[row.status as SupplierStatus]">{{ statusLabel[row.status as SupplierStatus] }}</el-tag>
+            <el-tag v-if="row.blacklisted === 1 && row.status !== 'BLACKLISTED'" type="danger" style="margin-left: 6px">
+              {{ t('srmSupplierPage.statusBlacklisted') }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column :label="t('srmSupplierOverview.owner')" width="110">
@@ -450,6 +459,7 @@ onMounted(() => {
         <el-table-column :label="t('common.actions')" fixed="right" width="280">
           <template #default="{ row }">
             <el-button size="small" @click="openOverview(row)">{{ t('srmSupplierPage.overview') }}</el-button>
+            <el-button size="small" @click="goPartner360(row)">{{ t('common.partner360') }}</el-button>
             <el-button v-if="row.status !== 'ELIMINATED'" v-permission="'srm:supplier:update'" size="small" @click="openEdit(row)">
               {{ t('common.edit') }}
             </el-button>
@@ -481,10 +491,10 @@ onMounted(() => {
                   <el-dropdown-item v-if="row.status === 'SUSPENDED'" v-permission="'srm:supplier:resume'" @click="handleResume(row)">
                     {{ t('srmSupplierPage.resume') }}
                   </el-dropdown-item>
-                  <el-dropdown-item v-if="row.status === 'BLACKLISTED'" v-permission="'srm:supplier:restore'" @click="handleRestore(row)">
+                  <el-dropdown-item v-if="row.status === 'BLACKLISTED' || row.blacklisted === 1" v-permission="'srm:supplier:restore'" @click="handleRestore(row)">
                     {{ t('srmSupplierPage.removeFromBlacklist') }}
                   </el-dropdown-item>
-                  <el-dropdown-item v-if="row.status === 'APPROVED'" v-permission="'srm:supplier:blacklist'" @click="handleBlacklist(row)">
+                  <el-dropdown-item v-if="(row.status === 'APPROVED' || row.status === 'SUSPENDED') && row.blacklisted !== 1" v-permission="'srm:supplier:blacklist'" @click="handleBlacklist(row)">
                     {{ t('srmSupplierPage.addToBlacklist') }}
                   </el-dropdown-item>
                   <el-dropdown-item v-if="row.status === 'APPROVED' || row.status === 'SUSPENDED'" v-permission="'srm:supplier:eliminate'" @click="handleEliminate(row)">

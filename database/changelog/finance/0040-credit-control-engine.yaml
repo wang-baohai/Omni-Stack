@@ -1,0 +1,155 @@
+databaseChangeLog:
+  - changeSet:
+      id: fin-0040-credit-control-engine
+      author: omni-stack
+      labels: mdm-upgrade
+      context: finance
+      runInTransaction: false
+      comment: >
+        统一信控资金池与 Append-Only 精细账本：fin_credit_pool、fin_credit_limit_request、fin_credit_ledger、
+        fin_credit_invoice_alloc、fin_credit_reconciliation_log 五张表与唯一幂等键。
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_credit_pool` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `pool_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `pool_scope` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '*',
+                `partner_id` bigint NOT NULL DEFAULT '0',
+                `partner_group_id` bigint NOT NULL DEFAULT '0',
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `credit_limit` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `deposit_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `guarantee_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `temp_limit` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `temp_limit_expire_time` datetime DEFAULT NULL,
+                `prepaid_balance` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `frozen_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `occupied_amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `warning_ratio_l1` decimal(5,4) NOT NULL DEFAULT '0.8000',
+                `warning_ratio_l2` decimal(5,4) NOT NULL DEFAULT '0.9500',
+                `frozen_flag` tinyint NOT NULL DEFAULT '0',
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_credit_pool_key` (`tenant_id`,`pool_scope`,`legal_entity_code`,`partner_id`,`partner_group_id`,`currency_code`),
+                KEY `idx_fin_credit_pool_partner` (`tenant_id`,`partner_id`,`status`),
+                CONSTRAINT `chk_fin_credit_pool_scope` CHECK ((`pool_scope` in ('ENTITY_SINGLE','ENTITY_SHARED','GROUP_SHARED'))),
+                CONSTRAINT `chk_fin_credit_pool_ccy` CHECK ((char_length(`currency_code`) = 3)),
+                CONSTRAINT `chk_fin_credit_pool_amounts` CHECK (((`credit_limit` >= 0) and (`deposit_amount` >= 0) and (`guarantee_amount` >= 0) and (`temp_limit` >= 0) and (`prepaid_balance` >= 0) and (`frozen_amount` >= 0) and (`occupied_amount` >= 0))),
+                CONSTRAINT `chk_fin_credit_pool_ratios` CHECK (((`warning_ratio_l1` between 0 and 1) and (`warning_ratio_l2` between 0 and 1))),
+                CONSTRAINT `chk_fin_credit_pool_flags` CHECK (((`frozen_flag` in (0,1)) and (`status` in (0,1))))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='统一信控资金池';
+              CREATE TABLE `fin_credit_limit_request` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `request_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `pool_id` bigint NOT NULL,
+                `adjust_type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `delta_amount` decimal(19,2) DEFAULT NULL,
+                `target_amount` decimal(19,2) DEFAULT NULL,
+                `expire_time` datetime DEFAULT NULL,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
+                `workflow_request_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_business_key` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `process_instance_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_credit_limit_request_no` (`tenant_id`,`request_no`),
+                KEY `idx_fin_credit_limit_request_pool` (`tenant_id`,`pool_id`,`status`),
+                CONSTRAINT `chk_fin_credit_limit_request_type` CHECK ((`adjust_type` in ('CREDIT_LIMIT','TEMP_LIMIT','DEPOSIT','GUARANTEE','RECHARGE'))),
+                CONSTRAINT `chk_fin_credit_limit_request_status` CHECK ((`status` in ('DRAFT','APPROVING','APPROVED','REJECTED','CANCELLED'))),
+                CONSTRAINT `chk_fin_credit_limit_request_target` CHECK ((`target_amount` is null or `target_amount` >= 0))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='信控额度/临时额度调整申请单';
+              CREATE TABLE `fin_credit_ledger` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `pool_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `action_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `source_id` bigint DEFAULT NULL,
+                `source_no` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `source_action_id` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `credit_delta` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `prepaid_delta` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `frozen_delta` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `occupied_delta` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `before_snapshot_json` json NOT NULL,
+                `after_snapshot_json` json NOT NULL,
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_time` datetime DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_credit_ledger_action` (`tenant_id`,`source_action_id`),
+                KEY `idx_fin_credit_ledger_pool` (`tenant_id`,`pool_id`,`create_time`),
+                KEY `idx_fin_credit_ledger_source` (`tenant_id`,`source_type`,`source_id`),
+                CONSTRAINT `chk_fin_credit_ledger_action` CHECK ((`action_type` in ('FREEZE','UNFREEZE','OCCUPY','CREDIT_NOTE_REVERSE','RECEIPT_RELEASE','RECEIPT_ROLLBACK','RECHARGE','LIMIT_ADJUST','TEMP_EXPIRE','RECON_RESET','MIGRATE')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='信控 Append-Only 不可变流水账本';
+              CREATE TABLE `fin_credit_invoice_alloc` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `pool_id` bigint NOT NULL,
+                `invoice_id` bigint NOT NULL,
+                `order_id` bigint DEFAULT NULL,
+                `order_freeze_ledger_id` bigint DEFAULT NULL,
+                `credit_occupied` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `prepaid_occupied` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `reversed_credit` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `reversed_prepaid` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `released_credit` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `released_prepaid` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN',
+                `version` int NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_credit_invoice_alloc_invoice` (`tenant_id`,`invoice_id`),
+                KEY `idx_fin_credit_invoice_alloc_order` (`tenant_id`,`order_id`),
+                CONSTRAINT `chk_fin_credit_invoice_alloc_status` CHECK ((`status` in ('OPEN','PARTIAL','SETTLED'))),
+                CONSTRAINT `chk_fin_credit_invoice_alloc_amounts` CHECK (((`credit_occupied` >= 0) and (`prepaid_occupied` >= 0) and (`reversed_credit` >= 0) and (`reversed_prepaid` >= 0) and (`released_credit` >= 0) and (`released_prepaid` >= 0)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='开票 FIFO 占用与精准红冲分摊';
+              CREATE TABLE `fin_credit_reconciliation_log` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `run_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `pool_id` bigint NOT NULL,
+                `expected_frozen` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `actual_frozen` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `frozen_diff` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `expected_occupied` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `actual_occupied` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `occupied_diff` decimal(19,2) NOT NULL DEFAULT '0.00',
+                `alert_level` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OK',
+                `detail_json` json DEFAULT NULL,
+                `checked_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT NULL,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_fin_credit_recon_pool` (`tenant_id`,`pool_id`,`checked_time`),
+                CONSTRAINT `chk_fin_credit_recon_level` CHECK ((`alert_level` in ('OK','WARN','CRITICAL')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='信控定时对账巡检账本';
+      rollback:
+        - sql:
+            sql: SELECT 1;

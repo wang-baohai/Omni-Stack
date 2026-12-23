@@ -50,7 +50,9 @@
     }
 ```
 
-유효한 캐시는 바로 반환하고, 없거나 만료되면 키 집합을 요청합니다. 캐시 기간은 설정으로 정합니다. 매 요청의 서명 검사가 매번 네트워크에서 키를 받는다는 뜻은 아닙니다.
+유효한 캐시는 바로 반환하고, 없거나 만료되면 키 집합을 요청합니다. 캐시 기간은 설정으로 정합니다. 매 요청의 서명 검사가 매번 네트워크에서 키를 받는다는 뜻은 아닙니다. `omni-auth` 측에서는 RSA 키 쌍을 `RedisKeyStoreLoader`와 `JWK_ENCRYPT_KEY`(32자 AES-256-GCM 키)로 암호화해 Redis에 영속화하여 다중 인스턴스 및 재시작 후에도 키 일관성을 보장합니다. OAuth2 토큰 발급·취소 이벤트는 `OAuth2TokenEventListener`가 보안 감사에 일괄 기록하며, 직렬화되는 보안 컨텍스트는 Jackson 3 PTV 허용 목록 제약을 따릅니다.
+
+또한 `omni-auth`는 내부 서비스에 `X-Internal-Token`으로 보호되는 4개 그룹의 내부 컨트롤러를 제공합니다: `InternalUserController`, `InternalWorkflowIdentityController`(13개 워크플로 신원·후보 엔드포인트), `InternalSecuritySettingsController`(XSS 및 보안 설정 원본 조회), `InternalDataScopeController`(데이터 범위 권위 해석). 역할 체계는 마이그레이션 `0052`를 통해 플랫폼 관리, CRM/SRM/구매/자산, 풀스택 7대 ERP 및 BP-MDM-2026 거래처·여신 통제 전용 승인 역할까지 포괄합니다.
 
 모든 키 교체가 끊김 없이 처리된다는 증거도 아닙니다. 주소·캐시·서명키·기존 토큰 호환성을 설정과 테스트로 확인해야 합니다.
 

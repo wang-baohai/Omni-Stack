@@ -1,0 +1,147 @@
+databaseChangeLog:
+  - changeSet:
+      id: master-0007-md-partner-governance
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: >
+        客商治理表结构：租户可配置策略表 md_partner_policy（按业务板块/角色/客商分类最精确匹配）、
+        变更草稿单 md_partner_change_request（生效版与草稿分离）、Append-Only 字段级 Diff 审计表 md_partner_change_log；
+        并为存量租户预置默认策略（直客单阶段/代理两阶段/内部客商免审/冷链免审模板 + ALL 兜底）。
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `md_partner_policy` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `business_segment` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DEFAULT',
+                `role_code` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ALL',
+                `partner_category` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ALL',
+                `approval_mode` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SINGLE_STAGE',
+                `workflow_category` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT 'partner_onboarding',
+                `required_before_submit_json` json DEFAULT NULL COMMENT '提交前必须具备的资料清单',
+                `reapproval_trigger_fields_json` json DEFAULT NULL COMMENT '触发重审的字段清单',
+                `exempt_internal_partner` tinyint NOT NULL DEFAULT '1' COMMENT '内部客商是否免审',
+                `credit_control_enabled` tinyint NOT NULL DEFAULT '1' COMMENT '是否启用信控',
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_policy` (`tenant_id`,`business_segment`,`role_code`,`partner_category`),
+                KEY `idx_md_policy_match` (`tenant_id`,`business_segment`,`role_code`,`partner_category`,`status`),
+                CONSTRAINT `chk_md_policy_role` CHECK ((`role_code` in ('CUSTOMER','SUPPLIER','ALL'))),
+                CONSTRAINT `chk_md_policy_category` CHECK ((`partner_category` in ('DIRECT','AGENT','INTERNAL','INDIVIDUAL','ALL'))),
+                CONSTRAINT `chk_md_policy_approval_mode` CHECK ((`approval_mode` in ('EXEMPT','SINGLE_STAGE','TWO_STAGE'))),
+                CONSTRAINT `chk_md_policy_credit_control` CHECK ((`credit_control_enabled` in (0,1))),
+                CONSTRAINT `chk_md_policy_exempt_internal` CHECK ((`exempt_internal_partner` in (0,1))),
+                CONSTRAINT `chk_md_policy_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商治理策略';
+              CREATE TABLE `md_partner_change_request` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `request_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `change_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
+                `before_snapshot_json` json DEFAULT NULL,
+                `after_snapshot_json` json DEFAULT NULL,
+                `diff_json` json DEFAULT NULL,
+                `finance_supplement_json` json DEFAULT NULL COMMENT '财务审阶段补录 financeAccountCode/paymentTermCode/partnerCategory',
+                `approval_attempt` int NOT NULL DEFAULT '1',
+                `workflow_request_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_business_key` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_model_version_id` bigint DEFAULT NULL,
+                `process_instance_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_start_status` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NOT_STARTED',
+                `submitted_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `submitted_time` datetime DEFAULT NULL,
+                `completed_time` datetime DEFAULT NULL,
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_change_request_no` (`tenant_id`,`request_no`),
+                KEY `idx_md_change_request_partner` (`tenant_id`,`partner_id`,`status`),
+                KEY `idx_md_change_process` (`tenant_id`,`process_instance_id`),
+                CONSTRAINT `fk_md_change_partner` FOREIGN KEY (`tenant_id`, `partner_id`)
+                  REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_change_type` CHECK ((`change_type` in ('ONBOARDING','PROFILE_UPDATE','RENAME','FINANCE_SUPPLEMENT'))),
+                CONSTRAINT `chk_md_change_status` CHECK ((`status` in ('DRAFT','SUBMITTED','APPROVING','APPROVED','REJECTED','CANCELLED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商变更草稿单';
+              CREATE TABLE `md_partner_change_log` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `change_request_id` bigint DEFAULT NULL,
+                `process_instance_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `change_source` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `field_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `old_value` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `new_value` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `operator_user_id` bigint DEFAULT NULL,
+                `operator_name` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `operated_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                KEY `idx_md_change_log_partner` (`tenant_id`,`partner_id`,`operated_time`),
+                KEY `idx_md_change_log_request` (`tenant_id`,`change_request_id`),
+                CONSTRAINT `fk_md_change_log_partner` FOREIGN KEY (`tenant_id`, `partner_id`)
+                  REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_change_source` CHECK ((`change_source` in ('DIRECT','WORKFLOW_APPROVAL','BLACKLIST_CMD','SYNC')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商字段级 Diff 审计（Append-Only）';
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO `md_partner_policy`
+                (`tenant_id`, `business_segment`, `role_code`, `partner_category`, `approval_mode`,
+                 `workflow_category`, `required_before_submit_json`, `reapproval_trigger_fields_json`,
+                 `exempt_internal_partner`, `credit_control_enabled`, `status`, `version`, `deleted`,
+                 `create_by`, `create_time`)
+              SELECT DISTINCT entity.tenant_id, defaults.business_segment, defaults.role_code,
+                     defaults.partner_category, defaults.approval_mode, defaults.workflow_category,
+                     defaults.required_json, defaults.reapproval_json,
+                     defaults.exempt_internal, defaults.credit_control, 1, 0, 0, 'system', CURRENT_TIMESTAMP
+              FROM `md_legal_entity` entity
+              JOIN (
+                  SELECT 'DEFAULT' AS business_segment, 'ALL' AS role_code, 'ALL' AS partner_category,
+                         'SINGLE_STAGE' AS approval_mode, 'partner_onboarding' AS workflow_category,
+                         '["LEGAL_ENTITY","REGISTERED_ADDRESS","TAX_PROFILE"]' AS required_json,
+                         '["partnerName","creditCode","bankAccountNo","taxNo"]' AS reapproval_json,
+                         1 AS exempt_internal, 1 AS credit_control
+                  UNION ALL
+                  SELECT 'DEFAULT', 'ALL', 'DIRECT', 'SINGLE_STAGE', 'partner_onboarding',
+                         '["LEGAL_ENTITY","REGISTERED_ADDRESS","TAX_PROFILE"]',
+                         '["partnerName","creditCode","bankAccountNo","taxNo"]', 1, 1
+                  UNION ALL
+                  SELECT 'DEFAULT', 'ALL', 'AGENT', 'TWO_STAGE', 'partner_onboarding',
+                         '["LEGAL_ENTITY","REGISTERED_ADDRESS","TAX_PROFILE"]',
+                         '["partnerName","creditCode","bankAccountNo","taxNo"]', 1, 1
+                  UNION ALL
+                  SELECT 'DEFAULT', 'ALL', 'INTERNAL', 'EXEMPT', 'partner_onboarding',
+                         '[]', '[]', 1, 0
+                  UNION ALL
+                  SELECT 'COLD_CHAIN', 'ALL', 'ALL', 'EXEMPT', 'partner_onboarding',
+                         '[]', '[]', 1, 1
+              ) defaults
+              WHERE entity.deleted = 0
+                AND NOT EXISTS (
+                    SELECT 1 FROM `md_partner_policy` existing
+                    WHERE existing.tenant_id = entity.tenant_id
+                      AND existing.business_segment = defaults.business_segment
+                      AND existing.role_code = defaults.role_code
+                      AND existing.partner_category = defaults.partner_category
+                );
+      rollback:
+        - sql:
+            sql: SELECT 1;

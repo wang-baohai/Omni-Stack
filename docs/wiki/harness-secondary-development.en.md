@@ -1,6 +1,6 @@
 # Secondary development with a harness: one small task end to end
 
-This page uses one task to connect the five parts of a harness: **in a supply-chain learning project, use the CRUD generator to create a runnable "material brand" feature, then verify permissions, menus and builds.** The task is small, but the pattern applies to other business objects; the commands below come from the [scaffold development guide](../guides/scaffold-development.en.md).
+This page uses one task to connect the five parts of a harness: **in a supply-chain learning project, use the CRUD generator to create a runnable "material brand" feature, then verify permissions, menus and builds.** The task is small, but the pattern applies to other business objects; see the [presets overview](presets-overview.en.md) and the [custom preset tutorial](../custom-preset-tutorial.en.md) for complete preset and extension instructions.
 
 ## End-to-End Walkthrough Overview & Preset Selection
 
@@ -37,7 +37,7 @@ Read three places before asking a model to change code:
 
 1. hard constraints and the completion checklist in root [AGENTS.md](../../AGENTS.md);
 2. the supply-chain module boundaries in [architecture and engineering facts](../architecture.en.md);
-3. the material catalog tables, permissions and data-scope rules in the [procurement design](../design/procurement-design.en.md).
+3. the material catalog tables, permissions and data-scope rules in [procurement engineering facts](../procurement.en.md).
 
 After reading, you should be able to state which service owns the material table, the tenant-interception range, the permission code for writes and the failure response. If not, keep reading; do not start generating.
 
@@ -55,6 +55,7 @@ The generated project has its own `scaffold.lock`, Compose and AI entry points. 
 ## Step 3: preview what the generator will change
 
 ```bash
+cd generated/learning-supply-chain
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm ci
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- generate crud --spec scaffold/specs/material-brand.yaml --check
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- generate crud --spec scaffold/specs/material-brand.yaml --dry-run

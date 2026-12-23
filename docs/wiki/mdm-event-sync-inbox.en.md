@@ -6,25 +6,26 @@ This article details Omni-Stack's asynchronous master data convergence pipelineâ
 
 Since CRM, SRM, and Procurement each maintain their own domain tables, how does Omni-Stack automatically generate standard master records and `ACTIVE` source mappings **without asking users to enter the same customer or material twice**? And how does it guarantee that redelivering a message ten times never creates ten duplicate customers, and that name/tax-ID conflicts never silently overwrite existing records?
 
-Omni-Stack's answer is **"producer-side Transactional Outbox + consumer-side `md_sync_inbox` unique-key idempotency + reusing the conflict review queue"**: upstream writes its domain table and `sys_mq_message` in the same local transaction, and XXL-JOB relays the event to RocketMQ; the master data consumer explicitly establishes the tenant context and deduplicates via the inbox, routing first-time events to `importSources` for auto-creation or manual review:
+Omni-Stack's answer is **"producer-side Transactional Outbox + 4 independent consumer groups on the receiving side + `md_sync_inbox` unique-key idempotency + credit-code-first merging + `master-domain-event` outbound broadcast"**: upstream systems (CRM/SRM/Procurement and workflow callbacks) write their domain tables and `sys_mq_message` in the same local transaction, and XXL-JOB relays events to RocketMQ; the 4 independent consumer groups on the master side first explicitly establish the tenant context and deduplicate via the inbox, merging first-time events by Unified Social Credit Code priority or routing conflicts to `md_match_review(PENDING)` for review, landing partner onboarding/change approval callbacks idempotently through `PartnerWorkflowConsumer`, and notifying downstream services via `MasterDomainEventPublisher` publishing v2-envelope outbound broadcast events to `master-domain-event`:
 
 ```mermaid
 sequenceDiagram
-    participant SRC as CRM/SRM/Proc
+    participant SRC as CRM/SRM/Proc/Workflow
     participant OUT as sys_mq_message
     participant MQ as RocketMQ
-    participant CON as SyncConsumer
+    participant CON as 4 Independent Consumer Groups
     participant INB as md_sync_inbox
-    participant MDM as importSources
+    participant MDM as Merge / Approval Landing & v2 Broadcast
 
-    SRC->>OUT: Write domain table + Outbox PENDING
+    SRC->>OUT: Write domain table + Outbox PENDING in same Tx
     OUT->>MQ: XXL-JOB mqRelayHandler async relay
-    MQ->>CON: omni-master-sync-group consumes
-    CON->>INB: Set tenant context & insert inbox key
+    MQ->>CON: Pull events by per-source consumer group
+    CON->>INB: Set tenant context & insert inbox unique key
     alt Duplicate eventId (DuplicateKeyException)
         INB-->>CON: Idempotent skip, return early
     else First-time event
-        CON->>MDM: Auto-create or route conflict to PENDING
+        CON->>MDM: Credit-code-first merge / callback landing, conflicts to PENDING
+        MDM->>MQ: MasterDomainEventPublisher broadcasts master-domain-event (v2)
     end
 ```
 

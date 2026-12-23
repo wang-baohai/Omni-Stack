@@ -69,7 +69,7 @@ platform, auth, base, nacos, gateway, mysql, redis
 
 ## 過去の検証スナップショットと境界
 
-`erp-full` 導入前に実施した旧五プリセット（`core` / `workflow` / `crm` / `supply-chain` / `full`）のソース経路・生成経路の実測記録は、[過去五プリセット実測スナップショット](../evidence/historical-five-presets-snapshot.md) にアーカイブしています。過去の記録は当時の背景確認用であり、**現行版の空 DB 初回インストール、完全カバレッジゲート、またはモジュール横断業務検証の代わりにはなりません**。
+`erp-full` 導入前に実施した旧五プリセット（`core` / `workflow` / `crm` / `supply-chain` / `full`）のソース経路・生成経路の実測記録は、リポジトリ内証跡 `docs/evidence/historical-five-presets-snapshot.md` にアーカイブしています。過去スナップショットは当時のコンテナ数や段階的な記録のみを保持するものであり、**現行版の空 DB 初回インストール、完全カバレッジゲート、またはモジュール横断の業務閉ループ検証の代わりにはなりません**。
 
 ## 選択前の四つの質問
 

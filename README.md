@@ -59,7 +59,7 @@ docker compose --profile full up -d
 | `observability/` | 可选的指标、链路、日志采集、仪表盘与告警规则配置。 |
 | `docs/` | 工程事实、设计规范、四语 VitePress Wiki 与 [源码入口索引](docs/reference/source-map.md)。 |
 | `AGENTS.md` · `ai/` | 项目执行约定与共享 AI 资产规范源（Skill / Prompt / Knowledge 及工具适配器，详见 [AI 工具说明](ai/README.md)）。 |
-| `.github/workflows/` | GitHub Actions 质量门 `quality.yml`，覆盖后端、前端、文档、AI 入口、迁移、脚手架与安全校验。 |
+| `.github/workflows/` | GitHub Actions 质量门 `quality.yml`（容器任务：后端、前端、CLI 契约、文档质量与站点构建）。工作流文件存在不代表已在 GitHub 上执行或通过。 |
 
 ### 后端服务与模块
 

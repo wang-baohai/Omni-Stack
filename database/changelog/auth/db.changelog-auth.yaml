@@ -107,3 +107,15 @@ databaseChangeLog:
       file: database/changelog/auth/0045-rename-base-menu-label.yaml
   - include:
       file: database/changelog/auth/0046-mdm-reference-governance-menus.yaml
+  - include:
+      file: database/changelog/auth/0047-partner-enterprise-permissions.yaml
+  - include:
+      file: database/changelog/auth/0048-partner-governance-permissions.yaml
+  - include:
+      file: database/changelog/auth/0049-payment-term-fx-permissions.yaml
+  - include:
+      file: database/changelog/auth/0050-credit-control-permissions.yaml
+  - include:
+      file: database/changelog/auth/0051-partner-workbench-menus.yaml
+  - include:
+      file: database/changelog/auth/0052-partner-roles-and-grants.yaml

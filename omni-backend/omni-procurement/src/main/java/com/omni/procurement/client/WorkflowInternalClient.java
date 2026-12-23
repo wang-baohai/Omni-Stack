@@ -7,7 +7,6 @@ import com.omni.procurement.dto.WorkflowContracts;
 import feign.RequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -99,7 +98,6 @@ public interface WorkflowInternalClient {
             @RequestBody WorkflowContracts.AssignmentRequest request);
 
     /** Workflow Feign 内部认证配置。 */
-    @Configuration
     class FeignConfig {
         /**
          * 注入服务间共享认证令牌。

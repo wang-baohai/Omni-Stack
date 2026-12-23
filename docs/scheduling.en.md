@@ -1,6 +1,6 @@
 # Scheduling constraints
 
-This document defines scheduling facts and engineering constraints. The [standalone XXL-JOB chapter](wiki/distributed-jobs-principles.en.md) covers beginner concepts, framework excerpts, project implementation and real screens. See the existing [scheduling tutorial](guides/scheduling.en.md) for detailed operations and [Docker deployment](docker-deployment.en.md) for runtime configuration.
+This document defines scheduling facts and engineering constraints. See the [standalone XXL-JOB chapter](wiki/distributed-jobs-principles.en.md) and the [Workbench scheduled jobs usage guide](wiki/distributed-jobs-usage.en.md) for beginner concepts, framework excerpts, project implementation and real screens, and [Docker deployment](docker-deployment.en.md) for runtime configuration.
 
 ## 1. Boundaries and data ownership
 
@@ -18,7 +18,7 @@ This document defines scheduling facts and engineering constraints. The [standal
 - Each system method requires both `@XxlJob("handlerName")` and `@SystemJobMeta(...)`. A method missing either annotation does not enter `SystemJobRegistry`.
 - `SystemJobRegistry.scan()` collects metadata. With the executor enabled, `XxlJobAutoConfiguration.systemJobAutoRegistrar()` registers missing jobs and preserves existing Cron/parameters.
 - Services need `omni-common-job`. Auto-configuration requires `XxlJobSpringExecutor` on the classpath; the executor bean and registration Runner also require `xxl.job.executor.enabled` not to be `false`.
-- Services use separate AppNames. Identical handlers can exist in different executor groups. Registration, lookup and deletion must use the correct group.
+- Services use separate AppNames. Identical handlers can exist in different executor groups; registration, lookup and deletion must use the correct executor group. Services whose appName is recorded in the catalog are auth, base, workflow, crm, srm, master, procurement, asset, inventory, finance and sales; manufacturing, project and hr currently record no executor appName or business handler, so a full deployment does not imply they have registered scheduled jobs. System jobs in source include Base's `operLogArchiveHandler`, common-mqlog's `mqRelayHandler`, and Finance's `creditReconciliationJobHandler` and `creditTempLimitExpiryJobHandler`; `userJobExecuteHandler` is the shared entry point for personal jobs, not system-job metadata. Inventory's `WarehouseReceiptRetryJob` declares both `@XxlJob("warehouseReceiptRetryHandler")` and `@SystemJobMeta`, and the catalog also records this handler; its registration method starts on `ApplicationReadyEvent` when `xxl.job.executor.enabled` is true and reuses the existing executor group.
 - `/api/job/system-job/list` requires `job:system-job:list`; register/start/stop/trigger/remove require `job:system-job:manage`. List states are `UNREGISTERED`, `RUNNING` and `STOPPED`. A failed remote list query can also fall back to `UNREGISTERED`, so this label alone does not prove remote absence.
 - Check system results in XXL-JOB logs, not personal-job logs. A successful trigger response only confirms scheduler acceptance.
 

@@ -97,7 +97,7 @@ If the database was already initialized by full, do not run the migrator again. 
 
 ```bash
 docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-crm omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-workflow omni-srm omni-procurement omni-asset xxl-job-admin rocketmq-broker rocketmq-namesrv
+docker compose -p omni-stack stop omni-workflow omni-srm omni-procurement omni-asset omni-master omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr xxl-job-admin rocketmq-broker rocketmq-namesrv
 docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-crm omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
@@ -126,7 +126,7 @@ Early historical stage: G6 structure passed (8 modules/9 services at the fixed a
 
 ## First use
 
-1. Open `http://localhost:3000`, select the development tenant, and enter a seed account with **the captcha shown this time**. The local demo administrator is `admin` (see the [first-start tutorial](../guides/quick-start.en.md) for the password). Do not reuse an old captcha or use an authentication bypass.
+1. Open `http://localhost:3000`, select the development tenant, and enter a seed account with **the captcha shown this time**. The local demo administrator is `admin` (see the [Docker deployment guide](../docker-deployment.en.md) for default seeds and startup steps). Do not reuse an old captcha or use an authentication bypass.
 2. Keep the Wiki home page in its original tab. Open My Workspace separately, then open CRM from the application directory in a new tab. The CRM page shows only its own overview, leads, customers, contacts, opportunities and follow-ups; permissions still come from `/api/auth/menus`.
 3. Suggested order: create a lead → record a follow-up → convert the lead (creating a customer/contact/opportunity) → advance the opportunity stage → mark won or lost → maintain customers and contacts. The demo data already contains some conversion results and can be viewed directly; for new records, use the IDs returned by this operation.
 4. If the menu is visible but a list is empty, confirm the current tenant and data scope: `SALES_REP` sees its own data, `SALES_MANAGER` sees the department and below, and `CRM_ADMIN`/`CRM_VIEWER` see tenant-level data. Not seeing other people's data may be the data scope working, not an API failure.

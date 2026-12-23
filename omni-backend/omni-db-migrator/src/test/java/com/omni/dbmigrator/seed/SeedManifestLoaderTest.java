@@ -27,7 +27,7 @@ class SeedManifestLoaderTest {
                 .map(SeedModule::id)
                 .collect(Collectors.toSet());
 
-        assertThat(manifest.version()).isEqualTo("1.0.21-erp-business");
+        assertThat(manifest.version()).isEqualTo("1.0.22-partner-mdm-hardening");
         assertThat(moduleIds).hasSize(manifest.modules().size()).contains("platform", "auth", "base");
         assertThat(manifest.sources()).isNotEmpty().allMatch(source -> moduleIds.contains(source.module()));
         assertThat(manifest.assertions()).isNotEmpty().allMatch(assertion -> moduleIds.contains(assertion.module()));

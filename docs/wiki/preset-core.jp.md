@@ -86,13 +86,13 @@ DB が full で初期化済みなら migrator を再実行しません。今回�
 
 ```bash
 docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-workflow omni-crm omni-srm omni-procurement omni-asset xxl-job-admin rocketmq-broker rocketmq-namesrv
+docker compose -p omni-stack stop omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-master omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr xxl-job-admin rocketmq-broker rocketmq-namesrv
 docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-停止リストは現在の環境に実際に登録されたサービスから記入し、別プリセットを写さないでください。core に workflow、CRM、SRM、購買、資産、xxl-job、RocketMQ は含まれません。mysql/redis/nacos とデータは保持し、`down -v` やボリューム消去は行いません。検証後は登録済みの集合を `up -d` で全サービス復元します。
+停止リストは現在の環境に実際に登録されたサービスから記入し、別プリセットを写さないでください。core に workflow、CRM、SRM、購買、資産、マスタデータと 6 大 ERP 業務サービスは含まれず、xxl-job と RocketMQ も含まれません。mysql/redis/nacos とデータは保持し、`down -v` やボリューム消去は行いません。検証後は登録済みの集合を `up -d` で全サービス復元します。
 
 ## 経路 2：独立 core 工程を生成
 
@@ -152,7 +152,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 - **検証済み**：core 閉包の解決、8 サービス一覧、ポートとリソースヒント、ソースアプリイメージのビルド、同一 `omni-stack` プロジェクトでの auth/base/gateway/frontend 原位置換、サービス健全性、フロントエンド 200、実 CAPTCHA ログイン 200、core ウィンドウのメニューとワークスペース画面（業務残存は共有 DB 授予ドリブンとの結論を含む）、full サービス集合復元後の健全性、生成物 G6/G7、交付役割の自己充足（ソースなし・socket なし）、生成物 4 イメージの原位置換と実入口検証とその後のリポジトリイメージ復元、交付ゲート `automated-delivery-pass`。
 - **未検証**：クリーン空 DB の初回インストール、core シードでの「業務メニューなし」の実行時実測（機構とシード裁剪は証明済み、実行時は独立空 DB 環境待ち）、公開準備完了（`release_ready=false`、訳文は指定審校待ち）、定期タスク実行（core にスケジューラなし）。
 
-[プリセット総覧](presets-overview.jp.md)または[初回起動ガイド](../guides/quick-start.jp.md)へ。
+[プリセット総覧](presets-overview.jp.md)または[Docker デプロイガイド](../docker-deployment.jp.md)へ。
 
 <details>
 <summary>過去の検収基準とカバレッジ境界に関する補足</summary>

@@ -1,6 +1,6 @@
 # 核心业务流程
 
-> 本文维护关键请求/事件的调用链、状态、事务、权限、幂等与失败不变量。操作和截图见 [Wiki](wiki/index.md)及各业务指南；源码断点见[源码调试](wiki/source-debugging.md)。
+> 本文维护关键请求/事件的调用链、状态、事务、权限、幂等与失败不变量。操作和截图见 [Wiki](wiki/index.md) 及各领域使用教程；原理源码见 [架构与专题](wiki/authentication-principles.md)。
 > 架构概览详见 [architecture.md](architecture.md)。Docker 部署配置详见 [docker-deployment.md](docker-deployment.md)。API 契约详见 [api-contract.md](api-contract.md)。
 
 ## Flow 1: 用户登录（用户名 + 密码 + 验证码 + JWT）
@@ -673,6 +673,7 @@ interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
 ### 当前状态
 
 - SQL 映射、普通请求解析和按具体权限解析的入口分别如上；新增表或服务必须明确自己的租户及归属边界。
+- 源码配置中显式启用 DataScope 的领域为 CRM、SRM、Procurement、Asset、Master、Finance、Project、HR；Inventory、Sales、Manufacturing 显式为 false。Finance 的 `FinanceDataPermissionHandler` 只保护六张表：信用池、台账、额度申请、对账日志包含授权法人及共享池 `*`，申请还叠加请求人范围，对账日志继承池归属；结算规则与伙伴汇率仅按授权法人，汇率不认 `*`，结算规则只读租户默认值、写入按目标法人或更宽管理范围校验。Auth/Base/Workflow/Gateway 不走这一整套业务 Handler，见各领域事实；不能将本 Flow 的行过滤推广到所有服务和表。
 - 在线用户管理的列表和踢出服务校验保留前节已说明的行为，不由 SQL 拦截器替代 Redis 授权。
 - 本文给出当前源码路径和回归入口；源码说明、单元测试与真实数据库或 HTTP/E2E 验收应按实际证据范围分别评价。
 
@@ -756,7 +757,7 @@ sequenceDiagram
 - 三个创建入口都发布 `USER_CREATED` 审计事件。社交回调还检查用户启用状态、加载权限、签发 JWT，并尝试记录在线会话；已有外部关联走加载用户路径，关联查询本身不含租户条件。
 - 这里记录源码行为及失败边界。真实注册、默认角色检查和社交授权操作见认证指南；源码路径和单元测试不能替代外部提供商的真实正向回调。
 
-[认证指南](guides/authentication.md)
+[认证授权专题](wiki/authentication-principles.md)
 
 ---
 
@@ -824,7 +825,7 @@ Auth 的 provider 需要两个 Redis 值同时命中；规则 JSON 解析失败�
 
 每个写方法同步删除 `xss:enabled:{tenantId}` 与 `xss:rules:{tenantId}`；删除发生在写方法事务内，缓存失效与数据库提交分别执行。UI 操作与恢复见安全审计指南。
 
-[安全审计指南](guides/system-security-audit.md)
+[安全与审计专题](wiki/logging-audit.md)
 
 ### 关键组件
 
@@ -839,7 +840,7 @@ Auth 的 provider 需要两个 Redis 值同时命中；规则 JSON 解析失败�
 
 ### 当前状态
 
-- 源码覆盖 Servlet 参数、两套 JSON 反序列化模块、规则管理与安全响应头；实际净化取决于请求头、开关、有效规则及所使用的读取入口。
+- 源码覆盖 Servlet 参数、两套 JSON 反序列化模块、规则管理与安全响应头；实际净化取决于请求头、开关、有效规则及所使用的读取入口。当前 `XssConfigProvider` 实现为 Auth、Base、Workflow 各自的 `XssConfigProviderImpl`，以及 common-service 的 `CachedServiceXssConfigProvider`；新服务仍须提供 SPI 实现并核对装配，不能仅凭依赖声明认定全部请求已防护。
 - 租户隔离由显式租户查询和规则归属校验落实，不能由 Auth 的通用 DataScope 拦截器替代；后者仅映射用户、组织和角色表。
 - 测试入口区分 MockMvc/内存替身、JSON/HTTP 集成及真实部署验证；界面截图或一次构建通过不能证明所有输入与并发场景。
 
@@ -1038,7 +1039,7 @@ flowchart TD
 - 新消息由切面生成 `eventId`；旧消息没有该字段时服务生成稳定的 legacy 标识。热表与冷表各自有 `event_id` 唯一键；消费者捕获重复键异常，其他消费异常重新抛出交给中间件处理。
 - 针对性回归分别覆盖实际字典 Controller/Service 与实际切面的租户泄露场景；源码和单元回归不能替代真实 MQ、数据库归档事务及调度并发验证。
 
-[MQ](mq-reliability.md) / [XXL-JOB](scheduling.md) / [源码与约束](guides/system-security-audit.md)
+[MQ](mq-reliability.md) / [XXL-JOB](scheduling.md) / [操作日志与安全审计](wiki/logging-audit.md)
 
 ---
 
@@ -1113,7 +1114,7 @@ sequenceDiagram
 - 已关联 XXL ID 时，Cron/参数更新、启停及删除先调用远端，再提交本地。只改名称不更新调度中心描述；受理响应丢失或清理未知时保留本地关联，先核对外部副作用。
 - 启动同步扫描启用且没有 XXL ID 的本地行，不只区分正式种子。它不能代替未知注册结果对账，也不能作为盲目重启、再次创建的依据。
 
-[XXL-JOB](scheduling.md) / [Wiki](guides/scheduling.md)
+[XXL-JOB](scheduling.md) / [分布式定时任务专题](wiki/distributed-jobs-principles.md)
 
 ---
 
@@ -1219,7 +1220,7 @@ sequenceDiagram
 - 个人日志的 tenantId 来自执行参数；工作台读取先校验父任务。日志列表按 ID 倒序取最新记录，统计通过任务关联限定当前租户与创建人。
 - 本节描述当前实现与边界；当前源码检查及既有单元验证不等于本轮已执行真实 Cron、浏览器通知或外部副作用闭环。
 
-[XXL-JOB](scheduling.md) / [Wiki](guides/scheduling.md)
+[XXL-JOB](scheduling.md) / [分布式定时任务专题](wiki/distributed-jobs-principles.md)
 
 ---
 
@@ -1339,7 +1340,7 @@ flowchart LR
 
 ---
 
-部署步骤与排障移至 [认证教程](guides/authentication.md)、[Docker 部署](docker-deployment.md)及[运维指南](guides/operations-upgrade.md)。社交回调经过浏览器可达的 Gateway；Compose 内部通过服务名访问。Auth 的审计事件、JWT/JWK、功能权限与数据权限边界以本页各 Flow 为准。
+部署步骤与排障见 [认证授权专题](wiki/authentication-principles.md)、[Docker 部署](docker-deployment.md) 及 [可观测接入与排障](wiki/observability-practice.md)。社交回调经过浏览器可达的 Gateway；Compose 内部通过服务名访问。Auth 的审计事件、JWT/JWK、功能权限与数据权限边界以本页各 Flow 为准。
 
 ## Flow 15：SRM 供应商准入审批
 

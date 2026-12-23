@@ -32,25 +32,30 @@ platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl
 flowchart LR
     CORE["기반 베이스<br/>auth · base · gateway"] --> MDM["master (8108)<br/>마스터 데이터 허브"]
     CORE --> WF["workflow (8103)<br/>결재 엔진"]
-    MDM --> SALES["sales (8111)<br/>crm (8104)"]
+    CORE --> CRM["crm (8104)<br/>고객 및 영업기회"]
+    MDM --> SALES["sales (8111)"]
+    CRM --> SALES
     MDM --> INV["inventory (8109)"]
-    MDM --> PROC["procurement / srm<br/>asset (8105–8107)"]
+    SALES --> INV
+    MDM --> PROC["srm / procurement / asset<br/>(8105–8107)"]
     MDM --> MFG["manufacturing (8112)"]
+    PROC --> MFG
+    INV --> MFG
     MDM --> FIN["finance (8110)"]
     WF --> HR["hr (8114)"]
     CORE --> PROJ["project (8113)"]
     SALES --> FIN
     INV --> FIN
     PROC --> FIN
-    MFG --> INV
 ```
 
 ## 실제 서비스와 포트 일람
 
-21개 폐쇄 모듈은 다음 코어 런타임 및 업무 마이크로서비스 포트에 대응합니다(모두 `omni-gateway`로 통합 라우팅되며 호스트에서는 프런트엔드 `http://localhost:3000`으로 접속):
+21개 폐쇄 모듈은 **23개 Compose 서비스**(백엔드 마이크로서비스 15개, 프런트엔드 1개, 일회성 마이그레이터 `omni-db-migrator` 1개, 인프라 컨테이너 6개)에 대응합니다. 백엔드 컨테이너 내부 수신 포트는 `8080`이며 호스트 기본 매핑 포트는 아래와 같습니다(브라우저는 프런트엔드 `http://localhost:3000`에서 `omni-gateway`를 통해 통합 접속):
 
-| 서비스 | 출처 모듈 | 내부 포트 | 핵심 책임 |
+| 서비스 | 출처 모듈 | 호스트 기본 포트 | 핵심 책임 |
 | --- | --- | --- | --- |
+| `omni-db-migrator` | platform | —(일회성 종료) | 16개 데이터베이스 대상에 대한 Liquibase 스키마 마이그레이션 및 시드 초기화 |
 | `omni-frontend` | platform | 3000 | Vue 3 클라우드 콘솔 워크스페이스 및 전체 모듈 UI |
 | `omni-auth` / `omni-base` / `omni-gateway` | auth / base / gateway | 8100 / 8101 / 8102 | 인증·인가, RBAC, 사전, 통합 게이트웨이 |
 | `omni-workflow` | workflow | 8103 | Flowable BPMN 결재 런타임 |
@@ -63,7 +68,7 @@ flowchart LR
 | `omni-manufacturing` | manufacturing | 8112 | BOM, 작업장, MRP 계산 및 현장 생산 작업지시 |
 | `omni-project` | project | 8113 | 프로젝트 입안, WBS 작업 분해, 공수 입력 및 예산 통제 |
 | `omni-hr` | hr | 8114 | 직원 인사 기록, 조직·직무, 근태·교대 및 급여 계산 |
-| 인프라 스택 | mysql / redis / nacos / rocketmq / xxl-job | 3306 / 6379 / 8848 / 9876 / 18080 | DB, 캐시, 서비스 발견/설정, 신뢰 메시지 및 분산 스케줄러 |
+| 인프라 스택 | mysql / redis / nacos / rocketmq / xxl-job | 3306 / 6379 / 8848 / 19876 / 18080 | DB, 캐시, 서비스 발견/설정, 신뢰 메시지(namesrv+broker) 및 분산 스케줄러 |
 
 ## 이득과 자원 예산
 
@@ -75,8 +80,8 @@ flowchart LR
 모든 서비스와 도구는 컨테이너를 통해 기동하며, 호스트에서 백엔드나 프런트엔드 개발 서버를 직접 실행하지 마세요.
 
 ```bash
-# 1. 풀스택 기동(.env에 docs/docker-deployment.md에 따라 사유 비밀번호와 키 설정 완료 필요)
-docker compose --profile full up -d
+# 1. 풀스택 7대 ERP 서비스 기동(.env에 docs/docker-deployment.md에 따라 사유 비밀번호와 키 설정 완료 필요)
+docker compose --profile erp-full up -d
 
 # 2. 또는 저장소 CLI로 erp-full 프리셋 소스 하위 집합 기동
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev up --preset erp-full --project-name omni-stack

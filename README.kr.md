@@ -59,7 +59,7 @@ docker compose --profile full up -d
 | `observability/` | 선택형 메트릭, 트레이싱, 로그 수집, 대시보드 및 알림 규칙 설정. |
 | `docs/` | 기술 참조 문서, 설계 명세, 4개 언어 VitePress Wiki, [소스 코드 색인](docs/reference/source-map.kr.md). |
 | `AGENTS.md` · `ai/` | 프로젝트 실행 규칙과 공유 AI 자산 원본(스킬·프롬프트·지식·어댑터, 자세한 내용은 [AI 도구 안내서](ai/README.kr.md)). |
-| `.github/workflows/` | GitHub Actions 품질 게이트 `quality.yml`로 백엔드, 프런트엔드, 문서, AI 진입점, 마이그레이션, 스캐폴드, 보안을 검증합니다. |
+| `.github/workflows/` | GitHub Actions 품질 게이트 `quality.yml`(백엔드, 프런트엔드, CLI 계약, 문서 품질, 사이트 빌드를 컨테이너에서 실행). 워크플로 파일의 존재는 GitHub에서 실행되었거나 통과했음을 의미하지 않습니다. |
 
 ### 백엔드 서비스와 모듈
 

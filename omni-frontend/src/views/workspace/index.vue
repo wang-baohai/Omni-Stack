@@ -18,6 +18,7 @@ import { useWorkspaceStore } from '@/stores/workspace'
 import { useWorkspaceSignalsStore } from '@/stores/workspaceSignals'
 import { useApplicationNavigation } from '@/composables/useApplicationNavigation'
 import { getRolesFromToken } from '@/utils/jwt'
+import { emitWorkspaceClick } from '@/utils/workspace-telemetry'
 import WorkspaceSubNav, { type WorkspaceViewTab } from '@/components/workspace/WorkspaceSubNav.vue'
 import WorkspaceAppCatalog from '@/components/workspace/WorkspaceAppCatalog.vue'
 import WorkspaceEntryList from '@/components/workspace/WorkspaceEntryList.vue'
@@ -121,6 +122,7 @@ function entryOf(entry: NavigationEntry): {
   meta: string
   href: string | null
   routePath: string | null
+  permissionCode: string
 } {
   const app = modules.value.find((module) => module.id === entry.appId)
   return {
@@ -130,6 +132,7 @@ function entryOf(entry: NavigationEntry): {
     meta: app === undefined ? entry.appCode : titleOf(app.titleKey, app.fallbackTitle),
     href: moduleEntryHref(entry.routePath),
     routePath: entry.routePath,
+    permissionCode: app?.permissionCode ?? entry.appCode,
   }
 }
 
@@ -143,6 +146,19 @@ function entriesOf(ids: string[]): ReturnType<typeof entryOf>[] {
 
 const favoriteEntries = computed(() => entriesOf(workspaceStore.favoriteIds))
 const recentEntries = computed(() => entriesOf(workspaceStore.recentIds))
+
+/** 最近访问点击埋点：仅上报最近访问来源面与权限根编码，零阻塞、零 PII。 */
+function handleRecentClick(item: { permissionCode?: string; meta?: string }): void {
+  const identity = workspaceSignalsStore.currentIdentity
+  if (identity === null) return
+  emitWorkspaceClick({
+    surface: 'recent_entry',
+    moduleCode: item.permissionCode ?? item.meta ?? '',
+    bucket: workspaceSignalsStore.experimentBucket,
+    tenantId: identity.tenantId,
+    userId: identity.userId,
+  })
+}
 
 /** 收藏写入只接受当前可见集合里的 ID：收藏永远给不出访问权限，也存不进不可见的目标。 */
 function toggleFavorite(id: string): void {
@@ -344,6 +360,7 @@ onMounted(scrollToPanel)
               variant="list"
               :items="recentEntries"
               :max-items="6"
+              :on-entry-click="handleRecentClick"
               :empty-text="t('workspace.overview.noRecent')"
               :new-tab-title="t('common.openInNewTab')"
               :favorite-ids="workspaceStore.favoriteIds"

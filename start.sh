@@ -11,7 +11,7 @@ command -v docker >/dev/null || { echo "[ERROR] 未检测到 Docker。"; exit 1;
 docker info >/dev/null || { echo "[ERROR] Docker 引擎未运行。"; exit 1; }
 preset="${1:-full}"
 case "$preset" in
-  core|workflow|crm|supply-chain|full) ;;
+  core|workflow|crm|supply-chain|full|erp-full) ;;
   *) echo "[ERROR] 不支持的预设：$preset"; exit 1 ;;
 esac
 echo "[INFO] 启动 ${preset} 预设。"

@@ -24,7 +24,7 @@ flowchart TD
 
 ## 二、三堵绕不开的微服务南墙
 
-1. **行级数据权限（`@ServiceDataScope`）模型完全不同**：CRM 客户要按 `owner_user_id`（销售代表本人/本部门）做严格行级隔离；SRM 供应商要按采购治理归属隔离，同时还要支撑供应商外部门户关联；而主数据 `md_partner` / `md_sku` 是全租户共享的权威编码表。把三种截然不同的安全模型硬揉在一张表里，要么权限穿透，要么查询 SQL 慢到瘫痪。
+1. **行级数据权限（`@ServiceDataScope`）模型完全不同**：CRM 客户要按 `owner_user_id`（销售代表本人/本部门）做严格行级隔离；SRM 供应商要按采购治理归属隔离，同时还要支撑供应商外部门户关联；而在 `omni-master` 中，核心客商头表 `md_partner` 与标准物料 `md_sku` 为全租户共享权威主档，**BP-MDM-2026 的 SAP BP 三层视图（法人绑定 `md_partner_legal_entity` 与变更单 `md_partner_change_request`）则由 `MasterDataPermissionHandler` 按授权法人与行级范围严格隔离**。把三种不同颗粒度的安全模型硬揉在一张业务表里，必然导致权限穿透或查询性能崩塌。
 2. **业务生命周期节奏不同**：销售在 CRM 里随手记一个意向客户只需要公司名和电话，此时根本没有税号、开票资料和银行账号；只有当它真正要签单、入库或入账时，才需要统一伙伴身份。
 3. **脚手架模块化裁剪必须成立**：Omni-Stack 支持 `crm` 独立预设（不带 ERP 主数据与财务）。保留 `crm_customer` 让轻量预设干净独立；启用 `erp-full` 时通过 Hub-and-Spoke 自动把各域实体收敛到 `omni-master`。
 

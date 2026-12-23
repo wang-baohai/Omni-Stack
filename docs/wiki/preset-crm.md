@@ -97,7 +97,7 @@ docker compose ps
 
 ```bash
 docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-crm omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-workflow omni-srm omni-procurement omni-asset xxl-job-admin rocketmq-broker rocketmq-namesrv
+docker compose -p omni-stack stop omni-workflow omni-srm omni-procurement omni-asset omni-master omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr xxl-job-admin rocketmq-broker rocketmq-namesrv
 docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-crm omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
@@ -126,7 +126,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ## 首次使用
 
-1. 打开 `http://localhost:3000`，选择开发租户，输入种子账号与**本次显示的验证码**。本地演示管理员为 `admin`（口令见[首次启动教程](../guides/quick-start.md)），不要复用旧验证码或使用认证后门。
+1. 打开 `http://localhost:3000`，选择开发租户，输入种子账号与**本次显示的验证码**。本地演示管理员为 `admin`（默认种子与启动步骤见[Docker 部署指南](../docker-deployment.md)），不要复用旧验证码或使用认证后门。
 2. Wiki 首页保留在原页签；从首页打开独立的“我的工作台”，再从应用目录以新页签进入 CRM。CRM 页只显示当前模块的概览、线索、客户、联系人、商机、跟进菜单；权限仍来自 `/api/auth/menus`。
 3. 建议操作顺序：线索新建 → 跟进记录 → 线索转换（生成客户/联系人/商机）→ 商机推进阶段 → 赢单或输单 → 客户与联系人维护。演示数据已包含部分转换结果，可直接查看，但新增记录以本次操作返回的编号为准。
 4. 若菜单可见但列表为空，先确认当前租户与数据范围：`SALES_REP` 是本人数据，`SALES_MANAGER` 是部门及以下，`CRM_ADMIN`/`CRM_VIEWER` 是租户级。看不到别人的数据可能是数据权限生效，不是接口失败。

@@ -227,7 +227,7 @@ common-service 的 `CachedServiceXssConfigProvider` 在缓存失败后尝试 Aut
 
 `sys_mq_message` DDL 唯一所有者是 `database/changelog/common/0001-mq-schema.yaml`，历史 `schema.sql` 不是主建表路径。`mqRelayHandler` 同时声明 `@XxlJob` 与 `@SystemJobMeta`；中继跨租户扫描 PENDING/FAILED，外部及内部管理查询按 tenantId 过滤。`MessageSender` 按 broker_type 路由，现有实现为 `RocketMqMessageSender`。
 
-状态机、指数退避、死信重发/跳过与扩展由 [MQ 可靠性](mq-reliability.md)维护，实际断点和失败恢复见 [Outbox 开发](wiki/outbox-development.md)。依赖或注解存在不证明执行器、Broker、消费与补偿当前都在运行。
+状态机、指数退避、死信重发/跳过与扩展由 [MQ 可靠性](mq-reliability.md) 维护，源码实现与恢复见 [common-mqlog](wiki/common-mqlog.md) 与 [统一 MQ 管理专题](wiki/mq-principles.md)。依赖或注解存在不证明执行器、Broker、消费与补偿当前都在运行。
 
 ## 操作日志（OperLog）
 
@@ -342,8 +342,8 @@ WebFlux Gateway 只用 `omni-common-redis-reactive`，Servlet 服务使用阻塞
 
 | 项 | 当前约定或正式 Docker 值 |
 |---|---|
-| `server.port` / `SERVER_PORT` | 宿主入口 8100–8107；应用容器 HTTP 8080；Frontend 3000 |
-| `spring.application.name` | omni-auth/base/gateway/workflow/crm/srm/procurement/asset，按服务配置 |
+| `server.port` / `SERVER_PORT` | 默认宿主业务入口 8100–8114（auth 8100、base 8101、gateway 8102、workflow 8103、crm 8104、srm 8105、procurement 8106、asset 8107、master 8108、inventory 8109、finance 8110、sales 8111、manufacturing 8112、project 8113、hr 8114）；应用容器 HTTP 8080；Frontend 3000 |
+| `spring.application.name` | omni-auth、omni-base、omni-gateway、omni-workflow、omni-crm、omni-srm、omni-procurement、omni-asset、omni-master、omni-inventory、omni-finance、omni-sales、omni-manufacturing、omni-project、omni-hr，按服务配置 |
 | `spring.datasource.*` | 正式容器 mysql:3306，每服务使用独立 `omni_<service>_app` 账号且仅拥有本 Schema 权限，密码来自 OMNI_DB_PASSWORD；Gateway 无业务数据源 |
 | `spring.data.redis.*` | 正式 redis:6379；DB 与序列化按服务设置 |
 | `spring.cloud.nacos.discovery.server-addr` | 正式 nacos:8848；Auth/Base/Workflow 与领域服务的变量接入方式按各自配置 |
@@ -405,7 +405,7 @@ Auth 实际依赖 common-core 与 common；common 的 imports 注册全局 advic
 
 ## 故障排查指南
 
-[故障排查](guides/troubleshooting.md)维护复现步骤，[源码调试](wiki/source-debugging.md)维护调用关系、变量和断点。分别检查身份断言、方法权限、租户、资源可见性和事务状态，空列表、403、404与连接失败不是同一结论。
+排障与恢复见 [可观测接入与排障](wiki/observability-practice.md) 及 [Docker 部署指南](docker-deployment.md)。分别检查身份断言、方法权限、租户、资源可见性和事务状态，空列表、403、404 与连接失败不是同一结论。
 
 按 [AGENTS.md](../AGENTS.md) 在本机 Docker 构建、测试与运行，记录具体容器、会话、退出码和已发生副作用；保护日志和私有配置。修复前核对当前执行句柄，不通过重置数据、关闭授权或删除共享资源制造成功。
 

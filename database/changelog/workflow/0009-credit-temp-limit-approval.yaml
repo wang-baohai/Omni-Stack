@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0009-credit-temp-limit-approval
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      comment: BP-MDM-2026 WP-BP-05-S01：预置信控临时额度审批 BPMN 模型（category=credit_limit）
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/workflow-credit-approval.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

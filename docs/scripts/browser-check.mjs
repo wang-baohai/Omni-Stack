@@ -74,6 +74,7 @@ try {
         title: document.querySelector('.vp-doc h1')?.textContent,
         ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
         links: [...document.querySelectorAll('a[href]')].map((element) => element.href),
+        docLinks: [...document.querySelectorAll('.vp-doc a[href]')].map((element) => element.href),
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
         images: document.querySelectorAll('.vp-doc img').length,
         clippedDiagrams,
@@ -82,6 +83,8 @@ try {
     assert.ok(data.title?.trim(), `Empty title: ${url}`)
     assert.equal(data.overflow, false, `Page-level horizontal overflow: ${url}`)
     assert.equal(data.clippedDiagrams.length, 0, `Mermaid text clipped or raw \\n on ${url}: ${data.clippedDiagrams.join('; ')}`)
+    const leakedDocLinks = data.docLinks.filter((href) => /^https?:\/\/(?:github\.com|gitee\.com)\/[^/]+\/[^/]+\/blob\/[^/]+\/docs\/.+\.md(?:$|[#?])/i.test(href))
+    assert.equal(leakedDocLinks.length, 0, `Internal docs link downgraded to external repo URL on ${url}: ${leakedDocLinks.join(', ')}`)
     seen.set(url, data)
     for (const link of data.links) {
       const target = new URL(link)

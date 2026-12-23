@@ -6,22 +6,27 @@
 |---|---|
 | Service ID / Port | `omni-manufacturing` / HTTP `8112` (internal governance `19912`) |
 | Java Package / API Prefix | `com.omni.manufacturing` / `/api/manufacturing` |
-| Database / Tenant Table Prefix | `omni_manufacturing` / `mfg_` (`sys_mq_message` is exempt from tenant interception) |
-| Required Dependencies | `platform`, `auth`, `base`, `master`, `inventory`, `procurement`, `sales`, `finance` |
-| Cross-Service Interactions | Reads master data SKU mappings, sales demand, and in-transit procurement supply; coordinates material issue/finished-goods receipt with inventory and WIP cost settlement with finance via events |
-| Audit & Security | Write endpoints declare `@PreAuthorize` + `@OperLog`; integrates `XssConfigProvider` SPI; tenant isolation |
+| Database / Tenant Table Prefix | `omni_manufacturing` / **`manufacturing_`** (all 17 business tables use the `manufacturing_` prefix, not `mfg_`) |
+| Required Dependencies / Optional Modules | `platform`, `auth`, `base`, `master`, `inventory`, `procurement` / optional `finance`, `sales` |
+| Cross-Service & MQ Boundaries | **Zero MQ / Zero `sys_mq_message` / Zero Outbox**; all cross-service collaboration (reading master data SKU mappings, pulling in-transit procurement supply via `InternalOpenSupplyController`, calling inventory material issue/completion receipt, and calling finance WIP operation/scrap posting) uses **synchronous OpenFeign** |
+| Audit & Security | Write endpoints declare `@PreAuthorize`; integrates `XssConfigProvider` SPI; enables `TenantLine` (`manufacturing_*`), **`omni.service.data-scope.enabled=false`**; **currently does not depend on `omni-common-operlog` (zero `@OperLog`)** |
 
 ## 2. Core Domain Capabilities and Governance Contracts
 
-- **Core Engineering Data**: Maintains multi-version Bills of Materials (BOM), routings, and work center labor/overhead rates (`mfg_work_center_rate`).
-- **MRP Material Requirements Planning and Explicit Unmapped Warnings**: Computes net requirements and generates production plans from sales order demand, on-hand available stock, and in-transit procurement supply. When a procurement material lacks an SKU mapping in `omni-master`, the system does not block the entire planning run; instead, `ManufacturingPlanServiceImpl` explicitly emits an `@Slf4j` `log.warn` and returns the list in `PlanView.unmappedSupplyWarnings`, which the frontend production plan page displays as a dismissible `<el-alert type="warning">` with a direct link to `/admin/master/source-mapping`.
-- **Work Order Execution and Cost Accumulation**: Supports releasing production work orders from plans, covering material issue/picking, operation reporting, QC completion receipt, scrap recording, actual material/labor/overhead cost accumulation per work order, and Work-in-Progress (WIP) settlement to the financial general ledger.
+- **Core Engineering Data (Frontend/Backend Boundary)**: Maintains multi-version Bills of Materials (BOM), routings, and work center labor/overhead rates (`manufacturing_work_center_rate`); **BOM maintenance and work-order material return currently provide backend APIs only**, while the frontend focuses on manufacturing overview, production plans, work orders, work-order cost, and work center rates.
+- **MRP Material Requirements Planning and Unmapped Fallback Warnings**: Computes net requirements and generates production plans from sales demand, on-hand available inventory, and in-transit procurement supply. When an in-transit procurement material lacks an SKU mapping in `omni-master`, the system **does not skip that in-transit supply**; instead, it falls back to matching by `(materialCode, unit)`, while `ManufacturingPlanServiceImpl` emits `log.warn` and returns the warning list in `PlanView.unmappedSupplyWarnings` (note: the warning banner is returned only in the current response, is not persisted to the database, and disappears upon page refresh).
+- **Work Order Execution, Reporting Unit, and Independent QC**:
+  - Covers material issue/picking, operation reporting (**labor duration input unit is minutes**), QC completion receipt, and scrap recording;
+  - Supports the independent manufacturing QC pilot flag `OMNI_INDEPENDENT_MANUFACTURING_QUALITY_TENANT_ID`; for enabled tenants, strictly enforces separation of duties between the completion QC actor and the work order operator (`same_actor` / `actor_unverified` rejections are recorded in `omni_manufacturing_quality_decisions_total`).
+- **WIP Dual-Basis Accumulation and `voucherId` Scope**:
+  - Cost events are categorized into 4 types: `MATERIAL` (material issue), `OPERATION` (operation labor/overhead), `SCRAP` (scrap), and `COMPLETION` (completion receipt), accumulated on a WIP dual-basis; failures during operation/scrap financial posting block and leave an audit trail for recovery;
+  - **Only `OPERATION` and `SCRAP` events write back the financial voucher number `voucherId`**, while `voucherId` for `MATERIAL` and `COMPLETION` is always `null` (the corresponding inventory vouchers are posted by the inventory service); moreover, on the frontend work-order cost page, `voucherId` is displayed as plain text without a clickable navigation link.
 
 ## 3. Permissions and Frontend Entry Points
 
 - Permission root: `manufacturing`.
-- Dedicated frontend route pages: `manufacturing:overview` (Manufacturing Overview), `manufacturing:plan` (Production Plans), `manufacturing:work-order` (Work Orders), `manufacturing:cost` (Work Order Cost & Traceability), `manufacturing:rate` (Work Center Rates).
+- Dedicated frontend route pages: `manufacturing:overview` (Manufacturing Execution), `manufacturing:plan` (Production Plans), `manufacturing:work-order` (Work Orders), `manufacturing:cost` (Work Order Cost & Traceability), `manufacturing:rate` (Work Center Rates).
 
 ## 4. Related Documents
 
-- For master data mapping governance, see [Master Data Governance Specification](design/mdm-governance.md); for inventory and finance integration, see [Inventory Service](inventory.en.md) and [Finance Service](finance.en.md).
+- For business-finance integration mechanisms, see [Manufacturing, Project & HR Business-Finance Integration](wiki/erp-mfg-project-hr-integration.en.md); for daily UI operations, see [Manufacturing Usage Tutorial](wiki/usage-manufacturing.en.md); for inventory and finance integration, see [Inventory Service](inventory.en.md) and [Finance Service](finance.en.md).

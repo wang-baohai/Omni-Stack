@@ -2,7 +2,7 @@
 
 `omni-common-workflow` 是**库**，不是独立服务。它给审批运行服务 `omni-workflow` 提供 Flowable 引擎装配、租户上下文、通用审批动作和两个扩展点。
 
-业务服务（采购、资产、SRM）**不依赖它**：它们通过 `/api/internal/workflow` 调用 `omni-workflow`，自身不嵌入 Flowable。
+业务服务（SRM、采购、资产、主数据、财务、人力等 6 个接入审批的服务）**不依赖它**：它们通过 `/api/internal/workflow` 调用 `omni-workflow`，自身不嵌入 Flowable。
 
 ## 0. 三个层次
 
@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-    BIZ["业务服务<br/>procurement/asset/srm"] -->|内部 API| WF["omni-workflow<br/>审批运行服务"]
+    BIZ["业务服务（6 个）<br/>srm/procurement/asset/master/finance/hr"] -->|内部 API| WF["omni-workflow<br/>审批运行服务"]
     WF --> LIB["omni-common-workflow<br/>引擎装配/租户上下文/通用动作"]
     LIB --> FL["Flowable 引擎"]
 ```
@@ -145,7 +145,7 @@ Flowable 的查询与部署需要租户 ID，但引擎 API 不感知 Web 请求�
 
 ### UserGroupLookup
 
-`UserGroupLookup` 是候选人解析所需的用户组查询接口；`omni-workflow` 的 `RbacUserGroupLookup` 提供实现，候选人监听器通过它解析角色成员。
+`UserGroupLookup` 是 Flowable 候选组扩展所需的用户组查询接口；`omni-workflow` 的 `RbacUserGroupLookup` 提供实现，供 Flowable `CandidateManager` 解析角色组归属。注意：`ScopedRoleAssignmentListener` 在任务 `start` 事件中解析 `omni:assignment` JSON 时，是直接通过 `AuthInternalClient` 调用 `omni-auth` 的 `InternalWorkflowIdentityController`（而非经由 `UserGroupLookup`）。
 
 ### WorkflowNotificationService
 

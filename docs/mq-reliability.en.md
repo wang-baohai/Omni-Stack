@@ -1,10 +1,10 @@
 # Reliable messaging (Transactional Outbox)
 
-This reference defines enqueue, delivery, administration and consumption boundaries. Use the [messaging Wiki](wiki/outbox-development.en.md) for steps and real screenshots, and [source debugging](wiki/source-debugging.en.md#outbox) for breakpoints and concurrency tests.
+This reference defines current enqueue, delivery, administration and consumption boundaries. See the [Unified MQ Management topic](wiki/mq-principles.en.md) and [common-mqlog](wiki/common-mqlog.en.md) for concepts, principles and hands-on troubleshooting.
 
 ## 1. Architecture
 
-common-core defines ReliableMessageRelay; common-mqlog implements the local Outbox, XXL-JOB relay and send strategies. The Base administration aggregate currently covers Base and CRM only; it does not display every service's Outbox.
+`ReliableMessageRelay` is defined in common-core; common-mqlog implements the local Outbox, XXL-JOB relay and send strategies. The Base administration aggregate currently covers Base and CRM only, so it cannot be assumed that other services' Outboxes appear on the unified page. A direct dependency on `omni-common-mqlog` appears in 11 services, but whether each service declares a Stream binding, enables the relay and has specific business consumers should be checked in the catalog and runtime configuration; the dependency count does not equal the number of active producers.
 
 - Enqueue creates a unique msgId, serializes payload, validates a positive tenantId and inserts into the service's sys_mq_message. broker_type is currently fixed to rocketmq.
 - The four-argument send uses REQUIRED. Atomic business/Outbox commit requires the same datasource and an effective local transaction. Controller @OperLog post-processing does not establish atomicity with a business transaction that has already ended.

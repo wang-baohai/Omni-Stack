@@ -6,25 +6,26 @@
 
 CRM・SRM・購買がそれぞれ独自の業務テーブルを保持するなら、ユーザーが顧客や品目を新規登録したときに**二度手間の再入力なしで**マスタデータハブに標準レコードと `ACTIVE` ソースマッピングを自動生成するにはどうすればよいでしょうか？さらに、メッセージが10回再送されても重複顧客が10件作られず、同名・同税番号の競合時に既存データを無断上書きしない保証はどう作るのでしょうか？
 
-Omni-Stack の答えは **「送信側 Transactional Outbox + 受信側 `md_sync_inbox` 一意キー冪等制御 + 競合レビューキュー再利用」** です。上流はローカル同一トランザクションで業務テーブルと `sys_mq_message` に書き込み、XXL-JOB のリレーが RocketMQ へ配信します。マスタ消費側は明示的にテナントコンテキストを確立して受信トレイで重複排除し、初回イベントを `importSources` に渡して自動登録または手動レビューへ振り分けます。
+Omni-Stack の答えは **「送信側 Transactional Outbox + 受信側 4 つの独立コンシューマーグループ + `md_sync_inbox` 一意キー冪等制御 + 信用コード優先マージ + `master-domain-event` アウトバウンド配信」** です。上流（CRM／SRM／購買およびワークフローコールバック）はローカル同一トランザクションで業務テーブルと `sys_mq_message` に書き込み、XXL-JOB のリレーが RocketMQ へ配信します。マスタ側の 4 つの独立コンシューマーグループはまず明示的にテナントコンテキストを確立して受信トレイで重複排除し、初回イベントを統一社会信用コード優先でマージ登録または `md_match_review(PENDING)` レビューへ振り分け、取引先登録・変更承認コールバックを `PartnerWorkflowConsumer` 経由で冪等に反映したうえで、`MasterDomainEventPublisher` から `master-domain-event` へ v2 エンベロープのアウトバウンドイベントを配信して下流へ通知します。
 
 ```mermaid
 sequenceDiagram
-    participant SRC as CRM/SRM/購買
+    participant SRC as CRM/SRM/購買/Workflow
     participant OUT as sys_mq_message
     participant MQ as RocketMQ
-    participant CON as SyncConsumer
+    participant CON as 4 独立コンシューマーグループ
     participant INB as md_sync_inbox
-    participant MDM as importSources
+    participant MDM as マージ・承認反映 & v2 配信
 
     SRC->>OUT: 同一TXで業務表と Outbox PENDING 書込
     OUT->>MQ: XXL-JOB mqRelayHandler が非同期配信
-    MQ->>CON: omni-master-sync-group がイベント消費
+    MQ->>CON: ソースドメイン別の独立グループが取得
     CON->>INB: テナント設定後に受信トレイ一意キー挿入
     alt 重複 eventId (DuplicateKeyException)
         INB-->>CON: 冪等スキップして即返却
     else 初回イベント
-        CON->>MDM: 自動登録・マッピング、競合は PENDING へ
+        CON->>MDM: 信用コード優先マージ／承認反映、競合は PENDING レビューへ
+        MDM->>MQ: MasterDomainEventPublisher が master-domain-event (v2) を配信
     end
 ```
 

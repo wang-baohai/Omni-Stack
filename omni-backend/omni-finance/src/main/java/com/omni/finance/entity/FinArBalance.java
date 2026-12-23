@@ -27,6 +27,10 @@ public class FinArBalance extends BaseEntity {
     private BigDecimal creditedAmount;
     private BigDecimal outstandingAmount;
     private LocalDate openingDate;
+    /** 付款条件编码 */
+    private String paymentTermCode;
+    /** 到期日 */
+    private LocalDate dueDate;
     private String status;
     @Version private Integer version;
     @TableLogic private Integer deleted;

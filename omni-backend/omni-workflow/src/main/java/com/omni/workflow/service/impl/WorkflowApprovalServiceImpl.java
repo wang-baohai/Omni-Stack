@@ -63,6 +63,7 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
             WfProcessInstanceExt payment = paymentProcess(task, tenantId);
             WfProcessInstanceExt leave = leaveProcess(task, tenantId);
             WfProcessInstanceExt stocktake = stocktakeProcess(task, tenantId);
+            WfProcessInstanceExt partnerOrCredit = partnerOrCreditProcess(task, tenantId);
             if (payment != null) {
                 requirePaymentApprover(task, payment, tenantId, userId);
                 if (request.getVariables() != null && !request.getVariables().isEmpty()) {
@@ -81,9 +82,17 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
                     throw new BusinessException(400, "盘点处置审批不允许修改提交时的快照");
                 }
             }
+            if (partnerOrCredit != null) {
+                if (userId.equals(partnerOrCredit.getStartUserId())) {
+                    throw new BusinessException(403, "申请人不得审批自己提交的客商或信控申请");
+                }
+                if (request.getVariables() != null && !request.getVariables().isEmpty()) {
+                    throw new BusinessException(400, "客商与信控审批不允许在办理时注入流程变量");
+                }
+            }
             approvalService.complete(taskId, request.isApproved(), request.getComment(), request.getVariables());
             publishIfCrossServiceProcessCompleted(task.getProcessInstanceId(), tenantId, request.isApproved(),
-                    payment == null && leave == null && stocktake == null ? null : userId);
+                    payment == null && leave == null && stocktake == null && partnerOrCredit == null ? null : userId);
             syncAfterCommit(task.getProcessInstanceId());
             result = "success";
         } finally {
@@ -192,6 +201,29 @@ public class WorkflowApprovalServiceImpl implements WorkflowApprovalService {
         if (stocktakeProcess(task, tenantId) != null) {
             throw new BusinessException(409, "盘点处置由受权岗位办理，请撤回并按授权重新申请");
         }
+        if (partnerOrCreditProcess(task, tenantId) != null) {
+            throw new BusinessException(409, "客商与信控审批由专职岗位办理，禁止加签、减签或委托");
+        }
+    }
+
+    private WfProcessInstanceExt partnerOrCreditProcess(Task task, Long tenantId) {
+        String defId = task.getProcessDefinitionId();
+        boolean candidate = (defId != null && (defId.startsWith("partner_onboarding_two_stage:")
+                || defId.startsWith("partner_change_approval:")
+                || defId.startsWith("credit_temp_limit_approval:")))
+                || taskService.getVariable(task.getId(), "changeRequestId") != null
+                || taskService.getVariable(task.getId(), "poolId") != null;
+        if (!candidate) {
+            return null;
+        }
+        WfProcessInstanceExt ext = processInstanceExtMapper.selectOne(new LambdaQueryWrapper<WfProcessInstanceExt>()
+                .eq(WfProcessInstanceExt::getTenantId, tenantId)
+                .eq(WfProcessInstanceExt::getProcessInstanceId, task.getProcessInstanceId()));
+        if (ext == null) {
+            return null;
+        }
+        return ("PARTNER_CHANGE_REQUEST".equals(ext.getBusinessType())
+                || "CREDIT_LIMIT_REQUEST".equals(ext.getBusinessType())) ? ext : null;
     }
 
     private WfProcessInstanceExt stocktakeProcess(Task task, Long tenantId) {

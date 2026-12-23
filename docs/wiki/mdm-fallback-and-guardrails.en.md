@@ -17,9 +17,9 @@ flowchart TD
     SOFT --> FIX
 ```
 
-## 2. Sales Order Placement: Zero-Tolerance Structured 409 Hard Block + One-Click Jump to Fix
+## 2. Sales Quote Creation: Zero-Tolerance Structured 409 Hard Block + One-Click Jump to Fix
 
-A sales order directly triggers inventory deduction and accounts receivable posting; a missing authoritative trading partner mapping would create "orphan receivables." Therefore `SalesOrderServiceImpl` immediately throws an HTTP 409 with a machine-parseable prefix:
+Sales documents directly link to subsequent inventory deduction and accounts receivable posting; a missing authoritative trading partner mapping would create "orphan receivables." Therefore `SalesOrderServiceImpl.createQuote()` immediately throws an HTTP 409 with a machine-parseable prefix when a mapping is missing at the **quote creation stage**:
 
 <!-- omni:source path="omni-backend/omni-sales/src/main/java/com/omni/sales/service/impl/SalesOrderServiceImpl.java" -->
 ```java
@@ -34,9 +34,9 @@ When the frontend quotation page catches `MASTER_MAPPING_MISSING:CRM:CUSTOMER:<i
 
 ## 3. Manufacturing MRP: Never Halt Plant Scheduling—Explicit Logs + Yellow Page Alert
 
-By contrast, a single manufacturing MRP run aggregates hundreds of sales demand lines and in-transit procurement supply lines. If one legacy in-transit material missing an SKU mapping crashed the entire endpoint with HTTP 409, the whole factory's production schedule would freeze. Yet silent fallback without warning is equally dangerous—planners would falsely assume all in-transit supply was counted.
+By contrast, a single manufacturing MRP run aggregates hundreds of sales demand lines and in-transit procurement supply lines. If one legacy in-transit material missing an SKU mapping crashed the entire endpoint with HTTP 409, the whole factory's production schedule would freeze. Yet historical "silent fallback without warning" is equally dangerous—planners would falsely assume all in-transit supply was accurately matched.
 
-Accordingly, `ManufacturingPlanServiceImpl` strikes the balance of **"uninterrupted computation + dual explicit warnings"**: the backend emits `@Slf4j` `log.warn` and populates `PlanView.unmappedSupplyWarnings`, while the frontend renders a prominent yellow `<el-alert type="warning">` at the top of the MRP page linking straight to the source mapping screen:
+Accordingly, `ManufacturingPlanServiceImpl` strikes the balance of **"never skipping supply, degrading to `(materialCode, unit)` fallback matching + dual explicit warnings"**: the backend emits `@Slf4j` `log.warn` and populates `PlanView.unmappedSupplyWarnings`, while the frontend renders a prominent yellow `<el-alert type="warning">` at the top of the MRP page linking straight to the source mapping screen (note: this warning is returned with the current response, is not persisted, and disappears on page refresh):
 
 <!-- omni:source path="omni-backend/omni-manufacturing/src/main/java/com/omni/manufacturing/service/impl/ManufacturingPlanServiceImpl.java" -->
 ```java
@@ -47,12 +47,21 @@ Accordingly, `ManufacturingPlanServiceImpl` strikes the balance of **"uninterrup
             }
 ```
 
-## 4. Codifying Module Dependency Anti-Drift Checks Into CLI Unit Tests
+## 4. BP-MDM-2026 Partner Guardrail Tiers: Fail-Closed vs. Fail-Open Comparison
+
+Beyond missing mappings, downstream services calling `omni-master` in real time to verify partner governance status also differentiate failure strategies by risk level:
+
+| Downstream Call Site | Verification Target | Strategy When `omni-master` Is Unavailable | Design Rationale |
+|---|---|---|---|
+| CRM customer deletion / Sales quote-to-order (`confirmQuote`) / Procurement RFQ & PO creation / Workflow payment & credit approval | Downstream references, blacklist, onboarding status, legal-entity binding, and legal-entity permission | **Fail-Closed (Reject, 403/409/503)** | Prevent bypassing blacklist, unapproved-partner, or cross-legal-entity authorization guardrails during a master-data outage window |
+| Selected Finance internal display / auxiliary queries (specific non-blocking paths of `PartnerMasterGuard`) | Partner auxiliary profile information and display enrichment | **Controlled Fail-Open / Degrade to Protect Main Ledger** | Prevent transient master-data jitter from blocking GL inquiries and necessary reconciliations on already-occurred transactions while logging warnings for review |
+
+## 5. Codifying Module Dependency Anti-Drift Checks Into CLI Unit Tests
 
 Historically, `sales`, `manufacturing`, and `procurement` all called `omni-master` in code, yet `scaffold/catalog/modules.yaml` omitted the `master` dependency and left out frontend globs for 7 ERP modules—causing generated projects to miss the master service. Today `tools/omni-cli/test/catalog.test.ts` enforces two static scan unit tests:
 - Automatically scans all backend `@FeignClient` / `masterClient` references and verifies dependency closure in `modules.yaml`;
 - Automatically verifies that any business module with real views under `omni-frontend/src/views/<module>` never has empty `viewGlobs` or `apiGlobs`.
 
-## 5. Hands-On Walkthrough
+## 6. Live Verification Entry Points
 
 To see the sales 409 recovery guidance and manufacturing MRP planning UI in action, read the [Sales Management Tutorial](usage-sales.en.md) and [Manufacturing Execution Tutorial](usage-manufacturing.en.md).

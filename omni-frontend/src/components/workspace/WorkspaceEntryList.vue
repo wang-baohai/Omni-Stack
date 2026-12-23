@@ -44,8 +44,10 @@ const props = withDefaults(
     unfavoriteTitle?: string
     /** 可选渲染条数上限；为空时不截断。 */
     maxItems?: number | null
+    /** 可选的条目点击回调；不阻塞原生跳转，用于轻量信标上报。 */
+    onEntryClick?: ((item: WorkspaceEntry & { permissionCode?: string }) => void) | null
   }>(),
-  { variant: 'list', favoriteIds: null, favoriteTitle: '', unfavoriteTitle: '', maxItems: null },
+  { variant: 'list', favoriteIds: null, favoriteTitle: '', unfavoriteTitle: '', maxItems: null, onEntryClick: null },
 )
 
 const emit = defineEmits<{ (event: 'toggle-favorite', id: string): void }>()
@@ -79,6 +81,12 @@ function openInCurrentTab(item: WorkspaceEntry): void {
   if (item.href !== null || item.routePath === null) return
   void router.push(item.routePath)
 }
+
+/** 条目点击统一出口：先发可选信标，再保持既有原生链接或当前标签跳转语义。 */
+function handleEntryClick(item: WorkspaceEntry): void {
+  if (!entryDisabled(item)) props.onEntryClick?.(item)
+  openInCurrentTab(item)
+}
 </script>
 
 <template>
@@ -95,7 +103,7 @@ function openInCurrentTab(item: WorkspaceEntry): void {
           v-bind="entryAttrs(item)"
           class="entry-list__link"
           :disabled="entryDisabled(item)"
-          @click="openInCurrentTab(item)"
+          @click="handleEntryClick(item)"
         >
           <span v-if="props.variant === 'recent'" class="entry-list__dot" aria-hidden="true" />
           <el-icon v-else-if="item.icon" class="entry-list__icon"><component :is="item.icon" /></el-icon>

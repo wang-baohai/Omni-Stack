@@ -3,6 +3,7 @@ package com.omni.master.consumer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.omni.master.dto.MasterRequests;
+import com.omni.master.metrics.MasterPartnerMetrics;
 import com.omni.master.service.MasterSourceSyncService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,16 +27,19 @@ import java.util.function.Consumer;
 public class MasterSourceSyncConsumer {
 
     private static final Set<String> CRM_CUSTOMER_EVENTS = Set.of(
-            "CRM_CUSTOMER_CREATED", "CRM_CUSTOMER_UPDATED",
-            "crm.customer.created.v1", "crm.customer.updated.v1");
+            "CRM_CUSTOMER_CREATED", "CRM_CUSTOMER_UPDATED", "CRM_CUSTOMER_DELETED",
+            "crm.customer.created.v1", "crm.customer.updated.v1", "crm.customer.deleted.v1");
     private static final Set<String> SRM_SUPPLIER_EVENTS = Set.of(
             "SRM_SUPPLIER_APPROVED", "SRM_SUPPLIER_UPDATED",
-            "srm.supplier.approved.v1", "srm.supplier.updated.v1");
+            "srm.supplier.approved.v1", "srm.supplier.updated.v1",
+            "srm.supplier.suspended.v1", "srm.supplier.blacklisted.v1",
+            "srm.supplier.eliminated.v1");
     private static final Set<String> PROC_MATERIAL_EVENTS = Set.of(
             "PROC_MATERIAL_UPSERTED", "procurement.material.upserted.v1");
 
     private final MasterSourceSyncService syncService;
     private final ObjectMapper objectMapper;
+    private final MasterPartnerMetrics metrics;
 
     /** 消费 CRM 客户域事件并同步至交易伙伴主数据。 */
     @Bean
@@ -82,7 +86,14 @@ public class MasterSourceSyncConsumer {
         record.setSourceName(sourceName);
         record.setPartnerType("COMPANY");
         record.setRoleCode("CUSTOMER");
-        syncService.syncSourceEvent(tenantId, eventId, record);
+        applyUpstreamIdentity(record, payload);
+        if ("CRM_CUSTOMER_DELETED".equals(eventType) || "crm.customer.deleted.v1".equals(eventType)) {
+            record.setDeleted(1);
+        }
+        boolean processed = syncService.syncSourceEvent(tenantId, eventId, record);
+        if (metrics != null) {
+            metrics.sync(record.getSourceDomain(), processed ? "processed" : "duplicate");
+        }
     }
 
     /** 解析并处理 SRM 供应商事件。 */
@@ -112,7 +123,11 @@ public class MasterSourceSyncConsumer {
         record.setSourceName(sourceName);
         record.setPartnerType("COMPANY");
         record.setRoleCode("SUPPLIER");
-        syncService.syncSourceEvent(tenantId, eventId, record);
+        applyUpstreamIdentity(record, payload);
+        boolean processed = syncService.syncSourceEvent(tenantId, eventId, record);
+        if (metrics != null) {
+            metrics.sync(record.getSourceDomain(), processed ? "processed" : "duplicate");
+        }
     }
 
     /** 解析并处理采购物料事件。 */
@@ -142,7 +157,10 @@ public class MasterSourceSyncConsumer {
         record.setSourceCode(sourceCode);
         record.setSourceName(sourceName);
         record.setUnit(unit);
-        syncService.syncSourceEvent(tenantId, eventId, record);
+        boolean processed = syncService.syncSourceEvent(tenantId, eventId, record);
+        if (metrics != null) {
+            metrics.sync(record.getSourceDomain(), processed ? "processed" : "duplicate");
+        }
     }
 
     private JsonNode parse(String rawPayload) {
@@ -198,5 +216,29 @@ public class MasterSourceSyncConsumer {
             }
         }
         return null;
+    }
+
+    /** 解析上游税号/信用代码、状态与删除标记，供主数据归并优先级与停用联动使用。 */
+    private void applyUpstreamIdentity(MasterRequests.SourceRecord record, JsonNode payload) {
+        record.setTaxNo(firstNonBlank(text(payload, "taxNo"), text(payload, "creditCode")));
+        record.setStatus(text(payload, "status"));
+        Integer deleted = intValue(payload, "deleted");
+        record.setDeleted(deleted == null ? 0 : deleted);
+        record.setBlacklisted(intValue(payload, "blacklisted"));
+    }
+
+    private Integer intValue(JsonNode node, String field) {
+        JsonNode child = node.path(field);
+        if (child.isMissingNode() || child.isNull()) {
+            return null;
+        }
+        if (child.isIntegralNumber()) {
+            return child.intValue();
+        }
+        try {
+            return Integer.parseInt(child.asText().trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
     }
 }

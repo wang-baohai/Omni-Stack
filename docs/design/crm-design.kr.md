@@ -1,6 +1,6 @@
 # CRM 설계 결정과 확장 경계
 
-> 이 문서는 CRM의 설계 선택, 구현 범위와 확장 전제를 관리합니다. 현재 상태 전이·필드·API·실패 동작은 [CRM 사실](../crm.kr.md), [API 계약](../api-contract.kr.md)과 소스가 관리하며 실행 절차·이미지는 [CRM Wiki](../guides/crm-flow.kr.md)에서 관리합니다.
+> 이 문서는 CRM의 설계 선택, 구현 범위와 확장 전제를 관리합니다. 현재 상태 전이·필드·API·실패 동작은 [CRM 사실](../crm.kr.md), [API 계약](../api-contract.kr.md)과 소스가 관리하며 실행 절차·이미지는 [CRM Wiki](../wiki/usage-crm.kr.md)에서 관리합니다.
 > 원래 날짜 필드는 2026-07-12이며 그날의 구현·검증 상태를 추정하지 않습니다. 이전 전문은 Git의 `3ef2fbc:docs/design/crm-design.kr.md`에 남습니다. 과거 마일스톤은 현재 증거를 대신하지 않습니다. 네 언어 검증은 [승인된 AI_REVIEW](../adr/0003-authorized-ai-translation-review.md)를 따르며 사람의 번역 검토를 필수로 요구하지 않습니다.
 
 ## 1. 설계 결론

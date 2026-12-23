@@ -29,4 +29,8 @@ public class CrmCustomer extends CrmOwnedEntity {
     /** 生命周期状态 */ private String status;
     /** 最后活动时间 */ private LocalDateTime lastActivityTime;
     /** 下次跟进时间 */ private LocalDateTime nextFollowupTime;
+    /** 正交风险态：是否黑名单 */ private Integer blacklisted;
+    /** 拉黑前生命周期状态 */ private String preBlacklistStatus;
+    /** 黑名单原因 */ private String blacklistReason;
+    /** 拉黑时间 */ private LocalDateTime blacklistedTime;
 }

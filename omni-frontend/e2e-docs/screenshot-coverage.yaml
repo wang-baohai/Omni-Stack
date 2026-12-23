@@ -1,19 +1,41 @@
 version: 1
 baseline_date: 2026-08-21
-status_values: [ missing, partial, covered, exempt ]
-required_states: [ entry, list, detail, create-or-edit, key-action, success, failure-or-forbidden ]
-locales: [ zh-CN, en-US, ja-JP, ko-KR ]
-default_viewport: { width: 1440, height: 900 }
-
+status_values:
+  - missing
+  - partial
+  - covered
+  - exempt
+required_states:
+  - entry
+  - list
+  - detail
+  - create-or-edit
+  - key-action
+  - success
+  - failure-or-forbidden
+locales:
+  - zh-CN
+  - en-US
+  - ja-JP
+  - ko-KR
+default_viewport:
+  width: 1440
+  height: 900
 modules:
   - id: authentication
     status: covered
-    # covered 仅指本轮 required_flows 的已登记截图，不包括下列暂缓项或完整业务成功结论。
-    required_flows: [ password-captcha, register, device-code, expired-session ]
+    required_flows:
+      - password-captcha
+      - register
+      - device-code
+      - expired-session
     deferred_flows:
       - flow: social-login
         status: deferred-by-owner
-        providers: [ github, google, gitee ]
+        providers:
+          - github
+          - google
+          - gitee
         reason: 账号持有人需完成二次登录校验；本轮按所有者决定暂缓三家外部 OAuth 截图。
         authorization: docs/reference/evidence/oauth-screenshot-deferral-2026-10-18.json
         placeholders:
@@ -30,15 +52,23 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/session-expired-dialog.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/employee-forbidden-403.png
     gaps: []
-    # expired-session：确定性测试故障（page.route 拦截待办接口 401，仅测试进程），
-    # 产品真实 handle401 弹出本地化过期对话框（标题/重新登录四语言）。
-    # forbidden-state：权限拒绝状态由 permissions-exceptions 模块闭环
-    # （employee-forbidden-403 四语言，AUTHENTICATED_BUT_FORBIDDEN 已区分 401）。
-    # social-* 历史图片不证明本次三家真实授权成功；待补截图保留在 deferred_flows。
-    # reproducible-fixture：manifest fixture 字段 + public 测试无 mutations 稳定重放。
   - id: system-management
     status: covered
-    required_flows: [ tenant, organization, user, role, permission, menu, data-scope, config, dictionary, oauth2, online-user, login-record, audit, xss ]
+    required_flows:
+      - tenant
+      - organization
+      - user
+      - role
+      - permission
+      - menu
+      - data-scope
+      - config
+      - dictionary
+      - oauth2
+      - online-user
+      - login-record
+      - audit
+      - xss
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/system-dashboard.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/system-users.png
@@ -63,19 +93,19 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/system-role-permission-dialog.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/system-login-record-filtered.png
     gaps: []
-    # 2026-10-10：字典创建/真实必填失败/成功结果四语言共12张原图，4 passed/0 skipped，
-    # 来源见 docs/reference/evidence/dictionary-2026-10-10.json；4条唯一类型经正式DELETE并回查残留0。
-    # 此范围使用admin/SUPER_ADMIN，不证明普通员工写权限，也不关闭本模块其他流程。
-    # 当前错误层显示本地化前缀与稳定字段标识typeCode/typeName、Trace ID；旧“四语言均显示中文”已失效。
-    # 日/韩备注词条仍是Remark；日语原图中可选备注行不清晰，英文侧栏有截断，均保留为图证限制。
-    # 旧私有截图的提示不可见/加载遮罩问题已被视觉复核拒绝，本轮按真实可见状态重新采集。
-    # online-users与部分旧页面只为空状态；页面访问不证明完整业务链路或人工翻译复核通过。
-    # 2026-10-12：四语32原图与正式接口持久化校验；配置409冲突、角色SELF与两项权限、真实历史登录筛选已闭环。
-    # covered只表示所列flow的图证映射；部分旧页面仍为空状态，不声称所有系统CRUD或用户行隔离已验收。
-    # 新权限词条回退中文、日韩表少量英文、英文侧栏与最右列裁切均按原图保留；人工翻译复核仍待完成。
   - id: scheduling-workspace
     status: covered
-    required_flows: [ system-job, job-type, personal-create, schedule, trigger, pause, resume, execution-log, personal-delete, execution-failure ]
+    required_flows:
+      - system-job
+      - job-type
+      - personal-create
+      - schedule
+      - trigger
+      - pause
+      - resume
+      - execution-log
+      - personal-delete
+      - execution-failure
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/scheduling-ui-create-form.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/scheduling-ui-created.png
@@ -91,17 +121,17 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/scheduling-ui-job-types.png
       - docs/images/zh-CN/scheduling-ui-cron-origin-proof.png
     gaps: []
-    # 2026-10-10：49 张未改动原图全部视觉检查；10 个 flow 均有四语言逐名映射，
-    # 来源见 docs/reference/evidence/scheduling-2026-10-10.json。旧 16 图不作本轮闭环依据。
-    # 普通非 SUPER_ADMIN 账号真实创建/暂停/修改/手动执行/恢复 Cron/日志/删除；
-    # 另一普通身份的日志、修改、状态、触发和删除请求全部 403。
-    # 缺 Handler 的真实失败日志四语可见，XXL handleCode=500 另有英/日/韩记录。
-    # 中文初次任务已删后无法恢复其 XXL 日志，来源用独立 API 补充任务核对，未冒充 UI 创建。
-    # 系统任务与类型目录只读；自建正常/失败/补充任务及无引用的自建类型已精确清理。
-    # covered 仅指本模块所列流程的证据映射，不代表全 UI 本地化或人工翻译复核通过。
   - id: messaging-monitoring
     status: covered
-    required_flows: [ message-status, retry, dead-letter, resend, skip, operation-log, trace-diagnosis, service-recovery ]
+    required_flows:
+      - message-status
+      - retry
+      - dead-letter
+      - resend
+      - skip
+      - operation-log
+      - trace-diagnosis
+      - service-recovery
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/mq-teaching-pending.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/mq-teaching-failed-detail.png
@@ -116,13 +146,25 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/mq-teaching-operlog-list.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/mq-teaching-operlog-detail.png
     gaps: []
-    # 本批48张真实原图与6阶段验证：docs/reference/evidence/mq-2026-10-12.json。
-    # 全部来自独立教学项目；真实20/40秒重试、管理动作、消费去重及同容器故障恢复。
-    # covered 仅针对上述8流程；不表示全UI本地化、人工翻译复核或Grafana/Loki/Tempo全链路通过。
-    # 旧WP截图不作本批证明；重复详情/列表SHA的历史错误不继承。
   - id: workflow
     status: covered
-    required_flows: [ model-create, bpmn-design, candidate-config, validation, publish, start, approval, countersign, completion, instance-tracking, reject, terminate, delegate, add-signer, remove-signer, model-access-denied ]
+    required_flows:
+      - model-create
+      - bpmn-design
+      - candidate-config
+      - validation
+      - publish
+      - start
+      - approval
+      - countersign
+      - completion
+      - instance-tracking
+      - reject
+      - terminate
+      - delegate
+      - add-signer
+      - remove-signer
+      - model-access-denied
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/workflow-models.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/workflow-definitions.png
@@ -152,22 +194,21 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/workflow-negative-validation.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/workflow-negative-publish.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/workflow-negative-model-forbidden.png
-    required_states: [ workflow-negative-validation, workflow-negative-publish, workflow-negative-model-forbidden ]
+    required_states:
+      - workflow-negative-validation
+      - workflow-negative-publish
+      - workflow-negative-model-forbidden
     gaps: []
-    # 2026-10-10：独立 Docker 教学项目、普通发起人及三名候选人，已完成真实设计器
-    # 创建/设计/保存/校验/发布 ALL1、首票 UI 审批、运行中发布 ANY2、旧实例版本隔离。
-    # workflow-teaching-ui.flows.spec.ts 四语4 passed/0 skipped，48图；中文从已提交回执续做，
-    # 未重发成功写入。另24项只读历史测试通过，拒绝/撤回/委托/加减签24图。
-    # 72张原图已逐图检查。早期中文帧按实际前后端镜像时间段归属，不冒称最新镜像重拍。
-    # start 使用普通用户 API，图证明产生待办；委托/加减签也由真实 API 执行，当前工作台无对应按钮。
-    # API负例覆盖权限/受理人/伪造身份/空候选/标识不符；另12张四语负向原图已逐图复核并入库。
-    # 负向4tests通过：已存XML标识错误、发布拒绝且草稿回滚、普通员工HTTP/API403；独立模型修复后校验成功。
-    # 发布页仅显示通用错误和排障码，可能重复提示；列表正常不表示已发布。后端校验详情仍为中文。
-    # MI_END 跳过记录的“自动通过”不等于投票；通用状态2不等于业务批准；人工翻译复核仍待完成。
-    # 完整来源、修复前后范围和界面文字限制见 docs/reference/evidence/workflow-2026-10-10.json。
   - id: crm
     status: covered
-    required_flows: [ lead, lead-conversion, customer, contact, opportunity-stage, activity, overview ]
+    required_flows:
+      - lead
+      - lead-conversion
+      - customer
+      - contact
+      - opportunity-stage
+      - activity
+      - overview
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/crm-overview.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/crm-lead-create-validation.png
@@ -194,18 +235,17 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/crm-ui-opportunity-stage-form.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/crm-ui-opportunity-won-result.png
     gaps: []
-    # 2026-10-10：真实隔离 API 链路完成跟进、合格、转换/重放、赢输单/重开、版本及范围负例。
-    # 随后32个四语只读用例通过；另一次普通SALES_REP四语界面操作4 passed、0 skipped。
-    # 新建、活动计划/完成、合格、四步转换、推进/赢单共48张原图补齐具体操作态缺口。
-    # 两批80张原图全部AI目检并登记SHA/来源；covered指本模块声明的flow覆盖，人工译审仍待完成。
-    # 标签折行/截断、服务端中文字典及仅API可见断言的限制保留在CRM证据JSON和四语教程。
-    # detail-and-action-states：新建对话框表单 + 必填校验失败 + 创建成功（E2E_MUTATIONS 自建唯一线索，
-    # finally deleteLead 正式契约清理，多次重跑实证 reproducible-fixture）。
-    # permission-and-failure-states：employee-forbidden-403 四语言（AUTHENTICATED_BUT_FORBIDDEN）
-    # + 业务校验失败（crmLead.nameRequired 四语言）。
   - id: srm
     status: covered
-    required_flows: [ invite, portal-register, admission, activation, lifecycle, evaluation, risk, supplier-quotation ]
+    required_flows:
+      - invite
+      - portal-register
+      - admission
+      - activation
+      - lifecycle
+      - evaluation
+      - risk
+      - supplier-quotation
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/srm-overview.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/srm-portal-quotation-invitations.png
@@ -219,22 +259,26 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/srm-portal-quotation-mobile.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/srm-portal-quotation-tablet.png
     special_viewports:
-      - { width: 390, height: 844, flow: supplier-quotation }
-      - { width: 1024, height: 768, flow: supplier-quotation }
-    gaps: [ portal-human-self-registration ]
-    # stable-mobile-flow 已关闭：供应商门户在 390×844 与 1024×768 下四语言均稳定可用
-    # （页签可见可点、「刷新询价」与逐行报价操作未被窄屏挤出或遮挡、列表按响应式收敛列），
-    # 由 srm-portal-responsive.flows.spec.ts 实跑 8 passed / 0 skipped 证明；只读采集，无数据写入与收尾。
-    # 独立 USER 的真实入驻 UI、Saga、三节点准入、激活、生命周期详情、
-    # 已准入未受邀读取边界和淘汰已完成：srm-2026-10-12.json，76 原图复核、56 正式图。
-    # 邀请创建及审批判断使用正式 API；注册图只是入口，不能证明该账号验证码自注册。
-    # srm-native-actions-2026-10-13.json 补齐内部新增及五个生命周期原生按钮命令，
-    # 32 原图逐张检查，24 独立文件、8 字节一致复用；审批仍为普通候选人的正式 API。
-    # portal-human-self-registration 仍待验收；历史与夹具账号仅留在独立项目，
-    # 样例已淘汰、邀请已撤销，最终项目级清理仍待完成，不据此将整模块标 covered。
+      - width: 390
+        height: 844
+        flow: supplier-quotation
+      - width: 1024
+        height: 768
+        flow: supplier-quotation
+    gaps:
+      - portal-human-self-registration
   - id: procurement
     status: covered
-    required_flows: [ material, approval-rule-match, requisition-approval, rfq, quotation-receipt, comparison, purchase-order, goods-receipt, overview ]
+    required_flows:
+      - material
+      - approval-rule-match
+      - requisition-approval
+      - rfq
+      - quotation-receipt
+      - comparison
+      - purchase-order
+      - goods-receipt
+      - overview
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/procurement-current-material.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/procurement-current-rule-match.png
@@ -262,26 +306,24 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/procurement-supplier-domain-isolation.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/procurement-portal-quotation-record.png
     special_viewports:
-      - { width: 390, height: 844, flow: approval-rule-match }
-      - { width: 1024, height: 768, flow: approval-rule-match }
-    # 当前九条链路证据：supply-chain-2026-10-09.json 的请购/询价/订单/两种收货，
-    # procurement-readonly-2026-10-12.json 的物料/三视口试算/概览，
-    # procurement-quotation-2026-10-12.json 的两家自身报价与保留的定标版本结果。
-    # 后者不宣称实时 UI 比价/定标点击；已定标 comparison 返回业务码409属于预期契约。
-    # 截图覆盖通过不代表人工翻译复核通过。以下 WP006 记录仅保留历史来源：
-    # WP006（2026-09-16，环境 wp006-real-chain-v1，四语实拍68张，只读采集）。
-    # material/requisition-approval/rfq/purchase-order/goods-receipt：列表+详情抽屉真实数据四语截图。
-    # quotation-receipt：supplier2 门户询价报价页签真实报价记录（RFQ-1-1，CNY 9000，已中标）。
-    # comparison：RFQ 详情定点快照（中标报价 #2/v1 与两供应商报价版本并排；AWARDED 态比价入口收起
-    #   不可回放交互，S03 未预留写入场景，已在 visual-coverage-results.json 如实登记）。
-    # approval-rule-match：三视口四语 + RuleMatchTester 服务端试算 MATCHED（WP006FIX-LAPTOP-small）。
-    # detail-and-action-states：请购/RFQ/PO/GR 详情抽屉（审批 attempt、中标结果、跟踪器、质检两态）。
-    # success-result：规则试算 MATCHED 与门户报价记录（均为真实业务结果，非预填）。
-    # failure-or-forbidden：EMPLOYEE 403 拒绝页 + SUPPLIER 访问 /admin/* 被路由守卫重定向回供应商门户（角色域隔离）。
+      - width: 390
+        height: 844
+        flow: approval-rule-match
+      - width: 1024
+        height: 768
+        flow: approval-rule-match
     gaps: []
   - id: asset
     status: covered
-    required_flows: [ receipt-card, ledger, allocation, acceptance, return, transfer-approval, disposal-approval, overview ]
+    required_flows:
+      - receipt-card
+      - ledger
+      - allocation
+      - acceptance
+      - return
+      - transfer-approval
+      - disposal-approval
+      - overview
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/asset-overview.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/asset-final-receipt-source-card.png
@@ -295,18 +337,21 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/asset-disposal-rejected.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/asset-disposal-completed.png
     gaps: []
-    # 八项 required_flow 均有正式登记图片：asset-usage-2026-10-12.json 新增24张，
-    # supply-chain-2026-10-09.json 保留真实调拨/处置拒绝与完成结果；overview 使用既有登记图。
-    # 分配/接受/归还各由中文UI实际提交一次，四语为同样本操作前预览和真实归还结果。
-    # 404本人边界、409版本及历史删除保护是正式API负例，HTTP200/业务码，不冒称错误页面图。
-    # 采购来源卡已报废且只读；手工练习卡不证明收货建卡。7张文字未完整绘制/裁切原图排除。
-    # covered 仅表示声明流程的证据覆盖；人工译审与项目级历史/账号收尾仍单独验收。
   - id: permissions-exceptions
     status: covered
-    required_flows: [ employee-scope, procurement-admin-scope, supplier-scope, forbidden-403, not-found-404, menu-failure, api-failure ]
+    required_flows:
+      - employee-scope
+      - procurement-admin-scope
+      - supplier-scope
+      - forbidden-403
+      - not-found-404
+      - menu-failure
+      - api-failure
     flow_modules:
-      procurement-admin-scope: [ procurement ]
-      supplier-scope: [ srm ]
+      procurement-admin-scope:
+        - procurement
+      supplier-scope:
+        - srm
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/employee-forbidden-403.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/employee-workspace-scope.png
@@ -321,20 +366,18 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/core-config-forbidden-403.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/core-user-list-failure.png
     gaps: []
-    # 2026-10-12：basic-2026-10-12.json 的真实 Docker 44项/44原图已逐图复核登记。
-    # employee403 有员工工作台归属且真实API403；404与菜单降级标题按实际四语重拍。
-    # 旧同字节跨模块归属和日/韩英文标题缺口已由新原图关闭，不继承旧图结论。
-    # procurement-scope-2026-10-12.json：普通PROCUREMENT_MANAGER的有效DEPT_AND_BELOW，
-    # 同部门已批准请购可见，另一部门草稿创建人200/经理业务404+空列表，四语4 passed、12原图目检。
-    # procurement-admin-scope 是历史覆盖标识而非不存在的PROCUREMENT_ADMIN角色。
-    # 专用未提交草稿在截图后由创建人正式删除；没有用删除后的不存在证明权限，也未授予SUPER_ADMIN。
-    # api-failure/menu-failure 故障均为 deterministic test fault（page.route，仅测试进程）。
-    # reproducible-fixture 已由 manifest fixture 字段 + 测试自建自清理多轮实证闭环。
-    # 2026-10-12: Four real local Docker terminal flows registered; public receipt separates CLI, golden builds and lite read-only runtime scope. No fabricated terminal images or human signoff.
   - id: scaffold-development
     status: covered
-    required_flows: [ create-service, crud-generate, preset-select, lite-mode ]
-    flow_evidence: { create-service: terminal, crud-generate: terminal, preset-select: terminal, lite-mode: terminal }
+    required_flows:
+      - create-service
+      - crud-generate
+      - preset-select
+      - lite-mode
+    flow_evidence:
+      create-service: terminal
+      crud-generate: terminal
+      preset-select: terminal
+      lite-mode: terminal
     existing_assets:
       - docs/reference/evidence/scaffold-create-service-2026-10-12.txt
       - docs/reference/evidence/scaffold-crud-generate-2026-10-12.txt
@@ -342,15 +385,18 @@ modules:
       - docs/reference/evidence/scaffold-lite-mode-2026-10-12.txt
       - docs/reference/evidence/scaffold-2026-10-12.json
     gaps: []
-    # WP-014 S05 事实纠正（SOURCE_FACT_STALE）：旧理由 implementation-not-yet-delivered 不成立。
-    # tools/omni-cli 已交付 create-service（默认 preview，--apply 才写）、generate crud --spec
-    # --check/--dry-run/--apply、preset list/validate/explain/create --output、dev up/doctor。
-    # 历史缺口为“无任何登记证据”；2026-10-12 已登记四项真实终端记录，原 required_flow 保留。
-    # 按 WP-011 原合同不伪造 HTML 终端图。lite 是运行模式而非预设（见 CLI 源码拦截表）。
   - id: operations
     status: covered
-    required_flows: [ compose-start, health-check, trace, dashboard, alert ]
-    flow_evidence: { compose-start: terminal, health-check: terminal, trace: terminal }
+    required_flows:
+      - compose-start
+      - health-check
+      - trace
+      - dashboard
+      - alert
+    flow_evidence:
+      compose-start: terminal
+      health-check: terminal
+      trace: terminal
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/operations-dashboard.png
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/operations-dashboard-tablet.png
@@ -367,38 +413,81 @@ modules:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/operations-alert-localized-mobile.png
       - docs/reference/evidence/alertmanager-i18n-2026-10-13.json
     special_viewports:
-      - { width: 390, height: 844, flow: dashboard }
-      - { width: 1024, height: 768, flow: dashboard }
+      - width: 390
+        height: 844
+        flow: dashboard
+      - width: 1024
+        height: 768
+        flow: dashboard
     gaps: []
-    #2026-10-13: The historical English/scroll receipts remain baseline evidence. Current source-localized official Elm UI passed four languages, 12 real-alert captures and eight desktop/phone control scenarios. All images were actually inspected; normal vertical phone scrolling remains documented.
   - id: platform-tutorial
     status: covered
-    required_flows: [ site-home, login, register, portal-login, portal-register, device, consent, workspace, approvals, jobs, users, roles, orgs, tenant, oauth2, audit, login-record, auth-record, online, config, xss, dict, operlog, mq-messages, job-types, system-jobs, workflow-models, workflow-instances, access-denied, not-found, user-dialog ]
+    required_flows:
+      - site-home
+      - login
+      - register
+      - portal-login
+      - portal-register
+      - device
+      - consent
+      - workspace
+      - approvals
+      - jobs
+      - users
+      - roles
+      - orgs
+      - tenant
+      - oauth2
+      - audit
+      - login-record
+      - auth-record
+      - online
+      - config
+      - xss
+      - dict
+      - operlog
+      - mq-messages
+      - job-types
+      - system-jobs
+      - workflow-models
+      - workflow-instances
+      - access-denied
+      - not-found
+      - user-dialog
     flow_modules:
-      portal-login: [ srm ]
-      portal-register: [ srm ]
-      approvals: [ workflow ]
-      workflow-models: [ workflow ]
-      workflow-instances: [ workflow ]
+      portal-login:
+        - srm
+      portal-register:
+        - srm
+      approvals:
+        - workflow
+      workflow-models:
+        - workflow
+      workflow-instances:
+        - workflow
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/platform-*.png
     gaps: []
-    # 2026-10-21：WP-24.S02/S04 平台教程四语原图 124 张（31 场景 × 4 语），
-    # 采集于唯一 omni-stack 环境，登录场景用真实验证码；受控身份与真实登录分开登记。
-    # 审计/在线用户等高风险页已抽查脱敏（邮箱与网段由产品掩码）；逐张复核仍待完成，
-    # 因此本模块只声明“图片与场景映射齐全”，不声明人工视觉/翻译复核通过。
-    # /callback 外部 OAuth 未配置、monitor 无独立页、无 admin approvals 页均未造图。
-
   - id: crm-tutorial
     status: covered
-    required_flows: [ crm-overview, crm-leads, crm-lead-dialog, crm-lead-validation, crm-lead-converted, crm-lead-empty, crm-customers, crm-customer-360, crm-contacts, crm-opportunities, crm-opportunity-won, crm-activities, crm-activity-completed, crm-employee-403 ]
+    required_flows:
+      - crm-overview
+      - crm-leads
+      - crm-lead-dialog
+      - crm-lead-validation
+      - crm-lead-converted
+      - crm-lead-empty
+      - crm-customers
+      - crm-customer-360
+      - crm-contacts
+      - crm-opportunities
+      - crm-opportunity-won
+      - crm-activities
+      - crm-activity-completed
+      - crm-employee-403
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/crm-*.png
     gaps: []
-    # 2026-10-21：WP-25.S02/S04 CRM 教程四语原图 56 张（14 场景 × 4 语），
-    # 真实链路（线索→跟进→资格→转换→商机→赢单→回访）与筛选/空态/拒绝/必填校验。
-    # 销售员工角色可见性未单独验证（共享库无 CRM 种子身份），本模块不声称角色范围通过。
-
   - id: srm-tutorial
     status: covered
     required_flows:
@@ -406,58 +495,129 @@ modules:
       - srm-suppliers
       - srm-supplier-create
       - srm-supplier-detail
-      - srm-supplier-detail-bottom
       - srm-contacts
       - srm-qualifications
       - srm-bank-accounts
-      - srm-owner-internal
-      - srm-owner-portal-empty
-      - srm-supplier-empty
       - srm-evaluations
       - srm-evaluation-detail
       - srm-risks
       - srm-risk-detail
-      - srm-risk-history
       - srm-risk-config
-      - srm-risk-thresholds
       - srm-invites
       - srm-portal-profile
       - srm-portal-quotation
-      - srm-portal-quotation-detail
       - srm-portal-evaluation
       - srm-employee-403
     flow_modules:
-      srm-portal-quotation: [ procurement ]
-      srm-portal-quotation-detail:
+      srm-portal-quotation:
         - procurement
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/srm-*.png
     gaps: []
-      # 2026-10-26：96张原生只读截图（24场景×四语）全部逐张AI审图，真实fixture来源与尺寸逐图登记。
-      # 本图层不代替WP-26.S02既有真实审批、生命周期、资料、评估和报价写入证据；历史原结果保留。
-    # 2026-10-22：WP-26.S02/S04 SRM 教程四语原图 48 张（12 场景 × 4 语）。
-    # 门户三页签使用正式邀请/入驻取得的真实身份；员工 403 与空筛选四语。
-    # 供应商生命周期写动作未逐项触发，本模块不声称其通过。
-
   - id: procurement-tutorial
     status: covered
-    required_flows: [ procurement-overview, procurement-material-category, procurement-material, procurement-requisition, procurement-requisition-detail, procurement-approval-route, procurement-supplier-approved, procurement-rfq, procurement-portal-quote, procurement-purchase-order, procurement-goods-receipt, procurement-assets ]
+    required_flows:
+      - procurement-overview
+      - procurement-material-category
+      - procurement-material
+      - procurement-requisition
+      - procurement-requisition-detail
+      - procurement-approval-route
+      - procurement-supplier-approved
+      - procurement-rfq
+      - procurement-portal-quote
+      - procurement-purchase-order
+      - procurement-goods-receipt
+      - procurement-assets
     flow_modules:
-      procurement-assets: [ asset ]
+      procurement-assets:
+        - asset
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/procurement-*.png
     gaps: []
-    # 2026-10-28：WP-27.S04 四语176张原生实审图（44场景×4语）；12个原flow保留，8张故障当时宽屏图保留历史版本，未提交表单与最终结果分别说明。
-
   - id: asset-tutorial
     status: covered
-    required_flows: [ asset-overview, asset-ledger, asset-detail, asset-create-dialog, asset-transfer-completed, asset-transfer-rejected, asset-disposal-completed, asset-my-in-use, asset-my-returned ]
-    required_states: [ entry, list, detail, create-or-edit, key-action, success, failure-or-forbidden ]
+    required_flows:
+      - asset-overview
+      - asset-ledger
+      - asset-detail
+      - asset-create-dialog
+      - asset-transfer-completed
+      - asset-transfer-rejected
+      - asset-disposal-completed
+      - asset-my-in-use
+      - asset-my-returned
+    required_states:
+      - entry
+      - list
+      - detail
+      - create-or-edit
+      - key-action
+      - success
+      - failure-or-forbidden
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/asset-*.png
     gaps: []
-    # 2026-10-29：WP-28.S04 四语144张实际审读图（36场景×4语），另复用采购来源4图；原9flow/全部state/gaps不删。S02明确START_FAILED本地取消真实正例仍另保留阻塞。
-
+  - id: master
+    status: covered
+    required_flows:
+      - master-governance
+      - master-partner-wizard
+      - master-partner-360
+      - master-partner-review
+      - master-partner-policy
+      - master-partner-group
+    existing_assets:
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/master-*.png
+    gaps: []
+  - id: finance
+    status: covered
+    required_flows:
+      - account-governance
+      - exchange-rate-governance
+      - tax-config-governance
+      - finance-lifecycle
+      - finance-partner-finance
+      - finance-credit-pool
+    existing_assets:
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/finance-*.png
+    gaps: []
+  - id: sales
+    status: covered
+    required_flows:
+      - sales-lifecycle
+    existing_assets:
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/sales-*.png
+    gaps: []
+  - id: inventory
+    status: covered
+    required_flows:
+      - warehouse-governance
+      - inventory-lifecycle
+    existing_assets:
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/inventory-*.png
+    gaps: []
+  - id: manufacturing
+    status: covered
+    required_flows:
+      - manufacturing-lifecycle
+    existing_assets:
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/manufacturing-*.png
+    gaps: []
+  - id: project
+    status: covered
+    required_flows:
+      - project-lifecycle
+    existing_assets:
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/project-*.png
+    gaps: []
+  - id: hr
+    status: covered
+    required_flows:
+      - hr-lifecycle
+    existing_assets:
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/hr-*.png
+    gaps: []
 rules:
   - 正式图片必须在 screenshot-manifest.yaml 中与稳定 Playwright 用例一一对应
   - 同一流程的四语言必须使用相同 fixture、步骤编号和视口

@@ -60,7 +60,7 @@ base → auth → platform
 | `omni-gateway` | gateway | 统一入口与路由 |
 | `omni-frontend` | platform | Vue 前端 |
 
-catalog 共声明 34 条端口记录、33 个唯一端口（`8080` 同时由 nacos 与 xxl-job 声明）：
+catalog 共声明 35 条端口记录、34 个唯一端口（`8080` 同时由 nacos 与 xxl-job 声明）：
 
 | 模块 | 声明端口 |
 |---|---|
@@ -69,7 +69,7 @@ catalog 共声明 34 条端口记录、33 个唯一端口（`8080` 同时由 nac
 | base | 8101, 19901, 9901 |
 | workflow | 8103, 19903, 9903 |
 | srm | 8105, 19905, 9905 |
-| master | 8108, 19908 |
+| master | 8108, 19908, 9908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -79,7 +79,7 @@ catalog 共声明 34 条端口记录、33 个唯一端口（`8080` 同时由 nac
 | redis | 6379 |
 | rocketmq | 9876, 10909, 10911, 10912 |
 
-前端入口是 3000；业务服务分别是 workflow 8103、SRM 8105、采购 8106、资产 8107。`xxl-job` 与 nacos 都声明 8080，本仓库的示例环境通过 `OMNI_XXL_JOB_HOST_PORT=18080` 映射调度中心，通过 `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` 映射 NameServer；这些是 `.env.example` 中登记的显式映射，不是随机偏移。端口冲突时先释放占用或按部署文档调整显式变量，不要改预设闭包。
+前端入口是 3000；业务服务分别是 workflow 8103、SRM 8105、采购 8106、资产 8107、主数据 8108。`xxl-job` 与 nacos 都声明 8080，本仓库的示例环境通过 `OMNI_XXL_JOB_HOST_PORT=18080` 映射调度中心，通过 `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` 映射 NameServer；这些是 `.env.example` 中登记的显式映射，不是随机偏移。端口冲突时先释放占用或按部署文档调整显式变量，不要改预设闭包。
 
 ## 收益与代价
 
@@ -94,9 +94,9 @@ catalog 共声明 34 条端口记录、33 个唯一端口（`8080` 同时由 nac
 
 ## 前提与配置
 
-- **Docker 与资源**：至少预留本页提示的内存与磁盘；确认 3000、8100、8101、8102、8103、8105、8106、8107、3306、6379、8080、8848、9848、9876 等端口可用。调度与 NameServer 的宿主映射按 `.env` 显式变量核对。
+- **Docker 与资源**：至少预留本页提示的内存与磁盘；确认 3000、8100、8101、8102、8103、8105、8106、8107、8108、3306、6379、8080、8848、9848、9876 等端口可用。调度与 NameServer 的宿主映射按 `.env` 显式变量核对。
 - **私有 `.env`**：数据库、Redis、Nacos 认证、网关断言、`XXL_JOB_ACCESS_TOKEN`、`XXL_JOB_ADMIN_PASSWORD` 等。不要提交真实值，也不要把示例值当秘密。
-- **Nacos 配置**：`omni-common.yml`、`omni-auth.yml`、`omni-base.yml`、`omni-workflow.yml`、`omni-srm.yml`、`omni-procurement.yml`、`omni-asset.yml`、`omni-gateway.yml`；Nacos 认证开启时所有客户端使用同一套账号/密码。
+- **Nacos 配置**：`omni-common.yml`、`omni-auth.yml`、`omni-base.yml`、`omni-workflow.yml`、`omni-srm.yml`、`omni-master.yml`、`omni-procurement.yml`、`omni-asset.yml`、`omni-gateway.yml`；Nacos 认证开启时所有客户端使用同一套账号/密码。
 - **迁移与种子**：`omni-db-migrator` 一次性执行。共享库已初始化时不要重复导入、重放迁移或清库。
 - **内部身份**：管理员与 `SRM_ADMIN`、`PROCUREMENT_MANAGER`、`PROCUREMENT_STAFF` 等种子角色；审批动作还取决于工作流候选人与数据范围。
 - **供应商门户身份**：`auth.sql`/`srm.sql` 为租户 1 提供 `supplier1`、`supplier2` 与供应商 1/2 的门户关联，角色为 `SUPPLIER`。门户入驻要求 `inviteToken` 与客户端 `requestId`；没有有效邀请或关联时，不应通过改库“造”一个门户用户。
@@ -127,23 +127,23 @@ docker compose --parallel 1 --profile supply-chain up -d --build
 docker compose ps
 ```
 
-预期：migrator 执行后退出，mysql/redis/nacos/rocketmq/xxl-job 与 auth/base/workflow/srm/procurement/asset/gateway/frontend 启动，应用服务 healthy，前端 3000 可访问。该路径会执行迁移与种子，只适用于空库或明确允许初始化的环境。
+预期：migrator 执行后退出，mysql/redis/nacos/rocketmq/xxl-job 与 auth/base/workflow/srm/master/procurement/asset/gateway/frontend 启动，应用服务 healthy，前端 3000 可访问。该路径会执行迁移与种子，只适用于空库或明确允许初始化的环境。
 
 ### 已有共享环境的原位子集
 
-如果数据库已由 full 初始化，不要再次运行 migrator。构建 8 个应用镜像，停用不在闭包内的 CRM，再原位替换：
+如果数据库已由 full 或 erp-full 初始化，不要再次运行 migrator。构建 9 个应用镜像（含 `omni-master`），停用不在闭包内的 CRM 与其他 ERP 服务，再原位替换：
 
 ```bash
-docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-srm omni-procurement omni-asset omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-crm
-docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-srm omni-procurement omni-asset omni-gateway omni-frontend
+docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
+docker compose -p omni-stack stop omni-crm omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr
+docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-- `docker compose --parallel 1 ... build`：只为闭包内 8 个应用构建镜像；不启动 migrator，不重建 mysql/redis/nacos/rocketmq/xxl-job。
-- `docker stop`：停用闭包外的 CRM，避免同一环境保留两套业务运行面；基础设施与数据卷保留。
-- `up -d --no-build --no-deps --force-recreate`：用新镜像原位替换 8 个应用，不启动依赖、不执行迁移。
+- `docker compose --parallel 1 ... build`：只为闭包内 9 个应用构建镜像；不启动 migrator，不重建 mysql/redis/nacos/rocketmq/xxl-job。
+- `docker stop`：停用闭包外的 CRM 及 6 个扩展 ERP 应用，避免同一环境保留两套业务运行面；基础设施与数据卷保留。
+- `up -d --no-build --no-deps --force-recreate`：用新镜像原位替换 9 个应用，不启动依赖、不执行迁移。
 - `ps`：核对实际镜像与健康；healthy 只代表进程与健康检查通过，不等于业务链路已就绪。
 - `curl`：确认前端 200。业务请求无令牌返回 401 只证明鉴权拒绝；服务与路由可用还需已授权成功请求、注册与健康证据。
 
@@ -192,7 +192,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 | 现象 | 先检查 | 不要做 |
 |---|---|---|
-| 端口冲突 | 3000/8100/8101/8102/8103/8105/8106/8107/3306/6379/8080/8848/9848/9876 | 改闭包或随机偏移端口 |
+| 端口冲突 | 3000/8100/8101/8102/8103/8105/8106/8107/8108/3306/6379/8080/8848/9848/9876 | 改闭包或随机偏移端口 |
 | Nacos 认证失败 | `.env` 与 Nacos 凭据是否一致 | 关闭认证或写入示例秘密 |
 | 调度中心不可用 | `XXL_JOB_*` 凭据、18080 映射、admin 健康 | 把 Outbox 写入当成消息已投递 |
 | 供应商门户登录后无权限 | `SUPPLIER` 角色、门户关联、邀请状态 | 直接写门户关联表或改归属 |
@@ -209,7 +209,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 > 供应商门户的 seed 关联（`SUPPLIER` 角色与供应商 1/2）已确认存在，但“关联存在”不等于“已完成一次真实门户登录”。本页不把受控测试身份写成真实登录。
 
-继续阅读[预设总览](presets-overview.md)、[SRM 事实文档](../srm.md)或[采购设计](../design/procurement-design.md)。
+继续阅读[预设总览](presets-overview.md)、[SRM 事实文档](../srm.md)或[采购执行工程事实](../procurement.md)。
 
 <details>
 <summary>历史验收口径与覆盖边界说明</summary>

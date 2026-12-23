@@ -131,6 +131,11 @@ public class ScopedRoleAssignmentListener implements TaskListener, ExecutionList
             } else {
                 candidateUserIds = candidateResolutionService.doResolveCandidates(
                         roleCode, anchorType, scopeMode, anchorParams, startUserId, tenantId);
+                if (isSoDPartnerOrCreditRole(roleCode) && startUserId != null && candidateUserIds != null) {
+                    candidateUserIds = candidateUserIds.stream()
+                            .filter(id -> !startUserId.equals(id))
+                            .collect(Collectors.toList());
+                }
             }
 
             if (candidateUserIds.isEmpty()) {
@@ -181,6 +186,12 @@ public class ScopedRoleAssignmentListener implements TaskListener, ExecutionList
             throw new IllegalStateException("候选人解析失败: activityId="
                     + delegateExecution.getCurrentActivityId(), e);
         }
+    }
+
+    private boolean isSoDPartnerOrCreditRole(String roleCode) {
+        return "PARTNER_QUALIFICATION_APPROVER".equals(roleCode)
+                || "PARTNER_FINANCE_APPROVER".equals(roleCode)
+                || "CREDIT_LIMIT_APPROVER".equals(roleCode);
     }
 
     /**

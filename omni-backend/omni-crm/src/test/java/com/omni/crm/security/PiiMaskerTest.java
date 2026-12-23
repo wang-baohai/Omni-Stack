@@ -21,4 +21,14 @@ class PiiMaskerTest {
         assertThat(PiiMasker.phone(null)).isNull();
         assertThat(PiiMasker.email("")).isEmpty();
     }
+
+    /** 验证统一社会信用代码掩码。 */
+    @Test
+    void shouldMaskCreditCode() {
+        assertThat(PiiMasker.creditCode("91110000MA01ABCDEF")).isEqualTo("9111****CDEF");
+        assertThat(PiiMasker.creditCode("ABCDE")).isEqualTo("AB****DE");
+        assertThat(PiiMasker.creditCode("ABCD")).isEqualTo("****");
+        assertThat(PiiMasker.creditCode(null)).isNull();
+        assertThat(PiiMasker.creditCode("")).isEmpty();
+    }
 }

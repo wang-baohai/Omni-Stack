@@ -25,7 +25,7 @@ Annotate the execution method with both annotations:
 public void archive() { ... }
 ```
 
-Real dual-annotation examples are Base's `OperLogArchiver` and mqlog's `MqMessageRelayJob`. `UserJobExecuteHandler` is the shared personal-job entry with only the execution annotation; it does not belong in the system maintenance catalog.
+The repository currently has **5 dual-annotated system jobs**: `operLogArchiveHandler` in `omni-base` (`OperLogArchiver`), `mqRelayHandler` in `omni-common-mqlog` (`MqMessageRelayJob`, registered under each Outbox service's own executor), `creditReconciliationJobHandler` and `creditTempLimitExpiryJobHandler` in `omni-finance` (credit pool reconciliation and temporary limit expiry reclamation), and `warehouseReceiptRetryHandler` in `omni-inventory` (out-of-order QC warehouse receipt retry). `UserJobExecuteHandler` is the shared personal-job entry with only the execution annotation; it does not belong in the system maintenance catalog.
 
 ### Source
 

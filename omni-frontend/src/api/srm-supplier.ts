@@ -32,6 +32,7 @@ export interface SrmSupplier {
   categoryCode: string | null
   levelCode: SupplierLevel | null
   status: SupplierStatus
+  blacklisted?: number
   assignedTime: string | null
   lastEvaluationTime: string | null
   ownerUserId: number | null

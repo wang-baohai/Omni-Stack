@@ -90,7 +90,7 @@ sequenceDiagram
 
 ### 문제
 
-테넌트 격리와 데이터 권한은 모든 SQL에 일관되게 적용되어야 하고, 순서도 테넌트 조건 → 데이터 범위 → 낙관적 잠금 → 페이지네이션이어야 합니다.
+테넌트 격리와 데이터 권한은 모든 SQL에 일관되게 적용되어야 하고, 순서도 테넌트 조건 → 데이터 범위 → 낙관적 잠금 → 페이지네이션이어야 합니다. 현재 순서는 **TenantLine → DataPermission → OptimisticLocker → Pagination**으로 고정되어 있습니다.
 
 ### 구현 원문
 
@@ -332,6 +332,14 @@ Consumer는 처리 후 `InboxMetrics.record(destination, result)`를 호출합�
 - 메트릭은 소비 결과를 반영하며 MQ 전달 성공을 증명하지 않습니다.
 - 메트릭 부재는 소비 실패가 아니라 미계측일 수 있습니다.
 
+## 9. ERP 서비스 간 공용 협업 컴포넌트
+
+7대 ERP 서비스 도입에 따라 `omni-common-service`에는 업무 서비스가 재사용할 협업 컴포넌트가 추가되었습니다(총 11개 업무 서비스가 이 모듈을 사용: `crm`, `srm`, `procurement`, `asset`, `master`, `inventory`, `finance`, `sales`, `manufacturing`, `project`, `hr`):
+
+- **기초 잔액 개시 공유 저장소 및 DTO**(`OrderOpeningDtos` / `OrderOpeningStore`): 구매·영업 등 주문 유형 기초 잔액 가져오기를 위한 통일 구조와 멱등 저장 래퍼 제공;
+- **세무 설정 프로젝션**(`ApprovedTaxProjection`): 구매·영업·재무가 승인된 세무 설정을 공유하는 읽기 전용 프로젝션 구조;
+- **프로젝트 귀속 및 손익 위임**(`ProjectOrderAccess` / `ProjectOrderClient` / `ProjectProfitDelegation`): 서비스 간 프로젝트 검증 및 HMAC 서명 기반 프로젝트 손익 조회 위임 메커니즘 제공.
+
 ## 부록: 기능군과 검증
 
 | 기능군 | 검증 진입 |
@@ -350,6 +358,6 @@ Consumer는 처리 후 `InboxMetrics.record(destination, result)`를 호출합�
 <details>
 <summary>사실 경계 및 소스 범위 안내</summary>
 
-사실 경계: Java 파일 29개를 8개 기능군으로 묶습니다. 이번 라운드에 애플리케이션을 기동하지 않았고 조립 결론은 소스 조건에 근거합니다.
+사실 경계: 모듈은 35개 Java 파일로 구성되며 11개 업무 서비스(`crm`/`srm`/`procurement`/`asset`/`master`/`inventory`/`finance`/`sales`/`manufacturing`/`project`/`hr`)를 포괄합니다. 이번 라운드에 애플리케이션을 기동하지 않았고 조립 결론은 소스 조건에 근거합니다.
 
 </details>

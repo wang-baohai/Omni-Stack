@@ -1,0 +1,74 @@
+name: Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend reactor (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test every Maven module in Docker
+        run: docker compose -p omni-stack-tools -f compose.tools.yaml run --rm backend ./mvnw clean install
+
+  frontend:
+    name: Frontend build, lint and unit tests (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, lint and test in the isolated frontend container
+        run: docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend sh -c 'npm run build && npm run lint && npm run test:unit'
+
+  documentation:
+    name: Documentation quality, tests and VitePress build (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run documentation gates and rebuild the site in Docker
+        run: docker compose -p omni-stack-tools -f compose.tools.yaml run --rm documentation
+
+  cli:
+    name: CLI contracts and six-preset generation (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the local CLI tool image
+        run: docker compose -p omni-stack-tools -f compose.tools.yaml build cli
+      - name: Run CLI unit and quality-gate tests
+        run: docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm test
+
+  runtime-outage:
+    name: Runtime E2E and G2 outage drill (Docker)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      G2_OUTAGE_PROJECT: omni-g2-outage-${{ github.run_id }}
+      G2_OUTAGE_STATE_FILE: /tmp/g2-outage-state-${{ github.run_id }}.json
+      G2_OUTAGE_EXECUTION_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run isolated runtime quality gate preflight and drill
+        env:
+          E2E_BASE_URL: ${{ vars.E2E_BASE_URL }}
+          E2E_ADMIN_TOKEN: ${{ secrets.E2E_ADMIN_TOKEN }}
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          OMNI_DB_PASSWORD: ${{ secrets.OMNI_DB_PASSWORD }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+          JWK_ENCRYPT_KEY: ${{ secrets.JWK_ENCRYPT_KEY }}
+        run: docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node scripts/quality-runtime-runner.mjs preflight

@@ -29,6 +29,8 @@ public class SalOrder extends BaseEntity {
     private String currencyCode;
     private BigDecimal totalAmount;
     private String confirmRequestId;
+    /** 是否已纳入信控冻结（对账巡检识别口径）。 */
+    private Integer creditFrozen;
     @Version private Integer version;
     @TableLogic private Integer deleted;
 }

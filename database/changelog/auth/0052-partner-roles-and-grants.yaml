@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0052-partner-roles-and-grants
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      comment: BP-MDM-2026 返修：新增客商/信控专职审批角色、收款取消权限，并补齐 0051 菜单及 360 抽屉底层 API 权限
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/partner-approval-roles-and-grants.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

@@ -1,6 +1,9 @@
 # Procurement Execution Module Architecture and Implementation Baseline
 
-> The original design date, phases and important decisions of 2026-07-27 are retained alongside current source constraints; Chinese is the factual source. Historical acceptance does not establish current runtime behavior or release eligibility. Authorized AI_REVIEW and HUMAN_REVIEW are recorded separately; see [ADR 0003](../adr/0003-authorized-ai-translation-review.md).
+> [!IMPORTANT]
+> **Current engineering facts have been consolidated into the top-level document [Procurement Execution Engineering Facts](../procurement.en.md)**. This page is retained solely as the original 2026-07-27 MVP design decisions and historical snapshot (subsequent `0004`~`0012` migrations adding direct purchase orders, order closing, purchase returns/replacement re-issues, contracts, opening import, tax snapshots, independent QC, and Master/Finance integration contracts are governed by [Procurement Execution Engineering Facts](../procurement.en.md) and current source code).
+
+> This page retains the original design date (2026-07-27), phasing, and important decisions; Chinese is the single source of truth. Original acceptance conclusions apply only to their scope at the time and do not substitute for current runtime evidence or release acceptance.
 
 > Original recorded status (2026-07-27): MVP implemented and verified
 > Project: Omni-Stack
@@ -9,7 +12,7 @@
 
 Design basis: `README.md`, and all topic documents in `docs/` — architecture, api-contract, backend-patterns, frontend-patterns, core-flows, scheduling, workflow, mq-reliability, docker-deployment; also references the SRM supplier model in `docs/design/srm-design.md`.
 
-Accounts, operations and screenshots are in the [Procurement Wiki](../guides/procurement-flow.en.md); extension and Docker-tool entry points are in the [development Wiki](../guides/scaffold-development.en.md). Use the [source index](../reference/source-map.en.md) for current files.
+For operations, accounts, and screenshots, see [Procurement Management Usage Tutorial](../wiki/usage-procurement.en.md); for current engineering contracts, see [Procurement Execution Engineering Facts](../procurement.en.md); navigate current source code via [Source Index](../reference/source-map.en.md).
 
 [中文](procurement-design.md) · [English](procurement-design.en.md) · [日本語](procurement-design.jp.md) · [한국어](procurement-design.kr.md)
 
@@ -450,7 +453,7 @@ results are sorted first by currency, then by amount descending, and `limit` ran
 | Controller | Methods and paths |
 |---|---|
 | Internal asset candidates (InternalAssetCandidateController) | `GET /api/internal/procurement/goods-receipt/asset-candidates` |
-| Internal open supply (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`, computes the effective outstanding quantity by tenant and legal entity, see [planned supply contract](../plans/erp/contracts.md#9-wp-401-采购未交供给与计划物料) |
+| Internal open supply (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`, computes the effective outstanding quantity by tenant and legal entity; for current contracts, see [Procurement Execution Engineering Facts](../procurement.en.md) |
 | Internal invitations (InternalRfqInvitationController) | `GET /api/internal/procurement/rfq/invitations` · `GET /api/internal/procurement/rfq/{rfqId}/invitation` |
 
 ### 7.3 Endpoint to DataScope Permission Mapping

@@ -69,7 +69,7 @@ platform, auth, base, nacos, gateway, mysql, redis
 
 ## 과거 검증 스냅샷과 경계
 
-`erp-full` 도입 이전에 기존 다섯 프리셋(`core` / `workflow` / `crm` / `supply-chain` / `full`)을 대상으로 수행한 소스 경로·생성 경로 실측 기록은 [과거 다섯 프리셋 실측 스냅샷](../evidence/historical-five-presets-snapshot.md)에 보관되어 있습니다. 과거 스냅샷은 당시 배경 참고용이며, **현재 버전의 빈 DB 최초 설치, 전체 커버리지 게이트 또는 모듈 간 업무 완결성 검증을 대체할 수 없습니다**.
+`erp-full` 도입 이전에 기존 다섯 프리셋(`core` / `workflow` / `crm` / `supply-chain` / `full`)을 대상으로 수행한 소스 경로·생성 경로 실측 기록은 저장소 내 증적 `docs/evidence/historical-five-presets-snapshot.md`에 보관되어 있습니다. 과거 스냅샷은 당시 컨테이너 수와 단계별 과정 단서만 보존하며, **현재 버전의 빈 DB 최초 설치, 전체 커버리지 게이트 또는 모듈 간 업무 폐루프 검증을 대체할 수 없습니다**.
 
 ## 선택 전 네 가지 질문
 

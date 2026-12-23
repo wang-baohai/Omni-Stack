@@ -90,7 +90,7 @@ Business code reads identity via `ServiceIdentityContext.require()` / `requireTe
 
 ### Problem
 
-Tenant isolation and data permission must apply consistently to every SQL statement, in the right order: tenant condition first, then data scope, then optimistic locking and pagination.
+Tenant isolation and data permission must apply consistently to every SQL statement, in the right order: tenant condition first, then data scope, then optimistic locking and pagination. The current order is fixed as **TenantLine → DataPermission → OptimisticLocker → Pagination**.
 
 ### Source
 
@@ -332,6 +332,14 @@ Consumers call `InboxMetrics.record(destination, result)` after processing; the 
 - The metric reflects consumption outcomes, not MQ delivery.
 - A missing metric does not mean consumption failed; the consumer may simply not be instrumented.
 
+## 9. ERP cross-service shared collaboration components
+
+With the 7 ERP services onboarded, `omni-common-service` adds shared collaboration components for business services (11 business services now use this module: `crm`, `srm`, `procurement`, `asset`, `master`, `inventory`, `finance`, `sales`, `manufacturing`, `project`, `hr`):
+
+- **Shared opening-balance storage and DTOs** (`OrderOpeningDtos` / `OrderOpeningStore`): unified structures and idempotent persistence wrappers for order-type opening imports such as procurement and sales;
+- **Tax configuration projection** (`ApprovedTaxProjection`): read-only projection of approved tax configuration shared by procurement, sales, and finance;
+- **Project ownership and profit delegation** (`ProjectOrderAccess` / `ProjectOrderClient` / `ProjectProfitDelegation`): cross-service project validation and HMAC-signed project profit query delegation.
+
 ## Appendix: function families and verification
 
 | Function family | Verification |
@@ -350,6 +358,6 @@ Other chapters for the four modules: [common-mybatis](common-mybatis.en.md), [co
 <details>
 <summary>Fact Boundary & Source Scope Notes</summary>
 
-Evidence boundary: the module has 29 Java files, grouped here into 8 function families. No application was started this round; assembly conclusions follow source conditions.
+Evidence boundary: the module has 35 Java files covering 11 business services (`crm`/`srm`/`procurement`/`asset`/`master`/`inventory`/`finance`/`sales`/`manufacturing`/`project`/`hr`). No application was started this round; assembly conclusions follow source conditions.
 
 </details>

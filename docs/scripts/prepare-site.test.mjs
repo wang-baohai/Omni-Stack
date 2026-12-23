@@ -156,12 +156,13 @@ test('authorized logging and MQ chapters preserve the first ten IDs and old reco
     { id: 'ten', section: 'WIKI-10', order: 1 },
     { id: 'nine', section: 'WIKI-09', order: 1 },
     { id: 'one', section: 'WIKI-01', order: 1 },
-  ]).chapters.map(group => group.id), ['WIKI-01', 'WIKI-10', 'WIKI-09'])
+  ]).chapters.map(group => group.id), ['WIKI-01', 'WIKI-10'])
   for (const section of ['WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16']) {
     const added = sitePages({ documents: [{ ...document, wiki_section: section, wiki_order: 1 }] })
     assert.equal(added.length, 4)
     assert.ok(added.every(page => page.section === section && page.order === 1))
   }
+  assert.throws(() => validateWikiMetadata({ id: 'retired', wiki_section: 'WIKI-09', wiki_order: 1 }), /invalid wiki_section/)
   assert.throws(() => validateWikiMetadata({ id: 'bad', wiki_section: 'WIKI-17' }), /invalid wiki_section/)
   assert.throws(() => validateWikiMetadata({ id: 'bad', wiki_order: -1 }), /invalid wiki_order/)
   assert.throws(() => sitePages({ documents: [{ ...document, wiki_section: 'WIKI-17' }] }), /invalid wiki_section/)
@@ -183,8 +184,8 @@ test('four locales keep the same chapter order', () => {
   ]
   for (const locale of Object.keys(labels)) {
     const chapters = groupWikiSections(entries, labels[locale]).chapters
-    assert.deepEqual(chapters.map((group) => group.id), ['WIKI-01', 'WIKI-12', 'WIKI-11', 'WIKI-10', 'WIKI-09'])
-    assert.equal(chapters.at(-1).text, labels[locale]['WIKI-09'])
+    assert.deepEqual(chapters.map((group) => group.id), ['WIKI-01', 'WIKI-12', 'WIKI-11', 'WIKI-10'])
+    assert.equal(chapters.at(-1).text, labels[locale]['WIKI-10'])
   }
 })
 
@@ -200,6 +201,7 @@ test('actual sidebar in all four locales follows the five-channel reading order,
     assert.equal(groups.at(-1).text, labels.truth)
     assert.equal(groups[3].text, labels.chapters['WIKI-14'])
     assert.equal(groups[14].text, labels.chapters['WIKI-02'])
+    assert.equal(groups.at(-1).text, labels.truth)
 
     const nav = buildWikiNav([
       { id: 'wiki-index', link: `/${locale}/wiki/index` },
@@ -248,6 +250,20 @@ test('wiki_published flag publishes explicit high-value operations and design re
   const pages = sitePages({ documents: [explicit] })
   assert.equal(pages.length, 4)
   assert.equal(pages[0].section, null)
+})
+
+test('Chinese-only design references publish localized entry pages that never masquerade as translations', () => {
+  const architecture = { id: 'partner-mdm-architecture', type: 'design', source: 'docs/design/partner-mdm-architecture.md', wiki_published: true, language_scope: 'zh-CN', reason: '中文架构决策' }
+  const pages = sitePages({ documents: [architecture] })
+  assert.equal(pages.length, 4)
+  assert.equal(pages[0].sourceOnly, undefined)
+  for (const page of pages.slice(1)) {
+    assert.equal(page.sourceOnly, true)
+    assert.equal(page.source, architecture.source)
+    assert.equal(page.route, `${page.locale}/design/partner-mdm-architecture`)
+  }
+  assert.equal(pages.some(page => page.source.endsWith('.en.md')), false)
+  assert.equal(isReviewPending(architecture, 'en-US', '中文源', {}), false)
 })
 
 test('unwritten chapters never become sidebar placeholders and article order remains local to its section', () => {

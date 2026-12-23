@@ -1,6 +1,6 @@
 # CRM Design Decisions and Evolution Boundaries
 
-> This page owns CRM tradeoffs, implementation scope and prerequisites for evolution. [CRM Facts](../crm.en.md), [API Contract](../api-contract.en.md) and source own current states, fields, endpoints and failure behavior. [CRM Wiki](../guides/crm-flow.en.md) owns procedures and screenshots.
+> This page owns CRM tradeoffs, implementation scope and prerequisites for evolution. [CRM Facts](../crm.en.md), [API Contract](../api-contract.en.md) and source own current states, fields, endpoints and failure behavior. [CRM Wiki](../wiki/usage-crm.en.md) owns procedures and screenshots.
 > The original date field is 2026-07-12; it does not establish implementation or acceptance on that date. The previous complete text remains in Git at `3ef2fbc:docs/design/crm-design.en.md`. Historical milestones cannot replace current evidence. Four-language acceptance follows [authorized AI_REVIEW](../adr/0003-authorized-ai-translation-review.md), without requiring human translation review.
 
 ## 1. Design Conclusion

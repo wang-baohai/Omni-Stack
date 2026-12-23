@@ -39,23 +39,16 @@ function missingLanguages(files, stems) {
   return expected.filter((name) => !files.includes(name))
 }
 
-test('source explanations quote current source exactly in all four languages', () => {
+test('every principle page with omni:source markers is verified recursively across all four languages', () => {
   const directory = resolve(root, 'docs/wiki')
-  const documents = readdirSync(directory).filter(name => /^(?:source-debugging|workflow-development)(?:\.(?:en|jp|kr))?\.md$/.test(name))
-  const catalog = parse(readFileSync(resolve(root, 'scaffold/catalog/modules.yaml'), 'utf8'))
-  assert.ok(Array.isArray(catalog.modules), '源码示例测试需要当前模块目录')
-  const stems = ['source-debugging', ...(catalog.modules.some(module => module.id === 'workflow') ? ['workflow-development'] : [])]
-  assert.deepEqual(missingLanguages(documents, stems), [], '每个适用的源码教程必须具备全部四语言')
-  for (const name of documents) {
-    const markdown = readFileSync(resolve(directory, name), 'utf8').replaceAll('\r\n', '\n')
-    assertExcerpts(markdown, { file: name })
-  }
-})
-
-test('every principle page with omni:source markers is verified recursively', () => {
-  const pages = allWikiPages(resolve(root, 'docs/wiki'))
+  const pages = allWikiPages(directory)
     .filter((file) => readFileSync(file, 'utf8').includes('<!-- omni:source'))
   assert.ok(pages.length >= 2, '至少应发现两篇带源码标记的原理页')
+  const fileNames = new Set(pages.map((file) => relative(directory, file).split(sep).join('/')))
+  const chineseStems = [...fileNames]
+    .filter((name) => !/\.(?:en|jp|kr)\.md$/.test(name))
+    .map((name) => name.replace(/\.md$/, ''))
+  assert.deepEqual(missingLanguages([...fileNames], chineseStems), [], '每篇带源码标记的原理页在全部四语言中均须保留源码摘录')
   for (const file of pages) {
     assertExcerpts(readFileSync(file, 'utf8').replaceAll('\r\n', '\n'), { file: relative(root, file).split(sep).join('/') })
   }

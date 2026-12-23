@@ -57,10 +57,14 @@ public final class CrmViewAssembler {
         vo.setId(entity.getId()); vo.setCustomerNo(entity.getCustomerNo()); vo.setName(entity.getName());
         vo.setCustomerType(entity.getCustomerType()); vo.setIndustryCode(entity.getIndustryCode());
         vo.setLevelCode(entity.getLevelCode()); vo.setSourceCode(entity.getSourceCode());
-        vo.setCreditCode(revealPii ? entity.getCreditCode() : PiiMasker.phone(entity.getCreditCode()));
+        vo.setCreditCode(revealPii ? entity.getCreditCode() : PiiMasker.creditCode(entity.getCreditCode()));
         vo.setWebsite(entity.getWebsite()); vo.setPhone(revealPii ? entity.getPhone() : PiiMasker.phone(entity.getPhone()));
         vo.setEmail(revealPii ? entity.getEmail() : PiiMasker.email(entity.getEmail())); vo.setRegion(entity.getRegion());
         vo.setAddress(revealPii ? entity.getAddress() : PiiMasker.address(entity.getAddress())); vo.setStatus(entity.getStatus());
+        vo.setBlacklisted(entity.getBlacklisted() == null ? 0 : entity.getBlacklisted());
+        vo.setPreBlacklistStatus(entity.getPreBlacklistStatus());
+        vo.setBlacklistReason(entity.getBlacklistReason());
+        vo.setBlacklistedTime(entity.getBlacklistedTime());
         vo.setOwnerUserId(entity.getOwnerUserId()); vo.setOwnerUnitId(entity.getOwnerUnitId());
         vo.setLastActivityTime(entity.getLastActivityTime()); vo.setNextFollowupTime(entity.getNextFollowupTime());
         vo.setVersion(entity.getVersion()); vo.setCreateTime(entity.getCreateTime()); vo.setUpdateTime(entity.getUpdateTime());

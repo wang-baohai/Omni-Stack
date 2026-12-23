@@ -1,7 +1,7 @@
 # SRM 공급업체 관계 관리
 
 > 이 문서는 현재 SRM의 경계, 데이터 계약, 구현 제약을 기록하며 중국어를 사실 원문으로 삼습니다. 변경 전에 본문과 [아키텍처](architecture.kr.md), [API 계약](api-contract.kr.md), [백엔드 규칙](backend-patterns.kr.md), [프론트엔드 규칙](frontend-patterns.kr.md)을 읽으세요.
-> [초기 설계와 과거 검수](design/srm-design.kr.md)는 당시 적용 범위를 유지하며 현재 소스나 실행 증거를 대신하지 않습니다. 실제 사용과 화면은 [SRM Wiki](guides/srm-flow.kr.md), 확장과 컨테이너 테스트는 [개발 Wiki](guides/scaffold-development.kr.md#9-srm-확장-및-컨테이너-테스트)를 참고하세요.
+> [초기 설계와 과거 검수](design/srm-design.kr.md)는 당시 적용 범위를 유지하며 현재 소스나 실행 증거를 대신하지 않습니다. 실제 조작과 화면은 [SRM 사용 튜토리얼](wiki/usage-srm.kr.md), 확장 절차는 [Harness 2차 개발](wiki/harness-secondary-development.kr.md)을 참고하세요.
 
 [中文](srm.md) · [English](srm.en.md) · [日本語](srm.jp.md) · [한국어](srm.kr.md)
 
@@ -146,12 +146,14 @@ SupplierStatus는 REGISTERING, REGISTERING_FAILED, PENDING_REVIEW, APPROVING, RE
 ```text
 포털: REGISTERING → 역할 Saga 성공 → PENDING_REVIEW
 관리자 생성 / REJECTED 재제출 → Workflow 준비·호출 → STARTED 확인 후 APPROVING
-Workflow 완료 → APPROVED / REJECTED
+Workflow 완료 → APPROVED(TMP- 번호 자동 정식 전환 및 최초 종합 리스크 평가 초기화) / REJECTED
 APPROVING 철회/취소 → PENDING_REVIEW + NOT_STARTED
-APPROVED → SUSPENDED → APPROVED
-APPROVED → BLACKLISTED → APPROVED
+APPROVED ↔ SUSPENDED
+APPROVED / SUSPENDED → BLACKLISTED(pre_blacklist_status 및 blacklisted=1 기록) → pre_blacklist_status 기준으로 원래 상태 정확 복원
 APPROVED/SUSPENDED → ELIMINATED(최종)
 ```
+
+> **BP-MDM-2026 직교 블랙리스트(`0004`)**: `srm_supplier`에 `blacklisted`, `pre_blacklist_status`, `blacklist_reason`, `blacklisted_time`이 추가되었으며, `SrmStateMachine`은 `SUSPENDED ↔ BLACKLISTED` 전이를 지원하고 해제 시(일괄 `APPROVED` 복귀가 아니라) 블랙리스트 이전 상태를 정확히 복원합니다. 전용 상태 이벤트 없이 블랙리스트를 해제할 때 `srm.supplier.updated.v1`을 보완 발행하며, 입점 승인 시 `TMP-` 임시 번호를 자동 정식 전환하고 최초 종합 리스크 평가를 초기화합니다.
 
 관리자 create, 반려 후 submit, 포털 역할 성공 처리는 로컬 트랜잭션 안에서 SupplierWorkflowCoordinator를 동기 호출합니다. 모델 해석은 시작 오류 catch보다 앞서므로 누락/미발행/조회 실패가 로컬 생성이나 Saga 결과를 롤백할 수 있습니다. 시작 호출 실패는 FAILED 기록을 시도하며 PENDING_REVIEW/FAILED로 커밋될 수 있습니다. markStarted/markFailed는 REQUIRED이므로 커밋 후 시작이나 분산 원자성이 아닙니다.
 
@@ -197,11 +199,11 @@ Auth는 SUPPLIER 역할, 요청 장부, 결과 Outbox를 원자 기록하며 완
 
 ### 5.2 현재 경로
 
-현재 별명을 포함한 77개 메서드/경로는 /api/srm 기준이며 앞 경로를 보충하지 않고 각각 완전히 표시합니다.
+현재 별명을 포함한 78개 메서드/경로는 `/api/srm` 기준이며 앞 경로를 보충하지 않고 각각 완전히 표시합니다.
 
 | Controller | 메서드와 경로 |
 |---|---|
-| 공급업체 분석 (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` |
+| 공급업체 분석 (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` · `GET /supplier/{supplierId}/performance`(`ProcurementInternalClient`를 통해 구매 이행 통계 집계) |
 | 공급업체 (SupplierController) | `GET /supplier/list` · `GET /supplier/{id}` · `GET /supplier/{id}/overview` · `POST /supplier` · `PUT /supplier/{id}` · `POST /supplier/{id}/transfer` · `DELETE /supplier/{id}` · `POST /supplier/{id}/submit` · `POST /supplier/{id}/withdraw` · `POST /supplier/{id}/cancel` · `POST /supplier/{id}/suspend` · `POST /supplier/{id}/resume` · `POST /supplier/{id}/restore-from-blacklist` · `POST /supplier/{id}/restore` · `POST /supplier/{id}/blacklist` · `POST /supplier/{id}/eliminate` |
 | 리스크 설정 (RiskIndicatorConfigController) | `GET /risk/config/types` · `POST /risk/config/types` · `PUT /risk/config/types/{id}` · `DELETE /risk/config/types/{id}` · `POST /risk/config/criteria` · `PUT /risk/config/criteria/{id}` · `DELETE /risk/config/criteria/{id}` · `GET /risk/config/thresholds` · `PUT /risk/config/thresholds` |
 | 리스크 (RiskController) | `GET /risk/list` · `GET /risk/indicators/{supplierId}` · `PUT /risk/indicator/{id}` · `POST /risk/assessment/{supplierId}` · `GET /risk/assessment/history/{supplierId}` |
@@ -230,7 +232,9 @@ DomainEventEnvelope 필드는 eventId/eventType/occurredAt/tenantId/producer, ag
 
 `ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId)`는 명시적 tenantId와 기본 REQUIRED로 로컬 Outbox를 쓰고 Relay가 나중에 Broker로 전송합니다. Relay 중지는 Outbox 중지가 아닙니다. eventId는 DomainEventEnvelope 최상위로 msgKey에 전달되고 Outbox msgId는 별도 생성됩니다. 소비자는 이벤트/의도를 원자 처리해야 합니다. payload에는 명시적 ID·버전·상태·점수·금액 스냅샷을 넣을 수 있지만 전체 계좌/연락 정보/초대 토큰은 넣지 않습니다.
 
-`srm.supplier.registered.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
+현재 총 **13종 Outbox 이벤트**를 발행합니다(`srm.supplier.updated.v1`은 `SupplierServiceImpl`의 관리자 측 수정 및 블랙리스트 해제 시 보완 발행되어 `omni-master`가 신용 코드/명칭 기준으로 병합하는 데 사용됩니다. 단, 포털 `PUT /portal/profile` 자료 수정 시에는 아직 `updated.v1`을 발행하지 않습니다):
+
+`srm.supplier.registered.v1` · `srm.supplier.updated.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
 
 위는 현재 이벤트 유형이며 Outbox 삽입이나 단계 완료가 Broker 전달을 증명하지 않습니다.
 
@@ -260,7 +264,7 @@ SRM은 Procurement /api/internal/procurement/rfq/invitations 및 /rfq/{rfqId}/in
 | 공급업체 포털 | [src/views/supplier-portal/index.vue](../omni-frontend/src/views/supplier-portal/index.vue) | 단일 페이지 작업대 |
 | 공통 컴포넌트 | [src/components/srm/SupplierOverview.vue](../omni-frontend/src/components/srm/SupplierOverview.vue) · [src/components/srm/SupplierResourcesDrawer.vue](../omni-frontend/src/components/srm/SupplierResourcesDrawer.vue) · [src/components/srm/EvaluationScorecard.vue](../omni-frontend/src/components/srm/EvaluationScorecard.vue) · [src/components/srm/RiskIndicator.vue](../omni-frontend/src/components/srm/RiskIndicator.vue) · [src/components/srm/RiskDashboard.vue](../omni-frontend/src/components/srm/RiskDashboard.vue) | 360, 자식 리소스, 점수, 리스크 |
 
-ApiResponse/PageResult는 src/types/api.ts에서만 가져옵니다. 버튼은 대응 v-permission을 사용하고 최종 경계는 서버입니다. 360은 Drawer, 리스크 화면은 등급 필터를 사용합니다. 관리 권한 없는 SUPPLIER는 관리 경로에서 포털로 이동하지만 관리 권한 있는 다중 역할 계정을 무조건 포털 전용으로 제한하지 않습니다.
+ApiResponse/PageResult는 src/types/api.ts에서만 가져옵니다. 버튼은 대응 v-permission을 사용하고 최종 경계는 서버입니다. 360은 Drawer(목록 페이지에서 「통합 거래처 360 보기」 진입점을 제공하고 상태와 블랙리스트 이중 태그를 함께 표시), 리스크 화면은 등급 필터를 사용합니다. 관리 권한 없는 SUPPLIER는 관리 경로에서 포털로 이동하지만 관리 권한 있는 다중 역할 계정을 무조건 포털 전용으로 제한하지 않습니다.
 
 ## 9. 포털 견적 계약
 
@@ -272,7 +276,7 @@ ApiResponse/PageResult는 src/types/api.ts에서만 가져옵니다. 버튼은 �
 
 성공 재실행은 새 APPROVED/RFQ 검사보다 앞서지만 DTO/해시/포털 연결은 필요합니다. 원 supplier/rfq/의도, COMPLETED, 현재 버전≥목표를 확인하고 과거 목표 스냅샷 대신 현재 스냅샷을 반환하며 이벤트를 재발행하지 않습니다. 과거 재실행이 현재 수정 가능성이나 내부 batch 채택을 증명하지 않으며 동일 requestId의 다른 의도는 409입니다.
 
-확장은 [개발 Wiki](guides/scaffold-development.kr.md#9-srm-확장-및-컨테이너-테스트), 화면/과거 이미지는 [이미지 색인](wiki/interface-reference.kr.md#srm)을 참고하며 새 실행 증거로 간주하지 않습니다.
+확장 절차는 [Harness 2차 개발](wiki/harness-secondary-development.kr.md), 전체 화면 조작 및 스크린샷은 [SRM 사용 튜토리얼](wiki/usage-srm.kr.md)을 참고하세요.
 
 ## 10. 검증 경계
 

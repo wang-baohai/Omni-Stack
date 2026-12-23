@@ -45,7 +45,7 @@ function validateManifest() {
     assert.ok(document, `docs-manifest 缺少 ${id}`);
     const sourcePath = resolve(workspaceRoot, document.source);
     assert.equal(existsSync(sourcePath), true, `${id} 中文事实源不存在`);
-    const digest = createHash('sha256').update(readFileSync(sourcePath)).digest('hex');
+    const digest = createHash('sha256').update(readFileSync(sourcePath, 'utf8').replace(/\r\n?/g, '\n')).digest('hex');
     assert.equal(document.source_sha256, digest, `${id} 中文摘要漂移`);
     for (const locale of ['en-US', 'ja-JP', 'ko-KR']) {
       const translation = document.translations?.[locale];

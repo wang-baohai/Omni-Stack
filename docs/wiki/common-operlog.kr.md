@@ -144,6 +144,6 @@ flowchart LR
 <details>
 <summary>사실 경계 및 소스 범위 안내</summary>
 
-소스 범위: Java 파일 5개. 현재 5개 업무 서비스의 28개 파일이 `@OperLog`를 사용합니다(asset 3, base 4, crm 5, procurement 6, srm 10). Auth는 0입니다. 이 수는 도입 위치를 나타내며 실제 실행이나 전달 성공의 증거는 아닙니다.
+소스 범위: Java 파일 5개. 현재 9개 업무 서비스의 55개 파일이 `@OperLog`를 사용하며(`base`, `crm`, `srm`, `procurement`, `asset`, `master`, `inventory`, `finance`, `sales`), `omni-auth`와 `manufacturing`/`project`/`hr`는 현재 이 모듈을 도입하지 않았습니다(Auth 인증 감사는 `sys_audit_log` 사용). 이 수는 도입 위치를 나타내며 실행 및 전달 검증을 대체하지 않습니다.
 
 </details>

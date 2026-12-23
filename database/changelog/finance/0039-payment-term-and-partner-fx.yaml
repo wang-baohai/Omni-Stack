@@ -1,0 +1,131 @@
+databaseChangeLog:
+  - changeSet:
+      id: fin-0039-payment-term-and-partner-fx
+      author: omni-stack
+      labels: mdm-upgrade
+      context: finance
+      runInTransaction: false
+      comment: >
+        三层继承账期基础设施：标准付款条件模板 fin_payment_term、三层继承账期配置 fin_partner_settlement_rule、
+        客商自定义汇率 fin_partner_fx_rate，以及 fin_ar_invoice / fin_ar_balance 的 payment_term_code 与 due_date
+        （存量回填 due_date=invoice_date）与逾期查询索引。
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `fin_payment_term` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `term_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `term_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `settlement_mode` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CREDIT',
+                `calc_basis` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'INVOICE_DATE',
+                `net_days` int NOT NULL DEFAULT '0',
+                `grace_days` int NOT NULL DEFAULT '0',
+                `is_default` tinyint NOT NULL DEFAULT '0',
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_pay_term` (`tenant_id`,`term_code`),
+                CONSTRAINT `chk_fin_pay_term_mode` CHECK ((`settlement_mode` in ('PREPAID','CREDIT'))),
+                CONSTRAINT `chk_fin_pay_term_basis` CHECK ((`calc_basis` in ('INVOICE_DATE','MONTH_END','STATEMENT_DATE'))),
+                CONSTRAINT `chk_fin_pay_term_net_days` CHECK ((`net_days` >= 0)),
+                CONSTRAINT `chk_fin_pay_term_grace_days` CHECK ((`grace_days` >= 0)),
+                CONSTRAINT `chk_fin_pay_term_default` CHECK ((`is_default` in (0,1))),
+                CONSTRAINT `chk_fin_pay_term_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='标准付款条件与账期模板';
+              CREATE TABLE `fin_partner_settlement_rule` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `scope_level` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+                `partner_id` bigint NOT NULL DEFAULT '0',
+                `payment_term_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `settlement_mode` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CREDIT',
+                `statement_reviewer_user_id` bigint DEFAULT NULL,
+                `require_active_contract` tinyint NOT NULL DEFAULT '0',
+                `overdue_block_enabled` tinyint NOT NULL DEFAULT '1',
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_psr` (`tenant_id`,`scope_level`,`legal_entity_code`,`partner_id`),
+                KEY `idx_fin_psr_partner` (`tenant_id`,`partner_id`,`status`),
+                CONSTRAINT `chk_fin_psr_scope` CHECK ((`scope_level` in ('ENTITY_DEFAULT','PARTNER_DEFAULT','PARTNER_ENTITY'))),
+                CONSTRAINT `chk_fin_psr_mode` CHECK ((`settlement_mode` in ('PREPAID','CREDIT'))),
+                CONSTRAINT `chk_fin_psr_contract` CHECK ((`require_active_contract` in (0,1))),
+                CONSTRAINT `chk_fin_psr_overdue` CHECK ((`overdue_block_enabled` in (0,1))),
+                CONSTRAINT `chk_fin_psr_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='三层继承账期配置';
+              CREATE TABLE `fin_partner_fx_rate` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `from_currency` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `to_currency` char(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `rate` decimal(19,6) NOT NULL,
+                `effective_from` date NOT NULL,
+                `effective_to` date NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_fin_partner_fx` (`tenant_id`,`legal_entity_code`,`partner_id`,`from_currency`,`to_currency`,`effective_from`),
+                KEY `idx_fin_partner_fx_lookup` (`tenant_id`,`legal_entity_code`,`partner_id`,`from_currency`,`to_currency`,`status`),
+                CONSTRAINT `chk_fin_partner_fx_rate` CHECK ((`rate` > 0)),
+                CONSTRAINT `chk_fin_partner_fx_ccy` CHECK ((char_length(`from_currency`) = 3) and (char_length(`to_currency`) = 3)),
+                CONSTRAINT `chk_fin_partner_fx_range` CHECK ((`effective_to` >= `effective_from`)),
+                CONSTRAINT `chk_fin_partner_fx_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商自定义汇率';
+              ALTER TABLE `fin_ar_invoice`
+                ADD COLUMN `payment_term_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '付款条件编码',
+                ADD COLUMN `due_date` date DEFAULT NULL COMMENT '到期日';
+              ALTER TABLE `fin_ar_balance`
+                ADD COLUMN `payment_term_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '付款条件编码',
+                ADD COLUMN `due_date` date DEFAULT NULL COMMENT '到期日',
+                ADD KEY `idx_fin_ar_balance_overdue` (`tenant_id`,`ledger_id`,`partner_id`,`status`,`due_date`);
+              UPDATE `fin_ar_invoice` SET `due_date` = `invoice_date` WHERE `due_date` IS NULL;
+              UPDATE `fin_ar_balance` balance
+              JOIN `fin_ar_invoice` invoice ON invoice.id = balance.invoice_id AND invoice.tenant_id = balance.tenant_id
+              SET balance.`due_date` = invoice.`invoice_date`
+              WHERE balance.`due_date` IS NULL;
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO `fin_payment_term`
+                (`tenant_id`, `term_code`, `term_name`, `settlement_mode`, `calc_basis`, `net_days`, `grace_days`,
+                 `is_default`, `status`, `version`, `deleted`, `create_by`, `create_time`)
+              SELECT tenant.tenant_id, defaults.term_code, defaults.term_name, defaults.settlement_mode,
+                     defaults.calc_basis, defaults.net_days, 0, defaults.is_default, 1, 0, 0, 'system', CURRENT_TIMESTAMP
+              FROM (SELECT DISTINCT tenant_id FROM `fin_ledger` WHERE deleted = 0) tenant
+              JOIN (
+                  SELECT 'PREPAID' AS term_code, '现结买单' AS term_name, 'PREPAID' AS settlement_mode,
+                         'INVOICE_DATE' AS calc_basis, 0 AS net_days, 0 AS is_default
+                  UNION ALL SELECT 'NET30', '票到30天', 'CREDIT', 'INVOICE_DATE', 30, 1
+                  UNION ALL SELECT 'EOM30', '月结30天', 'CREDIT', 'MONTH_END', 30, 0
+                  UNION ALL SELECT 'NET60', '票到60天', 'CREDIT', 'INVOICE_DATE', 60, 0
+              ) defaults
+              WHERE NOT EXISTS (
+                  SELECT 1 FROM `fin_payment_term` existing
+                  WHERE existing.tenant_id = tenant.tenant_id
+                    AND existing.term_code = defaults.term_code
+              );
+      rollback:
+        - sql:
+            sql: SELECT 1;

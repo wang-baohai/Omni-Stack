@@ -1,6 +1,6 @@
 # CRM の設計判断と拡張境界
 
-> 本書は CRM の設計上の取捨選択、実装範囲と拡張の前提を管理します。現在の状態遷移、フィールド、API、失敗動作は [CRM の事実](../crm.jp.md)、[API 契約](../api-contract.jp.md)とソースが管理し、操作・画像は [CRM Wiki](../guides/crm-flow.jp.md)が管理します。
+> 本書は CRM の設計上の取捨選択、実装範囲と拡張の前提を管理します。現在の状態遷移、フィールド、API、失敗動作は [CRM の事実](../crm.jp.md)、[API 契約](../api-contract.jp.md)とソースが管理し、操作・画像は [CRM Wiki](../wiki/usage-crm.jp.md)が管理します。
 > 元の日付フィールドは 2026-07-12 ですが、その日の実装・受入状態は推定しません。以前の全文は Git の `3ef2fbc:docs/design/crm-design.jp.md` に残ります。旧マイルストーンは現在の証拠を代替しません。四言語の受入は[承認済み AI_REVIEW](../adr/0003-authorized-ai-translation-review.md)に従い、人手の翻訳レビューを必須としません。
 
 ## 1. 設計結論

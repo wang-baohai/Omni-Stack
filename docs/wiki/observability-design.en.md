@@ -50,7 +50,7 @@ ECS configures structured standard-output logging. Applications can still log wi
 
 ## Why management and business ports differ
 
-In standard Compose, applications use container business port 8080 and separate management ports 19900–19907 by service. The internal network uses management ports for collection; they are not published to the host or routed through Gateway. Host access still uses the prescribed business ports.
+In standard Compose, applications use container business port 8080 and allocate management ports 19900–19914 across all 15 services (auth/base/gateway/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr). The internal network uses management ports for collection; they are not published to the host or routed through Gateway. Host access still uses the prescribed business ports.
 
 A 404 from /actuator/prometheus on a business port does not establish missing metrics. Check the service's management port, network and exposed endpoints instead of adding arbitrary host ports.
 

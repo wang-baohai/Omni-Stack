@@ -1,6 +1,6 @@
 # Docker 배포 기술 레퍼런스
 
-정식 Compose, Dockerfile, 마이그레이터와 리버스 프록시의 현재 동작을 설명합니다. 주 저장소의 full 기준은 비교용이며, 생성 프로젝트는 페이지 앞부분의 프리셋 범위와 자체 Compose, catalog, seed manifest를 사용합니다. 주 저장소의 서비스 수나 이전 검토 승인을 상속하지 않습니다. 첫 실행은 [빠른 시작](guides/quick-start.kr.md), 작업·예상 결과·복구는 [Wiki](wiki/index.kr.md)와 [문제 해결](guides/troubleshooting.kr.md)을 참조합니다. [현재 승인 정책](adr/0003-authorized-ai-translation-review.md)에 따라 실제 AI_REVIEW로 충분하며 네 언어 문서에 사람 검토를 요구하지 않습니다.
+정식 Compose, Dockerfile, 마이그레이터와 리버스 프록시의 현재 동작을 설명합니다. 주 저장소의 full / erp-full 기준은 비교용이며, 생성 프로젝트는 페이지 앞부분의 프리셋 범위와 자체 Compose, catalog, seed manifest를 사용합니다. 주 저장소의 서비스 수나 이전 검토 승인을 상속하지 않습니다. 프리셋 선택은 [프리셋 개요](wiki/presets-overview.kr.md), 작업·예상 결과·복구는 [Wiki](wiki/index.kr.md)와 [관측성 적용 및 문제 해결](wiki/observability-practice.kr.md)을 참조합니다. [현재 승인 정책](adr/0003-authorized-ai-translation-review.md)에 따라 실제 AI_REVIEW로 충분하며 네 언어 문서에 사람 검토를 요구하지 않습니다.
 
 ## 목차
 
@@ -8,7 +8,7 @@
 - [2. 컨테이너 네트워크 토폴로지](#2-컨테이너-네트워크-토폴로지)
 - [3. 기동 체인과 헬스체크](#3-기동-체인과-헬스체크)
 - [4. 멀티스테이지 빌드 원리](#4-멀티스테이지-빌드-원리)
-- [5. compose.yaml 서비스별 설정 해설](#5-composeyaml-서비스별-설정-해설)
+- [5. Compose 계층별 설정 해설](#5-compose-계층별-설정-해설)
 - [6. 환경 변수 오버라이드 메커니즘](#6-환경-변수-오버라이드-메커니즘)
 - [7. Nginx 리버스 프록시 설정](#7-nginx-리버스-프록시-설정)
 - [8. 데이터 초기화와 영속화](#8-데이터-초기화와-영속화)
@@ -62,7 +62,7 @@ flowchart LR
 
 ### 3.2 헬스체크 설정 일람
 
-백엔드 프로브는 `MANAGEMENT_SERVER_PORT`를 사용합니다. 정식 Compose는 여덟 서비스에 `19900`–`19907`을 설정하고 호스트에 공개하지 않습니다. Dockerfile의 `8080` 폴백은 애플리케이션 YAML 관리 포트를 읽지 않으므로 이미지를 단독 실행할 때 명시적으로 맞춰야 합니다. 시작 유예는 프로브 설정이며 콜드 스타트 시간 보장이 아닙니다. 저장소는 별도 Frontend 프로브를 추가하지 않습니다.
+백엔드 프로브는 `MANAGEMENT_SERVER_PORT`를 사용합니다. 정식 Compose는 15개 서비스에 관리 포트 `19900`–`19914`(auth 19900, base 19901, gateway 19902, workflow 19903, crm 19904, srm 19905, procurement 19906, asset 19907, master 19908, inventory 19909, finance 19910, sales 19911, manufacturing 19912, project 19913, hr 19914)를 설정하고 호스트에 공개하지 않습니다. Dockerfile의 `8080` 폴백은 애플리케이션 YAML 관리 포트를 읽지 않으므로 이미지를 단독 실행할 때 명시적으로 맞춰야 합니다. 시작 유예는 프로브 설정이며 콜드 스타트 시간 보장이 아닙니다. 저장소는 별도 Frontend 프로브를 추가하지 않습니다.
 
 | 서비스 | 프로브 | 간격 / 시간 제한 / 재시도 / 시작 유예 |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ EXPOSE 3000
 
 소스: [Dockerfile](../docker/frontend/Dockerfile).
 
-## 5. compose.yaml 서비스별 설정 해설
+## 5. Compose 계층별 설정 해설
 
 `compose.yaml`은 `compose.infra.yaml`, `compose.apps.yaml`, `compose.observability.yaml`을 include하고 profiles로 서비스를 조합합니다. 표준 업무 모델과 선택적 관측 모델을 구분하며 같은 서비스는 한 곳에서 정식 정의합니다. 이 문서는 경계를 설명하고 전체 시작 절차는 Wiki가 관리합니다.
 
@@ -167,9 +167,9 @@ XXL-JOB Admin v3.3.1 PARAMS는 DB와 비어 있지 않은 accessToken을 설정�
 소스: [compose.infra.yaml](../compose.infra.yaml), [XxlJobAdminBootstrap.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/XxlJobAdminBootstrap.java).
 <!-- omni:modules:end -->
 
-### 5.6 백엔드 마이크로서비스 (8개 서비스)
+### 5.6 백엔드 마이크로서비스 (15개 서비스)
 
-주 저장소 비교 대상은 Auth, Base, Workflow, CRM, SRM, Procurement, Asset, Gateway입니다. 업무 내부 포트는 8080, 관리 포트는 별도이며 앱 DB는 모듈별입니다. 생성 프로젝트는 보존된 설정과 페이지 앞부분의 프리셋 범위를 따릅니다. 제목의 여덟 서비스는 주 저장소 기준이지 생성 프로젝트의 현재 실행 수가 아닙니다. 표는 정식 앱 설정의 투영입니다.
+주 저장소 비교 대상은 Auth, Base, Workflow, CRM, SRM, Procurement, Asset, Gateway, Master, Inventory, Finance, Sales, Manufacturing, Project, HR입니다. 업무 내부 포트는 8080, 관리 포트는 별도이며 앱 DB는 모듈별입니다. 생성 프로젝트는 보존된 설정과 페이지 앞부분의 프리셋 범위를 따릅니다. 제목의 15개 서비스는 주 저장소 기준이지 생성 프로젝트의 현재 실행 수가 아닙니다. 표는 정식 앱 설정의 투영입니다.
 
 | 서비스 | `database` | 현재 공식 소스 |
 | --- | --- | --- |
@@ -181,6 +181,15 @@ XXL-JOB Admin v3.3.1 PARAMS는 DB와 비어 있지 않은 accessToken을 설정�
 | `omni-procurement` | `omni_procurement` | [application.yml](../omni-backend/omni-procurement/src/main/resources/application.yml) |
 | `omni-asset` | `omni_asset` | [application.yml](../omni-backend/omni-asset/src/main/resources/application.yml) |
 | `omni-gateway` | `—` | [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) |
+| `omni-master` | `omni_master` | [application.yml](../omni-backend/omni-master/src/main/resources/application.yml) |
+| `omni-inventory` | `omni_inventory` | [application.yml](../omni-backend/omni-inventory/src/main/resources/application.yml) |
+| `omni-finance` | `omni_finance` | [application.yml](../omni-backend/omni-finance/src/main/resources/application.yml) |
+| `omni-sales` | `omni_sales` | [application.yml](../omni-backend/omni-sales/src/main/resources/application.yml) |
+| `omni-manufacturing` | `omni_manufacturing` | [application.yml](../omni-backend/omni-manufacturing/src/main/resources/application.yml) |
+| `omni-project` | `omni_project` | [application.yml](../omni-backend/omni-project/src/main/resources/application.yml) |
+| `omni-hr` | `omni_hr` | [application.yml](../omni-backend/omni-hr/src/main/resources/application.yml) |
+
+업무 포트는 위 표와 같은 순서로 8100–8114이며(gateway는 8102이며 업무 DB 없음), Compose의 앱 컨테이너 내부 포트는 모두 8080입니다. `compose.apps.yaml`의 `erp-full` profile은 전체 앱을 포함하며, `full`과 `supply-chain`은 현재 CRM/SRM/Procurement/Asset/Master 조합을 유지하므로 `erp-full`과 동일하지 않습니다. 구체적인 배포 폐포는 catalog와 프리셋 문서를 기준으로 합니다.
 
 ### 5.7 프론트엔드
 
@@ -326,7 +335,7 @@ netsh interface ipv4 show excludedportrange protocol=tcp
 
 서버 HTTP 프로브, 클라이언트 인증, 인스턴스 등록과 설정 import를 구분합니다. 이전 actuator 경로로 현재 Compose 선언을 대체하지 않으며 실제 등록 실패는 양쪽의 민감값을 가린 로그, 계정 설정과 네트워크로 진단합니다.
 
-### 11.2 compose.yaml 설정
+### 11.2 Compose 설정
 
 정식 Nacos 프로브는 내부 8848의 /nacos/에 curl -sf를 실행하며 interval 15s, timeout 5s, retries 5, start_period 60s입니다. 이 값은 설정이며 해당 시간 안의 시작 성공을 보장하지 않습니다.
 
@@ -445,7 +454,7 @@ docker compose -p omni-stack exec -T omni-gateway curl -sf http://localhost:1990
 
 ## 15. 트러블슈팅 가이드
 
-파싱, 가져오기, 빌드, 마이그레이션, 시작, 정상 상태, 인증, 업무, 외부 서비스 중 실패 단계를 식별합니다. 전체 절차는 [가이드](guides/troubleshooting.kr.md)와 [소스 디버깅](wiki/source-debugging.kr.md)이 관리하며 아래는 결과 해석의 경계입니다.
+파싱, 가져오기, 빌드, 마이그레이션, 시작, 정상 상태, 인증, 업무, 외부 서비스 중 실패 단계를 식별합니다. 런타임 장애 조사 진입점은 [관측성 적용 및 문제 해결](wiki/observability-practice.kr.md)과 [플랫폼 사용 튜토리얼](wiki/usage-platform.kr.md)을 참조하며, 아래 항목은 판단 경계를 설명합니다.
 
 ### 15.1 502 Bad Gateway
 
@@ -489,7 +498,7 @@ running과 healthy는 다르고 마이그레이터 exit 0은 정상 완료일 �
 
 ### 16.1 서비스 포트 매핑 총람
 
-아래는 주 저장소 정식 기본 매핑의 투영이며 명시적으로 공개한 포트만 나열합니다. 19900–19907 관리 포트 여덟 개에는 호스트 매핑이 없습니다. 생성 프로젝트는 보존한 자체 설정을 사용하며 실제 바인딩·정상 상태는 실행 시 확인합니다.
+아래는 주 저장소 정식 기본 매핑의 투영이며 명시적으로 공개한 포트만 나열합니다. 15개의 `19900`–`19914` 관리 포트에는 호스트 매핑이 없습니다. 생성 프로젝트는 보존한 자체 설정을 사용하며 실제 바인딩·정상 상태는 실행 시 확인합니다.
 
 | 서비스 | 정식 기본 포트 매핑 |
 | --- | --- |
@@ -560,7 +569,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 | [stop.sh](../stop.sh) |
 | [stop.bat](../stop.bat) |
 | [repository-governance.md](repository-governance.md) |
-| [source-map.md](reference/source-map.md) |
+| [source-map.kr.md](reference/source-map.kr.md) |
 
 ## 부록: 빌드 산출물 크기 참고
 

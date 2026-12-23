@@ -1,6 +1,6 @@
 # 定期実行の制約
 
-本書は定期実行の事実と工程上の制約を定義します。基礎概念、フレームワーク原文、工程実装、実画面は [XXL-JOB の独立章](wiki/distributed-jobs-principles.jp.md)、既存の詳細操作は [定期実行チュートリアル](guides/scheduling.jp.md)、実行設定は [Docker デプロイ](docker-deployment.jp.md) を参照してください。
+本書は定期実行の事実と工程上の制約を定義します。基礎概念、フレームワーク原文、工程実装、実画面は [XXL-JOB の独立章](wiki/distributed-jobs-principles.jp.md) と [ワークベンチ定期実行利用ガイド](wiki/distributed-jobs-usage.jp.md)、実行設定は [Docker デプロイ](docker-deployment.jp.md) を参照してください。
 
 ## 1. 境界とデータの所有者
 
@@ -18,7 +18,7 @@
 - メソッドには `@XxlJob("handlerName")` と `@SystemJobMeta(...)` の両方が必要です。一方がないと `SystemJobRegistry` に登録されません。
 - `SystemJobRegistry.scan()` がメタデータを収集します。実行器が有効な場合、`XxlJobAutoConfiguration.systemJobAutoRegistrar()` は未登録ジョブを登録し、既存の Cron/パラメータを維持します。
 - サービスは `omni-common-job` を必要とします。自動構成には classpath 上の `XxlJobSpringExecutor` が必要です。実行器 Bean と登録 Runner は `xxl.job.executor.enabled=false` の場合に無効になります。
-- サービスごとに AppName を分けます。同名 handler は別の実行器グループに共存できます。登録、検索、削除には正しいグループを指定します。
+- サービスごとに AppName を分けます。同名 handler は別の実行器グループに共存できます；登録、検索、削除には正しい実行器グループを指定します。catalog に appName が記録されているサービスは auth、base、workflow、crm、srm、master、procurement、asset、inventory、finance、sales です；manufacturing、project、hr は現在、実行器 appName や業務 handler を記録していないため、フルデプロイだからといって定期ジョブが登録済みと仮定してはいけません。ソース内のシステムジョブには Base の `operLogArchiveHandler`、common-mqlog の `mqRelayHandler`、Finance の `creditReconciliationJobHandler` と `creditTempLimitExpiryJobHandler` があります；`userJobExecuteHandler` は個人ジョブの共通入口であり、システムジョブのメタデータではありません。Inventory の `WarehouseReceiptRetryJob` は `@XxlJob("warehouseReceiptRetryHandler")` と `@SystemJobMeta` の両方を宣言しており、catalog にもこの handler が登録されています；その登録メソッドは `xxl.job.executor.enabled` が true のときに `ApplicationReadyEvent` で起動し、既存の実行器グループを再利用します。
 - `/api/job/system-job/list` は `job:system-job:list`、登録/開始/停止/起動/削除は `job:system-job:manage` が必要です。一覧の状態は `UNREGISTERED`、`RUNNING`、`STOPPED` です。リモート一覧の検索失敗時も `UNREGISTERED` に戻る場合があり、この表示だけでリモート不存在を証明できません。
 - システム結果は個人ログではなく XXL-JOB ログで確認します。起動要求の成功はスケジューラー側の受理のみを意味します。
 

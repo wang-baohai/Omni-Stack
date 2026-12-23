@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0048-partner-governance-permissions
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      comment: BP-MDM-2026 WP-BP-03：客商治理权限与 CRM 客户更名/税号字段权限，授予 SUPER_ADMIN 与 CRM_ADMIN
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/partner-governance-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

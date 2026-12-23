@@ -27,8 +27,12 @@ import com.omni.finance.mapper.FinReceiptAllocationMapper;
 import com.omni.finance.mapper.FinReceiptMapper;
 import com.omni.finance.mapper.FinVoucherLineMapper;
 import com.omni.finance.mapper.FinVoucherMapper;
+import com.omni.finance.service.CreditControlService;
 import com.omni.finance.service.LedgerPostingService;
 import com.omni.finance.service.MultiLedgerService;
+import com.omni.finance.service.PartnerExchangeRateService;
+import com.omni.finance.service.support.PartnerMasterGuard;
+import com.omni.finance.service.support.PaymentTermResolver;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -72,6 +76,10 @@ public class MultiLedgerServiceImpl implements MultiLedgerService {
     private final FinReceiptMapper receiptMapper;
     private final FinReceiptAllocationMapper allocationMapper;
     private final LedgerPostingService ledgerPostingService;
+    private final PartnerMasterGuard partnerMasterGuard;
+    private final PaymentTermResolver paymentTermResolver;
+    private final PartnerExchangeRateService partnerExchangeRateService;
+    private final CreditControlService creditControlService;
 
     /** {@inheritDoc} */
     @Override
@@ -231,23 +239,18 @@ public class MultiLedgerServiceImpl implements MultiLedgerService {
         if (existing != null) {
             return fxInvoiceView(existing, ledger.getLedgerCode());
         }
-        BigDecimal rate = resolveRate(tenantId, ledger, command.getCurrencyCode(),
-                command.getInvoiceDate(), command.getExchangeRate());
+        if (partnerMasterGuard != null) {
+            partnerMasterGuard.requireInvoiceAllowed(tenantId, command.getPartnerId(),
+                    ledger.getLegalEntityCode(), false);
+        }
+        BigDecimal rate = resolvePartnerOrLedgerRate(tenantId, ledger, command.getPartnerId(),
+                command.getCurrencyCode(), command.getInvoiceDate(), command.getExchangeRate());
         BigDecimal base = command.getForeignAmount().multiply(rate)
                 .setScale(2, RoundingMode.HALF_UP);
-        LedgerDtos.PostingRequest posting = new LedgerDtos.PostingRequest();
-        posting.setLedgerCode(ledger.getLedgerCode());
-        posting.setLegalEntityCode(ledger.getLegalEntityCode());
-        posting.setSourceDomain("SALES_INVOICE");
-        posting.setSourceActionId("FX-AR:" + command.getInvoiceNo());
-        posting.setPostingType("SALES_INVOICE");
-        posting.setBusinessDate(command.getInvoiceDate());
-        posting.setCurrencyCode(command.getCurrencyCode());
-        posting.setMemo("外币应收账单 " + command.getInvoiceNo());
-        posting.setLines(List.of(
-                fxLine("1122", base, null, command, rate, true),
-                fxLine("6001", base, null, command, rate, false)));
-        LedgerDtos.VoucherView voucher = ledgerPostingService.post(tenantId, posting);
+        PaymentTermResolver.ResolvedPaymentTerm paymentTerm = paymentTermResolver == null ? null
+                : paymentTermResolver.resolve(tenantId, ledger.getLegalEntityCode(), command.getPartnerId());
+        LocalDate dueDate = paymentTerm == null ? null
+                : paymentTermResolver.computeDueDate(paymentTerm, command.getInvoiceDate());
         FinArInvoice invoice = new FinArInvoice();
         invoice.setTenantId(tenantId);
         invoice.setLedgerId(ledger.getId());
@@ -261,8 +264,9 @@ public class MultiLedgerServiceImpl implements MultiLedgerService {
         invoice.setTotalAmount(base);
         invoice.setForeignAmount(command.getForeignAmount());
         invoice.setExchangeRate(rate);
+        invoice.setPaymentTermCode(paymentTerm == null ? null : paymentTerm.termCode());
+        invoice.setDueDate(dueDate);
         invoice.setRequestId(command.getRequestId());
-        invoice.setVoucherId(voucher.getId());
         invoice.setVersion(0);
         invoice.setDeleted(0);
         invoice.setCreateBy("finance");
@@ -292,12 +296,38 @@ public class MultiLedgerServiceImpl implements MultiLedgerService {
         balance.setReceivedAmount(ZERO);
         balance.setCreditedAmount(ZERO);
         balance.setOutstandingAmount(base);
+        balance.setPaymentTermCode(paymentTerm == null ? null : paymentTerm.termCode());
+        balance.setDueDate(dueDate);
         balance.setStatus("OPEN");
         balance.setVersion(0);
         balance.setDeleted(0);
         balance.setCreateBy("finance");
         balance.setUpdateBy("finance");
         arBalanceMapper.insert(balance);
+        if (creditControlService != null) {
+            FinArInvoice creditTarget = new FinArInvoice();
+            creditTarget.setId(invoice.getId());
+            creditTarget.setInvoiceNo(invoice.getInvoiceNo());
+            creditTarget.setPartnerId(invoice.getPartnerId());
+            creditTarget.setCurrencyCode(ledger.getBaseCurrency());
+            creditTarget.setTotalAmount(base);
+            creditControlService.occupyOnInvoice(tenantId, ledger, creditTarget, 0L);
+        }
+        LedgerDtos.PostingRequest posting = new LedgerDtos.PostingRequest();
+        posting.setLedgerCode(ledger.getLedgerCode());
+        posting.setLegalEntityCode(ledger.getLegalEntityCode());
+        posting.setSourceDomain("SALES_INVOICE");
+        posting.setSourceActionId("FX-AR:" + command.getInvoiceNo());
+        posting.setPostingType("SALES_INVOICE");
+        posting.setBusinessDate(command.getInvoiceDate());
+        posting.setCurrencyCode(command.getCurrencyCode());
+        posting.setMemo("外币应收账单 " + command.getInvoiceNo());
+        posting.setLines(List.of(
+                fxLine("1122", base, null, command, rate, true),
+                fxLine("6001", base, null, command, rate, false)));
+        LedgerDtos.VoucherView voucher = ledgerPostingService.post(tenantId, posting);
+        invoice.setVoucherId(voucher.getId());
+        arInvoiceMapper.updateById(invoice);
         return fxInvoiceView(invoice, ledger.getLedgerCode());
     }
 
@@ -315,8 +345,8 @@ public class MultiLedgerServiceImpl implements MultiLedgerService {
         if (existing != null) {
             return fxReceiptView(existing, ledger.getLedgerCode());
         }
-        BigDecimal rate = resolveRate(tenantId, ledger, command.getCurrencyCode(),
-                command.getReceiptDate(), command.getExchangeRate());
+        BigDecimal rate = resolvePartnerOrLedgerRate(tenantId, ledger, command.getPartnerId(),
+                command.getCurrencyCode(), command.getReceiptDate(), command.getExchangeRate());
         BigDecimal base = command.getForeignAmount().multiply(rate)
                 .setScale(2, RoundingMode.HALF_UP);
         LambdaQueryWrapper<FinArBalance> balanceQuery = new LambdaQueryWrapper<FinArBalance>()
@@ -413,6 +443,7 @@ public class MultiLedgerServiceImpl implements MultiLedgerService {
         receipt.setCreateBy("finance");
         receipt.setUpdateBy("finance");
         receiptMapper.insert(receipt);
+        List<FinReceiptAllocation> createdAllocations = new ArrayList<>();
         for (Map.Entry<Long, BigDecimal> entry : allocatedAmounts.entrySet()) {
             FinReceiptAllocation allocation = new FinReceiptAllocation();
             allocation.setTenantId(tenantId);
@@ -424,6 +455,10 @@ public class MultiLedgerServiceImpl implements MultiLedgerService {
             allocation.setCreateBy("finance");
             allocation.setUpdateBy("finance");
             allocationMapper.insert(allocation);
+            createdAllocations.add(allocation);
+        }
+        if (creditControlService != null && !createdAllocations.isEmpty()) {
+            creditControlService.releaseOnReceipt(tenantId, ledger, receipt, createdAllocations);
         }
         return fxReceiptView(receipt, ledger.getLedgerCode());
     }
@@ -644,6 +679,30 @@ public class MultiLedgerServiceImpl implements MultiLedgerService {
             line.setCredit(amount);
         }
         return line;
+    }
+
+    private BigDecimal resolvePartnerOrLedgerRate(
+            Long tenantId, FinLedger ledger, Long partnerId, String fromCurrency,
+            LocalDate date, BigDecimal provided) {
+        if (provided != null && provided.signum() > 0) {
+            return provided.setScale(6, RoundingMode.HALF_UP);
+        }
+        if (fromCurrency.equals(ledger.getBaseCurrency())) {
+            return BigDecimal.ONE.setScale(6, RoundingMode.HALF_UP);
+        }
+        if (partnerExchangeRateService != null && partnerId != null) {
+            try {
+                BigDecimal resolved = partnerExchangeRateService.resolveEffectiveRate(
+                        tenantId, ledger.getLegalEntityCode(), partnerId,
+                        fromCurrency, ledger.getBaseCurrency(), date);
+                if (resolved != null && resolved.signum() > 0) {
+                    return resolved.setScale(6, RoundingMode.HALF_UP);
+                }
+            } catch (BusinessException ignored) {
+                // 未命中客商自定义汇率时回退本账簿通用及倒数汇率
+            }
+        }
+        return resolveRate(tenantId, ledger, fromCurrency, date, null);
     }
 
     private BigDecimal resolveRate(

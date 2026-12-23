@@ -68,6 +68,27 @@ const entries: QuickEntry[] = [
     permission: 'master:mapping:review',
     metricKey: 'pendingReviewCount',
   },
+  {
+    key: 'partner-review',
+    titleKey: 'common.masterPartnerReview',
+    path: '/admin/master/partner-review',
+    permission: 'master:partner:list',
+    metricKey: 'pendingReviewCount',
+  },
+  {
+    key: 'partner-policy',
+    titleKey: 'common.masterPartnerPolicy',
+    path: '/admin/master/partner-policy',
+    permission: 'master:policy:list',
+    metricKey: 'partnerCount',
+  },
+  {
+    key: 'partner-group',
+    titleKey: 'common.masterPartnerGroup',
+    path: '/admin/master/partner-group',
+    permission: 'master:partner:group:list',
+    metricKey: 'partnerCount',
+  },
 ]
 
 const visibleEntries = computed(() =>

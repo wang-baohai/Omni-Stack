@@ -26,7 +26,7 @@
         safeVariables.remove(HrLeaveApprovalPolicy.MANAGER_VARIABLE);
 ```
 
-这使首个节点找人时能读到可信发起人。Flowable 的认证上下文也会在 finally 清理，避免同一线程下一次处理时沿用上次身份。这个清洗发生在启动阶段，不代表后续审批的任意附加变量都已经过滤。
+这使首个节点找人时能读到可信发起人；普通入口同样拒绝直接启动受控专用模型（付款、休假、盘点处置等），并清理付款、休假与盘点保留变量。Flowable 的认证上下文也会在 finally 清理，避免同一线程下一次处理时沿用上次身份。这个清洗发生在启动阶段，通用流程与受控流程在审批完成阶段的变量守卫详见下一页。
 
 ## 用确定的版本，不只记住一个名称
 
@@ -47,7 +47,7 @@
     }
 ```
 
-这不是遇到重复就静默成功。工程会比较业务标识、模型版本和发起人，不一致就拒绝；不会比较标题、显示姓名或全部变量的完整摘要。
+这不是遇到重复就静默成功。工程会比较业务标识、模型版本和发起人，不一致就拒绝；对受控专用流程（付款、休假、盘点差异处置、客商/信控）还会额外比对基于冻结快照计算的 **SHA-256 `intentHash`**，防止同一单号篡改金额或主体后重放；通用流程则不比较标题、显示姓名或全部普通变量的摘要。
 
 已 STARTED 的记录返回原实例并标 replayed=true；还在处理就返回 409。同一 requestId 的 FAILED 记录可重新预留，仅换 requestId 命中同一失败业务键，不会自动得到重试权。超时后应通过正式查询确认状态，并按同一意图使用同一 requestId 重试，不能不断换编号“碰运气”。
 
@@ -97,7 +97,7 @@ scopeMode 中 SAME_UNIT 是同组织，UNIT_AND_BELOW 是该组织及下级，CH
                     delegateExecution, approvalMode, candidateUserIds.size());
 ```
 
-候选集合叫 candidateUserIds，每个人对应的元素变量叫 userId，任务处理人引用这个 userId。计数器在本活动的多实例根作用域初始化，用根本地的去重标志避免重复初始化或串入上一个节点的票数。
+候选集合叫 candidateUserIds，每个人对应的元素变量叫 userId，任务处理人引用这个 userId。计数器在本活动的多实例根作用域初始化，用根本地的去重标志避免重复初始化或串入上一个节点的票数。对于 ERP 付款、HR 休假、盘点处置及客商/信控等受控专用模型，`ScopedRoleAssignmentListener` 额外提供专用短路分派分支，通过 `AuthInternalClient` 与 `PaymentApprovalMasterClient`（实时查 `omni-master` 法人权限）解析候选人并执行申请人/盘点人回避。
 
 旧 TaskListener 入口只记日志，不能替代这个启动监听器。兼容的候选集合表达式共用解析服务，但旧代理的异常与回退处理并不完全一样。缺 assignment 或 roleCode 的监听器分支还可能直接返回，不能笼统承诺所有旧模型都会以同一种方式失败。
 

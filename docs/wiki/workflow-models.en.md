@@ -4,7 +4,9 @@ Treat an editor diagram as an approval policy still under discussion. Saving kee
 
 ## Separate drawing from publishing
 
-modelKey must be unique within the current tenant, begin with a letter, and contain only letters, digits or hyphens afterward. The initial draft has business version 0. Saving accepts designer JSON and BPMN XML; the backend does not generate executable XML from JSON alone.
+When creating a model, `modelKey` must be unique within the current tenant; the HTTP API requires it to begin with a letter and contain only letters, digits, or hyphens afterward (the 3 built-in BP-MDM/credit-control seed models `partner_onboarding_two_stage`, `partner_change_approval`, and `credit_temp_limit_approval` contain underscores and are managed directly by migrations and the startup initializer). The initial draft has business version 0. Saving accepts designer JSON and BPMN XML; the backend does not generate executable XML from JSON alone.
+
+During startup, `RequiredWorkflowModelInitializer` enforces validation and publication of all **10 required models** for the default tenant (4 supply-chain/asset core models + 3 ERP payment/leave/stocktake models + 3 business-partner/credit-control models), and automatically upgrades and republishes outdated versions of the last 3 models.
 
 Editing after publication creates a separate draft and retains the old published content. Running instances keep their original definitions. The project increments the model's highest existing business version; Flowable maintains its own definition version. The document's concurrency version is a third value.
 

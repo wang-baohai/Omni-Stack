@@ -1,6 +1,6 @@
 # 定时任务系统约束
 
-本文是调度模块的事实与工程约束。从零开始的概念、框架原文、工程实现与真实网页见 [XXL-JOB 独立章节](wiki/distributed-jobs-principles.md)；既有细化操作见 [调度教程](guides/scheduling.md)，运行配置见 [Docker 部署](docker-deployment.md)。
+本文是调度模块的事实与工程约束。从零开始的概念、框架原文、工程实现与真实网页见 [XXL-JOB 独立章节](wiki/distributed-jobs-principles.md) 与 [工作台定时任务使用指南](wiki/distributed-jobs-usage.md)，运行配置见 [Docker 部署](docker-deployment.md)。
 
 ## 1. 边界与数据所有权
 
@@ -18,7 +18,7 @@
 - 系统任务方法必须同时声明 `@XxlJob("handlerName")` 和 `@SystemJobMeta(...)`；缺少任一注解不会进入 `SystemJobRegistry`。
 - `SystemJobRegistry.scan()` 收集元数据；`XxlJobAutoConfiguration.systemJobAutoRegistrar()` 在启用执行器时注册尚不存在的任务，保留已有任务的 Cron 与参数。
 - 执行器需要 `omni-common-job`。自动配置以 `XxlJobSpringExecutor` 在 classpath 为条件；执行器 Bean 和自动注册 Runner 还要求 `xxl.job.executor.enabled` 未设为 `false`。
-- 不同服务使用各自 AppName。同名 handler 跨执行器组可共存；注册、查找和删除必须带正确执行器组。
+- 不同服务使用各自 AppName。同名 handler 跨执行器组可共存；注册、查找和删除必须带正确执行器组。catalog 记录 appName 的服务为 auth、base、workflow、crm、srm、master、procurement、asset、inventory、finance、sales；manufacturing、project、hr 当前未记录执行器 appName 或业务 handler，不能按全量部署就假定其已注册定时任务。源码中的系统任务包括 Base 的 `operLogArchiveHandler`、common-mqlog 的 `mqRelayHandler`、Finance 的 `creditReconciliationJobHandler` 与 `creditTempLimitExpiryJobHandler`；`userJobExecuteHandler` 是个人任务共享入口，不是系统任务元数据。Inventory 的 `WarehouseReceiptRetryJob` 同时声明 `@XxlJob("warehouseReceiptRetryHandler")` 与 `@SystemJobMeta`，catalog 也登记该 handler；其注册方法由 `ApplicationReadyEvent` 在 `xxl.job.executor.enabled` 为 true 时启动，沿用已有执行器组。
 - `/api/job/system-job/list` 需要 `job:system-job:list`；注册、启停、触发、注销需要 `job:system-job:manage`。列表状态为 `UNREGISTERED`、`RUNNING`、`STOPPED`；远端列表查询失败时也可能回退为 `UNREGISTERED`，该标签不能单独证明远端无任务。
 - 系统任务结果在 XXL-JOB 日志中核对，不写成个人任务日志。立即触发返回成功只代表调度中心受理。
 

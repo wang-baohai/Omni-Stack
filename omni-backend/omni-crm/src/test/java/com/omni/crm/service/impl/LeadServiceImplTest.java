@@ -25,6 +25,7 @@ import com.omni.crm.service.CrmTenantInitializer;
 import com.omni.crm.service.support.CrmOwnerEnricher;
 import com.omni.crm.service.support.CrmOwnerResolver;
 import com.omni.crm.service.support.CrmRecordAccessGuard;
+import com.omni.crm.service.support.CrmCustomerEventPublisher;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -75,6 +76,7 @@ class LeadServiceImplTest {
     @Mock private CrmOwnerEnricher ownerEnricher;
     @Mock private CrmTenantInitializer tenantInitializer;
     @Mock private ReliableMessageRelay reliableMessageRelay;
+    @Mock private CrmCustomerEventPublisher customerEventPublisher;
     @InjectMocks private LeadServiceImpl leadService;
 
     /** 清理租户上下文。 */

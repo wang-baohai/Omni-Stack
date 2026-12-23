@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "service-sales",
+  "source": "docs/sales.md",
+  "source_sha256": "ea3538f07e532ce64358fd2c8eab323560ef6acd68d982144a008204c461cc67",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/sales.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "2758456d7c2235d299b61bc458d9e6afbefc044cdf31757a72f8a41d84a563ea",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full omni-sales engineering facts including section 5 BP-MDM-2026 legal-entity access enforcement, partner admission guard, synchronous credit freeze with rollback compensation, and returnGoods-only unfreeze.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/sales.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "29a104cd9cda61365923c896ec128ebd4bccaab6a10a9cde911903a3503c0f03",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full omni-sales engineering facts including section 5 BP-MDM-2026 legal-entity access enforcement, partner admission guard, synchronous credit freeze with rollback compensation, and returnGoods-only unfreeze.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/sales.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "c5298d00a312eb484561235e615454597c81eb89ea3da866cbb27287c988c87b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full omni-sales engineering facts including section 5 BP-MDM-2026 legal-entity access enforcement, partner admission guard, synchronous credit freeze with rollback compensation, and returnGoods-only unfreeze.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    }
+  }
+}

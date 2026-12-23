@@ -12,7 +12,7 @@ const runId = randomUUID().replaceAll('-', '').slice(0, 12)
 const label = `omni.preset-delivery=${runId}`
 const npmCache = `omni-preset-delivery-${runId}-npm-cache`
 const temporary = mkdtempSync(resolve(tmpdir(), 'omni-preset-delivery-'))
-const presets = ['core', 'workflow', 'crm', 'supply-chain', 'full']
+const presets = ['core', 'workflow', 'crm', 'supply-chain', 'full', 'erp-full']
 const results = []
 let retainedWork = false
 function docker(args, capture = false) {

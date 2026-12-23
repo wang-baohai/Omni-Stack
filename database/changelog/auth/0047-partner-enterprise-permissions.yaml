@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0047-partner-enterprise-permissions
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      comment: BP-MDM-2026 WP-BP-02：企业级客商细分 API 权限（法人绑定/资料/群组/PII）并授予 SUPER_ADMIN
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/master-partner-enterprise-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

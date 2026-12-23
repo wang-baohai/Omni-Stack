@@ -1,6 +1,6 @@
 # 워크플로 현재 규칙과 실행 경계
 
-이 문서는 현재 서비스의 모델, 실행, 승인, 테넌트 및 서비스 간 일관성 규칙을 관리합니다. 모델링과 화면 조작은 [워크플로 개발과 모델링](wiki/workflow-development.kr.md), 화면 배치와 과거 이미지는 [화면 참조](wiki/interface-reference.kr.md#workflow)를 참고합니다. 요청 필드와 응답 구조는 [API 계약](api-contract.kr.md), 배포 절차는 [Docker 배포](docker-deployment.kr.md)가 관리합니다.
+이 문서는 현재 워크플로 서비스의 모델, 실행, 승인, 테넌트 및 서비스 간 일관성 규칙을 관리합니다. 아키텍처 설계와 승인 원리는 [워크플로 원리](wiki/workflow-principles.kr.md) 및 [워크플로 선정과 설계](wiki/workflow-design.kr.md), 일상 조작은 [플랫폼 관리 및 기반 사용 튜토리얼](wiki/usage-platform.kr.md)을 참고합니다. 요청 필드와 응답 구조는 [API 계약](api-contract.kr.md), 배포 절차는 [Docker 배포](docker-deployment.kr.md)가 관리합니다.
 
 ## 1. 서비스와 영속성 경계
 
@@ -17,7 +17,7 @@ flowchart LR
   R --> C[업무 이벤트 소비자]
 ```
 
-`application.yml`은 `omni_workflow` 데이터베이스, Redis DB `0`, `history-level: audit`, 비동기 실행기와 `database-schema-update: false`를 설정합니다. 정식 스키마는 마이그레이터가 관리하며 엔진의 런타임 테이블 생성에 의존하지 않습니다. 후보자, 신원 정보와 표시 이름 조회에는 `omni_auth`에 대한 직접 JDBC 접근이 포함되므로 배포 시 해당 데이터베이스 접근 조건을 갖춰야 합니다. 모든 조회가 Auth HTTP API를 거치는 것은 아닙니다.
+`application.yml`은 `omni_workflow` 데이터베이스, Redis DB `0`, `history-level: audit`, 비동기 실행기와 `database-schema-update: false`를 설정합니다. 정식 스키마는 마이그레이터가 관리합니다. 후보자, 사용자와 조직 신원, 프로세스 표시 이름(닉네임) 및 참조 수신자는 `AuthInternalClient`를 통해 Auth의 통제된 신원 API를 호출하여 프로세스 또는 태스크의 신뢰된 테넌트 기준으로 조회합니다. 워크플로 실행 계정은 `omni_workflow`에 접근합니다. 모델 게시의 JDBC 행 잠금은 본 서비스 데이터베이스에 위치합니다.
 
 도메인 스키마는 `database/changelog/workflow/0001-workflow-schema.yaml`에 있습니다.
 
@@ -36,7 +36,7 @@ flowchart LR
 
 ## 2. 모델과 버전 불변 조건
 
-모델 API는 `WorkflowModelController`가 관리하며 `workflow:model:*` 권한을 사용합니다. 생성 시 modelKey는 `^[a-zA-Z][a-zA-Z0-9-]*$`에 맞고 테넌트 안에서 고유해야 합니다. 활성 모델과 버전 `0`의 `DRAFT`를 생성하며 초기 designerJson이 자동으로 게시 가능한 BPMN이 되지는 않습니다.
+모델 API는 `WorkflowModelController`가 관리하며 `workflow:model:*` 권한을 사용합니다. HTTP 생성 요청은 modelKey가 `^[a-zA-Z][a-zA-Z0-9-]*$`(밑줄 미포함)에 맞고 현재 테넌트 안에서 고유해야 합니다. 유의할 점으로 3개의 BP-MDM/신용통제 내장 모델(`partner_onboarding_two_stage`, `partner_change_approval`, `credit_temp_limit_approval`)은 데이터베이스 시드로 초기화되며 `model_key`에 밑줄이 포함되어 있고 기동 초기화기가 검증하여 게시합니다. 활성 모델과 버전 `0`의 `DRAFT`를 생성하며 초기 designerJson이 자동으로 게시 가능한 BPMN이 되지는 않습니다.
 
 초안 저장은 호출자가 보낸 designerJson과 bpmnXml을 저장하고 XML 해시를 계산합니다. 현재 백엔드는 designerJson에서 XML을 생성하지 않습니다. 현재 포인터가 `DRAFT`가 아니면 새 초안을 만들고 이전 게시 내용을 보존합니다. 상태 `0`인 모델은 일반 목록에서 제외되며 `PUBLISHED` 버전이 있는 모델은 직접 삭제할 수 없습니다.
 
@@ -98,13 +98,15 @@ flowchart LR
 
 ## 4. 인스턴스, 태스크와 승인 기록
 
-일반 시작은 Gateway 주체를 사용하며 다른 simulateUserId/simulateUserName을 거부합니다. 엔진에 들어가기 전에 입력 변수 `initiator`, `startUserId`, `authenticatedUserId`, `START_USER_ID`를 제거하고 실제 initiator를 설정하며 finally에서 Flowable 인증 문맥을 지웁니다. modelVersionId를 지정하면 같은 테넌트의 `PUBLISHED` 버전과 엔진 정의 ID가 필요합니다. processKey만 지정하면 기존 key/테넌트 시작 경로를 사용하므로 모델 목록의 현재 게시 포인터와 일치한다고 보장할 수 없습니다.
+일반 시작은 Gateway 주체를 사용하며 다른 simulateUserId/simulateUserName을 거부하고 통제 대상 전용 모델(지급, 휴가, 실사 차이 처리 등, 업무 서비스가 내부 통제 진입점을 통해 시작해야 함)의 직접 시작을 금지합니다. 엔진에 들어가기 전에 입력 변수 `initiator`, `startUserId`, `authenticatedUserId`, `START_USER_ID` 및 지급/휴가/실사 예약 변수를 제거하고 실제 initiator를 설정하며 finally에서 Flowable 인증 문맥을 지웁니다. modelVersionId를 지정하면 같은 테넌트의 `PUBLISHED` 버전과 엔진 정의 ID가 필요합니다. processKey만 지정하면 기존 key/테넌트 시작 경로를 사용하므로 모델 목록의 현재 게시 포인터와 일치한다고 보장할 수 없습니다.
 
 엔진 시작 후 확장 레코드를 기록하며 상태 `1`은 실행 중, `2`는 완료, `0`은 중단입니다. 일반 시작의 requestId/businessType만으로 내부 예약 멱등성이 생기지는 않습니다. 할 일 동기화는 커밋 후 실행되고 오류는 기록되며 커밋된 인스턴스를 롤백하지 않습니다. 따라서 투영은 엔진의 실시간 상태와 같지 않습니다.
 
 `ApprovalController`의 완료, 승인자 추가/제거, 위임은 각각 해당 `workflow:approval:*` 권한을 요구합니다. 서비스는 현 테넌트 태스크와 정확한 assignee도 요구합니다. 태스크 부재는 업무 코드 `409`, 다른 담당자는 `403`입니다. 별도 claim, transfer, withdraw Controller는 없으며 내부 후보 자격 검사도 태스크를 자동 선점하지 않습니다. 추가/제거/위임 대상은 숫자 파싱만 하므로 활성 사용자와 Auth 테넌트 소속을 검사했다고 주장할 수 없습니다. 위임은 assignee 설정으로 구현됩니다.
 
-승인 완료는 의견, 태스크 로컬 approved/comment와 실행 변수를 먼저 기록하고 MI 승인/반려 카운터를 갱신한 뒤 `taskService.complete()`를 호출하여 이번 표를 완료 조건에 반영합니다. 추가 variables는 그 뒤 태스크 로컬과 프로세스 범위에 적용되며 예약 변수 이름을 제거하지 않습니다. 임의 클라이언트 변수가 카운터나 라우팅 값을 덮어쓸 수 없다는 보장은 없습니다.
+승인을 완료할 때 시스템은 **일반 프로세스**와 **통제 대상 전용 프로세스(지급, HR 휴가, 실사 차이 처리, 거래처 입점/변경 및 임시 여신 한도)** 두 가지 가드 체계를 구분합니다.
+- **일반 프로세스**: 의견, 태스크 로컬 approved/comment와 실행 변수를 먼저 기록하고 MI 승인/반려 카운터를 갱신한 뒤 `taskService.complete()`를 호출합니다. 추가 `variables`는 이러한 기록 이후 적용되며 현재 예약 변수를 필터링하지 않습니다.
+- **통제 대상 전용 프로세스**: `WorkflowApprovalServiceImpl`은 클라이언트가 제출한 모든 추가 `variables`를 **400**으로 거부하고, 승인자 추가·제거 및 위임을 모두 **409**로 비활성화하며, 완료 시 직위 역할, 법인 권한(`PaymentApprovalMasterClient`를 통해 `omni-master` 조회) 및 직무 분리(SoD, 신청자/실사 확인자/원 제출자 회피)를 실시간 재검증하여 위반 시 **403**을 반환합니다.
 
 읽기 API는 `GET /api/workflow/process-instance/{processInstanceId}/progress`와 `GET /api/workflow/process-instance/{processInstanceId}/approval-records`입니다. 두 API는 Gateway의 `X-Tenant-Id`를 명시적으로 받고 ID와 테넌트로 이력 인스턴스를 먼저 조회합니다. 잘못된 테넌트는 업무 코드 `400`, 부재/다른 테넌트 인스턴스는 동일한 `404`로 활동, 의견, 후보자와 표시 이름을 읽기 전에 거부합니다. 이 경계는 같은 테넌트 참여자 ACL이나 기능 권한을 추가하지 않습니다.
 
@@ -132,7 +134,7 @@ flowchart LR
 
 `InternalWorkflowController`의 여덟 메서드 경로는 버전 상세, 분류별 현재 버전, 게시 버전 목록, 일괄 버전 해석, 승인 그래프 미리보기, 시작, 처리 자격 검사와 중단을 제공합니다. 전체 필드는 [API 계약](api-contract.kr.md)이 관리합니다. `X-Internal-Token`과 `X-Tenant-Id`를 보내고 해당 body/query 테넌트도 일치시켜야 합니다. 호출자는 실제 startUserId/startUserName을 제공해야 하며 공유 토큰이 최종 사용자 인가를 입증하지는 않습니다.
 
-내부 시작은 로컬 트랜잭션에서 `wf_process_start_request`를 예약하며 `(tenant_id, request_id)`와 `(tenant_id, business_type, business_key)`를 고유 제약으로 보호합니다. 재요청은 업무 식별자, modelVersionId와 startUserId를 비교하며 title/startUserName/variables의 전체 해시는 비교하지 않습니다. STARTED는 원래 인스턴스와 replayed=true를 반환하고 응답 requestId는 이번 요청에서 가져옵니다. 처리 중이면 `409`입니다. 같은 requestId의 FAILED는 다시 예약할 수 있지만 같은 업무 키에 requestId만 바꿔서는 실패 기록의 재시도 권한을 자동으로 얻지 못합니다.
+내부 시작은 로컬 트랜잭션에서 `wf_process_start_request`를 예약하며 `(tenant_id, request_id)`와 `(tenant_id, business_type, business_key)`를 고유 제약으로 보호합니다. 동일 요청/업무 재요청은 업무 식별자, modelVersionId와 startUserId를 비교하는 것 외에 통제 대상 전용 의도(지급, 휴가, 실사 차이 처리 및 거래처/신용통제 모델)에 대해 동결 스냅숏 기반으로 계산한 **SHA-256 `intentHash`**를 강제 대조하며 다이제스트가 불일치하면 즉시 거부합니다. 일반 프로세스는 title, startUserName 또는 일반 variables의 전체 해시를 비교하지 않습니다. STARTED는 원래 인스턴스와 replayed=true를 반환하고 응답 requestId는 이번 요청에서 가져옵니다. 처리 중이면 `409`입니다. 같은 requestId의 FAILED는 다시 예약할 수 있지만 같은 업무 키에 requestId만 바꿔서는 실패 기록의 재시도 권한을 자동으로 얻지 못합니다.
 
 새 시작은 게시 버전을 다시 검사하며 `ASSET_TRANSFER`, `ASSET_DISPOSAL`, `SRM_SUPPLIER_ONBOARDING`은 category와 businessType의 정확한 일치를 요구합니다. 내부 서비스가 변수 requestId/businessType/businessKey를 덮어쓰고 일반 시작 계층이 시작 사용자 변수를 덮어씁니다. 예약, 시작, 확장과 markStarted는 로컬 트랜잭션에 속하며 업무 서비스와의 분산 원자적 커밋은 아닙니다.
 
@@ -148,7 +150,7 @@ flowchart LR
 
 승인 후보는 `ERP_PAYMENT_APPROVER`와 기안자의 주 조직을 사용합니다. 상선 직위 확인 시 기능 권한과 `sys_user_role_scope` 조직 바인딩을 함께 등록합니다. 기안, 배정, 완료 동작은 Master의 사용 가능한 재무 법인과 유효 권한에 따릅니다. 신청자는 후보 목록에서 제외되며 완료 시 권한을 다시 확인합니다. 후보가 비어 있으면 프로세스 기동이 실패하고, 직위 관리자가 권한을 보완한 뒤 원 신청으로 다시 제출할 수 있습니다. 철회는 원 신청자가 처리하며, 승인, 철회, 상태 회신 모두 실제 처리자가 기록됩니다.
 
-지급 완료 이벤트는 `workflow.process.completed.v1`을 계속 사용하며, `paymentApproval`은 요청, 모델 버전, 기안자, 실제 처리자, 원 스냅숏 다이제스트를 반환합니다. Workflow는 원 완료 이벤트 트랜잭션에서 회신을 한 번만 기록합니다. 프로젝트에 이미 있는 비용 승인 진입로는 기존 업무 유형을 계속 사용합니다. 자세한 업무 연동과 일부 인수 검증 상태는 [지급 작업 패키지](plans/erp/business/WP-B06.md)를 참고하세요.
+지급 완료 이벤트는 `workflow.process.completed.v1`을 계속 사용하며, `paymentApproval`은 요청, 모델 버전, 기안자, 실제 처리자, 원 스냅숏 다이제스트를 반환합니다. Workflow는 원 완료 이벤트 트랜잭션에서 회신을 한 번만 기록합니다. 프로젝트에 이미 있는 비용 승인 진입로는 기존 업무 유형을 계속 사용합니다. 재무 측 지급 업무 제약은 [재무 사실 문서](finance.kr.md)를 참고합니다.
 
 ### 6.2. ERP 전용 휴가 모델
 
@@ -156,13 +158,25 @@ flowchart LR
 
 BPMN의 `omni:assignment`는 `ABSOLUTE_UNIT`의 `HR_EMPLOYMENT` 파라미터로 스냅숏 조직을 읽습니다. 유효한 직속 상사는 `ERP_LEAVE_MANAGER`와 동일 조직의 사용 가능한 후보 바인딩을 갖춰야 합니다. 상사 부재, 본인 신청, 대리 제출로 인한 회피, 또는 상사에게 유효한 직위가 없을 때는 `ERP_LEAVE_HR`의 동일 조직 권한으로 배정하고 제출자와 휴가 직원을 제외합니다. 승인 시 현재 사용 가능한 계정, 주 조직, 역할과 바인딩을 다시 확인합니다. 직위가 비어 있으면 HR은 원 배정 대기 신청을 보존하고, 직위가 보완된 뒤 원 제출자가 재시도합니다.
 
-전용 승인이 기록하는 `leaveApproval` 회신에는 원 요청, 모델 버전, 신뢰할 수 있는 기안자, 처리자, 스냅숏 다이제스트가 포함됩니다. 기존 인스턴스는 현행 완료 이벤트를 계속 전송하고 HR은 저장된 인스턴스 참조로 처리합니다. 시범 단계에서는 권한 기록으로 역할과 후보 범위를 유지하고, 운영 활성화 시 조직 책임자가 동일한 직위와 보고 관계를 확인합니다. [휴가 작업 패키지](plans/erp/business/WP-B10.md)
+전용 승인이 기록하는 `leaveApproval` 회신에는 원 요청, 모델 버전, 신뢰할 수 있는 기안자, 처리자, 스냅숏 다이제스트가 포함됩니다. 기존 인스턴스는 현행 완료 이벤트를 계속 전송하고 HR은 저장된 인스턴스 참조로 처리합니다. 시범 단계에서는 권한 기록으로 역할과 후보 범위를 유지하고, 운영 활성화 시 조직 책임자가 동일한 직위와 보고 관계를 확인합니다. 인사 측 업무 경계는 [인적자원 사실 문서](hr.kr.md)를 참고합니다.
 
 ### 6.3. ERP 실사 차이 처리 모델
 
 `erp-stocktake-resolution`은 분류와 업무 유형 모두에 `ERP_STOCKTAKE_RESOLUTION`을 사용합니다. Finance는 처리 대기 보조 원장에서 `stocktakeResolution` 스냅숏을 생성하고, 버전 게시와 내부 멱등 기동은 Workflow를 계속 사용합니다. 승인 작업대에는 원전표, 초도 증빙, 금액, 원인 분류, 책임 설명, 증적 참조, 승인 계정, 전기 예정일을 표시합니다. 스냅숏 다이제스트는 원 요청과 함께 영속화됩니다.
 
-후보자는 신청자 주 조직의 `ERP_STOCKTAKE_APPROVER` 직위와 유효한 법인 권한에서 가져옵니다. 신청자와 실사 확인자는 제외되며 완료 시 직위와 법인 범위를 다시 확인합니다. 전용 프로세스는 Finance에서만 기동할 수 있고, 승인자는 동결된 신청 내용을 사용하며, 원 신청자는 철회할 수 있습니다. 완료 회신은 `workflow.process.completed.v1`을 계속 사용하며, `stocktakeResolution`은 요청, 모델 버전, 인증된 처리자, 원 스냅숏 다이제스트를 담습니다. Finance는 원 신청과 대조해 차기 증빙과 처리 대기 잔액을 결정합니다. [실사 작업 패키지](plans/erp/business/WP-B05.md)
+후보자는 신청자 주 조직의 `ERP_STOCKTAKE_APPROVER` 직위와 유효한 법인 권한에서 가져옵니다. 신청자와 실사 확인자는 제외되며 완료 시 직위와 법인 범위를 다시 확인합니다. 전용 프로세스는 Finance에서만 기동할 수 있고, 승인자는 동결된 신청 내용을 사용하며, 원 신청자는 철회할 수 있습니다. 완료 회신은 `workflow.process.completed.v1`을 계속 사용하며, `stocktakeResolution`은 요청, 모델 버전, 인증된 처리자, 원 스냅숏 다이제스트를 담습니다. Finance는 원 신청과 대조해 차기 증빙과 처리 대기 잔액을 결정합니다. 실사와 회계 처리는 [재고 사실 문서](inventory.kr.md)와 [재무 사실 문서](finance.kr.md)를 참고합니다.
+
+### 6.4. 거래처 입점/변경 및 임시 여신 한도 모델(BP-MDM-2026)
+
+기업급 거래처 거버넌스와 신용통제 자금 풀을 지원하기 위해 워크플로는 3개의 통제 대상 전용 모델을 추가했으며 모두 `omni-workflow` 내장 정책으로 강제 보호됩니다(추가 변수 금지 400, 승인자 추가·제거 및 위임 금지 409, 신청자 회피 및 역할/법인 실시간 재검증 403).
+
+| 모델 Key | 업무 기안 주체 | 승인 구조와 배정 규칙 |
+|---|---|---|
+| `partner_onboarding_two_stage` | `omni-master` | 2단계 거래처 입점(마스터 데이터 심사 → 재무 재검토). `ScopedRoleAssignmentListener`가 거래처 전용 배정 분기를 타며 신청자를 제외하고 법인 범위를 검증 |
+| `partner_change_approval` | `omni-master` | 거래처 민감 필드 변경(명칭 변경/세무번호/법인 바인딩 조정 등) 승인. 완료 이벤트는 `omni-master`의 `PartnerWorkflowConsumer`로 회신되어 멱등 반영 |
+| `credit_temp_limit_approval` | `omni-finance` | 거래처 임시 여신 한도 신청 승인. 배정 및 완료 시 `PaymentApprovalMasterClient`를 통해 `omni-master` 법인 권한 범위를 실시간 대조하고 결과를 `omni-finance`로 회신 |
+
+위 3개 모델은 모두 `omni-workflow → omni-master` 런타임 내부 의존성(법인 활성 상태와 사용자 법인 권한 실시간 조회)을 포함하며 완료 결과는 일괄적으로 `workflow.process.completed.v1` Outbox를 통해 마스터 데이터 또는 재무 소비자로 회신됩니다.
 
 ## 7. 소스 진입점과 검증 범위
 
@@ -175,6 +189,6 @@ BPMN의 `omni:assignment`는 `ABSOLUTE_UNIT`의 `HR_EMPLOYMENT` 파라미터로 
 | `InternalWorkflowServiceImpl` / `WorkflowProcessStartRequestServiceImpl` / `WorkflowCompletionEventServiceImpl` | 내부 의도 재요청과 Outbox 표식 |
 | `SecurityConfig` / `GatewayPreAuthFilter` / `MybatisPlusConfig` / `XssConfigProviderImpl` | 독립 보안 설정과 실제 제한 |
 
-초기화기는 기본 테넌트 `1`의 `supplier-onboarding`, `procurement-approval`, `asset-transfer`, `asset-disposal`을 보정하고 게시합니다. 모델 누락이나 게시 실패는 시작을 막지만 모든 테넌트와 외부 의존성이 준비되었다고 보장하지 않습니다.
+기동 초기화기(`RequiredWorkflowModelInitializer`)는 기본 테넌트 `1`의 전체 **10개 필수 모델**(`supplier-onboarding`, `procurement-approval`, `asset-transfer`, `asset-disposal`, `erp-payment-approval`, `erp-hr-leave-approval`, `erp-stocktake-resolution`, `partner_onboarding_two_stage`, `partner_change_approval`, `credit_temp_limit_approval`)을 강제 보정하고 게시합니다. 이 중 뒤의 3개 BP-MDM/신용통제 모델은 구버전 정의도 감지하여 자동으로 업그레이드 재게시합니다. 모델 누락이나 게시 실패는 시작을 막지만 모든 테넌트와 외부 의존성이 준비되었다고 보장하지 않습니다.
 
 테스트는 모델, 시작 신원, 승인, 내부 프로토콜, 완료 이벤트와 테넌트 경계를 다룹니다. `ProcessInstanceReadTenantBoundaryTest`는 실제 MVC/서비스와 모의 이력으로 두 읽기 API를 검사하며 실제 Flowable DB/Gateway 통합을 대체하지 않습니다. `it/Fw*IT`는 보호된 격리 환경이 필요하고 기본 Surefire 단위 실행에 포함되지 않습니다. Docker 빌드, 단위 테스트, 실제 승인, 브라우저 이미지와 메시지/알림 검증은 따로 기록하며 과거 이미지가 이번 업무 재현을 입증하지 않습니다. 명령은 [AGENTS.md](../AGENTS.md)에 모읍니다.

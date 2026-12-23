@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: master-0005-md-partner-identity-upgrade
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: >
+        md_partner 增加统一社会信用代码、境内外标识、简称与助记码，
+        并新增境内有效信用代码生成列守卫与租户唯一索引；
+        软删或境外主体不参与信用代码唯一约束，避免同名误合并。
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `md_partner`
+                ADD COLUMN `credit_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '统一社会信用代码',
+                ADD COLUMN `domicile_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DOMESTIC' COMMENT '境内外标识：DOMESTIC/OVERSEAS',
+                ADD COLUMN `short_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '简称',
+                ADD COLUMN `mnemonic_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '助记码',
+                ADD COLUMN `active_credit_code_guard` varchar(64) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN ((`deleted` = 0) AND (`domicile_type` = 'DOMESTIC') AND (`credit_code` IS NOT NULL) AND (`credit_code` <> '')) THEN UPPER(TRIM(`credit_code`)) ELSE NULL END)) STORED
+                  COMMENT '境内有效信用代码唯一守卫',
+                ADD UNIQUE KEY `uk_md_partner_domestic_credit` (`tenant_id`,`active_credit_code_guard`);
+      rollback:
+        - sql:
+            sql: SELECT 1;

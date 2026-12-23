@@ -1,10 +1,10 @@
 # プリセット、コンテナ開発、サービス拡張
 
-対象：2026-10-17 に確認した CLI 0.6.1、サービステンプレート 1.5.1、CRUD テンプレート 1.1.1、プリセット配布テンプレート 1.1.0。実行者はローカル開発者で、業務ログインは不要です。generated は独立した学習用出力で、正式 seed ではありません。[初回起動](quick-start.jp.md)で Docker ツールイメージ、依存、作業ディレクトリのマッピングを準備します。サービス、ビルド、テスト、ブラウザーはローカル Docker で実行し、個人の未コミット変更がある正式作業場所で接続実験をしません。
+対象：確認済みの CLI 0.6.1、サービステンプレート 1.5.1、CRUD テンプレート 1.1.1、プリセット配布テンプレート 1.1.0。実行者はローカル開発者で、業務ログインは不要です。generated は独立した学習用出力で、正式 seed ではありません。[Docker デプロイガイド](../docker-deployment.jp.md)で Docker ツールイメージ、依存、作業ディレクトリのマッピングを準備します。サービス、ビルド、テスト、ブラウザーはローカル Docker で実行し、個人の未コミット変更がある正式作業場所で接続実験をしません。
 
 ## 1. プリセットを選択して生成する
 
-プリセットはモジュールを選び、catalog が依存関係の閉包を計算します。preset list は core、workflow、crm、supply-chain、full を表示します。explain crm の explicit と resolved を確認してください。構成とリソース予算は[依存マトリクス](../preset-dependency-matrix.jp.md)を参照します。
+プリセットはモジュールを選び、catalog が依存関係の閉包を計算します。`preset list` は 6 種類の正式プリセット（`core`、`workflow`、`crm`、`supply-chain`、`full`、`erp-full`）を表示します。`explain crm` で explicit と resolved を確認してください。構成とリソース予算は[依存マトリクス](../preset-dependency-matrix.jp.md)を参照します。
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset list
@@ -82,7 +82,7 @@ CRUD が現在生成するのは中国語の説明と ja-JP/ko-KR の用語 YAML
 
 停止：小さい dev up 閉包でコードと更新経路を残します。切り出し：preset create でロック、ナビゲーション、画像、AI 規則を含む新規プロジェクトを作ります。恒久削除：逆依存、Gateway/Nacos/Compose、Maven、メニュー/ルート、権限/seed、更新、consumer、job を調査し、固有機能を先に移します。実行済み migration は変更しません。既存データの更新には独立したバックアップと復旧計画が必要です。
 
-scaffold/catalog/modules.yaml と scaffold/presets/*.yaml で依存閉包と資源の所有者を管理し、派生表と5プリセット検証を更新します。[カスタムプリセット](../custom-preset-tutorial.jp.md)、[保守](../preset-maintenance.jp.md)、[更新](../preset-upgrade-guide.jp.md)を参照してください。Maven module の削除だけでは完了しません。
+プリセットを追加または調整するときは、scaffold/catalog/modules.yaml と scaffold/presets/*.yaml で依存閉包と資源の所有者を管理し、派生マトリクスと 6 プリセット検証を更新します。[カスタムプリセット](../custom-preset-tutorial.jp.md)、[保守](../preset-maintenance.jp.md)、[更新](../preset-upgrade-guide.jp.md)を参照してください。Maven module の削除だけでは完了しません。
 
 ## 6. 検証と後片付け
 
@@ -96,7 +96,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev doctor
 ```
 
-ボリュームは保持します。今回の一意な業務キーで教材データを片付けます。generated の正確な対象と新しい個人ファイルを確認してから所有する出力を削除します。不明なディレクトリの上書き、git clean/reset --hard、Docker 全体の prune は行いません。ログと token はリポジトリ外へ置きます。[ソース調査](../wiki/source-debugging.jp.md)も参照してください。
+ボリュームは保持します。今回の一意な業務キーで教材データを片付けます。generated の正確な対象と新しい個人ファイルを確認してから所有する出力を削除します。不明なディレクトリの上書き、git clean/reset --hard、Docker 全体の prune は行いません。ログと token はリポジトリ外へ置きます。実行時のトラブルシューティングとオブザーバビリティの入口は[オブザーバビリティ導入とトラブルシューティング](../wiki/observability-practice.jp.md)を参照してください。
 
 ## 7. 実際の端末結果と照合する
 
@@ -201,7 +201,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 該当ソース変更時だけビルドを繰り返し、ハッシュが一致する有効報告は再利用できます。Reactor、failures/errors/skipped、フロント終了コードを確認し、イメージ識別、ソースハッシュ、時刻、秘匿化報告を保持します。
 
-単体/設定/Controller の報告は各アサーション範囲のみを証明し、実 CAPTCHA、Workflow/MQ、DB 並行性や手順の実行を証明しません。実操作は [SRM Wiki](srm-flow.jp.md) のアカウント、招待、一意接頭辞、証拠範囲に従います。成功業務キーは先に照会し重複作成しません。DB 統合は破棄可能環境で行い共有業務 DB を使いません。
+単体/設定/Controller の報告は各アサーション範囲のみを証明し、実 CAPTCHA、Workflow/MQ、DB 並行性や手順の実行を証明しません。実操作は [SRM 利用ガイド](../wiki/usage-srm.jp.md) のアカウント、招待、一意接頭辞、証拠範囲に従います。成功業務キーは先に照会し重複作成しません。DB 統合は破棄可能環境で行い共有業務 DB を使いません。
 
 失敗時は詳細/version、ロール、tenant/owner または ACTIVE PortalUser を確認し trace/コードを保存します。ロール Saga と承認開始の再試行は別能力で、COMPLETED やエラー文字列だけで再開始しません。
 

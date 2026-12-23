@@ -7,6 +7,21 @@ export function hasSupplierPortalAccess(permissions: string[], roles: string[] =
   return roles.includes('SUPPLIER') || permissions.includes('srm:portal:enroll')
 }
 
+/** 具备管理端准入资格的非 system/base 业务域权限前缀。 */
+const MANAGEMENT_DOMAIN_PREFIXES = [
+  'job:',
+  'workflow:',
+  'crm:',
+  'procurement:',
+  'master:',
+  'inventory:',
+  'finance:',
+  'sales:',
+  'manufacturing:',
+  'project:',
+  'hr:',
+]
+
 /**
  * 判断当前账号是否具备管理端身份。
  *
@@ -22,9 +37,7 @@ export function hasManagementAccess(permissions: string[], roles: string[] = [])
   return permissions.some((code) => (
     code.startsWith('system:')
     || code.startsWith('base:')
-    || code.startsWith('job:')
-    || code.startsWith('workflow:')
-    || code.startsWith('crm:')
+    || MANAGEMENT_DOMAIN_PREFIXES.some((prefix) => code.startsWith(prefix))
     || code.startsWith('srm:overview:')
     || code.startsWith('srm:supplier:')
     || code.startsWith('srm:contact:')
@@ -37,8 +50,6 @@ export function hasManagementAccess(permissions: string[], roles: string[] = [])
     || code === 'srm:portal:invite'
     || code.startsWith('srm:portal:invite:')
     || code.startsWith('asset:')
-    || code === 'inventory:overview'
-    || code === 'finance:overview'
   ))
 }
 

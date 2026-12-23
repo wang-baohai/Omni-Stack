@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0007-partner-approval-candidate-role
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      comment: >
+        客商两阶段准入与敏感变更审批模型的候选人角色调整为具备组织范围授权的 PROCUREMENT_MANAGER，
+        修复 SUPER_ADMIN 无 sys_user_role_scope 导致 ScopedRoleAssignmentListener 找不到候选人的问题。
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              UPDATE wf_process_model_version version
+              JOIN wf_process_model model
+                ON model.id = version.model_id AND model.tenant_id = version.tenant_id
+              SET version.bpmn_xml = REPLACE(version.bpmn_xml,
+                    '"roleCode":"SUPER_ADMIN"', '"roleCode":"PROCUREMENT_MANAGER"')
+              WHERE model.tenant_id = 1
+                AND model.model_key IN ('partner_onboarding_two_stage', 'partner_change_approval')
+                AND version.bpmn_xml LIKE '%"roleCode":"SUPER_ADMIN"%';
+      rollback:
+        - sql:
+            sql: SELECT 1;

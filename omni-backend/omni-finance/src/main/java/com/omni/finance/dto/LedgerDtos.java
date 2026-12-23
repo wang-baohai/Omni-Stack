@@ -78,6 +78,7 @@ public final class LedgerDtos {
         @Serial private static final long serialVersionUID = 1L;
         /** 冲销动作 ID。 */ @NotBlank @Size(max = 128) private String actionId;
         /** 冲销原因。 */ @NotBlank @Size(max = 500) private String reason;
+        /** 冲销业务日期（可选，缺省使用当前日期）。 */ private LocalDate businessDate;
     }
 
     /** 凭证查询。 */

@@ -14,7 +14,7 @@
 
 ## 2. 4개 뷰 분리와 라우팅 분기 전체도
 
-개편된 개인 워크스페이스(`/workspace/overview`)는 **행동과 업무 시그널 우선**을 핵심 원칙으로 삼아, 뒤섞여 있던 책임을 서로 간섭하지 않는 4개 뷰로 분리하고 운영 콘솔과의 대상 경계를 명확히 했습니다.
+개편된 개인 워크스페이스(`/workspace/overview`)는 **행동과 업무 시그널 우선**을 핵심 원칙으로 삼아 개요, 앱 카탈로그, 결재, 개인 작업을 독립적으로 전환할 수 있는 뷰로 분리했습니다. 실제 페이지는 [workspace/index.vue](../../omni-frontend/src/views/workspace/index.vue), 카탈로그 컴포넌트는 [WorkspaceAppCatalog.vue](../../omni-frontend/src/components/workspace/WorkspaceAppCatalog.vue), 라우트 가드는 [router/index.ts](../../omni-frontend/src/router/index.ts)에 있습니다. 아래 흐름은 라우팅 분기만 설명하며 운영 페이지가 순수 업무 계정에 공개된다는 뜻이 아닙니다.
 
 ```mermaid
 flowchart TD
@@ -42,9 +42,9 @@ flowchart TD
 | 라우트 / 뷰 | 역할과 책임 | 대상 사용자 | 명시적 금지 사항 |
 | --- | --- | --- | --- |
 | `/workspace/overview`(`overview`) | 행동 허브(결재 대기·개인 작업 상태 카드 + 최대 4장 업무 시그널 카드) + 컴팩트 개인 사이드 레일(신원, 최근 방문 Top 6, 즐겨찾기) | 모든 내부 관리/업무 계정 | 16개 앱 타일 평면 나열 금지; 첫 화면 결재/작업 테이블 사전 마운트 금지; 메뉴 로딩 상태로 계정 카드 차단 금지 |
-| `/workspace/overview`(`apps`) | 독립 전체 폭 앱 카탈로그(5도메인 분류 + 키워드 필터 + 즐겨찾기 전환), 앱 서랍과 완전 동일 소스 | 모든 내부 관리/업무 계정 | 우측 정보 레일(`.ws-side`) 중복 렌더링 금지, 앱 탐색 공간 확보 |
+| `/workspace/overview`(`apps`) | 독립 전체 폭 앱 카탈로그 `WorkspaceAppCatalog`(5도메인 분류 + 키워드 필터 + 즐겨찾기 전환), 전역 앱 서랍과 동일한 도메인 정의 사용 | 모든 내부 관리/업무 계정 | 카탈로그에는 현재 사용자에게 인가되어 표시 가능한 앱만 노출하며 미인가 모듈을 임의로 채우지 않고 우측 정보 레일도 중복 렌더링하지 않음 |
 | `/workspace/overview`(`approvals` / `jobs`) | 전체 폭 실행 패널, 최초 활성화 시 컴포넌트 마운트, `#approvals` / `#my-tasks` 앵커 호환 유지 | 권한에 따라 표시(`workflow:*` / 로그인 상태) | 무조건 `v-show`로 첫 화면 사전 마운트해 동시 상세 목록 조회 금지 |
-| `/admin/dashboard` | 플랫폼 기술 스택 기준선 및 개발/운영 진단 페이지 | `system:*` 또는 `monitor:*` 권한 계정만 | 운영 권한 없는 순수 업무 계정은 일괄 `/workspace`로 리다이렉트 |
+| `/admin/dashboard` | 플랫폼 기술 스택 기준선 및 개발/운영 진단 페이지 | 플랫폼 운영 진단 권한을 가진 관리자 계정만; 공급업체 전용 역할 계정은 관리 콘솔에 진입 불가 | 자산 셀프서비스 제한 계정은 자산 셀프서비스 진입점으로 돌아가며, 그 외 운영 권한 없는 계정은 가드 규칙에 따라 리다이렉트되므로 일괄 `/workspace`로 단정하지 않음 |
 
 ::: tip 왜 `#approvals`와 `#my-tasks` 앵커 호환을 유지하나요?
 많은 알림 메일, 할 일 리마인더, 기존 북마크가 `/workspace/overview#approvals`나 `#my-tasks`로 직접 연결되어 있습니다. 워크스페이스는 초기화 시 URL Hash를 해석해 해당 뷰로 자동 전환하고 컴포넌트를 온디맨드로 마운트하므로, 기존 링크를 깨뜨리지 않고 IA를 업그레이드할 수 있습니다.

@@ -159,7 +159,7 @@ Auth が新テナントを開通すると `tenant.provision-requested.v1` を発
 
 ### 実装要点
 
-- `TenantModuleProvisioner` Bean がある場合のみ handler と Function を組み込み（`MqLogAutoConfiguration.java:101-118`）。
+- `TenantModuleProvisioner` Bean がある場合のみ handler と Function を組み込み（`MqLogAutoConfiguration.java:101-122`）。
 - `requestId + moduleId` でレシートを照会し、存在すればスキップ。
 - 初期化、`SUCCESS` レシート、成功結果の Outbox は同一トランザクションで確定します。失敗時は先にロールバックし、独立トランザクションで `FAILED` レシートと失敗結果メッセージを保存します。
 - 結果イベントは決定論的 ID を使い、再送時の照合を可能にする。
@@ -180,6 +180,12 @@ Auth が新テナントを開通すると `tenant.provision-requested.v1` を発
 - 内部トークン欠落・誤りは 401。
 - 外部管理画面の照会は各サービスの `MqMessageController` が `X-Tenant-Id` で行います。
 
+## 付録：ERP 在庫転記イベントプロジェクションと中継自動登録
+
+Outbox のコア実装に加え、本モジュールは以下も提供します：
+- `StockPostingEvent` / `StockPostingProjection`：購買・在庫などのサービスが在庫転記結果イベントとローカルプロジェクション構造を統一して扱うための定義；
+- `MqRelayJobRegistrar`：XXL-JOB 有効かつ条件を満たす場合、自サービスの `mqRelayHandler` ジョブをスケジューリングセンターへ冪等に自動登録。
+
 ## 付録：状態と扱い
 
 | 状態 | 意味 | 扱い |
@@ -196,6 +202,6 @@ Auth が新テナントを開通すると `tenant.provision-requested.v1` を発
 <details>
 <summary>事実境界とソース範囲に関する注記</summary>
 
-ソースの範囲：Java ファイル 15 個。バックオフとデッドレターは `MqMessageRelayService` に基づきます。ソースや状態の説明だけでは、実行環境での配送成功を証明できません。
+ソースの範囲：Java ファイル 17 個。バックオフとデッドレターは `MqMessageRelayService` に基づきます。ソースや状態の説明だけでは、実行環境での配送成功を証明できません。
 
 </details>

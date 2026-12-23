@@ -1,10 +1,10 @@
 # メッセージ信頼性（Transactional Outbox）
 
-本書はキュー登録、配信、管理、受信処理の現在の境界を定義します。操作手順と実際の画面は [メッセージ Wiki](wiki/outbox-development.jp.md)、ブレークポイントと競合テストは [ソースデバッグ](wiki/source-debugging.jp.md#outbox) を参照してください。
+本書は現在のキュー登録、配信、管理、受信処理の境界を定義します。概念・原理と実践的なトラブルシューティングは [統合 MQ 管理トピック](wiki/mq-principles.jp.md) と [common-mqlog](wiki/common-mqlog.jp.md) を参照してください。
 
 ## 1. 構成
 
-common-core が ReliableMessageRelay を定義し、common-mqlog がローカル Outbox、XXL-JOB 中継、送信戦略を提供します。Base の管理集約は現在 Base と CRM のみを対象とし、全サービスの Outbox を表示するものではありません。
+`ReliableMessageRelay` は common-core で定義され、common-mqlog がローカル Outbox、XXL-JOB 中継、送信戦略を提供します。Base の管理集約は現在 Base と CRM のみを対象としており、これをもって他サービスの Outbox が統合画面に表示されていると断定できません。`omni-common-mqlog` への直接依存は 11 サービスに存在しますが、各サービスが Stream binding を宣言しているか、中継を有効化しているか、および具体的な業務コンシューマーの有無は catalog と実行設定で確認すべきであり、依存数は実際のプロデューサー数と同じではありません。
 
 - キュー登録は一意な msgId を生成し、payload を直列化して正の tenantId を検証し、サービス内の sys_mq_message に保存します。broker_type は現在 rocketmq 固定です。
 - 4引数 send は REQUIRED を使用します。業務と Outbox の原子的コミットには、同じデータソースと有効なローカルトランザクションが必要です。Controller の @OperLog 後処理は、終了済みの業務トランザクションとの原子性を保証しません。

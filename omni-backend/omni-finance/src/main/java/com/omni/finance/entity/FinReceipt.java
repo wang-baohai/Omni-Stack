@@ -34,6 +34,10 @@ public class FinReceipt extends BaseEntity {
     private String referenceNo;
     private LocalDateTime confirmedTime;
     private Long voucherId;
+    private Long reversalVoucherId;
+    private String cancelRequestId;
+    private String cancelReason;
+    private LocalDateTime cancelledTime;
     @Version private Integer version;
     @TableLogic private Integer deleted;
 }

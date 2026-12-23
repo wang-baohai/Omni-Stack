@@ -33,9 +33,9 @@ What you want to do: learn about the project and read tutorials, then find the s
 Who can do it: everyone, no sign-in required.
 Where to start: open `http://localhost:3000` in a browser.
 
-![Wiki home: light-mode unified top bar with Omni-Stack branding, language switcher, theme switcher, Supplier Entry, and Login buttons; below it, the 17-group chapter sidebar and project Wiki body](../images/en-US/platform-site-home.png)
+![Wiki home: light-mode unified top bar with Omni-Stack branding, language switcher, theme switcher, Supplier Entry, and Login buttons; below it, the 16-group chapter sidebar and project Wiki body](../images/en-US/platform-site-home.png)
 
-What you will see: Home uses light mode by default, with a unified top bar displaying the “Omni-Stack” brand, language switcher, theme switcher, “Supplier Entry”, and “Login” buttons; directly below are the 17-group chapter sidebar on the left, the project Wiki body in the centre, and the on-page outline on the right. Click any left group or reading entry in the body to open an article, use search to locate content quickly, and use the right outline to jump to a section. “Login” at the top right opens internal sign-in, while “Supplier Entry” opens the supplier portal. Signed-in internal users still read the same Wiki here. If you have workspace access, “My Workspace” is the account area's only business entry; clicking it opens a new browser tab and keeps the Wiki home tab open.
+What you will see: Home uses light mode by default (the frontend application default theme is `light`), with a unified top bar displaying the “Omni-Stack” brand, language switcher, theme switcher, “Supplier Entry”, and “Login” buttons; directly below are the 16-group chapter sidebar on the left, the project Wiki body in the centre, and the on-page outline on the right. Click any left group or reading entry in the body to open an article, use search to locate content quickly, and use the right outline to jump to a section. “Login” at the top right opens internal sign-in, while “Supplier Entry” opens the supplier portal. Signed-in internal users still read the same Wiki here. If you have workspace access, “My Workspace” is the account area's only business entry; clicking it opens a new browser tab and keeps the Wiki home tab open.
 How to recover: if the document cannot load, use the page's retry button or open the Wiki separately. If the whole site is unreachable, confirm that the application is running and that the address and port match your environment, then reload. Avoid repeated sign-in submissions.
 
 ### 1.2 Signing in as an administrator
@@ -139,12 +139,12 @@ Clicking "My Workspace" on Home opens a new browser tab while keeping the Wiki t
 ### 2.2 Full-Width Application Catalog & Top-Bar "Applications" Drawer (5 Domains, 16 Apps)
 
 - **Where to start**: click "Application Catalog" in the secondary nav, or click "Applications" at the top-left of the header from any view to open the global drawer.
-- **What you will see**: both entry points share the same source and organize all **16 application modules** across **5 business domains**:
-  - **Finance & Tax (1)**: Financial Management (15 menus)
-  - **Supply Chain & Sales (5)**: CRM, SRM, Procurement Execution, Inventory Management, Sales Management
-  - **Manufacturing & Projects (3)**: Asset Management, Manufacturing Execution, Project Management
+- **What you will see**: workspace overview statistics and business signal cards are aggregated directly by the frontend from read-only endpoints of the corresponding microservices (`omni-base` does not act as a workspace BFF). Both "Application Catalog" and the top-bar "Applications" drawer share the same source and organize all **16 application modules** across **5 business domains**:
+  - **Finance & Tax (1)**: Finance (17 pages)
+  - **Supply Chain & Sales (5)**: CRM, SRM, Procurement, Inventory, Sales
+  - **Manufacturing & Projects (3)**: Asset Management, Manufacturing, Project Management
   - **HR & Organization (1)**: Human Resources
-  - **Platform & Governance (6)**: System Management, **Dictionaries & Codes** (formerly Basic Data), Job Scheduling, Operations Monitoring, Workflow Engine, **Master Data Management**
+  - **Platform & Governance (6)**: System Management, **Dictionaries & Codes** (formerly Basic Data), Job Scheduler, Monitoring, Workflow, **Master Data** (8 pages)
 
 ![Workspace standalone full-width application catalog: all 16 apps grouped across 5 business domains, with Master Data under Platform & Governance](../images/en-US/platform-workspace-apps.png)
 
@@ -289,7 +289,11 @@ Who can do it: administrators.
 
 ![Message records: status, retry count and actions](../images/en-US/platform-mq-messages.png)
 
-What you will see: pending, sent, failed, dead-letter and skipped states. Authorized users can resend or skip dead letters. Pending has not reached the broker; Sent means the sender successfully handed it to the broker, without proving that the receiving business operation completed.
+::: warning Aggregation Scope Boundary
+The current "MQ Messages" page backend (`MqMessageAggregationServiceImpl`) **aggregates Outbox messages only from `omni-base` and `omni-crm`**, and does not include messages from the remaining 9 Outbox-enabled services (`omni-auth`, `omni-workflow`, `omni-srm`, `omni-procurement`, `omni-asset`, `omni-master`, `omni-inventory`, `omni-finance`, `omni-sales`). To troubleshoot async message backlogs or dead letters in other business services, use the Grafana "MQ and Outbox" dashboard, the corresponding service's internal endpoint, or its database Outbox table.
+:::
+
+What you will see: the page displays `PENDING`, `SENT`, `FAILED`, `DEAD_LETTER`, and `SKIPPED` states for `omni-base` and `omni-crm`; **both `FAILED` and `DEAD_LETTER` messages can be resent according to permissions**, and dead letters can also be marked as skipped. Pending has not reached the broker; Sent means the sender successfully handed it to the broker, without proving that the receiving business operation completed.
 How to recover: when a message stays pending, first confirm the scheduler and message service are healthy; before resending, confirm whether the business side effect already happened so you do not process it twice.
 
 ## 6. Jobs

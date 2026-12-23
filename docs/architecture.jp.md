@@ -87,28 +87,37 @@ XXL-JOB 3.3.1 は Admin とエグゼキューターを分離し、`omni-common-j
 | `omni-common-mqlog` | Outbox、中継、送信戦略、管理クエリ。optional 依存だけで利用側の全能力が有効になるわけではない |
 | `omni-common-operlog` | @OperLog アスペクトと信頼送信/直接送信。Auth のセキュリティ監査は sys_audit_log が管理し、このライブラリを取り込まない |
 | `omni-common-workflow` | Flowable 自動設定と承認 SPI。Workflow エンジンサービス専用 |
-| `omni-common-service` | Servlet ID、内部 API、TenantLine/DataScope、Auth 設定クライアント、XSS 設定取得。現在 CRM/SRM/Procurement/Asset が使用し、Auth/Base/Workflow は独自設定を維持 |
+| `omni-common-service` | Servlet ID、内部 API、TenantLine/DataScope、Auth 設定クライアント、XSS 設定取得。`omni-common-service` の直接依存は 11 の業務サービス（asset、crm、finance、hr、inventory、manufacturing、master、procurement、project、sales、srm）をカバー。Auth/Base/Workflow/Gateway は独自設定を維持。依存の存在はすべてのセキュリティ機能が有効であることを意味しない |
 
-### 4.2 マイクロサービスモジュール（8 個）
+### 4.2 マイクロサービスモジュール（15 個の常駐サービスと 1 個のマイグレーター）
 
-ポート欄は既定のホスト業務ポートで、Spring Boot コンテナ内部は `8080` です。
+ポート欄は既定のホスト業務ポートで、Spring Boot コンテナ内部は `8080` です。既定の管理ポートは auth 19900、base 19901、gateway 19902、workflow 19903 で、crm、srm、procurement、asset、master、inventory、finance、sales、manufacturing、project、hr は `MANAGEMENT_PORT` により既定 19904–19914（サービス表と同順）となります。これらはリポジトリ設定であり、今回の実行中ポートの実測記録ではありません。
 
-| サービス | ポート | 所有する業務と事実の入口 |
+| サービス | 業務ポート | 所有する業務と事実の入口 |
 |---|---|---|
 | `omni-auth` | 8100 | テナントユーザー、RBAC、セキュリティ監査、ログイン/認可サーバー、ソーシャルログイン、XSS 設定。[主要フロー](core-flows.jp.md) |
 | `omni-base` | 8101 | 辞書、操作ログ、ジョブ、MQ 管理。[スケジューリング](scheduling.jp.md)、[MQ](mq-reliability.jp.md) |
-| `omni-gateway` | 8102 | 明示ルート、ログイン JWT、ID ヘッダー処理、安全応答ヘッダー。[API 契約](api-contract.jp.md) |
+| `omni-gateway` | 8102 | 26 本の明示ルート、ログイン JWT、テナントヘッダー検証、ID ヘッダー処理、安全応答ヘッダー。[API 契約](api-contract.jp.md) |
 | `omni-workflow` | 8103 | モデル、インスタンス、承認、候補者、未処理タスク。[Workflow](workflow.jp.md) |
 | `omni-crm` | 8104 | リード、顧客、連絡先、商談、活動、変換。[CRM](crm.jp.md) |
 | `omni-srm` | 8105 | サプライヤー、評価、リスク、Portal Saga、見積協働。[SRM](srm.jp.md)、[設計](design/srm-design.jp.md) |
-| `omni-procurement` | 8106 | 品目、購買申請、RFQ、発注、入荷。[調達設計](design/procurement-design.jp.md) |
-| `omni-asset` | 8107 | 検収計上、割当/返却、移管、廃棄、履歴。[資産設計](design/asset-design.jp.md) |
+| `omni-procurement` | 8106 | 品目、購買申請、RFQ、発注、入荷。[調達設計判断](design/procurement-design.jp.md) |
+| `omni-asset` | 8107 | 資産台帳、入荷、払出/返却、移管/廃棄承認。[資産設計判断](design/asset-design.jp.md) |
+| `omni-master` | 8108 | 統合取引先、SKU、法人、ソース対応、マスターデータガバナンス。[Master](master.jp.md) |
+| `omni-inventory` | 8109 | 在庫入出庫/残高と棚卸。[在庫の事実](inventory.jp.md) |
+| `omni-finance` | 8110 | 総勘定元帳、債権債務、資金/税務、月次決算、取引先与信管理。[財務の事実](finance.jp.md) |
+| `omni-sales` | 8111 | 受注、出荷、返品協働。[販売の事実](sales.jp.md) |
+| `omni-manufacturing` | 8112 | 生産製造伝票と実行。[製造の事実](manufacturing.jp.md) |
+| `omni-project` | 8113 | プロジェクトとタスク管理。[プロジェクトの事実](project.jp.md) |
+| `omni-hr` | 8114 | 人事と給与基盤。[HR の事実](hr.jp.md) |
 
-`omni-db-migrator` は別の実行モジュールで、一度限りのデータベース作成、Liquibase、シード、vendor コンポーネントの初期化を担当します。第9の常駐業務サービスではありません。親 reactor は19子モジュール、親を含め20 Maven プロジェクトです。
+`omni-db-migrator` は別の実行モジュールで、一度限りのデータベース作成、Liquibase、シード、vendor コンポーネントの初期化を担当します。常駐業務マイクロサービスではありません。親 reactor は 26 個の子モジュールを含み、親を含めて合計 27 個の Maven プロジェクトです。
+
+**実行スイッチ境界**：ソース設定では crm、srm、procurement、asset、master、inventory、finance、sales、manufacturing、project、hr が `omni.service.tenant.enabled=true` を明示設定しています。`omni.service.data-scope.enabled=true` をソースで明示設定しているのは crm、srm、procurement、asset、master、finance、project、hr で、inventory、sales、manufacturing は明示的に `false` です。Auth/Base/Workflow/Gateway のテナントとデータ範囲は各実装または既定設定で処理されるため、ドメインサービス行列で一概に扱えません。テナントプラグインの有効化は全テーブルがインターセプト方針に含まれる証明にはならず、DataScope の有効化も全 Mapper の保護を証明しません。方針クラス、注釈入口、ドメイン文書がさらなる根拠となります。
 
 ### 4.3 フロントエンドモジュール
 
-`omni-frontend` は Vue 3、Pinia 3、Vue Router 5、Element Plus、Axios、Vite 8 の SPA です。開発と Nginx 静的配信は共に既定 `3000`。四言語資産、セッション、メニューの責務は[フロントエンド規約](frontend-patterns.jp.md)を参照してください。
+`omni-frontend` は Vue 3、Pinia 3、Vue Router 5、Element Plus、Axios、Vite 8 の SPA です。開発と Nginx 静的配信は共に既定 `3000`。`src/stores/` には現在 5 個の setup store（user、app、permission、workspace、workspaceSignals）があり、業務ドメインごとに 1 store ではありません。四言語資産、セッション、メニューの責務は[フロントエンド規約](frontend-patterns.jp.md)を参照してください。グローバルドロワーとワークスペースの業務ドメイン分類は同一の `WORKSPACE_DOMAIN_DEFS` を使用します：finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]。未登録コードは other に分類され、渡された可視モジュールだけを返します。これはナビゲーション分類であり、バックエンド権限やデータ範囲設定ではありません。
 
 ---
 
@@ -122,13 +131,16 @@ XXL-JOB 3.3.1 は Admin とエグゼキューターを分離し、`omni-common-j
 | common、common-mybatis、common-redis、common-operlog、common-workflow | common-core |
 | common-mqlog | common-core、common-job（optional） |
 | common-service | common-core、common、common-mybatis、common-redis |
-| auth | common-core、common、common-mybatis、common-redis、common-job、common-mqlog |
-| base | auth 行の共通ライブラリ + common-operlog |
+| auth | common-core、common-mybatis、common-redis、common-job、common-mqlog（推移的依存でも共通ランタイムを取得） |
+| base | common-core、common-mybatis、common-redis、common-job、common-mqlog、common-operlog |
 | workflow | base 行の共通ライブラリ + common-workflow |
-| crm、srm、procurement、asset | base 行の共通ライブラリ + common-service |
+| crm、srm、procurement、asset | common-service、common-core、common-mybatis、common-redis、common-operlog、common-job、common-mqlog |
+| master | common-service、common-redis、common-operlog、common-job、common-mqlog |
+| inventory、finance、sales | common-service、common-operlog、common-job、common-mqlog |
+| manufacturing、project、hr | common-service |
 | gateway | common-redis-reactive |
 
-表では `omni-` 接頭辞を省略します。core に他の共通依存がないことは、全ライブラリや Gateway が core に依存する意味ではありません。Maven reactor は実依存を並べ、`<modules>` の文字列順だけを依存関係にしません。
+表では `omni-` 接頭辞を省略します。これは直接の共通ライブラリ依存の要約であり、完全な POM に代わるものではありません。各サービスは推移的依存で core/common のクラスを取得する場合もあります。`omni-common-mqlog` は 11 サービス（auth、base、workflow、crm、srm、procurement、asset、master、inventory、finance、sales）の POM に直接現れますが、catalog の MQ producers/consumers が実際の Stream binding を別途記録しており、ライブラリ依存をもって全送信側が接続済みとみなすことはできません。core に他の共通依存がないことは、全ライブラリや Gateway が core に依存する意味ではありません。Maven reactor は実依存を並べ、`<modules>` の文字列順だけを依存関係にしません。
 
 ### モジュールと全体の関係
 
@@ -186,7 +198,7 @@ Auth -> CAPTCHA / tenant-user authentication -> JWT
 Frontend -> Gateway(protected route) -> preauthentication -> business service
 ```
 
-CAPTCHA 消費、テナント内ユーザー検証、既定ロール、Token 取消、プロトコル差異は[主要フロー](core-flows.jp.md)と [API 契約](api-contract.jp.md)、操作・復旧は[認証ガイド](guides/authentication.jp.md)が管理します。この概観はメソッド一覧や新しいログイン検証記録ではありません。
+CAPTCHA 消費、テナント内ユーザー検証、既定ロール、Token 取消、プロトコル差異は[主要フロー](core-flows.jp.md)と [API 契約](api-contract.jp.md)が管理し、認証の仕組みと障害調査は[認証と認可](wiki/authentication-principles.jp.md)を参照してください。この概観はメソッド一覧や新しいログイン検証記録ではありません。
 
 ### 7.2 MQ 信頼メッセージ配信フロー
 
@@ -197,7 +209,7 @@ mqRelayHandler -> MqMessageRelayService -> MessageSender -> Broker
 
 `ReliableMessageRelay.send(bindingName, payload, tenantId)` は tenantId を明示し、業務更新とローカルに確定します。中継はテナントを横断し、管理照会は tenantId で絞ります。接続済みドメインの消費側は個別にテナント、Inbox/冪等性、ローカルトランザクションを検証し、全消費側が同じ実装とは仮定しません。
 
-送信状態、バックオフ、再送、消費冪等性は [MQ 信頼性](mq-reliability.jp.md)、ソース説明は [Outbox 開発](wiki/outbox-development.jp.md)が管理します。Broker 受信、業務消費完了、ローカル Outbox コミットは別段階です。
+送信状態、バックオフ、再送、消費冪等性は [MQ 信頼性](mq-reliability.jp.md)が管理し、ソース解説と実践は[統合 MQ 管理](wiki/mq-principles.jp.md)と [common-mqlog](wiki/common-mqlog.jp.md)を参照してください。Broker 受信、業務消費完了、ローカル Outbox コミットは別段階です。
 
 ---
 
@@ -231,7 +243,7 @@ MySQL 正常後に一度限りの Migrator を実行し、正常終了後に Nac
 
 ### 9.2 データベーススキーマ
 
-[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java) が現在の9対象を管理し、入口は `database/changelog/<id>/db.changelog-<id>.yaml` です。表は所有関係を記録し、全テーブル数・列・索引一覧を複製しません。
+[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java) が 16 対象（14 のプラットフォームデータベースと 2 つの vendor データベース）を管理し、各入口は `database/changelog/<id>/db.changelog-<id>.yaml` です。表は所有関係を記録し、全テーブル数・列・索引一覧を複製しません。
 
 | id | データベース | 所有する事実 |
 |---|---|---|
@@ -242,10 +254,17 @@ MySQL 正常後に一度限りの Migrator を実行し、正常終了後に Nac
 | srm | omni_srm | サプライヤー、ポータル、評価/リスク、見積協働 |
 | procurement | omni_procurement | 購買申請、RFQ、発注、入荷、Inbox |
 | asset | omni_asset | 資産、履歴、移管、廃棄、Inbox |
+| master | omni_master | 統合取引先、SKU、法人、ソース対応、ガバナンス |
+| inventory | omni_inventory | 在庫入出庫/残高、棚卸、倉庫受領補償 |
+| finance | omni_finance | 総勘定元帳、債権債務、資金/税務、月次決算、与信管理 |
+| sales | omni_sales | 受注、出荷、返品協働 |
+| manufacturing | omni_manufacturing | 生産製造伝票と実行 |
+| project | omni_project | プロジェクトとタスク |
+| hr | omni_hr | 人事と給与基盤 |
 | nacos | nacos_config | Nacos vendor 構造と初期化 |
 | xxl-job | xxl_job | XXL-JOB vendor 構造と初期化 |
 
-7業務 DB はそれぞれ独立 Outbox を持ちます。共有 DDL の唯一入口は [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml) で、各業務 changelog が参照します。正式な Workflow Compose は Flowable の schema 自動更新を無効にし、vendor 移行列を使用します。
+共通 Outbox テーブル `sys_mq_message` の DDL における唯一の共通入口は [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml) で、その集約入口は [db.changelog-common-mq.yaml](../database/changelog/common/db.changelog-common-mq.yaml) です。現在 `database/changelog/<id>/db.changelog-<id>.yaml` でこの共通集約を直接参照する業務 DB は auth、base、workflow、crm、srm、procurement、asset、master、inventory、finance、sales（11 個）であり、manufacturing、project、hr は現在未参照のため、旧文書に基づいて同一 Outbox 書込チェーンが有効とみなすことはできません。実際にキュー登録されるかは業務呼び出し、非同期配信設定、エグゼキューター登録にも依存します。正式な Workflow Compose は Flowable の schema 自動更新を無効にし、vendor 移行列を使用します。
 
 構造、索引、制約、前進のみの移行は `database/changelog/`、冪等データは `scripts/sql/seed/` が所有し、`database/seed/manifest.yaml` のハッシュと自然キー検証で管理します。完全な構造はドメイン事実/設計と移行を参照し、アーキテクチャの抜粋や旧手動 SQL を第二の正規版にしません。
 
@@ -257,7 +276,7 @@ MySQL 正常後に一度限りの Migrator を実行し、正常終了後に Nac
 
 Compose の `<project>_default` bridge、サービス名、内部ポートで通信します。通常の業務入口は Frontend → Gateway → Servlet サービスです。内部呼び出し、管理ポート、コンポーネントプロトコルが全部 Gateway を通るわけではありません。Common はライブラリで、独立コンテナではありません。
 
-業務ホストは8100–8107、アプリ内部は8080、Frontend は3000です。Servlet 業務の既定ホスト対応は127.0.0.1だけで待ち受けます。公開と永続化は [Docker デプロイ](docker-deployment.jp.md)が管理し、ID アサーションはネットワーク境界の代わりにはなりません。
+業務ホストポートは 8100–8114（4.2 と同順）、アプリコンテナ内部は 8080、Frontend は 3000 です。Servlet 業務の既定ホスト対応は127.0.0.1だけで待ち受けます。公開と永続化は [Docker デプロイ](docker-deployment.jp.md)が管理し、ID アサーションはネットワーク境界の代わりにはなりません。
 
 ### 10.2 サービスディスカバリメカニズム
 
@@ -265,7 +284,7 @@ Gateway は discovery.locator.enabled=false とし、明示ルートを使いま
 
 ### 10.3 環境変数オーバーライド戦略
 
-Compose がコンテナアドレス/非公開設定を application.yml の対応属性に上書きします。Auth/Base/Workflow とドメインで変数名は完全には同じでなく、実ファイルの対応を確認します。AUTH_JWKS_URI、GATEWAY_ASSERTION_SECRET、DB/Redis/Nacos 認証、任意 Job/MQ は[デプロイ説明](docker-deployment.jp.md)、初期化は[クイックスタート](guides/quick-start.jp.md)が管理します。
+Compose がコンテナアドレス/非公開設定を application.yml の対応属性に上書きします。Auth/Base/Workflow とドメインで変数名は完全には同じでなく、実ファイルの対応を確認します。AUTH_JWKS_URI、GATEWAY_ASSERTION_SECRET、DB/Redis/Nacos 認証、任意 Job/MQ スイッチは[デプロイ説明](docker-deployment.jp.md)と[プリセット概要](wiki/presets-overview.jp.md)を参照してください。
 
 ---
 
@@ -318,13 +337,13 @@ Auth 通常要求の DataScopeResolveFilter は permissionCode なしで解析�
 
 Auth の MyBatis は DataPermission → OptimisticLock → Pagination で、一般 TenantLine はありません。テナント条件は各 Mapper/Service の実文と検証が担当します。局所ハンドラーは sys_user/sys_org_unit/sys_role だけに対応し、ALL/TENANT または文脈なしでは行条件を追加しません。ユーザー SELF は id、組織は現/可視組織、ロール SELF は不一致条件です。
 
-現在の common-service は有効設定に応じて TenantLine → DataPermission → OptimisticLock → Pagination を登録します。テナント方針は crm_/srm_/proc_/ast_ だけを対象とし、sys_mq_message は除外します。要求 ID とメソッド範囲は別に作成し、finally で解放します。集約/子表、SELF 列、組織対応、更新 AccessGuard はドメインが担当し、全 SQL に侵入なしで適用するものではありません。
+現在の common-service 業務チェーンは有効設定に応じて TenantLine → DataPermission → OptimisticLock → Pagination を登録でき、テナント方針は各ドメインが宣言した業務テーブルだけをインターセプトし、`sys_mq_message` は対象外とします。要求 ID とメソッドデータ範囲は別に作成し、finally で解放します。集約ルート/子表、SELF 列、組織対応、更新 AccessGuard はドメインが担当し、全 SQL に侵入なしで適用するものではありません。`omni-common-service` の直接依存は 11 の業務サービスをカバーしますが、すべてのサービスで DataScope が有効なわけではありません。inventory、sales、manufacturing はソース設定で false、finance は宣言した 6 テーブルだけを保護し、残りのモジュールは各 Handler と事実文書に従います。
 
 OnlineUserServiceImpl のオンラインユーザー判定は ALL でテナント横断、他は先にテナントを検証します。これは当該 API の事実で、ドメイン SQL も横断できる意味ではありません。詳細境界は[主要フロー](core-flows.jp.md)を参照してください。
 
 ### 11.4 RBAC 管理フロー
 
-Auth がロール、権限ツリー、ユーザーとロール/組織の関連を維持します。新規更新入口、権限シード、画面操作、ドメイン範囲を対応させます。操作・画像・拒否分岐は[権限ガイド](guides/permissions.jp.md)が管理し、アーキテクチャ文書に操作手順を複製しません。
+Auth がロール、権限ツリー、ユーザーとロール/組織の関連を維持します。新規更新入口、権限シード、画面操作、ドメイン範囲を対応させます。データ範囲と権限境界は[データ範囲と権限](wiki/tenancy-permissions.jp.md)および[プラットフォーム使用チュートリアル](wiki/usage-platform.jp.md)で統一管理し、アーキテクチャ文書に第二の操作チュートリアルを複製しません。
 
 ---
 
@@ -345,7 +364,7 @@ Auth がロール、権限ツリー、ユーザーとロール/組織の関連�
 
 ### 13.1 新規 OAuth2 ソーシャルログインプロバイダーの追加
 
-SocialLoginServiceImpl が Map から OAuth2ProviderHandler を検出し、設定、ハンドラー、ユーザー名接頭辞を一致させます。現在の GitHub/Google/Gitee 新規ユーザーもテナント一意性と既定ロール規則に従います。実装入口は3提供者の外部正常認可を証明しません。プロトコルは[主要フロー](core-flows.jp.md)、操作は[認証ガイド](guides/authentication.jp.md)が管理します。
+SocialLoginServiceImpl が Map から OAuth2ProviderHandler を検出し、設定、ハンドラー、ユーザー名接頭辞を一致させます。現在の GitHub/Google/Gitee 新規ユーザーもテナント一意性と既定ロール規則に従います。実装入口は3提供者の外部正常認可を証明しません。プロトコル事実は[主要フロー](core-flows.jp.md)、ソーシャルとデバイス認可は[機器・外部アカウントログイン](wiki/authentication-device-social.jp.md)を参照してください。
 
 ### 13.2 新サービスへの XSS 防護追加
 
@@ -353,7 +372,7 @@ SocialLoginServiceImpl が Map から OAuth2ProviderHandler を検出し、設�
 
 ### 13.3 新規ユーザータスクタイプの追加
 
-UserJobHandlerRegistry が Map で検出し、@Component Bean 名は sys_user_job_type.type_code と一致させます。ユーザージョブは userJobExecuteHandler を共有し、システムジョブは @XxlJob と @SystemJobMeta の両方を宣言します。登録補償はスケジューリングの事実、手順は[ガイド](guides/scheduling.jp.md)が管理します。
+UserJobHandlerRegistry が Map で検出し、@Component Bean 名は sys_user_job_type.type_code と一致させます。ユーザージョブは userJobExecuteHandler を共有し、システムジョブは @XxlJob と @SystemJobMeta の両方を宣言します。スケジューリング事実と拡張操作は[分散スケジューリング仕様](scheduling.jp.md)と[定期実行を基礎から理解する](wiki/distributed-jobs-principles.jp.md)を参照してください。
 
 ---
 

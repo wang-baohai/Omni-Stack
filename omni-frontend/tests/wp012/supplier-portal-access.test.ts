@@ -24,7 +24,7 @@ test('内部账号的显式入驻权限不因已有管理权限失效', () => {
 
 test('独立出纳持有财务工作台菜单时可进入管理端', () => {
   const paymentPermissions = ['finance:read', 'finance:payment:list', 'finance:payment:confirm']
-  assert.equal(hasManagementAccess(paymentPermissions, ['ERP_PAYMENT_CASHIER']), false)
+  assert.equal(hasManagementAccess(paymentPermissions, ['ERP_PAYMENT_CASHIER']), true)
   const withMenu = ['finance:overview', ...paymentPermissions]
   assert.equal(hasManagementAccess(withMenu, ['ERP_PAYMENT_CASHIER']), true)
   assert.equal(hasManagementAccess(withMenu, ['USER', 'SUPPLIER']), false)
@@ -32,8 +32,25 @@ test('独立出纳持有财务工作台菜单时可进入管理端', () => {
 
 test('只读仓储岗位持有库存工作台菜单时可进入管理端', () => {
   const inventoryPermissions = ['inventory:read', 'inventory:stocktake:list']
-  assert.equal(hasManagementAccess(inventoryPermissions, ['ERP_B05_INVENTORY_READER']), false)
+  assert.equal(hasManagementAccess(inventoryPermissions, ['ERP_B05_INVENTORY_READER']), true)
   const withMenu = ['inventory:overview', ...inventoryPermissions]
   assert.equal(hasManagementAccess(withMenu, ['ERP_B05_INVENTORY_READER']), true)
   assert.equal(hasManagementAccess(withMenu, ['USER', 'SUPPLIER']), false)
+})
+
+test('纯 ERP 专岗账号凭任一业务域前缀即可进入管理端（D1 路由准入修复）', () => {
+  for (const permission of [
+    'procurement:order:list',
+    'master:partner:list',
+    'sales:quote:list',
+    'manufacturing:work-order:list',
+    'project:read',
+    'hr:employee:list',
+    'inventory:stock:list',
+    'finance:voucher:list',
+  ]) {
+    assert.equal(hasManagementAccess([permission], ['ERP_SPECIALIST']), true, `应放行 ${permission}`)
+    assert.equal(hasManagementAccess([permission], ['USER', 'SUPPLIER']), false, `供应商双角色仍应被拒 ${permission}`)
+  }
+  assert.equal(hasManagementAccess(['srm:portal:enroll'], ['USER']), false, '门户入驻权限不等于管理端准入')
 })

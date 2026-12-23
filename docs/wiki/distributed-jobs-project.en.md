@@ -17,7 +17,13 @@ XXL-JOB needs a callable handler; the project also needs its name, default sched
 
 An execution annotation alone does not put a handler in the project's system-job catalog. Metadata alone does not make it executable. Auto-registration adds missing jobs and preserves existing Cron and parameters, so restarting a service does not overwrite an operator's changes. A catalog entry does not prove execution when the executor is disabled.
 
-MQ relay and log archiving are maintenance jobs. The shared personal-job entry has only the execution annotation; do not add system metadata merely to show it in that catalog.
+The project currently has **5 dual-annotated system maintenance jobs** and **11 executor AppNames** (executor ports span `9900–9911`, excluding `9902` for the gateway):
+- `operLogArchiveHandler` (`omni-base`): operation-log archiving;
+- `mqRelayHandler` (`omni-common-mqlog`): MQ Outbox asynchronous relay (registered independently in each Outbox-enabled service's executor);
+- `creditReconciliationJobHandler` / `creditTempLimitExpiryJobHandler` (`omni-finance`): business-partner credit-pool reconciliation and temporary credit-limit expiry reclamation;
+- `warehouseReceiptRetryHandler` (`omni-inventory`): out-of-order quality-inspection warehouse receipt retry.
+
+Note: the platform admin `/api/job/system-job/*` API only proxies the list and trigger of system jobs registered locally in `omni-base`; to inspect executor and system-job status for the other 10 microservices, use native XXL-JOB Admin. The shared personal-job execution entry `userJobExecuteHandler` carries only the `@XxlJob` annotation and must not be given `@SystemJobMeta` merely to display it in the system catalog.
 
 ## Personal jobs: separate schedules, one shared entry
 

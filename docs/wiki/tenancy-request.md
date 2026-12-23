@@ -44,6 +44,8 @@ Gateway 对受保护请求核验 JWT 签名、期限、用户/租户声明和令
 
 网关断言是下游检查身份来源的一份签名材料。当前签名覆盖 userId、tenantId、username 和签发时间；它不覆盖角色/权限头、请求方法、地址或正文，也没有用于防重复的随机编号 nonce。角色和权限头仍依赖网关清理及可信服务网络，不能把断言说成覆盖整个请求。
 
+在 `AuthFilter`（`order = -100`）之后，网关还执行 `TenantHeaderValidationFilter`（`order = 100`），作为 `/api/**` 路径的租户头兜底守卫：它跳过认证公开白名单与全部 `/api/auth/**` 路径，对其他受保护业务请求若发现 `X-Tenant-Id` 缺失或空白直接返回 HTTP 400 JSON（`code=400, data=null`），防止空租户请求穿透到下游服务。
+
 ## 第三步：先验证来源，再建立请求身份
 
 在采用 common-service 的普通业务链中，GatewayPreAuthenticationFilter 先验证断言、时效和明文身份一致性，建立认证对象。随后 ServiceIdentityFilter 核对用户与租户是正整数，再绑定 ServiceIdentityContext。
@@ -90,7 +92,7 @@ common-service 在开启租户能力时注册下面的处理器。企业来自�
 
 requireTenantId 在缺少合法服务身份时失败，不是随便找一个默认企业继续执行。appliesTo 则回答“这是不是本服务负责的租户业务表”。
 
-完整仓库里，CRM、SRM、采购、资产分别针对 crm_、srm_、proc_、ast_。这些策略不拦 sys_mq_message，否则跨租户后台中继可能看不到其他企业的待发消息。不要给所有表统一套一个有 tenant_id 的假设。
+完整仓库里，11 个接入 `common-service` 的业务服务均开启了 `TenantLine` 租户拦截：CRM（`crm_`）、SRM（`srm_`）、采购（`proc_`）、资产（`ast_`），以及全部 7 大 ERP 服务——主数据（`md_`）、库存（`inv_`）、财务（`fin_`）、销售（`sales_`）、制造（`manufacturing_`）、项目（`prj_`）、人力（`hr_`）。这些策略均不拦 `sys_mq_message`（含 Outbox 的服务），否则跨租户后台中继会漏扫其他企业的待发消息。不要给所有表统一套一个有 `tenant_id` 的假设。
 
 ## 同一工程里，还有哪些不同路径
 

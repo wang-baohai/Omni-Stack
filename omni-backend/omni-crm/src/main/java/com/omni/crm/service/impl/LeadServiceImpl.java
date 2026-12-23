@@ -35,6 +35,7 @@ import com.omni.crm.security.PiiMasker;
 import com.omni.crm.service.CrmTenantInitializer;
 import com.omni.crm.service.LeadService;
 import com.omni.crm.service.support.CrmAuditSupport;
+import com.omni.crm.service.support.CrmCustomerEventPublisher;
 import com.omni.crm.service.support.CrmOwnerResolver;
 import com.omni.crm.service.support.CrmOwnerEnricher;
 import com.omni.crm.service.support.CrmRecordAccessGuard;
@@ -72,6 +73,7 @@ public class LeadServiceImpl implements LeadService {
     private final CrmOwnerEnricher ownerEnricher;
     private final CrmTenantInitializer tenantInitializer;
     private final ReliableMessageRelay reliableMessageRelay;
+    private final CrmCustomerEventPublisher customerEventPublisher;
 
     /** {@inheritDoc} */
     @Override
@@ -313,6 +315,7 @@ public class LeadServiceImpl implements LeadService {
         String number = "C" + customer.getTenantId() + "-" + customer.getId();
         customerMapper.update(null, new LambdaUpdateWrapper<CrmCustomer>().eq(CrmCustomer::getId, customer.getId())
                 .set(CrmCustomer::getCustomerNo, number)); customer.setCustomerNo(number);
+        customerEventPublisher.publish(customer, "CRM_CUSTOMER_CREATED");
         return customer;
     }
 

@@ -144,6 +144,6 @@ flowchart LR
 <details>
 <summary>事实边界与源码范围说明</summary>
 
-源码范围：模块 5 个 Java 文件；当前 5 个业务服务共 28 个文件使用 `@OperLog`（asset 3、base 4、crm 5、procurement 6、srm 10），Auth 为 0。这些数量说明接入位置，不能代替运行与投递验证。
+源码范围：模块 5 个 Java 文件；当前 9 个业务服务共 55 个文件使用 `@OperLog`（`base`、`crm`、`srm`、`procurement`、`asset`、`master`、`inventory`、`finance`、`sales`），`omni-auth` 与 `manufacturing`/`project`/`hr` 当前未引入本模块（Auth 认证审计走 `sys_audit_log`）。这些数量说明接入位置，不能代替运行与投递验证。
 
 </details>

@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
-import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
-import { dirname, extname, resolve } from 'node:path'
+import { existsSync, globSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { dirname, extname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import YAML from 'yaml'
 import { translationLocales, reviewErrors, contentDigest } from './translation-review.mjs'
 import { markdownAnchors } from '../../../docs/scripts/markdown-anchors.mjs'
+import { isWikiPagePublished, sitePages } from '../../../docs/scripts/prepare-site.mjs'
 import { pngErrors, supportsTerminalEvidence, terminalErrors } from './documentation-evidence.mjs'
 
 const repositoryRoot = process.env.WP002_TEST_ROOT || resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -71,6 +72,86 @@ function checkLinks() {
             fail(`${relativePath}: Markdown 锚点不存在：${target}`)
           }
         }
+      }
+    }
+  }
+}
+
+const ROOT_REFERENCE_WHITELIST = new Set([
+  'AGENTS.md',
+  'CHANGELOG.md',
+  'README.md',
+  'README.en.md',
+  'README.jp.md',
+  'README.kr.md',
+  'ai/README.md',
+  'ai/README.en.md',
+  'ai/README.jp.md',
+  'ai/README.kr.md',
+])
+const GENERATED_DOCUMENTS = new Set(['docs/i18n-review-queue.md'])
+
+function checkPublicationBoundary() {
+  const manifest = YAML.parse(read('docs/docs-manifest.yaml'))
+  const pages = sitePages(manifest)
+  const publishedSources = new Set(pages.filter((page) => !page.sourceOnly).map((page) => page.source))
+  for (const page of pages.filter((entry) => !entry.sourceOnly)) {
+    const linkPattern = /!?\[[^\]]*\]\(([^)]+)\)/g
+    let fenced = false
+    for (const originalLine of read(page.source).split(/\r?\n/)) {
+      if (/^\s*(```|~~~)/.test(originalLine)) {
+        fenced = !fenced
+        continue
+      }
+      if (fenced) continue
+      for (const match of originalLine.replace(/`[^`]*`/g, '').matchAll(linkPattern)) {
+        let target = match[1].trim()
+        if (target.startsWith('<') && target.endsWith('>')) target = target.slice(1, -1)
+        target = target.split(/\s+["']/)[0]
+        if (/^(?:https?:|mailto:|data:|#)/i.test(target)) continue
+        const [rawPath, anchor] = target.split('#', 2)
+        if (!rawPath) continue
+        const repoPath = relative(repositoryRoot, resolve(dirname(absolute(page.source)), decodeURIComponent(rawPath))).split(sep).join('/')
+        if (repoPath.startsWith('docs/plans/') || repoPath === 'docs/plans') {
+          fail(`${page.source}: 已发布页面不得引用仓内计划：${target}`)
+        } else if (/\.md$/i.test(repoPath) && !publishedSources.has(repoPath) && !ROOT_REFERENCE_WHITELIST.has(repoPath)) {
+          fail(`${page.source}: 已发布页面不得引用未发布文档：${target}${anchor ? `#${anchor}` : ''}`)
+        }
+      }
+    }
+  }
+}
+
+function checkInventory() {
+  const manifest = YAML.parse(read('docs/docs-manifest.yaml'))
+  const registered = new Set(manifest.documents.flatMap((document) => [document.source,
+    ...Object.values(document.translations || {}).map((translation) => translation.path)]))
+  const skippedDirectories = new Set(['plans', 'evidence', 'archive', 'node_modules', '.vitepress', 'images', 'public', 'dist', 'cache'])
+  const discovered = []
+  const visit = (directory) => {
+    for (const entry of readdirSync(absolute(directory), { withFileTypes: true })) {
+      const child = `${directory}/${entry.name}`
+      if (entry.isDirectory()) {
+        if (!skippedDirectories.has(entry.name)) visit(child)
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) discovered.push(child)
+    }
+  }
+  visit('docs')
+  for (const path of discovered) {
+    if (!GENERATED_DOCUMENTS.has(path) && !registered.has(path)) fail(`${path}: 孤立文档未登记在 docs/docs-manifest.yaml`)
+  }
+  for (const document of manifest.documents) {
+    if (!existsSync(absolute(document.source))) continue
+    for (const path of [document.source, ...Object.values(document.translations || {}).map((translation) => translation.path)]) {
+      if (!existsSync(absolute(path))) continue
+      const bytes = readFileSync(absolute(path))
+      if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+        fail(`${path}: 检测到 UTF-8 BOM；规范 Markdown 必须为无 BOM 的 UTF-8`)
+      }
+      try {
+        new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+      } catch {
+        fail(`${path}: 不是合法的 UTF-8 编码`)
       }
     }
   }
@@ -159,7 +240,14 @@ function checkScreenshots() {
         } else {
           const bytes = readFileSync(absolute(item.image))
           for (const error of pngErrors(bytes)) fail(`${item.id}: ${error}：${item.image}`)
-          if (item.image_sha256 && sha256(bytes) !== item.image_sha256) fail(`${item.id}: 图片 SHA-256 不匹配`)
+          const actualSha = sha256(bytes)
+          if (item.image_sha256 && actualSha !== item.image_sha256) fail(`${item.id}: 图片 SHA-256 不匹配`)
+          if (item.sha256 && item.image_sha256 && item.sha256 !== item.image_sha256) {
+            fail(`${item.id}: sha256 与 image_sha256 不一致`)
+          }
+          if (!process.env.WP002_SCREENSHOT_MANIFEST && !item.last_success_at && !item.captured_at) {
+            fail(`${item.id}: 缺少采集时间戳（last_success_at / captured_at）`)
+          }
         }
       } catch {
         fail(`${item.id}: 无法读取图片文件状态：${item.image}`)
@@ -284,6 +372,8 @@ function checkReadmes() {
 
 const scopes = {
   links: checkLinks,
+  publication: checkPublicationBoundary,
+  inventory: checkInventory,
   i18n: checkTranslations,
   'i18n-content': () => checkTranslations(false),
   screenshots: checkScreenshots,

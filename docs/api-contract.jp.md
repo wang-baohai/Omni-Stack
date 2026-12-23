@@ -1,7 +1,7 @@
 # API 契約
 
 > 本書はレスポンス、フィールド、ルート、ID ヘッダー、サービス間メッセージの現在の通信形式を定義します。実際の動作はソース、設定、Controller/DTO が決定します。例の ID、日時、住所、状態は構造の説明用であり、現在の環境データや検証結果ではありません。
-> 状態遷移と実装上の制約は各ドメインの事実・設計文書で管理します。設定、ログイン、ブラウザー操作、復旧は [Wiki](wiki/index.jp.md) と[認証ガイド](guides/authentication.jp.md)を参照してください。ローカルのプロトコル認可と外部ソーシャルログインは別のフローです。
+> 状態遷移と実装上の制約は各ドメインの事実・設計文書で管理します。設定、ログイン、ブラウザー操作、復旧は [Wiki](wiki/index.jp.md) と [認証と認可](wiki/authentication-principles.jp.md) を参照してください。ローカルのプロトコル認可と外部ソーシャルログインは別のフローです。
 
 ---
 
@@ -134,7 +134,7 @@ query の一般例は `page=1&size=10` です。範囲、既定値、フィル�
 
 ### 5.1 ローカル開発環境のルート
 
-現在の [Gateway application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) の `spring.cloud.gateway.server.webflux.routes` は 12 個の明示的なルートを定義し、サービス検出による自動ルーティングは無効です。
+現在の [Gateway application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) の `spring.cloud.gateway.server.webflux.routes` は 26 個の明示的なルートを定義し、サービス検出による自動ルーティングは無効です。
 
 | ルート ID | Path 一致 | 転送先 |
 |---|---|---|
@@ -150,8 +150,22 @@ query の一般例は `page=1&size=10` です。範囲、既定値、フィル�
 | `omni-srm` | `/api/srm/**` | `lb://omni-srm` |
 | `omni-procurement` | `/api/procurement/**` | `lb://omni-procurement` |
 | `omni-asset` | `/api/asset/**` | `lb://omni-asset` |
+| `block-internal-master` | `/omni-master/internal/**,/omni-master/api/internal/**` | `no://op` |
+| `omni-master` | `/api/master/**` | `lb://omni-master` |
+| `block-internal-inventory` | `/omni-inventory/internal/**,/omni-inventory/api/internal/**` | `no://op` |
+| `omni-inventory` | `/api/inventory/**` | `lb://omni-inventory` |
+| `block-internal-finance` | `/omni-finance/internal/**,/omni-finance/api/internal/**` | `no://op` |
+| `omni-finance` | `/api/finance/**` | `lb://omni-finance` |
+| `block-internal-sales` | `/omni-sales/internal/**,/omni-sales/api/internal/**` | `no://op` |
+| `omni-sales` | `/api/sales/**` | `lb://omni-sales` |
+| `block-internal-manufacturing` | `/omni-manufacturing/internal/**,/omni-manufacturing/api/internal/**` | `no://op` |
+| `omni-manufacturing` | `/api/manufacturing/**` | `lb://omni-manufacturing` |
+| `block-internal-project` | `/omni-project/internal/**,/omni-project/api/internal/**` | `no://op` |
+| `omni-project` | `/api/project/**` | `lb://omni-project` |
+| `block-internal-hr` | `/omni-hr/internal/**,/omni-hr/api/internal/**` | `no://op` |
+| `omni-hr` | `/api/hr/**` | `lb://omni-hr` |
 
-通常の業務ルートは `StripPrefix` を使わず完全なパスを保持します。二つの `no://op` ルートは `SetStatus=404` で内部パスを遮断しますが、認証などの前段フィルターが先に別のエラーを返す場合があります。
+通常の業務ルートは `StripPrefix` を使わず完全なパスを保持します。9 個の `no://op` ルート（最初の 2 つに加え、master、inventory、finance、sales、manufacturing、project、hr の 7 つ）は `SetStatus=404` で内部パスを遮断しますが、認証などの前段フィルターが先に別のエラーを返す場合があります。
 
 ### 5.2 Docker デプロイ時のルート
 
@@ -159,11 +173,13 @@ query の一般例は `page=1&size=10` です。範囲、既定値、フィル�
 
 ### 5.3 AuthFilter 許可リスト
 
-完全一致：`/api/auth/login`、`/api/auth/session-login`、`/api/auth/register`、`/api/auth/captcha`、`/api/auth/tenants`、`/favicon.ico`。
+完全一致：`/api/auth/login`、`/api/auth/session-login`、`/api/auth/session-check`、`/api/auth/register`、`/api/auth/captcha`、`/api/auth/tenants`、`/favicon.ico`。
 
 前方一致：`/api/auth/oauth2/`、`/actuator/`、`/oauth2/`、`/.well-known/`、`/login`、`/error`。startsWith による判定であり、完全一致に置き換えてはいけません。`/api/auth/**` 全体が公開されるわけでもありません。
 
 許可リストはこのフィルターの JWT 検証だけを省略し、ルート、Controller、下流の認可を作成しません。公開リクエストでも偽装された信頼ヘッダーと Bearer Authorization を除去し、OAuth2 に必要な Basic Authorization を保持して `X-Gateway-Forwarded=true` を設定します。
+
+**テナントヘッダーのフォールバック**：`TenantHeaderValidationFilter` は AuthFilter（order=-100）の後に order=100 で実行され、`/api/**` のみを処理します。上記の公開認証パスとすべての `/api/auth/**` はこのフォールバック検証をスキップし、Auth 側でテナントを処理します。その他のパスで `X-Tenant-Id` が欠落または空白の場合は HTTP 400 JSON（`code=400, data=null`）を返します。本フィルターはテナントの所属や正整数形式を検証せず、下流の認可も証明しません。通常の保護対象パスのテナントヘッダーは検証済み JWT に由来し、ブラウザーの自己申告は信頼しません。
 
 ---
 
@@ -272,7 +288,7 @@ Axios は `useUserStore().token` から `Authorization: Bearer <JWT>` を設定�
 
 正式 Docker Compose の入口は Gateway 経由の `http://localhost:8102/api/auth/oauth2/{provider}/callback` です。本番は設定した Frontend/Gateway の HTTPS ドメインを使用します。提供者登録値は実際の redirect_uri と一致させ、非公開コンテナアドレスを公開入口にしません。開始時の引数・提供者・テナント検証失敗は Auth のエラー処理に従い、302 を保証しません。
 
-ソース：[SocialLoginController](../omni-backend/omni-auth/src/main/java/com/omni/auth/controller/SocialLoginController.java)、[OAuth2StateUtils](../omni-backend/omni-auth/src/main/java/com/omni/auth/util/OAuth2StateUtils.java)、[Compose 設定](../compose.apps.yaml)。設定、画面操作と失敗再現は[認証ガイド](guides/authentication.jp.md)が管理します。ローカル認可コード・PKCE とデバイスコードは別のプロトコルです。
+ソース：[SocialLoginController](../omni-backend/omni-auth/src/main/java/com/omni/auth/controller/SocialLoginController.java)、[OAuth2StateUtils](../omni-backend/omni-auth/src/main/java/com/omni/auth/util/OAuth2StateUtils.java)、[Compose 設定](../compose.apps.yaml)。設定、画面操作と失敗再現は [デバイスとソーシャルログイン](wiki/authentication-device-social.jp.md) を参照してください。ローカル認可コード・PKCE とデバイスコードは別のプロトコルです。
 
 ---
 
@@ -409,7 +425,7 @@ Base は Gateway の `/api/base/**` ルート経由で完全パスの API を公
 }
 ```
 
-結果は設定値から計算します。`outboxWriteEnabled=true`、`deliveryEnabled = omni.mqlog.relay.enabled && xxl.job.executor.enabled`（どちらも読取時の既定値は true）で、mode は `FULL/OUTBOX_ONLY` です。relay プロセス、XXL-JOB のスケジュール、Broker、DB、メッセージ到達は検査しません。FULL は関連スイッチが有効、OUTBOX_ONLY は少なくとも一つの配信スイッチが無効であることを示します。信頼性と復旧は [MQ 信頼性](mq-reliability.jp.md)を参照してください。
+結果は設定値から計算します。`outboxWriteEnabled=true`、`deliveryEnabled = omni.mqlog.relay.enabled && xxl.job.executor.enabled`（どちらも読取時の既定値は true）で、mode は `FULL/OUTBOX_ONLY` です。relay プロセス、XXL-JOB のスケジュール、Broker、DB、メッセージ到達は検査しません。`FULL` は関連スイッチが有効、`OUTBOX_ONLY` は少なくとも一つの配信スイッチが無効であることを示します。信頼性と復旧は [MQ 信頼性](mq-reliability.jp.md)を参照してください。
 
 ---
 
@@ -578,7 +594,7 @@ GET の query tenantId、batch の body tenantId は `X-Tenant-Id` と完全一�
 
 - `srm_quotation_request` はテナント内 requestId、正規化した SHA-256、quotationId、targetVersion を保存します。過去の COMPLETED は、新規リクエストのサプライヤー状態、RFQ、期限、招待明細の検証より先に再生されます。現在の見積スナップショットを返し、見積・Outbox を再度書き込みません。成功再生で新規送信の検証をすべて繰り返すわけではありません。
 - 同じ requestId で hash、supplierId、rfqId が異なる場合、RESERVED・無効な記録の場合、または現在の見積が targetVersion より古い場合は業務 409 です。
-- 新規リクエストは現在承認済みのサプライヤーから送信し、SENT RFQ、INVITED/QUOTED 招待、期限を読み直します。validUntil は現在より後、RFQ 期限以降でなければなりません。1–200 行で全 RFQ 行を過不足・重複なく含めます。依存先が利用不可なら 503 で閉じます。
+- 新規リクエストは現在承認済みのサプライヤーから送信し、`SENT` RFQ、`INVITED/QUOTED` 招待、期限を読み直します。validUntil は現在より後、RFQ 期限以降でなければなりません。1–200 行で全 RFQ 行を過不足・重複なく含めます。依存先が利用不可なら 503 で閉じます。
 - `(tenantId, rfqId, supplierId)` ごとに未削除見積は最大一件です。初回 version=0 は version 1 として保存し、更新には現在の version を使い、競合は 409 です。
 - requestHash は requestId を含まず、`rfqId/version/validUntil/lines` を対象とします。rfqLineId 順に並べ、単価を小数 6 桁の非指数表記に正規化し、備考は trim して null/空白を統一します。生の JSON バイト列はハッシュしません。`unitPrice × quantity` は小数 4 桁で HALF_UP してから合計します。
 
@@ -1025,8 +1041,6 @@ DEPARTMENT は購買注文の担当部門 `ownerUnitId` を表します。支出
 `currencyCode` 昇順、次に同一通貨の `amount` 降順に並べます。`amount` は常に JSON 十進文字列；
 異なる通貨は独立した記録を保持しなければならず、サーバー側もフロントエンドも直接加算してはいけません。サマリーの各集約 SQL は対応する購買申請、RFQ、購買注文または入荷集約ルートを直接ヒットし、
 通常リストと同じ requester/owner DataScope と TenantLine を適用；支出分析は購買注文 owner 範囲を使用し、集約クエリでデータ権限を回避してはいけません。
-
----
 
 ## 18. Asset MVP 契約
 

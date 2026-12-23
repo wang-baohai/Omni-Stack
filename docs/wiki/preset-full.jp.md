@@ -50,7 +50,7 @@ platform, auth, base, workflow, crm, srm, master, procurement, asset, nacos, xxl
 | `omni-gateway` | gateway | 統一入口とルーティング |
 | `omni-frontend` | platform | Vue フロントエンド |
 
-catalog は 37 件のポート記録、36 個の一意ポートを宣言します（`8080` は nacos と xxl-job が同時宣言）：
+catalog は 38 件のポート記録、37 個の一意ポートを宣言します（`8080` は nacos と xxl-job が同時宣言）：
 
 | モジュール | 宣言ポート |
 |---|---|
@@ -60,7 +60,7 @@ catalog は 37 件のポート記録、36 個の一意ポートを宣言しま�
 | workflow | 8103, 19903, 9903 |
 | crm | 8104, 19904, 9904 |
 | srm | 8105, 19905, 9905 |
-| master | 8108, 19908 |
+| master | 8108, 19908, 9908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -70,7 +70,7 @@ catalog は 37 件のポート記録、36 個の一意ポートを宣言しま�
 | redis | 6379 |
 | rocketmq | 9876, 10909, 10911, 10912 |
 
-フロントエンド入口は 3000、業務サービスは CRM 8104、SRM 8105、購買 8106、資産 8107、ワークフロー 8103。`xxl-job` と nacos はともに 8080 を宣言します。本リポジトリのサンプル環境は `OMNI_XXL_JOB_HOST_PORT=18080` でスケジューリングセンターを、`OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` で NameServer をマップします（`.env.example` の明示変数を参照）。これらはランダムなオフセットではありません。
+フロントエンド入口は 3000、業務サービスはワークフロー 8103、CRM 8104、SRM 8105、購買 8106、資産 8107、マスタデータ 8108。`xxl-job` と nacos はともに 8080 を宣言します。本リポジトリのサンプル環境は `OMNI_XXL_JOB_HOST_PORT=18080` でスケジューリングセンターを、`OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` で NameServer をマップします（`.env.example` の明示変数を参照）。これらはランダムなオフセットではありません。
 
 ## 利点とコスト
 
@@ -79,15 +79,15 @@ catalog は 37 件のポート記録、36 個の一意ポートを宣言しま�
 コストは単一ドメインプリセットより高くなります：
 
 - catalog の `resourceHints` 合計で最低メモリ 7808 MB、推奨 12544 MB（`master` 依存閉包を含む）。Quick Start の full 初期提案は 12–16 GiB で、これは準備予算であり実測上限ではありません。ビルドピーク、MySQL/RocketMQ キャッシュ、JVM ヒープが重なります。
-- 17 サービス、36 一意ポート、6 業務アプリ（マスタデータを含む）、1 メッセージブローカ（NameServer + Broker）、1 スケジューリングセンター。起動、ヘルスチェック、ログ、障害切り分けの面が大きくなります。
+- 17 サービス、37 一意ポート、10 アプリコンテナ（ワークフロー、CRM、SRM、マスタデータ、購買、資産、認証、基盤、ゲートウェイ、フロントエンド）、1 メッセージブローカ（NameServer + Broker）、1 スケジューリングセンター。起動、ヘルスチェック、ログ、障害切り分けの面が大きくなります。
 - 業務前提が最多：CRM 販売データ、SRM サプライヤ登録審査とポータル、購買の承認ルート/注文/入荷、資産のカード作成と移転/処分ルール、ワークフローのモデル公開と候補者、メッセージ中継とスケジューラ実行。
 - 「全コンテナ healthy」はサービス応答のみを示し、業務閉ループの証明ではありません。
 
 ## 前提と設定
 
-- **Docker とリソース**：メモリ 12–16 GiB を準備しディスクを確保。3000、8100–8107、3306、6379、8080、8848、9848、9876 の空きを確認（スケジューラと NameServer のホストマップは `.env` 明示変数で照合）。
+- **Docker とリソース**：メモリ 12–16 GiB を準備しディスクを確保。3000、8100–8108、3306、6379、8080、8848、9848、9876 の空きを確認（スケジューラと NameServer のホストマップは `.env` 明示変数で照合）。
 - **プライベート `.env`**：データベース、Redis、Nacos 認証、ゲートウェイアサーション、`XXL_JOB_ACCESS_TOKEN`、`XXL_JOB_ADMIN_PASSWORD` など。実値をコミットしない。
-- **Nacos 設定**：`omni-common.yml`、`omni-auth.yml`、`omni-base.yml`、`omni-workflow.yml`、`omni-crm.yml`、`omni-srm.yml`、`omni-procurement.yml`、`omni-asset.yml`、`omni-gateway.yml`。認証有効時は全クライアントが同一資格情報を使います。
+- **Nacos 設定**：`omni-common.yml`、`omni-auth.yml`、`omni-base.yml`、`omni-workflow.yml`、`omni-crm.yml`、`omni-srm.yml`、`omni-master.yml`、`omni-procurement.yml`、`omni-asset.yml`、`omni-gateway.yml`。認証有効時は全クライアントが同一資格情報を使います。
 - **移行とシード**：`omni-db-migrator` は一回限り。共有 DB 初期化済みなら再インポート、移行再実行、消去をしない。
 - **身元**：管理者、`CRM_ADMIN`/`SALES_MANAGER`/`SALES_REP`/`CRM_VIEWER`、`SRM_ADMIN`/`PROCUREMENT_MANAGER`/`PROCUREMENT_STAFF`、`SUPPLIER`、資産とワークフロー関連ロール。サプライヤポータルはポータル関連と招待も必要。
 - **承認とメッセージ**：承認ランタイムは `omni-workflow`。Outbox 中継は `xxl-job`、業務イベントは RocketMQ に依存。スケジューラが未準備ならメッセージ書き込みは配送済みではありません。
@@ -102,19 +102,21 @@ docker compose --parallel 1 --profile full up -d --build
 docker compose ps
 ```
 
-期待：migrator 実行後に終了、mysql/redis/nacos/rocketmq/xxl-job と 9 アプリサービスが起動、アプリ healthy、フロントエンド 3000 到達可能。この経路は移行とシードを実行するため、空 DB または初期化が明示許可された環境専用です。**本ページではこの経路を実測していません**：検証環境は full 初期化済みの共有 DB を使うため、空 DB 初回インストールは「未検証」表記を保ちます。
+期待：migrator 実行後に終了、mysql/redis/nacos/rocketmq/xxl-job と全 10 アプリサービス（`omni-master` を含む）が起動、アプリ healthy、フロントエンド 3000 到達可能。この経路は移行とシードを実行するため、空 DB または初期化が明示許可された環境専用です。**本ページではこの経路を実測していません**：検証環境は full 初期化済みの共有 DB を使うため、空 DB 初回インストールは「未検証」表記を保ちます。
 
 ### 既存共有環境での原位全量置換
 
 ```bash
-docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-gateway omni-frontend
-docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-gateway omni-frontend
+docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-crm omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
+docker compose -p omni-stack stop omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr
+docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-crm omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-- `docker compose --parallel 1 ... build`：9 アプリのイメージをビルド。migrator 起動なし、インフラ再構築なし。
-- `up -d --no-build --no-deps --force-recreate`：9 アプリを原位置換。依存起動なし、移行なし。
+- `docker compose --parallel 1 ... build`：10 アプリのイメージをビルド。migrator 起動なし、インフラ再構築なし。
+- `docker stop`：元環境で `erp-full` を稼働していた場合、閉包外の 6 拡張 ERP サービスを先に停止。インフラとデータボリュームは保持。
+- `up -d --no-build --no-deps --force-recreate`：10 アプリを原位置換。依存起動なし、移行なし。
 - `ps`：実イメージと健全性を照合。healthy は応答のみ。
 - `curl`：フロントエンド 200 を確認。トークンなしのゲートウェイ業務ルートは 503 ではなく 401。
 
@@ -145,7 +147,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ## 成功基準
 
-- full 閉包の 9 アプリとインフラが healthy、migrator が期待どおり終了。
+- full 閉包の 10 アプリとインフラが healthy、migrator が期待どおり終了。
 - フロントエンド 3000 が 200。実ログイン成功、各業務メニューが権限に応じて出る。
 - CRM、SRM、購買、資産、ワークフローそれぞれに開ける実入口が最低 1 つ。権限ある身元がシードデータを読める。
 - モジュール横断連鎖は実 API 結果で判断。ヘルスチェックは業務閉ループではない。
@@ -163,7 +165,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 | 現象 | 最初に確認 | してはいけないこと |
 |---|---|---|
-| ポート衝突 | 3000/8100–8107/3306/6379/8080/8848/9848/9876 | 閉包変更やランダムなポートオフセット |
+| ポート衝突 | 3000/8100–8108/3306/6379/8080/8848/9848/9876 | 閉包変更やランダムなポートオフセット |
 | Nacos 認証失敗 | `.env` と Nacos 資格情報の一致 | 認証無効化、サンプルシークレットの書き込み |
 | ゲートウェイ 503 | アサーションキー、下流登録、ルート設定 | フロントエンドアドレスだけ変更 |
 | 特定の業務メニューが欠落 | ロール権限、`/api/auth/menus`、対象サービス健全性 | DB メニュー/ロールを直接編集 |
@@ -183,7 +185,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 - **検証済み**：`preset explain full` が 8 明示/14 閉包モジュールを解決。16 サービス、35 件のポート宣言/34 一意ポートは catalog 由来。リソースヒントはモジュール合計 7296/11776 MB。ソース経路の 9 アプリイメージビルド/原位置換/健全性/フロントエンド 200/実ログイン/全ドメインメニュー/停止復元。生成経路の G6/G7、交付役割自己充足、生成 9 イメージの原位置換と実入口検証、リポジトリイメージ復元。交付ゲート `automated-delivery-pass`。Outbox 中継とスケジューラ実行はポータルエンロール Saga（25 秒以内にロール割当 COMPLETED）で実証。
 - **未検証**：クリーン空 DB の初回インストール。モジュール横断業務連鎖の深掘りフロー（CRM 変換/受注、サプライチェーン注文入荷カード、承認の多段合議のエンドツーエンド）。公開準備完了（`release_ready=false`、訳文は指定審校待ち）。
 
-続きは[プリセット総覧](presets-overview.jp.md)、[機能ツアー](feature-tour.jp.md)、[アーキテクチャ事実](../architecture.jp.md)へ。
+続きは[プリセット総覧](presets-overview.jp.md)、[プラットフォーム使用チュートリアル](usage-platform.jp.md)、[アーキテクチャ事実](../architecture.jp.md)へ。
 
 <details>
 <summary>過去の検収基準とカバレッジ境界に関する補足</summary>

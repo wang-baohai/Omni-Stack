@@ -1,6 +1,6 @@
 # Docker 部署技术参考
 
-本文解释正式 Compose、Dockerfile、迁移器与反代配置的当前行为。主仓库 full 基线用于对照；生成工程以页首预设范围及自身 Compose、catalog 和种子清单为准，不继承主仓库的服务计数或旧复核。首次运行见[快速开始](guides/quick-start.md)，操作、预期和恢复见 [Wiki](wiki/index.md)与[故障排查](guides/troubleshooting.md)。文档审校遵循[现行授权策略](adr/0003-authorized-ai-translation-review.md)，实际 AI_REVIEW 足够，无需人工复核四语文档。
+本文解释正式 Compose、Dockerfile、迁移器与反代配置的当前行为。主仓库 full / erp-full 基线用于对照；生成工程以页首预设范围及自身 Compose、catalog 和种子清单为准，不继承主仓库的服务计数或旧复核。预设选型见 [预设总览](wiki/presets-overview.md)，操作、预期和恢复见 [Wiki](wiki/index.md) 与 [可观测接入与排障](wiki/observability-practice.md)。文档审校遵循 [现行授权策略](adr/0003-authorized-ai-translation-review.md)，实际 AI_REVIEW 足够，无需人工复核四语文档。
 
 ## 目录
 
@@ -62,7 +62,7 @@ flowchart LR
 
 ### 3.2 健康检查配置一览
 
-后端探针使用 `MANAGEMENT_SERVER_PORT`；正式 Compose 为八个服务设置 `19900`–`19907`，不发布这些端口。Dockerfile 的探针回退值 `8080` 不会读取应用 YAML 中的管理端口；独立运行镜像时须显式保持二者一致。启动宽限是探针参数，不是冷启动耗时保证。仓库没有为 Frontend 另配健康探针。
+后端探针使用 `MANAGEMENT_SERVER_PORT`；正式 Compose 为 15 个服务设置管理端口 `19900`–`19914`（auth 19900、base 19901、gateway 19902、workflow 19903、crm 19904、srm 19905、procurement 19906、asset 19907、master 19908、inventory 19909、finance 19910、sales 19911、manufacturing 19912、project 19913、hr 19914），不发布这些端口。Dockerfile 的探针回退值 `8080` 不会读取应用 YAML 中的管理端口；独立运行镜像时须显式保持二者一致。启动宽限是探针参数，不是冷启动耗时保证。仓库没有为 Frontend 另配健康探针。
 
 | 服务 | 探针 | 间隔 / 超时 / 重试 / 启动宽限 |
 | --- | --- | --- |
@@ -167,9 +167,9 @@ XXL-JOB Admin v3.3.1 当前 PARAMS 配置数据库与非空 accessToken，未使
 源码: [compose.infra.yaml](../compose.infra.yaml)、[XxlJobAdminBootstrap.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/XxlJobAdminBootstrap.java).
 <!-- omni:modules:end -->
 
-### 5.6 后端微服务（8 个）
+### 5.6 后端微服务（15 个）
 
-主仓库对照包含 Auth、Base、Workflow、CRM、SRM、Procurement、Asset、Gateway。各服务容器业务端口为 8080，管理端口单独设置，应用数据库按模块分开。裁剪工程以保留的配置和页首预设范围为准；此节标题中的八服务是主仓库基线，不是裁剪工程当前运行数量。下表从正式应用配置投影。
+主仓库对照包含 Auth、Base、Workflow、CRM、SRM、Procurement、Asset、Gateway、Master、Inventory、Finance、Sales、Manufacturing、Project、HR。各服务容器业务端口为 8080，管理端口单独设置，应用数据库按模块分开。裁剪工程以保留的配置和页首预设范围为准；此节标题中的 15 个服务是主仓库基线，不是裁剪工程当前运行数量。下表从正式应用配置投影。
 
 | 服务 | `database` | 当前事实源 |
 | --- | --- | --- |
@@ -181,6 +181,15 @@ XXL-JOB Admin v3.3.1 当前 PARAMS 配置数据库与非空 accessToken，未使
 | `omni-procurement` | `omni_procurement` | [application.yml](../omni-backend/omni-procurement/src/main/resources/application.yml) |
 | `omni-asset` | `omni_asset` | [application.yml](../omni-backend/omni-asset/src/main/resources/application.yml) |
 | `omni-gateway` | `—` | [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) |
+| `omni-master` | `omni_master` | [application.yml](../omni-backend/omni-master/src/main/resources/application.yml) |
+| `omni-inventory` | `omni_inventory` | [application.yml](../omni-backend/omni-inventory/src/main/resources/application.yml) |
+| `omni-finance` | `omni_finance` | [application.yml](../omni-backend/omni-finance/src/main/resources/application.yml) |
+| `omni-sales` | `omni_sales` | [application.yml](../omni-backend/omni-sales/src/main/resources/application.yml) |
+| `omni-manufacturing` | `omni_manufacturing` | [application.yml](../omni-backend/omni-manufacturing/src/main/resources/application.yml) |
+| `omni-project` | `omni_project` | [application.yml](../omni-backend/omni-project/src/main/resources/application.yml) |
+| `omni-hr` | `omni_hr` | [application.yml](../omni-backend/omni-hr/src/main/resources/application.yml) |
+
+业务端口为 8100–8114，顺序同上表（gateway 8102 无业务库）；Compose 中应用容器内均为 8080。`compose.apps.yaml` 的 `erp-full` profile 包含全量应用，`full` 和 `supply-chain` 当前保留 CRM/SRM/Procurement/Asset/Master 组合，不等同于 `erp-full`；具体交付闭包以 catalog 和预设文档为准。
 
 ### 5.7 前端
 
@@ -445,7 +454,7 @@ docker compose -p omni-stack exec -T omni-gateway curl -sf http://localhost:1990
 
 ## 15. 故障排查指南
 
-先确认实际失败阶段：解析、拉取、构建、迁移、启动、健康、认证、业务或外部服务。故障排查的完整操作由[指南](guides/troubleshooting.md)与[源码调试](wiki/source-debugging.md)拥有；下列条目说明判断边界。
+先确认实际失败阶段：解析、拉取、构建、迁移、启动、健康、认证、业务或外部服务。运行态排查入口见 [可观测接入与排障](wiki/observability-practice.md) 与 [平台使用教程](wiki/usage-platform.md)；下列条目说明判断边界。
 
 ### 15.1 502 Bad Gateway
 
@@ -489,7 +498,7 @@ running 不等于 healthy，迁移器 exit 0 则可能是正常完成；非零�
 
 ### 16.1 服务端口映射总表
 
-以下为主仓库正式默认映射的配置投影。只有配置中明确发布的端口列入；八个 19900–19907 管理端口没有宿主映射。生成工程以自身保留的配置为准，实际绑定与健康仍需运行检查。
+以下为主仓库正式默认映射的配置投影。只有配置中明确发布的端口列入；15 个 `19900`–`19914` 管理端口没有宿主映射。生成工程以自身保留的配置为准，实际绑定与健康仍需运行检查。
 
 | 服务 | 正式默认端口映射 |
 | --- | --- |

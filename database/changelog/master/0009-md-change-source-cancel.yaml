@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: master-0009-md-change-source-cancel
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: 客商变更单撤回命令（CANCEL_CMD）写入字段级 Diff 审计，补齐 chk_md_change_source 枚举
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `md_partner_change_log`
+                DROP CHECK `chk_md_change_source`,
+                ADD CONSTRAINT `chk_md_change_source` CHECK ((`change_source` in ('DIRECT','WORKFLOW_APPROVAL','BLACKLIST_CMD','SYNC','CANCEL_CMD')));
+      rollback:
+        - sql:
+            sql: SELECT 1;

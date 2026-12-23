@@ -1,6 +1,9 @@
 # 調達実行モジュール アーキテクチャと実装ベースライン
 
-> 2026-07-27 の原設計日、段階計画、重要な決定を保持し、現行ソースの制約も記録します。中国語版が事実の原本です。過去の検収は現在の実行や公開条件を証明しません。承認済み AI_REVIEW と HUMAN_REVIEW は区別し、[ADR 0003](../adr/0003-authorized-ai-translation-review.md) に従います。
+> [!IMPORTANT]
+> **現行のエンジニアリング事実はトップレベル文書 [購買実行エンジニアリング事実](../procurement.jp.md) に集約されました**。本ページは 2026-07-27 時点の MVP 初期設計判断および履歴スナップショットとしてのみ保持します（後続の `0004`~`0012` マイグレーションで追加された直接購買、発注クローズ、返品/交換補充、契約、期首インポート、税務スナップショット、独立検品および Master/Finance 連携契約はすべて [購買実行エンジニアリング事実](../procurement.jp.md) および現行ソースコードを正とします）。
+
+> 本ページは 2026-07-27 の原設計日、段階計画、重要な決定を保持します。中国語版を唯一の事実源とします。元の検収結論は当時の範囲にのみ適用され、現行の実行証拠やリリース検収の代わりにはなりません。
 
 > 原記録の状態（2026-07-27）：MVP 実装済み・検証完了
 > プロジェクト：Omni-Stack
@@ -9,7 +12,7 @@
 
 設計根拠：`README.md`、および `docs/` 内の architecture、api-contract、backend-patterns、frontend-patterns、core-flows、scheduling、workflow、mq-reliability、docker-deployment の全トピックドキュメント。同時に `docs/design/srm-design.md` の SRM サプライヤーモデルを参照。
 
-操作、アカウント、画面は[調達 Wiki](../guides/procurement-flow.jp.md)、拡張と Docker ツールは[開発 Wiki](../guides/scaffold-development.jp.md)、現行ファイルは[ソース索引](../reference/source-map.jp.md)を参照してください。
+操作、アカウント、スクリーンショットは [購買管理使用チュートリアル](../wiki/usage-procurement.jp.md)、現行エンジニアリング契約は [購買実行エンジニアリング事実](../procurement.jp.md)、現行ソースコードは [ソース索引](../reference/source-map.jp.md) を参照してください。
 
 [中文](procurement-design.md) · [English](procurement-design.en.md) · [日本語](procurement-design.jp.md) · [한국어](procurement-design.kr.md)
 
@@ -450,7 +453,7 @@ Overview のサマリは固定で次を返す：承認中の購買申請数、�
 | Controller | メソッドとパス |
 |---|---|
 | 内部資産候補 (InternalAssetCandidateController) | `GET /api/internal/procurement/goods-receipt/asset-candidates` |
-| 内部購買途上 (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`、テナントと法人ごとに有効未納量を計算、詳細は [計画供給契約](../plans/erp/contracts.md#9-wp-401-采购未交供给与计划物料) |
+| 内部購買途上 (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`、テナントと法人ごとに有効未納量を計算、現行契約は [購買実行エンジニアリング事実](../procurement.jp.md) を参照 |
 | 内部招待 (InternalRfqInvitationController) | `GET /api/internal/procurement/rfq/invitations` · `GET /api/internal/procurement/rfq/{rfqId}/invitation` |
 
 ### 7.3 エンドポイントと DataScope permission のマッピング

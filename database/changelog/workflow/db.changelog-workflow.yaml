@@ -15,3 +15,13 @@ databaseChangeLog:
       file: database/changelog/workflow/0004-hr-leave-approval.yaml
   - include:
       file: database/changelog/workflow/0005-stocktake-resolution.yaml
+  - include:
+      file: database/changelog/workflow/0006-partner-governance-approval.yaml
+  - include:
+      file: database/changelog/workflow/0007-partner-approval-candidate-role.yaml
+  - include:
+      file: database/changelog/workflow/0008-partner-approval-user-task-assignment.yaml
+  - include:
+      file: database/changelog/workflow/0009-credit-temp-limit-approval.yaml
+  - include:
+      file: database/changelog/workflow/0010-partner-credit-approval-v2.yaml

@@ -144,6 +144,6 @@ flowchart LR
 <details>
 <summary>事実境界とソース範囲に関する注記</summary>
 
-ソースの範囲：Java ファイル 5 個。現在 5 つの業務サービス計 28 ファイルが `@OperLog` を使用（asset 3、base 4、crm 5、procurement 6、srm 10）、Auth は 0。この数は導入箇所を示すもので、実行時の配送成功を証明しません。
+ソースの範囲：Java ファイル 5 個。現在 9 つの業務サービス計 55 ファイルが `@OperLog` を使用（`base`、`crm`、`srm`、`procurement`、`asset`、`master`、`inventory`、`finance`、`sales`）、`omni-auth` および `manufacturing`/`project`/`hr` は現在本モジュールを導入していません（Auth の認証監査は `sys_audit_log` を使用）。この数は導入箇所を示すもので、実行時と配送の検証を代替しません。
 
 </details>

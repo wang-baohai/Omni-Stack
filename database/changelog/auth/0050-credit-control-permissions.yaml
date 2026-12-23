@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0050-credit-control-permissions
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      comment: BP-MDM-2026 WP-BP-05：客商信控资金池 7 个权限，授予 SUPER_ADMIN 与 ERP_PAYMENT_APPROVER
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/credit-control-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

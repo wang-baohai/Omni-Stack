@@ -7,7 +7,6 @@ import com.omni.srm.dto.WorkflowContracts;
 import feign.RequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -64,6 +63,7 @@ public interface WorkflowInternalClient {
      * 终止流程实例。
      *
      * @param tenantId          租户 ID
+     * @param userId            操作用户 ID
      * @param processInstanceId 流程实例 ID
      * @param reason            终止原因
      * @return 空响应
@@ -76,7 +76,6 @@ public interface WorkflowInternalClient {
             @RequestParam(value = "reason", required = false) String reason);
 
     /** Workflow Feign 内部认证配置。 */
-    @Configuration
     class FeignConfig {
         /**
          * 注入服务间共享认证令牌。

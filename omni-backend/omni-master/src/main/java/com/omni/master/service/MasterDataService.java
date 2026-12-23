@@ -70,6 +70,15 @@ public interface MasterDataService {
     /** 批量导入旧来源。 */
     MasterViews.ImportResultVO importSources(MasterRequests.SourceImportRequest request);
 
+    /**
+     * 统计伙伴在销售与财务侧的在途引用数量。
+     *
+     * @param tenantId  租户 ID
+     * @param partnerId 伙伴 ID
+     * @return 引用总数
+     */
+    long internalPartnerActiveReferences(Long tenantId, Long partnerId);
+
     /** 查询映射复核。 */
     List<MasterViews.MatchReviewVO> listReviews(String status);
 

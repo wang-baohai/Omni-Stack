@@ -115,4 +115,59 @@ public class InternalSalesOrderController {
             ServiceIdentityContext.clear();
         }
     }
+
+    /**
+     * 统计伙伴在途销售引用数量，供主数据停用伙伴前置校验。
+     *
+     * @param headerTenantId 租户请求头
+     * @param tenantId       租户参数
+     * @param partnerId      伙伴 ID
+     * @return 在途报价与订单数量
+     */
+    @GetMapping("/active-count-by-partner")
+    @PreAuthorize("hasRole('INTERNAL_SERVICE')")
+    public R<Long> activeCountByPartner(
+            @RequestHeader("X-Tenant-Id") @Positive Long headerTenantId,
+            @RequestParam @Positive Long tenantId,
+            @RequestParam @Positive Long partnerId) {
+        if (!headerTenantId.equals(tenantId)) {
+            throw new BusinessException(403, "请求头与查询参数的租户 ID 不一致");
+        }
+        ServiceIdentityContext.set(new ServiceRequestIdentity(0L, tenantId, "sales-internal"));
+        try {
+            return R.ok(salesOrderService.activeReferenceCountByPartner(tenantId, partnerId));
+        } finally {
+            ServiceIdentityContext.clear();
+        }
+    }
+
+    /**
+     * 汇总已确认订单扣除销退后的未开票净额，供财务信控对账巡检使用。
+     *
+     * @param headerTenantId  租户请求头
+     * @param tenantId        租户参数
+     * @param legalEntityCode 我方法人编码
+     * @param partnerId       伙伴 ID
+     * @param currencyCode    币种
+     * @return 未开票净额汇总
+     */
+    @GetMapping("/open-unbilled-summary")
+    @PreAuthorize("hasRole('INTERNAL_SERVICE')")
+    public R<SalesInternalDtos.OpenUnbilledSummary> openUnbilledSummary(
+            @RequestHeader("X-Tenant-Id") @Positive Long headerTenantId,
+            @RequestParam @Positive Long tenantId,
+            @RequestParam @NotBlank @Size(max = 64) String legalEntityCode,
+            @RequestParam @Positive Long partnerId,
+            @RequestParam @NotBlank @Size(max = 3) String currencyCode) {
+        if (!headerTenantId.equals(tenantId)) {
+            throw new BusinessException(403, "请求头与查询参数的租户 ID 不一致");
+        }
+        ServiceIdentityContext.set(new ServiceRequestIdentity(0L, tenantId, "sales-internal"));
+        try {
+            return R.ok(salesOrderService.openUnbilledSummary(
+                    tenantId, legalEntityCode, partnerId, currencyCode));
+        } finally {
+            ServiceIdentityContext.clear();
+        }
+    }
 }

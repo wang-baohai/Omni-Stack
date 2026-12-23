@@ -1,12 +1,15 @@
 # 资产管理模块架构与实现基线
 
-> 适用性：保留 2026-07-27 的原设计日期与第 14–16 节的重要历史。本页当前事实依据 `omni-asset` 源码、Liquibase、前端和配置核对；历史“已验证”不代表本轮完整运行验收。翻译复核按 [ADR-0003](../adr/0003-authorized-ai-translation-review.md) 记录真实 `AI_REVIEW`，不冒称人工复核。
+> [!IMPORTANT]
+> **现行工程事实已收敛至顶层文档 [固定资产工程事实](../asset.md)**。本页仅作为 2026-07-27 MVP 原始设计决策与历史快照保留（后续 `0003`~`0005` 迁移新增的资产盘点 `ast_stocktake`、财务盘亏核销凭证联动及实物资产期初导入均以 [固定资产工程事实](../asset.md) 与当前源码为准）。
+
+> 适用性：保留 2026-07-27 的原设计日期与第 14–16 节的重要历史。历史“已验证”不代表本轮完整运行验收。
 >
 > 项目：Omni-Stack
 > 原设计日期：2026-07-27
-> 当前职责：说明资产服务边界、数据模型、命令、审批和采购导入契约。
+> 当前职责：保留资产 MVP 阶段设计决策与历史边界；最新运行契约见 [固定资产工程事实](../asset.md)。
 
-操作入口见 [功能导览](../wiki/feature-tour.md)，开发导航见 [源码入口](../reference/source-map.md)；运行前提、身份、步骤、截图与故障恢复属于 Wiki。本页不把测试要求、历史方案或单元测试替代成新的端到端证据。相关事实见 [架构](../architecture.md)、[API 契约](../api-contract.md)、[核心流程](../core-flows.md)、[Workflow](../workflow.md)、[采购设计](procurement-design.md) 和 [SRM 设计](srm-design.md)。
+操作入口见 [固定资产使用教程](../wiki/usage-asset.md)，开发导航见 [源码入口](../reference/source-map.md)；相关事实见 [架构](../architecture.md)、[API 契约](../api-contract.md)、[核心流程](../core-flows.md)、[Workflow](../workflow.md)、[采购执行工程事实](../procurement.md) 和 [SRM 事实文档](../srm.md)。
 
 ## 1. 设计结论
 
@@ -60,7 +63,7 @@ MVP 应能回答：公司有多少资产、分布在哪里；某个资产当前�
 | `omni-srm` | 供应商 | 当前客户端搜索本租户 `APPROVED` 供应商候选；台账显示本地名称快照 |
 | `omni-procurement` | PO、收货、资产候选 | 消费收货事件；内部候选接口用于受控补偿，不是当前实时来源详情查询 |
 | `omni-master` | 法人、本位币及法人访问范围 | ERP 实物期初登记时核对权威法人和办理范围 |
-| `omni-finance` | 固定资产子账、接续折旧与过账 | Finance 按内部只读接口查询实物期初来源。实物卡、原卡追溯及使用状态由 Asset 管理。 [固定资产期初契约](../plans/erp/contracts.md#20-wp-203-s01-固定资产期初及接续折旧) |
+| `omni-finance` | 固定资产子账、接续折旧与过账 | Finance 按内部只读接口查询实物期初来源。实物卡、原卡追溯及使用状态由 Asset 管理，现行契约见 [固定资产工程事实](../asset.md) |
 | `omni-base` | 字典、操作日志 | 字典权威与日志汇聚；Asset 自身初始化器没有租户默认业务数据 |
 | `omni-workflow` | BPMN、实例、任务、Flowable | 按业务分类解析已发布版本、幂等启动、校验任务资格，接收完成事件 |
 | `omni-asset` | 资产、历史、调拨、处置、消费 Inbox | 本服务资产业务数据唯一写入方 |

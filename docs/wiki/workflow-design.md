@@ -24,7 +24,7 @@ flowchart TB
     B --> C["共享审批封装与 Flowable：执行图、任务和历史"]
 ```
 
-工作流运行在独立的 omni-workflow 服务，业务端口是 8103。采购、资产和供应商等业务服务通过内部接口调用它，不在各自服务中嵌入另一套 Flowable。
+工作流运行在独立的 omni-workflow 服务，业务端口是 8103。SRM、采购、资产、主数据、财务和人力等 6 个接入审批的业务服务通过内部接口调用它，不在各自服务中嵌入另一套 Flowable。
 
 共享的 omni-common-workflow 是一份 Java 库，负责封装引擎动作，不是另一个审批服务。是否属于当前租户、是否为当前处理人，由工作流服务在调用这些动作前判断。
 
@@ -49,6 +49,6 @@ flowchart TB
 
 Workflow 有自己的安全配置和租户上下文，没有直接使用 common-service 的整套组合。wf_ 表插件缺少租户上下文时会回退到租户 1；原始 JDBC 和引擎查询还要检查各自显式条件。原始定义管理按 ID 的操作没有统一租户归属检查，这些是需要正视的现状，不能在教程里写成全面隔离已经成立。
 
-候选人和昵称的读取还包含对 Auth 数据库的直接 JDBC 访问；默认通知实现只记日志，抄送也不等于发出了邮件或短信。部署、授权和功能选用都要以这些实际边界为前提。
+候选人、组织范围与用户昵称读取已彻底移除对 Auth 数据库的跨库直连 JDBC，全部收口为通过 `AuthInternalClient` 调用 `omni-auth` 的 `InternalWorkflowIdentityController`（13 个内部端点）与 `InternalUserController`；付款、盘点处置与客商/信控受控流程还通过 `PaymentApprovalMasterClient` 实时查询 `omni-master` 的法人启用与授权状态。默认通知实现只记日志，抄送也不等于发出了邮件或短信。部署、授权和功能选用都要以这些实际边界为前提。
 
 接下来读[框架源码](workflow-framework.md)，先理解一次引擎调用，再看项目怎样给它补上业务规则。

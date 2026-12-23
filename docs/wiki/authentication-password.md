@@ -83,3 +83,8 @@ UserServiceImpl 中的核对方法很短。rawPassword 是本次输入，encoded
 | 用户不存在 | `R.fail(401, ...)`，记录失败计数 | 检查租户与用户名 |
 | 密码错误 | `R.fail(401, "密码错误")`，记录失败计数 | 重新输入；连续失败触发锁定 |
 | 在线记录失败 | 仅 WARN，不影响已签发 JWT | 在线用户列表可能缺少该会话；不能据此否定登录，也不能据此断言安全审计缺失 |
+
+## 租户登录失败策略（D01）与登录记录投影（D02）
+
+- **D01 租户登录失败策略**：每个租户在 `sys_auth_login_policy` 中独立维护失败窗口与锁定阈值（通过 `SystemConfigController` 维护，带乐观锁版本号防并发覆盖）。登录失败计数通过 Redis Lua 脚本执行滑动窗口冻结；当 Redis 异常不可用时，锁定校验走 **503 fail-closed** 拒绝登录，防止在缓存故障期间被暴力破解绕过。
+- **D02 登录记录只读投影**：认证行为统一落盘至 `sys_audit_log`（`omni-auth` 不引入 `@OperLog`），`LoginRecordController` 对外提供只读登录记录查询投影——限定 90 天查询窗口、对敏感信息执行脱敏，并仅允许按白名单失败原因（如 `account_locked`、`invalid_captcha`、`bad_credentials`、`user_disabled`、`tenant_unavailable` 等）筛选。

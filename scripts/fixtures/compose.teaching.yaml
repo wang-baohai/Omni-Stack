@@ -49,3 +49,24 @@ services:
   omni-frontend:
     ports: !reset []
     restart: "no"
+  omni-master:
+    ports: !reset []
+    restart: "no"
+  omni-inventory:
+    ports: !reset []
+    restart: "no"
+  omni-finance:
+    ports: !reset []
+    restart: "no"
+  omni-sales:
+    ports: !reset []
+    restart: "no"
+  omni-manufacturing:
+    ports: !reset []
+    restart: "no"
+  omni-project:
+    ports: !reset []
+    restart: "no"
+  omni-hr:
+    ports: !reset []
+    restart: "no"

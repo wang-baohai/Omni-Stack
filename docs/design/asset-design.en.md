@@ -1,12 +1,15 @@
 # Asset Management Module Architecture and Implementation Baseline
 
-> Applicability: The original design date, 2026-07-27, and important history in sections 14–16 are retained. Current facts are checked against `omni-asset` source, Liquibase, frontend and configuration; historical “verified” status does not establish complete acceptance in this run. Translation review follows [ADR-0003](../adr/0003-authorized-ai-translation-review.md) and records actual `AI_REVIEW`, never human review.
+> [!IMPORTANT]
+> **Current engineering facts have been consolidated into the top-level document [Fixed Asset Engineering Facts](../asset.en.md)**. This page is retained solely as the original 2026-07-27 MVP design decisions and historical snapshot (subsequent `0003`~`0005` migrations adding asset stocktake `ast_stocktake`, financial stocktake loss write-off voucher integration, and physical asset opening import are governed by [Fixed Asset Engineering Facts](../asset.en.md) and current source code).
+
+> Applicability: The original design date, 2026-07-27, and important history in sections 14–16 are retained. Historical “verified” status does not establish complete acceptance in this run.
 >
 > Project: Omni-Stack
 > Original design date: 2026-07-27
-> Current purpose: Explain asset service boundaries, data, commands, approval and procurement intake contracts.
+> Current purpose: Preserve asset MVP-stage design decisions and historical boundaries; for the latest runtime contracts, see [Fixed Asset Engineering Facts](../asset.en.md).
 
-For operation entry points see the [feature tour](../wiki/feature-tour.en.md), and for development see the [source index](../reference/source-map.en.md). Prerequisites, identity, steps, screenshots and recovery belong in the Wiki. Requirements, historical plans and unit tests do not substitute for new end-to-end evidence. Related facts: [architecture](../architecture.en.md), [API contract](../api-contract.en.md), [core flows](../core-flows.en.md), [Workflow](../workflow.en.md), [Procurement design](procurement-design.en.md) and [SRM design](srm-design.en.md).
+For operation entry points, see [Fixed Asset Usage Tutorial](../wiki/usage-asset.en.md), and for development navigation, see [Source Index](../reference/source-map.en.md); related facts: [Architecture](../architecture.en.md), [API Contract](../api-contract.en.md), [Core Flows](../core-flows.en.md), [Workflow](../workflow.en.md), [Procurement Execution Engineering Facts](../procurement.en.md), and [SRM Fact Document](../srm.en.md).
 
 ## 1. Design Conclusion
 
@@ -60,7 +63,7 @@ The MVP should be able to answer: how many assets the company has and where they
 | `omni-srm` | Suppliers | Current client searches this tenant's `APPROVED` supplier options; the ledger displays a local name snapshot |
 | `omni-procurement` | POs, receipts, asset candidates | Consume receipt events; internal candidate API supports controlled backfill, not current realtime source-detail lookup |
 | `omni-master` | Legal entity, base currency and legal entity access scope | Verify the authoritative legal entity and handling scope during ERP physical opening registration |
-| `omni-finance` | Fixed asset subledger, continuing depreciation and posting | Finance queries the physical opening source through internal read-only APIs. Physical cards, original card traceability and usage status are managed by Asset. [Fixed asset opening contract](../plans/erp/contracts.md#20-wp-203-s01-固定资产期初及接续折旧) |
+| `omni-finance` | Fixed asset subledger, continuing depreciation and posting | Finance queries the physical opening source through internal read-only APIs. Physical cards, original card traceability and usage status are managed by Asset; for current contracts, see [Fixed Asset Engineering Facts](../asset.en.md) |
 | `omni-base` | Dictionaries, operation logs | Dictionary authority and log aggregation; Asset's own provisioner has no default tenant business data |
 | `omni-workflow` | BPMN, instances, tasks, Flowable | Resolve published versions by business category, start idempotently, validate assignments and receive completion events |
 | `omni-asset` | Assets, history, transfers, disposals, consumer Inbox | Sole writer of this service's asset business data |

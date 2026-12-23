@@ -40,6 +40,10 @@ const IGNORED_SEGMENTS = new Set(['.git', '.qoder', '.agents', '.codex', '.idea'
 // omni-frontend/e2e/wp006-visual-screenshot.mjs（WP-006 专用截图工具，引用旧容器名）；
 // omni-frontend/e2e/wp009-f/（WP-009 F 隔离靶场 E2E，引用旧 project）。
 const GENERATED_SUBPATH_EXCLUDES = [
+  // 仓内整改计划、交接、归档与历史验收证据不属于交付规范，且会引用未随预设保留的模块。
+  'docs/plans',
+  'docs/evidence',
+  'docs/archive',
   'docs/.vitepress/source',
   'docs/.vitepress/cache',
   'docs/.vitepress/.temp',

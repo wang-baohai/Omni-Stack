@@ -1,10 +1,10 @@
 # 메시지 신뢰성(Transactional Outbox)
 
-이 문서는 현재 등록, 전달, 관리, 소비 경계를 정의합니다. 단계와 실제 화면은 [메시지 Wiki](wiki/outbox-development.kr.md), 중단점과 경합 테스트는 [소스 디버깅](wiki/source-debugging.kr.md#outbox)을 참고하세요.
+이 문서는 현재 등록, 전달, 관리, 소비 경계를 정의합니다. 개념·원리와 실무 트러블슈팅은 [통합 MQ 관리 주제](wiki/mq-principles.kr.md)와 [common-mqlog](wiki/common-mqlog.kr.md)를 참고하세요.
 
 ## 1. 구성
 
-common-core는 ReliableMessageRelay를 정의하고 common-mqlog는 로컬 Outbox, XXL-JOB 중계와 전송 전략을 제공합니다. Base 관리 집계는 현재 Base와 CRM만 포함하며 모든 서비스의 Outbox를 표시하지 않습니다.
+`ReliableMessageRelay`는 common-core에 정의되어 있으며 common-mqlog는 로컬 Outbox, XXL-JOB 중계와 전송 전략을 제공합니다. Base 관리 집계는 현재 Base와 CRM만 포함하므로 이를 근거로 다른 서비스의 Outbox가 통합 화면에 표시된다고 단정할 수 없습니다. `omni-common-mqlog` 직접 의존성은 11개 서비스에 나타나지만 각 서비스의 Stream binding 선언 여부, 중계 활성화 여부 및 구체적 업무 소비자는 catalog와 실행 설정에서 확인해야 하며, 의존성 수가 실제 생산자 수와 같지는 않습니다.
 
 - 등록 시 고유 msgId 생성, payload 직렬화, 양수 tenantId 검증 후 해당 서비스의 sys_mq_message에 저장합니다. 현재 broker_type은 rocketmq로 고정됩니다.
 - 인자 4개 send는 REQUIRED를 사용합니다. 업무와 Outbox 원자 커밋에는 같은 데이터소스와 유효한 로컬 트랜잭션이 필요합니다. Controller @OperLog 후처리가 이미 종료된 업무 트랜잭션과의 원자성을 보장하지는 않습니다.

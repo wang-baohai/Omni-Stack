@@ -117,6 +117,7 @@ class ProcurementIntegrationTest {
                 org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcMaterialCategoryMapper.class),
                 org.mockito.Mockito.mock(com.omni.procurement.mapper.ProcContractMapper.class),
                 org.mockito.Mockito.mock(com.omni.procurement.client.SrmInternalClient.class),
+                org.mockito.Mockito.mock(com.omni.procurement.client.MasterInternalClient.class),
                 org.mockito.Mockito.mock(com.omni.procurement.client.FinanceBudgetClient.class),
                 org.mockito.Mockito.mock(com.omni.procurement.client.AuthInternalClient.class),
                 reliableMessageRelay, new ProcRecordAccessGuard(),

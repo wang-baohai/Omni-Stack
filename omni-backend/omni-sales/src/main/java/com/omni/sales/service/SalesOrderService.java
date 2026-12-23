@@ -3,6 +3,7 @@ package com.omni.sales.service;
 import com.omni.common.core.finance.TaxConfigurationContracts;
 import com.omni.common.core.result.PageResult;
 import com.omni.common.service.erp.OrderOpeningDtos;
+import com.omni.sales.dto.SalesInternalDtos;
 import com.omni.sales.dto.SalesDtos;
 
 import java.util.List;
@@ -21,6 +22,12 @@ public interface SalesOrderService {
 
     /** 查询当前试点报价的可选税务配置。 */
     List<TaxConfigurationContracts.Version> availableTaxConfigurations(Long tenantId, String currency);
+
+    /** 查询指定法人及币种下报价可选的已批准税务配置。 */
+    default List<TaxConfigurationContracts.Version> availableTaxConfigurations(
+            Long tenantId, String currency, String legalEntityCode) {
+        return availableTaxConfigurations(tenantId, currency);
+    }
 
     /**
      * 创建报价草稿。
@@ -76,4 +83,25 @@ public interface SalesOrderService {
      * @return 订单视图
      */
     SalesDtos.OrderView orderGet(Long tenantId, Long id);
+
+    /**
+     * 统计伙伴在途销售引用数量（草稿报价 + 未关闭/未取消订单）。
+     *
+     * @param tenantId  租户 ID
+     * @param partnerId 伙伴 ID
+     * @return 在途引用数量
+     */
+    long activeReferenceCountByPartner(Long tenantId, Long partnerId);
+
+    /**
+     * 汇总已确认订单扣除销退后的未开票净额（供财务信控对账巡检使用）。
+     *
+     * @param tenantId        租户 ID
+     * @param legalEntityCode 我方法人编码
+     * @param partnerId       伙伴 ID
+     * @param currencyCode    币种
+     * @return 未开票净额汇总
+     */
+    SalesInternalDtos.OpenUnbilledSummary openUnbilledSummary(
+            Long tenantId, String legalEntityCode, Long partnerId, String currencyCode);
 }

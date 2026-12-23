@@ -11,7 +11,6 @@ import com.omni.common.service.internal.InternalFeignHeadersFactory;
 import feign.RequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -107,7 +106,6 @@ public interface AuthInternalClient {
     /**
      * Feign 内部认证配置。
      */
-    @Configuration
     class FeignConfig {
         /**
          * 注入服务间认证头。

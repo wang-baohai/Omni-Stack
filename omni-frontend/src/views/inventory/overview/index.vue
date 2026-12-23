@@ -51,6 +51,12 @@ const entries: QuickEntry[] = [
     path: '/admin/inventory/receipt-status',
     permission: 'inventory:receipt:status',
   },
+  {
+    key: 'warehouse',
+    titleKey: 'common.inventoryWarehouse',
+    path: '/admin/inventory/warehouse',
+    permission: 'inventory:warehouse:list',
+  },
 ]
 
 const visibleEntries = computed(() =>

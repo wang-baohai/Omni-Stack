@@ -87,28 +87,37 @@ XXL-JOB 3.3.1 的 Admin 与执行器分离；`omni-common-job` 是库。执行�
 | `omni-common-mqlog` | Outbox、中继、发送策略与管理查询；可选依赖不自动成为消费服务全部能力 |
 | `omni-common-operlog` | @OperLog 切面与可靠/直接发送；Auth 的安全审计由 sys_audit_log 管理，不引入此库 |
 | `omni-common-workflow` | Flowable 自动配置与审批 SPI，仅供 Workflow 引擎服务 |
-| `omni-common-service` | Servlet 身份、内部 API、TenantLine/DataScope、Auth 设置客户端与 XSS 配置回源；当前 CRM/SRM/Procurement/Asset 使用，Auth/Base/Workflow 保留自身配置 |
+| `omni-common-service` | Servlet 身份、内部 API、TenantLine/DataScope、Auth 设置客户端与 XSS 配置回源；`omni-common-service` 的直接依赖覆盖 11 个业务服务（asset、crm、finance、hr、inventory、manufacturing、master、procurement、project、sales、srm）。Auth/Base/Workflow/Gateway 保留各自配置；依赖存在不等于所有安全能力均已启用 |
 
-### 4.2 微服务模块（8 个）
+### 4.2 微服务模块（15 个常驻服务与 1 个迁移器）
 
-端口列为默认宿主业务端口，Spring Boot 容器内部为 `8080`。
+端口列为默认宿主业务端口，Spring Boot 容器内部为 `8080`。默认管理端口为 auth 19900、base 19901、gateway 19902、workflow 19903；crm、srm、procurement、asset、master、inventory、finance、sales、manufacturing、project、hr 分别以 `MANAGEMENT_PORT` 默认 19904–19914（顺序同服务表）。这些是仓库配置，不是本轮运行中端口的实测记录。
 
-| 服务 | 端口 | 拥有的业务与事实入口 |
+| 服务 | 业务端口 | 拥有的业务与事实入口 |
 |---|---|---|
 | `omni-auth` | 8100 | 租户用户、RBAC、安全审计、登录与授权服务器、社交登录、XSS 设置；[核心流程](core-flows.md) |
 | `omni-base` | 8101 | 字典、操作日志、任务与 MQ 管理；[调度](scheduling.md)、[MQ](mq-reliability.md) |
-| `omni-gateway` | 8102 | 显式路由、登录 JWT、身份头处理、安全响应头；[API 契约](api-contract.md) |
+| `omni-gateway` | 8102 | 26 条显式路由、登录 JWT、租户头校验、身份头处理、安全响应头；[API 契约](api-contract.md) |
 | `omni-workflow` | 8103 | 模型、实例、审批、候选与待办；[Workflow](workflow.md) |
 | `omni-crm` | 8104 | 线索、客户、联系人、商机、活动与转换；[CRM](crm.md) |
 | `omni-srm` | 8105 | 供应商、评估、风险、门户 Saga 与报价协作；[SRM](srm.md)、[设计](design/srm-design.md) |
-| `omni-procurement` | 8106 | 物料、请购、RFQ、采购订单与收货；[采购设计](design/procurement-design.md) |
-| `omni-asset` | 8107 | 资产入账、分配/退还、调拨、处置与历史；[资产设计](design/asset-design.md) |
+| `omni-procurement` | 8106 | 物料、请购、RFQ、采购订单与收货；[采购设计决策](design/procurement-design.md) |
+| `omni-asset` | 8107 | 资产台账、收货、领用退回与调拨处置审批；[资产设计决策](design/asset-design.md) |
+| `omni-master` | 8108 | 统一客商、SKU、法人、来源映射与主数据治理；[Master](master.md) |
+| `omni-inventory` | 8109 | 库存收发存与盘点；[库存事实](inventory.md) |
+| `omni-finance` | 8110 | 总账、往来、资金税务、月结及客商信控；[财务事实](finance.md) |
+| `omni-sales` | 8111 | 销售订单、发货与退货协作；[销售事实](sales.md) |
+| `omni-manufacturing` | 8112 | 生产制造单据与执行；[制造事实](manufacturing.md) |
+| `omni-project` | 8113 | 项目与任务管理；[项目事实](project.md) |
+| `omni-hr` | 8114 | 人力资源与薪酬基础；[HR 事实](hr.md) |
 
-`omni-db-migrator` 是另一个可执行模块，负责一次性建库、Liquibase、种子与第三方组件引导；它不是第九个常驻业务微服务。父 reactor 含19个子模块，连父项目共20个 Maven 项目。
+`omni-db-migrator` 是另一个可执行模块，负责一次性建库、Liquibase、种子与第三方组件引导；它不是常驻业务微服务。父 reactor 含 26 个子模块，连父项目共 27 个 Maven 项目。
+
+**运行开关边界**：源码配置中，crm、srm、procurement、asset、master、inventory、finance、sales、manufacturing、project、hr 显式设置 `omni.service.tenant.enabled=true`。`omni.service.data-scope.enabled=true` 的源码显式配置为 crm、srm、procurement、asset、master、finance、project、hr；inventory、sales、manufacturing 显式 false。Auth/Base/Workflow/Gateway 的租户与数据范围由各自实现或默认配置处理，不能按领域服务矩阵一概而论。租户插件开启不证明每张表已列入拦截策略，DataScope 开启也不证明每个 Mapper 均受保护；策略类、注解入口与领域文档是进一步依据。
 
 ### 4.3 前端模块
 
-`omni-frontend` 是 Vue 3、Pinia 3、Vue Router 5、Element Plus、Axios 与 Vite 8 的 SPA；开发及 Nginx 静态服务默认均为 `3000`。四语言资源与会话/菜单职责见 [前端模式](frontend-patterns.md)。
+`omni-frontend` 是 Vue 3、Pinia 3、Vue Router 5、Element Plus、Axios 与 Vite 8 的 SPA；开发及 Nginx 静态服务默认均为 `3000`。`src/stores/` 当前有 5 个 setup store（user、app、permission、workspace、workspaceSignals），不是每业务域一个 store；四语言资源、会话与菜单职责见 [前端模式](frontend-patterns.md)。全局抽屉与工作台的业务域分组使用同一份 `WORKSPACE_DOMAIN_DEFS`：finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]；未登记编码归 other，仅返回传入的可见模块。这是导航归类，不是后端权限或数据范围配置。
 
 ---
 
@@ -122,13 +131,16 @@ XXL-JOB 3.3.1 的 Admin 与执行器分离；`omni-common-job` 是库。执行�
 | common、common-mybatis、common-redis、common-operlog、common-workflow | common-core |
 | common-mqlog | common-core；common-job（optional） |
 | common-service | common-core、common、common-mybatis、common-redis |
-| auth | common-core、common、common-mybatis、common-redis、common-job、common-mqlog |
-| base | auth 行的公共库 + common-operlog |
+| auth | common-core、common-mybatis、common-redis、common-job、common-mqlog（另以传递依赖获得公共运行时） |
+| base | common-core、common-mybatis、common-redis、common-job、common-mqlog、common-operlog |
 | workflow | base 行的公共库 + common-workflow |
-| crm、srm、procurement、asset | base 行的公共库 + common-service |
+| crm、srm、procurement、asset | common-service、common-core、common-mybatis、common-redis、common-operlog、common-job、common-mqlog |
+| master | common-service、common-redis、common-operlog、common-job、common-mqlog |
+| inventory、finance、sales | common-service、common-operlog、common-job、common-mqlog |
+| manufacturing、project、hr | common-service |
 | gateway | common-redis-reactive |
 
-表内模块名省略 `omni-` 前缀。core 不依赖其他公共库，并不意味着所有公共库或 Gateway 都依赖 core。Maven reactor 按实际依赖排序；不能把 `<modules>` 的文本顺序当作唯一依赖关系。
+表内模块名省略 `omni-` 前缀。这是直接公共库依赖摘要，不代替完整 POM；各服务也可通过传递依赖获得 core/common 的类。`omni-common-mqlog` 直接出现在 11 个服务的 POM（auth、base、workflow、crm、srm、procurement、asset、master、inventory、finance、sales），而 catalog 的 MQ producers/consumers 另记录实际 Stream binding，不能把库依赖当作全部发送方均已接入。core 不依赖其他公共库，并不意味着所有公共库或 Gateway 都依赖 core。Maven reactor 按实际依赖排序；不能把 `<modules>` 的文本顺序当作唯一依赖关系。
 
 ### 局部与整体关系
 
@@ -186,7 +198,7 @@ Auth -> CAPTCHA / tenant-user authentication -> JWT
 Frontend -> Gateway(protected route) -> preauthentication -> business service
 ```
 
-验证码消费、租户内用户验证、默认角色、Token 撤销与协议差异归 [核心流程](core-flows.md)和 [API 契约](api-contract.md)；操作与恢复归[认证指南](guides/authentication.md)。该概览不是方法调用清单或新的登录验收记录。
+验证码消费、租户内用户验证、默认角色、Token 撤销与协议差异归 [核心流程](core-flows.md) 和 [API 契约](api-contract.md)；认证机制与排障见 [认证授权专题](wiki/authentication-principles.md)。该概览不是方法调用清单或新的登录验收记录。
 
 ### 7.2 MQ 消息可靠投递流
 
@@ -197,7 +209,7 @@ mqRelayHandler -> MqMessageRelayService -> MessageSender -> Broker
 
 `ReliableMessageRelay.send(bindingName, payload, tenantId)` 显式传入 tenantId，与业务写入共同本地提交；中继跨租户扫描。管理查询仍按 tenantId 过滤。已接入的领域消费者分别验证租户、维护 Inbox/幂等与本地事务；不能假定所有消费者都共享同一实现。
 
-发送状态、退避、重发和消费幂等由 [MQ 可靠性](mq-reliability.md)维护，源码讲解归 [Outbox 开发](wiki/outbox-development.md)。Broker 接收、业务消费完成和本地 Outbox 提交是不同阶段。
+发送状态、退避、重发和消费幂等由 [MQ 可靠性](mq-reliability.md) 维护，源码讲解与实践见 [统一 MQ 管理专题](wiki/mq-principles.md) 与 [common-mqlog](wiki/common-mqlog.md)。Broker 接收、业务消费完成和本地 Outbox 提交是不同阶段。
 
 ---
 
@@ -231,7 +243,7 @@ MySQL 健康后运行一次性 Migrator，成功退出后 Nacos、XXL-JOB 和应
 
 ### 9.2 数据库 Schema
 
-[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java) 管理当前九个目标；每个入口位于 `database/changelog/<id>/db.changelog-<id>.yaml`。本表记录职责，不复制完整表数、列或索引清单。
+[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java) 管理 16 个目标（14 个平台数据库加 2 个 vendor 数据库）；每个入口位于 `database/changelog/<id>/db.changelog-<id>.yaml`。本表记录职责，不复制完整表数、列或索引清单。
 
 | id | 数据库 | 拥有的事实 |
 |---|---|---|
@@ -242,10 +254,17 @@ MySQL 健康后运行一次性 Migrator，成功退出后 Nacos、XXL-JOB 和应
 | srm | omni_srm | 供应商、门户、评估风险与报价协作 |
 | procurement | omni_procurement | 请购、RFQ、采购订单、收货与 Inbox |
 | asset | omni_asset | 资产、历史、调拨、处置与 Inbox |
+| master | omni_master | 统一客商、SKU、法人、来源映射与治理 |
+| inventory | omni_inventory | 库存收发存、盘点及仓库回执补偿 |
+| finance | omni_finance | 总账、往来、资金税务、月结与信控 |
+| sales | omni_sales | 销售订单、发货与退货协作 |
+| manufacturing | omni_manufacturing | 生产制造单据与执行 |
+| project | omni_project | 项目与任务 |
+| hr | omni_hr | 人力资源与薪酬基础 |
 | nacos | nacos_config | Nacos vendor 结构与引导 |
 | xxl-job | xxl_job | XXL-JOB vendor 结构与引导 |
 
-七个业务库分别包含自身 Outbox；DDL 唯一公共入口为 [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml)，由各业务 changelog 引用。Workflow 正式 Compose 禁止 Flowable 自动更新 schema，使用 vendor 迁移链。
+公共 Outbox 表 `sys_mq_message` 的 DDL 唯一公共入口为 [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml)，其聚合入口为 [db.changelog-common-mq.yaml](../database/changelog/common/db.changelog-common-mq.yaml)。当前 `database/changelog/<id>/db.changelog-<id>.yaml` 中直接引用该公共聚合的业务库为 auth、base、workflow、crm、srm、procurement、asset、master、inventory、finance、sales（11 个）；manufacturing、project、hr 当前未引用，不能据旧文档视为已启用同一 Outbox 写入链。是否实际入队还取决于业务调用、异步投递配置及执行器注册。Workflow 正式 Compose 禁止 Flowable 自动更新 schema，使用 vendor 迁移链。
 
 结构、索引、约束与前向升级归 `database/changelog/`；幂等数据归 `scripts/sql/seed/`，由 `database/seed/manifest.yaml` 摘要与自然键断言约束。完整领域结构见各事实/设计源与迁移，不以架构摘录或历史手工 SQL 作为第二权威版本。
 
@@ -257,7 +276,7 @@ MySQL 健康后运行一次性 Migrator，成功退出后 Nacos、XXL-JOB 和应
 
 容器通过 Compose 的 `<project>_default` bridge、服务名和内部端口通信。通常业务入口为 Frontend → Gateway → Servlet 服务；内部调用、管理端口和组件协议不都经过 Gateway。Common 模块是库，不是独立容器。
 
-业务宿主端口为8100–8107，应用容器为8080，Frontend 为3000。默认 Servlet 业务宿主映射仅监听127.0.0.1；完整暴露与持久化由 [Docker 部署](docker-deployment.md)维护，不能用一条身份断言代替网络边界。
+业务宿主端口为 8100–8114（顺序同 4.2），应用容器为 8080，Frontend 为 3000。默认 Servlet 业务宿主映射仅监听127.0.0.1；完整暴露与持久化由 [Docker 部署](docker-deployment.md)维护，不能用一条身份断言代替网络边界。
 
 ### 10.2 服务发现机制
 
@@ -265,7 +284,7 @@ Gateway 设置 discovery.locator.enabled=false，只使用显式路由。Nacos �
 
 ### 10.3 环境变量覆盖策略
 
-Compose 传入容器地址和私有配置，覆盖 application.yml 中对应属性。Auth/Base/Workflow 与领域服务采用的变量命名不完全相同，须按实际文件确认映射。AUTH_JWKS_URI、GATEWAY_ASSERTION_SECRET、数据库/Redis/Nacos 认证及可选 Job/MQ 开关见[部署说明](docker-deployment.md)。初始化操作归[快速开始](guides/quick-start.md)。
+Compose 传入容器地址和私有配置，覆盖 application.yml 中对应属性。Auth/Base/Workflow 与领域服务采用的变量命名不完全相同，须按实际文件确认映射。AUTH_JWKS_URI、GATEWAY_ASSERTION_SECRET、数据库/Redis/Nacos 认证及可选 Job/MQ 开关见 [部署说明](docker-deployment.md) 与 [预设总览](wiki/presets-overview.md)。
 
 ---
 
@@ -318,13 +337,13 @@ Auth 普通请求的 DataScopeResolveFilter 调用不带 permissionCode 的解�
 
 Auth 的 MyBatis 链为 DataPermission → OptimisticLock → Pagination，没有通用 TenantLine；租户条件由对应 Mapper/Service 负责，应以具体语句和校验为准。其局部处理器只映射 sys_user/sys_org_unit/sys_role，ALL/TENANT 或无上下文时不追加行条件；用户 SELF 按 id，组织按当前/可见组织，角色 SELF 返回不匹配条件。
 
-当前 common-service 业务链可按启用配置注册 TenantLine → DataPermission → OptimisticLock → Pagination；租户策略分别只拦 crm_/srm_/proc_/ast_，不拦 sys_mq_message。请求身份与方法数据范围分别建立并在 finally 清理。聚合根/子表、SELF 列、组织映射与写入 AccessGuard 由领域负责，不是通用“所有 SQL 零侵入”。
+当前 common-service 业务链可按启用配置注册 TenantLine → DataPermission → OptimisticLock → Pagination；租户策略分别只拦各域声明的业务表，不拦 `sys_mq_message`。请求身份与方法数据范围分别建立并在 finally 清理。聚合根/子表、SELF 列、组织映射与写入 AccessGuard 由领域负责，不是通用“所有 SQL 零侵入”。`omni-common-service` 的直接依赖覆盖 11 个业务服务，不等于每个服务都启用了 DataScope；inventory、sales、manufacturing 在源码配置中为 false，finance 只保护其声明的六张表，其余模块按各自 Handler 与事实文档。
 
 在线用户由 OnlineUserServiceImpl 校验范围，ALL 可跨租户，其他范围先校验租户；这是该接口事实，不能推出领域 SQL 也跨租户。详细请求边界见 [核心流程](core-flows.md)。
 
 ### 11.4 RBAC 管理流程
 
-角色、权限树、用户角色/组织关联由 Auth 维护；新增写端点、权限种子、前端操作和领域范围必须对应。操作、截图与拒绝分支统一归[权限指南](guides/permissions.md)，架构不复制第二套操作教程。
+角色、权限树、用户角色/组织关联由 Auth 维护；新增写端点、权限种子、前端操作和领域范围必须对应。数据范围与权限边界统一见 [多租户与数据权限专题](wiki/tenancy-permissions.md) 及 [平台使用教程](wiki/usage-platform.md)，架构不复制第二套操作教程。
 
 ---
 
@@ -345,7 +364,7 @@ Auth 的 MyBatis 链为 DataPermission → OptimisticLock → Pagination，没�
 
 ### 13.1 新增 OAuth2 社交登录提供商
 
-OAuth2ProviderHandler 策略由 SocialLoginServiceImpl 的 Map 发现，配置、处理器与用户名前缀保持一致。当前 GitHub/Google/Gitee 的新用户仍受租户唯一性与默认角色规则约束；实现入口不证明三家外部正向授权已验收。协议事实见 [核心流程](core-flows.md)，操作归[认证指南](guides/authentication.md)。
+OAuth2ProviderHandler 策略由 SocialLoginServiceImpl 的 Map 发现，配置、处理器与用户名前缀保持一致。当前 GitHub/Google/Gitee 的新用户仍受租户唯一性与默认角色规则约束；实现入口不证明三家外部正向授权已验收。协议事实见 [核心流程](core-flows.md)，社交与设备授权见 [设备与社交登录](wiki/authentication-device-social.md)。
 
 ### 13.2 新增 XSS 防护到新服务
 
@@ -353,7 +372,7 @@ OAuth2ProviderHandler 策略由 SocialLoginServiceImpl 的 Map 发现，配置�
 
 ### 13.3 新增用户任务类型
 
-UserJobHandlerRegistry 用 Map 发现实现，@Component Bean 名必须等于 sys_user_job_type.type_code；用户任务共用 userJobExecuteHandler，系统任务同时声明 @XxlJob 与 @SystemJobMeta。调度事实拥有注册补偿，扩展操作归[调度指南](guides/scheduling.md)。
+UserJobHandlerRegistry 用 Map 发现实现，@Component Bean 名必须等于 sys_user_job_type.type_code；用户任务共用 userJobExecuteHandler，系统任务同时声明 @XxlJob 与 @SystemJobMeta。调度事实与扩展操作见 [分布式调度规范](scheduling.md) 与 [分布式定时任务专题](wiki/distributed-jobs-principles.md)。
 
 ---
 

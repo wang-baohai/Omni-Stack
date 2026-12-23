@@ -69,7 +69,7 @@ flowchart LR
 
 | サービスの種類 | 選択 | 理由 |
 | --- | --- | --- |
-| Servlet（auth/base/crm/srm/procurement/asset/workflow） | `omni-common-redis` | ブロッキングモデルがスレッドプールと一致 |
+| Servlet（14：auth/base/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr） | `omni-common-redis` | ブロッキングモデルがスレッドプールと一致 |
 | WebFlux（gateway） | `omni-common-redis-reactive` | イベントループを塞げない |
 
 前章：[common-redis](common-redis.jp.md)。次章：[common-service](common-service.jp.md)。

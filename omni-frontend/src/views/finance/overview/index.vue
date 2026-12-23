@@ -54,12 +54,15 @@ const rawGroups: FinanceQuickGroup[] = [
       { key: 'exception', titleKey: 'common.financeException', path: '/admin/finance/exception', permission: 'finance:exception:list' },
       { key: 'closing', titleKey: 'common.financeClosing', path: '/admin/finance/closing', permission: 'finance:report:read' },
       { key: 'stocktake', titleKey: 'common.financeStocktake', path: '/admin/finance/stocktake', permission: 'finance:stocktake:list' },
+      { key: 'account', titleKey: 'common.financeAccount', path: '/admin/finance/account', permission: 'finance:account:manage' },
     ],
   },
   {
     key: 'ap-ar',
     titleKey: 'common.financeApAr',
     items: [
+      { key: 'partner-finance', titleKey: 'common.financePartnerFinance', path: '/admin/finance/partner-finance', permission: 'finance:payment-term:list' },
+      { key: 'credit-pool', titleKey: 'common.financeCreditPool', path: '/admin/finance/credit-pool', permission: 'finance:credit:list' },
       { key: 'invoice-match', titleKey: 'common.financeInvoiceMatch', path: '/admin/finance/invoice-match', permission: 'finance:invoice:list' },
       { key: 'supplier-payment', titleKey: 'common.financeSupplierPayment', path: '/admin/finance/supplier-payment', permission: 'finance:payment:list' },
       { key: 'ar', titleKey: 'common.financeAr', path: '/admin/finance/ar', permission: 'finance:ar:list' },
@@ -73,6 +76,8 @@ const rawGroups: FinanceQuickGroup[] = [
     items: [
       { key: 'bank-statement', titleKey: 'common.financeBankStatement', path: '/admin/finance/bank-statement', permission: 'finance:bank:list' },
       { key: 'tax-receipt', titleKey: 'common.financeTaxReceipt', path: '/admin/finance/tax-receipt', permission: 'finance:tax:read' },
+      { key: 'exchange-rate', titleKey: 'common.financeExchangeRate', path: '/admin/finance/exchange-rate', permission: 'finance:report:read' },
+      { key: 'tax-config', titleKey: 'common.financeTaxConfig', path: '/admin/finance/tax-config', permission: 'finance:tax:read' },
     ],
   },
 ]

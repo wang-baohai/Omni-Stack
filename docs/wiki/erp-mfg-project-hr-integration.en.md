@@ -1,39 +1,41 @@
-# Manufacturing MRP, Work Order Costing & Cross-Domain Rollup for Projects and HR
+# Manufacturing MRP, Work Order Costing, and Cross-Domain Rollup for Projects and HR
 
-This article explains the core mechanisms by which Omni-Stack's **Manufacturing (`manufacturing`), Project (`project`), and HR (`hr`)** domains roll up costs into the financial general ledger in a loosely coupled way—achieving fine-grained accounting down to every routing operation, labor hour, and employee payslip while preventing direct database coupling to finance or retroactive tampering of historical data.
+This article explains the actual mechanisms and accounting boundaries by which **Manufacturing (`manufacturing`), Project (`project`), and HR (`hr`)** in Omni-Stack roll up costs into the financial general ledger in a loosely coupled manner, clarifying the write-back scope of work-order `voucherId`, the management-cost basis of project timesheets, and the three-stage, three-fingerprint tamper-proof payroll chain.
 
-## 1. Why Loosely Coupled Cross-Domain Cost Rollup Matters
+## 1. Panorama of Loosely Coupled Cross-Domain Rollup
 
-If "Procurement → Inventory → Sales → Finance" is the skeleton of a trading enterprise, then **Manufacturing, Project, and HR** are the capillaries that bring cost accounting down to the granularity of "every routing operation, every logged labor hour, and every employee's payroll." These three domains share one architectural challenge: **each must keep its own operational ledger accurate while rolling seamlessly into the financial general ledger—without tangling the microservices into a tightly coupled ball of mud.**
-
-To achieve this, Omni-Stack lets each of the three domains finish its own operational aggregation (work-order WIP, project profitability ledger, and SHA-256-frozen payroll batches), then flows results one-way into `omni-finance`'s general ledger via standard voucher events and disbursement approval flows—keeping service boundaries sharp while letting every cent be drilled down by voucher number:
+None of the Manufacturing, Project, or HR domains **creates cross-database foreign keys or embeds finance logic**; instead, they aggregate into finance through explicit synchronous Feign protocols or workflow callbacks while preserving domain autonomy:
 
 ```mermaid
 flowchart LR
-    MFG["Work Order Execution<br/>Materials & labor hours"] --> WIP["WIP Cost Rollup<br/>FG transfer / scrap P&L"]
-    PRJ["Project Ledger<br/>Timesheets & expenses"] --> PROFIT["Profitability View<br/>Drill down by voucher"]
-    HR["HR Payroll Run<br/>Frozen SHA-256 batch"] --> PAY["Payroll Disbursement<br/>Approval & GL voucher"]
-    WIP --> GL["General Ledger<br/>omni-finance"]
+    MFG["Manufacturing Work Orders (Sync Feign, Zero MQ)<br/>Issue / Report (min) / Complete / Scrap"] --> WIP["Dual-Basis WIP Costing<br/>Only OPERATION/SCRAP write voucherId"]
+    PRJ["Project Ledger & Timesheets (Zero MQ)<br/>prj_rate_snapshot management cost"] --> PROFIT["Project Profit View<br/>HMAC ProjectProfitDelegation 4-tier trim"]
+    HR["HR 3-Stage Payroll (Zero Outbox)<br/>Input Freeze → External Import → Accrual Handoff"] --> PAY["Finance Accrual Voucher & Payroll Payments<br/>finance:payroll-payment"]
+    WIP --> GL["Financial General Ledger<br/>omni-finance"]
     PROFIT --> GL
     PAY --> GL
 ```
 
-## 2. Three Design Highlights of Cross-Domain Cost Rollup
+## 2. Actual Rollup Boundaries and Design Details Across the Three Domains
 
-### 1. Manufacturing Work Orders: Pin Materials, Labor, and Scrap Directly to Each Work Order
-- When a work order issues materials, it calls `omni-inventory` to ship at the current moving weighted average cost, attaching that cost directly to the work order's `collectedCost`;
-- When reporting routing operations, labor and manufacturing overhead are accrued using the approved hourly rate effective at that moment (`ratePerHour` + `rateApprovalRef`)—**future rate changes never retroactively recalculate already completed work orders**;
-- QC-passed completion receipts and scrap each trigger independent posting actions and record their `voucherId`, ensuring every cent of `endingWip` is backed by a verifiable GL voucher.
+### 1. Manufacturing Work Orders: Synchronous Calls, Minute-Based Reporting, Dual-Basis WIP, and Exact `voucherId` Scope
+- All `omni-manufacturing` tables use the `manufacturing_` prefix, with **zero MQ / zero Outbox / zero `@OperLog`**; inventory material issue/completion receipt, in-transit procurement supply, and financial posting all use synchronous OpenFeign;
+- **MRP Unmapped Supply Fallback**: When in-transit procurement material lacks a master SKU mapping, that supply entry is not skipped; it degrades to fallback matching on `(materialCode, unit)` and returns a non-persisted warning list `unmappedSupplyWarnings` in the current response;
+- **Operation Reporting and Independent QC**: Operation labor reporting is measured in **minutes**, accruing labor and manufacturing overhead using the rate effective at that moment (`ratePerHour` + `rateApprovalRef`), so historical rate changes never retroactively recalculate completed work orders; tenants enabled with `OMNI_INDEPENDENT_MANUFACTURING_QUALITY_TENANT_ID` enforce separation of duties for completion quality inspection;
+- **Actual Scope of `voucherId`**: Among the four cost event types, **only `OPERATION` (operation reporting) and `SCRAP` (scrap) receive a synchronously written-back `voucherId` from Finance**; `MATERIAL` (material issue) and `COMPLETION` (finished-goods receipt) always have `voucherId = null` (inventory vouchers are posted by the inventory service), and `voucherId` on the frontend Cost & Genealogy page is displayed as plain text.
 
-### 2. Project Profitability: Loosely Couple via `projectId`, Never Let Project Query Finance's Database
-- Purchase order lines, sales order lines, and financial project advances/reimbursements only carry a lightweight `projectId` reference;
-- While aggregating revenue, timesheet labor costs, expenses, and procurement/inventory costs, the project profitability view explicitly discloses its calculation basis and corresponding GL voucher numbers—eliminating the classic "the project manager's P&L never matches finance's P&L" dispute.
+### 2. Project Profitability: Timesheets as Management Cost, Cross-Service HMAC Delegation With Four-Tier Trimming
+- **Timesheets Are Not Automatic GL Posting**: Confirming a project member's timesheet (`confirmTimesheet`) only freezes a rate snapshot in `prj_rate_snapshot` to calculate **management-basis labor cost**; it does not push to Finance to auto-generate a GL voucher (timesheet `voucherId` is always `null`);
+- **Lightweight `projectId` + HMAC Profitability Delegation**: Purchase order lines, sales order lines, and financial project advances/reimbursement payments reference `projectId`; when querying project profitability, the service invokes Finance's profitability aggregation via the HMAC-signed `ProjectProfitDelegation` provided by `omni-common-service`, and the backend trims response fields and voucher lists across four permission tiers (`read` / details / `voucher:list`), keeping management costs and GL vouchers clearly separated without fabrication or conflation.
 
-### 3. HR & Finance: Lock Payroll Inputs with `sourceSha256` to Prevent Silent Post-Calculation Tampering
-- `hr_employee` and `sys_user` are decoupled via an explicit `hr_account_mapping` table (disabling login upon offboarding never conflicts with retaining historical payroll archives);
-- Leave approval runs through `omni-workflow` (`erp-hr-leave-approval`) and asynchronously writes back leave balances via `workflow-domain-event`;
-- Before month-end payroll runs, the payroll input batch is frozen and hashed into a `sourceSha256` content fingerprint before handing off to finance's Payroll Payment approval workflow—any post-freeze tampering is immediately caught during digest verification.
+### 3. HR & Payroll: Three Stages, Three SHA-256 Fingerprints, and `DEPT_LEADER` Direct-Report Narrowing
+- `hr_employee` and `sys_user` are decoupled through an explicit `hr_account_mapping`; the service layer `HrServiceImpl` strictly narrows employee and attendance visibility for non-HR admins (including `DEPT_LEADER`) to **self + direct reports (`manager_user_id`)**, sensitive fields are visible only to `HR_ADMIN` / `hr:employee:sensitive`, and data permission on the three payroll tables is restricted to `ALL` / `TENANT`;
+- **Dedicated Leave Approval**: Requires the `erp-hr-leave-approval` model to be published (not `DRAFT`), routed by `ERP_LEAVE_MANAGER` → `ERP_LEAVE_HR`;
+- **Three Payroll Stages and Three Fingerprints**:
+  1. Freeze the payroll input batch `hr_payroll_input_batch` (generating `sourceSha256`);
+  2. Import external payroll calculation results and approve `hr_payroll_batch` (generating `contentSha256`);
+  3. Hand off to Finance to generate the accrual voucher `hr_payroll_handoff` (carrying `requestSha256`), and finally complete disbursement approval and payment voucher posting under Finance → **Payroll Payments** (`finance:payroll-payment`).
 
-## 3. Hands-On Walkthrough
+## 3. Live Verification Entry Points
 
-To see live screenshots of manufacturing, project, and HR operations, read the [Manufacturing Execution Tutorial](usage-manufacturing.en.md), [Project Management Tutorial](usage-project.en.md), and [Human Resources Tutorial](usage-hr.en.md).
+To view live operational screenshots for Manufacturing, Project, and HR, read the [Manufacturing Execution Tutorial](usage-manufacturing.en.md), [Project Management Tutorial](usage-project.en.md), and [Human Resources Tutorial](usage-hr.en.md).

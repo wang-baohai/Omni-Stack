@@ -60,7 +60,7 @@ base → auth → platform
 | `omni-gateway` | gateway | 統一入口とルーティング |
 | `omni-frontend` | platform | Vue フロントエンド |
 
-catalog は 34 件のポート宣言、33 個の一意ポートを持ちます（`8080` は nacos と xxl-job の両方が宣言）。
+catalog は 35 件のポート宣言、34 個の一意ポートを持ちます（`8080` は nacos と xxl-job の両方が宣言）。
 
 | モジュール | 宣言ポート |
 |---|---|
@@ -69,7 +69,7 @@ catalog は 34 件のポート宣言、33 個の一意ポートを持ちます�
 | base | 8101, 19901, 9901 |
 | workflow | 8103, 19903, 9903 |
 | srm | 8105, 19905, 9905 |
-| master | 8108, 19908 |
+| master | 8108, 19908, 9908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -79,7 +79,7 @@ catalog は 34 件のポート宣言、33 個の一意ポートを持ちます�
 | redis | 6379 |
 | rocketmq | 9876, 10909, 10911, 10912 |
 
-フロントエンド入口は 3000、業務サービスは workflow 8103、SRM 8105、購買 8106、資産 8107 です。`xxl-job` と nacos はどちらも 8080 を宣言します。本リポジトリの例示環境では `OMNI_XXL_JOB_HOST_PORT=18080` でスケジューリングセンター、`OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` で NameServer をマッピングします。これは `.env.example` に登録された明示的なマッピングであり、ランダムな偏移ではありません。ポート競合時は解放するか明示変数を調整し、プリセット閉包を変えないでください。
+フロントエンド入口は 3000、業務サービスは workflow 8103、SRM 8105、購買 8106、資産 8107、マスタデータ 8108 です。`xxl-job` と nacos はどちらも 8080 を宣言します。本リポジトリの例示環境では `OMNI_XXL_JOB_HOST_PORT=18080` でスケジューリングセンター、`OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876` で NameServer をマッピングします。これは `.env.example` に登録された明示的なマッピングであり、ランダムな偏移ではありません。ポート競合時は解放するか明示変数を調整し、プリセット閉包を変えないでください。
 
 ## 利点とコスト
 
@@ -94,9 +94,9 @@ catalog は 34 件のポート宣言、33 個の一意ポートを持ちます�
 
 ## 前提と設定
 
-- **Docker とリソース**：本ページのメモリ/ディスク目安以上を確保し、3000、8100、8101、8102、8103、8105、8106、8107、3306、6379、8080、8848、9848、9876 などの空きを確認します。スケジューリングと NameServer のホストマッピングは `.env` の明示変数で確認します。
+- **Docker とリソース**：本ページのメモリ/ディスク目安以上を確保し、3000、8100、8101、8102、8103、8105、8106、8107、8108、3306、6379、8080、8848、9848、9876 などの空きを確認します。スケジューリングと NameServer のホストマッピングは `.env` の明示変数で確認します。
 - **非公開 `.env`**：データベース、Redis、Nacos 認証、ゲートウェイ断言、`XXL_JOB_ACCESS_TOKEN`、`XXL_JOB_ADMIN_PASSWORD` など。実値をコミットせず、例示値を秘密として扱わないでください。
-- **Nacos 設定**：`omni-common.yml`、`omni-auth.yml`、`omni-base.yml`、`omni-workflow.yml`、`omni-srm.yml`、`omni-procurement.yml`、`omni-asset.yml`、`omni-gateway.yml`。Nacos 認証を有効にする場合、全クライアントが同じ資格情報を使います。
+- **Nacos 設定**：`omni-common.yml`、`omni-auth.yml`、`omni-base.yml`、`omni-workflow.yml`、`omni-srm.yml`、`omni-master.yml`、`omni-procurement.yml`、`omni-asset.yml`、`omni-gateway.yml`。Nacos 認証を有効にする場合、全クライアントが同じ資格情報を使います。
 - **移行とシード**：`omni-db-migrator` が一度だけ実行します。共有データベースが初期化済みなら、再インポート、再実行、クリアをしないでください。
 - **内部身元**：管理者と `SRM_ADMIN`、`PROCUREMENT_MANAGER`、`PROCUREMENT_STAFF` などのシードロール。承認はワークフロー候補者とデータ範囲にも依存します。
 - **サプライヤポータル身元**：`auth.sql`/`srm.sql` がテナント 1 に `supplier1`、`supplier2` とサプライヤ 1/2 へのポータル関連を提供し、ロールは `SUPPLIER` です。ポータル登録には `inviteToken` とクライアント `requestId` が必要です。有効な招待や関連がない場合、データベースを直接編集してポータルユーザーを「作る」ことはしないでください。
@@ -127,23 +127,23 @@ docker compose --parallel 1 --profile supply-chain up -d --build
 docker compose ps
 ```
 
-期待結果：migrator が実行後に終了し、mysql/redis/nacos/rocketmq/xxl-job と auth/base/workflow/srm/procurement/asset/gateway/frontend が起動、アプリケーションサービスが healthy、フロントエンド 3000 にアクセスできます。この経路は移行とシードを実行するため、空のデータベースまたは初期化が明示的に許可された環境だけに使います。
+期待結果：migrator が実行後に終了し、mysql/redis/nacos/rocketmq/xxl-job と auth/base/workflow/srm/master/procurement/asset/gateway/frontend が起動、アプリケーションサービスが healthy、フロントエンド 3000 にアクセスできます。この経路は移行とシードを実行するため、空のデータベースまたは初期化が明示的に許可された環境だけに使います。
 
 ### 既存共有環境での原位置換サブセット
 
-データベースが full で初期化済みなら migrator を再実行しません。8 つのアプリケーションイメージをビルドし、閉包外の CRM を停止して原位置換します。
+データベースが full または erp-full で初期化済みなら migrator を再実行しません。9 つのアプリケーションイメージ（`omni-master` を含む）をビルドし、閉包外の CRM とその他の ERP サービスを停止して原位置換します。
 
 ```bash
-docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-srm omni-procurement omni-asset omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-crm
-docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-srm omni-procurement omni-asset omni-gateway omni-frontend
+docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
+docker compose -p omni-stack stop omni-crm omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr
+docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-- `docker compose --parallel 1 ... build`：閉包内 8 アプリのイメージだけをビルドし、migrator を起動せず、mysql/redis/nacos/rocketmq/xxl-job も再構築しません。
-- `docker stop`：閉包外の CRM を停止し、同じ環境に複数の業務実行面を残しません。基盤とデータボリュームは保持します。
-- `up -d --no-build --no-deps --force-recreate`：新しいイメージで 8 アプリを原位置換し、依存を起動せず移行も実行しません。
+- `docker compose --parallel 1 ... build`：閉包内 9 アプリのイメージだけをビルドし、migrator を起動せず、mysql/redis/nacos/rocketmq/xxl-job も再構築しません。
+- `docker stop`：閉包外の CRM および 6 つの拡張 ERP アプリを停止し、同じ環境に複数の業務実行面を残しません。基盤とデータボリュームは保持します。
+- `up -d --no-build --no-deps --force-recreate`：新しいイメージで 9 アプリを原位置換し、依存を起動せず移行も実行しません。
 - `ps`：実際のイメージと健康を確認します。healthy はプロセスとヘルスチェックの通過だけを示し、業務チェーンの準備完了ではありません。
 - `curl`：フロントエンドの 200 を確認します。トークンなしの業務リクエストが返す 401 は認証拒否だけを示し、サービスとルートの可用性には認可済みリクエストの成功、登録と健全性の証拠も必要です。
 
@@ -192,7 +192,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 | 症状 | まず確認 | してはいけないこと |
 |---|---|---|
-| ポート競合 | 3000/8100/8101/8102/8103/8105/8106/8107/3306/6379/8080/8848/9848/9876 | 閉包変更やランダムなポート偏移 |
+| ポート競合 | 3000/8100/8101/8102/8103/8105/8106/8107/8108/3306/6379/8080/8848/9848/9876 | 閉包変更やランダムなポート偏移 |
 | Nacos 認証失敗 | `.env` と Nacos 資格情報の一致 | 認証無効化や例示秘密の書き込み |
 | スケジューラー利用不可 | `XXL_JOB_*`、18080 マッピング、admin 健康 | Outbox 書き込みを配信済みと扱う |
 | ポータルログイン後に権限なし | `SUPPLIER` ロール、ポータル関連、招待状態 | 関連テーブル直接書き込みや所有変更 |
@@ -209,7 +209,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 > サプライヤポータルのシード関連（`SUPPLIER` ロールとサプライヤ 1/2）は存在しますが、「関連が存在する」は「実際のポータルログインを完了した」ではありません。本ページは制御されたテスト身元を実ログインとして書きません。
 
-[プリセット概要](presets-overview.jp.md)、[SRM 事実ドキュメント](../srm.jp.md)、[購買設計](../design/procurement-design.jp.md) に進んでください。
+[プリセット概要](presets-overview.jp.md)、[SRM 事実ドキュメント](../srm.jp.md)、[購買実行エンジニアリング事実](../procurement.jp.md) に進んでください。
 
 <details>
 <summary>過去の検収基準とカバレッジ境界に関する補足</summary>

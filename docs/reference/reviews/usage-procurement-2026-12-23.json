@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-procurement",
+  "source": "docs/wiki/usage-procurement.md",
+  "source_sha256": "ebb61310a229e4bd6ac69515bbb446a89997f7ecf03e6b3517dcf6b0dab9dbc8",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-procurement.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-23 10:30:00",
+      "result": "approved",
+      "translation_sha256": "fe525b3a042a58a20a9a6958fa422682682f9def4f4b67420405bd56f595dd7c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and streamlined Option A screenshot parity between docs/wiki/usage-procurement.md and docs/wiki/usage-procurement.en.md for en-US during the 2026-12-23 Wiki screenshot refresh.",
+        "technical_literals": "Verified all business document numbers (PR-1-1, RFQ-1-1, AT-1-1, AT-1-2, AD-1-1, PO-S01-ASSET, GR-1-3), permission codes, status literals, viewports, and omni:modules markers match docs/wiki/usage-procurement.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, HTTP 403 rejection, SoD quality separation, and workflow start retry semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural en-US phrasing aligned with omni-frontend/src/locales/en-US.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published en-US targets and every screenshot reference points to freshly captured 2026-12-23 en-US PNGs."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-procurement.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-23 10:30:00",
+      "result": "approved",
+      "translation_sha256": "5db48a8b6acd8c4ce338b499fda4eef5c040b1aeeb250db5c1273c0f526efa92",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and streamlined Option A screenshot parity between docs/wiki/usage-procurement.md and docs/wiki/usage-procurement.jp.md for ja-JP during the 2026-12-23 Wiki screenshot refresh.",
+        "technical_literals": "Verified all business document numbers (PR-1-1, RFQ-1-1, AT-1-1, AT-1-2, AD-1-1, PO-S01-ASSET, GR-1-3), permission codes, status literals, viewports, and omni:modules markers match docs/wiki/usage-procurement.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, HTTP 403 rejection, SoD quality separation, and workflow start retry semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural ja-JP phrasing aligned with omni-frontend/src/locales/ja-JP.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published ja-JP targets and every screenshot reference points to freshly captured 2026-12-23 ja-JP PNGs."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-procurement.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-23 10:30:00",
+      "result": "approved",
+      "translation_sha256": "d5716e96d5b2aa4efe3212fbde33b5a8291f4a0d0000c49638724fe746e8331b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, diagram, and streamlined Option A screenshot parity between docs/wiki/usage-procurement.md and docs/wiki/usage-procurement.kr.md for ko-KR during the 2026-12-23 Wiki screenshot refresh.",
+        "technical_literals": "Verified all business document numbers (PR-1-1, RFQ-1-1, AT-1-1, AT-1-2, AD-1-1, PO-S01-ASSET, GR-1-3), permission codes, status literals, viewports, and omni:modules markers match docs/wiki/usage-procurement.md.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, HTTP 403 rejection, SoD quality separation, and workflow start retry semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural ko-KR phrasing aligned with omni-frontend/src/locales/ko-KR.ts menu terminology and established Omni-Stack glossary.",
+        "images_and_links": "Verified all relative links resolve to valid published ko-KR targets and every screenshot reference points to freshly captured 2026-12-23 ko-KR PNGs."
+      }
+    }
+  }
+}

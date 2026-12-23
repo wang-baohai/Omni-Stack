@@ -9,7 +9,6 @@ import feign.RequestInterceptor;
 import lombok.Data;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -72,8 +71,7 @@ public interface ProjectInternalClient {
             @RequestParam("period") String period,
             @RequestParam(value = "afterId", required = false) Long afterId);
 
-    /** Feign 内部认证配置。 */
-    @Configuration
+    /** Feign 内部认证配置（非全局 @Configuration，仅作用于本客户端子上下文）。 */
     class FeignSupport {
         /**
          * 注入服务间共享令牌。

@@ -1,10 +1,10 @@
 # 项目预设、容器开发与服务扩展
 
-适用范围：2026-10-17 核对的 CLI 0.6.1、服务模板 1.5.1、CRUD 模板 1.1.1、预设交付模板 1.1.0。操作者是本地开发者，无需业务登录。generated 是独立学习输出，不是正式种子。先按[首次启动](quick-start.md)准备 Docker 工具镜像、依赖与工作目录映射；服务、构建、测试和浏览器均在本机 Docker 中运行。不要在有个人未提交改动的正式工作区试验接入。
+适用范围：核对的 CLI 0.6.1、服务模板 1.5.1、CRUD 模板 1.1.1、预设交付模板 1.1.0。操作者是本地开发者，无需业务登录。generated 是独立学习输出，不是正式种子。先按 [Docker 部署指南](../docker-deployment.md) 准备 Docker 工具镜像、依赖与工作目录映射；服务、构建、测试和浏览器均在本机 Docker 中运行。不要在有个人未提交改动的正式工作区试验接入。
 
 ## 1. 选择与生成预设
 
-预设是模块选择，catalog 计算依赖闭包。`preset list` 应列出 core、workflow、crm、supply-chain、full；`explain crm` 展示 explicit 与 resolved。资源预算和模块差异只以 [依赖矩阵](../preset-dependency-matrix.md) 为准。
+预设是模块选择，catalog 计算依赖闭包。`preset list` 应列出六种正式预设：`core`、`workflow`、`crm`、`supply-chain`、`full`、`erp-full`；`explain crm` 展示 explicit 与 resolved。资源预算和模块差异只以 [依赖矩阵](../preset-dependency-matrix.md) 为准。
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset list
@@ -82,7 +82,7 @@ CRUD 当前生成中文说明和 ja-JP/ko-KR 术语 YAML，不自动产出完整
 
 停用：dev up 选择更小闭包，源码与升级路径保留。裁剪：preset create 交付新工程，并校验锁、导航、图片和 AI 规则。永久移除：先盘点反向依赖、Gateway/Nacos/Compose、Maven、菜单/路由、权限/种子、迁移升级、消息消费者与任务；把独有能力迁移后再删除。已执行迁移不能删除或改写，既有数据升级要有独立备份和回退方案。
 
-新增或调整预设时，维护 scaffold/catalog/modules.yaml 与 scaffold/presets/*.yaml 的依赖闭包和资源归属，刷新派生矩阵及五预设验证。步骤见 [自定义预设](../custom-preset-tutorial.md)、[维护说明](../preset-maintenance.md) 与 [升级指南](../preset-upgrade-guide.md)。不要只删一个 Maven module 就宣称完整移除。
+新增或调整预设时，维护 scaffold/catalog/modules.yaml 与 scaffold/presets/*.yaml 的依赖闭包和资源归属，刷新派生矩阵及六预设验证。步骤见 [自定义预设](../custom-preset-tutorial.md)、[维护说明](../preset-maintenance.md) 与 [升级指南](../preset-upgrade-guide.md)。不要只删一个 Maven module 就宣称完整移除。
 
 ## 6. 验证和清理
 
@@ -96,7 +96,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev doctor
 ```
 
-命名卷保留，教学数据按本次唯一业务键清理；先列出 generated 的确切目录、确认没有新增个人内容，再删除本次拥有的输出。未知目录不覆盖，不用 git clean/reset --hard 或 Docker 全局 prune。原始日志和令牌放在仓库外。源码断点与失败恢复见 [源码调试](../wiki/source-debugging.md)。
+命名卷保留，教学数据按本次唯一业务键清理；先列出 generated 的确切目录、确认没有新增个人内容，再删除本次拥有的输出。未知目录不覆盖，不用 git clean/reset --hard 或 Docker 全局 prune。原始日志和令牌放在仓库外。运行态排查与可观测入口见 [可观测接入与排障](../wiki/observability-practice.md)。
 
 ## 7. 对照实际终端结果
 
@@ -201,7 +201,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 只在对应源码发生变化时重复后端或前端构建；摘要匹配的有效报告可以复用。检查 Reactor 模块结果、测试 failures/errors/skipped 和前端退出码，保留镜像身份、源码摘要、时刻和脱敏报告。
 
-单元/配置/控制器测试报告只证明各自断言范围，不证明真实验证码、Workflow/MQ、数据库并发或教程步骤已运行。真实操作按 [SRM Wiki](srm-flow.md) 的账号、邀请、唯一前缀与取证边界执行；已有成功业务键先查状态，不能重复创建。需要数据库集成时用专门可销毁环境，不能把测试指向共享业务库。
+单元/配置/控制器测试报告只证明各自断言范围，不证明真实验证码、Workflow/MQ、数据库并发或教程步骤已运行。真实操作按 [SRM 使用教程](../wiki/usage-srm.md) 的账号、邀请、唯一前缀与取证边界执行；已有成功业务键先查状态，不能重复创建。需要数据库集成时用专门可销毁环境，不能把测试指向共享业务库。
 
 预期异常时先重读详情和版本，核对角色、tenant/owner 或 ACTIVE PortalUser 关联，保留 trace/错误码。角色 Saga 重试与审批启动重试是不同能力，不能凭 COMPLETED 或失败字符串自动重发业务启动。
 

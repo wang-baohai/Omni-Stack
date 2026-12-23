@@ -1,7 +1,7 @@
 # SRM Supplier Relationship Management
 
 > This document records current SRM boundaries, data contracts and implementation constraints; Chinese is the factual source. Before changing SRM, read this page, [architecture](architecture.en.md), [API contracts](api-contract.en.md), [backend patterns](backend-patterns.en.md) and [frontend patterns](frontend-patterns.en.md).
-> The [original design and historical acceptance](design/srm-design.en.md) retain their original scope and do not replace current source or runtime evidence. Operations and real screenshots are in the [SRM Wiki](guides/srm-flow.en.md); extensions and container tests are in the [development Wiki](guides/scaffold-development.en.md#9-srm-extension-and-container-tests).
+> The [original design and historical acceptance](design/srm-design.en.md) retain their original scope and do not replace current source or runtime evidence. Operations and real screenshots are in [SRM Usage Tutorial](wiki/usage-srm.en.md); extension steps are in [Harness Secondary Development](wiki/harness-secondary-development.en.md).
 
 [中文](srm.md) · [English](srm.en.md) · [日本語](srm.jp.md) · [한국어](srm.kr.md)
 
@@ -146,12 +146,14 @@ SupplierStatus has nine values: REGISTERING, REGISTERING_FAILED, PENDING_REVIEW,
 ```text
 Portal: REGISTERING → role Saga succeeds → PENDING_REVIEW
 Admin creation / REJECTED resubmission → prepare/call Workflow → confirmed STARTED, then APPROVING
-Workflow completion → APPROVED / REJECTED
+Workflow completion → APPROVED (auto-converts TMP- number to formal number and initializes the first overall risk assessment) / REJECTED
 APPROVING withdrawal/cancellation → PENDING_REVIEW + NOT_STARTED
-APPROVED → SUSPENDED → APPROVED
-APPROVED → BLACKLISTED → APPROVED
+APPROVED ↔ SUSPENDED
+APPROVED / SUSPENDED → BLACKLISTED (records pre_blacklist_status and blacklisted=1) → accurately restores prior state from pre_blacklist_status
 APPROVED/SUSPENDED → ELIMINATED (terminal)
 ```
+
+> **BP-MDM-2026 Orthogonal Blacklist (`0004`)**: `srm_supplier` adds `blacklisted`, `pre_blacklist_status`, `blacklist_reason`, and `blacklisted_time`; `SrmStateMachine` supports `SUSPENDED ↔ BLACKLISTED` transitions, restoring the pre-blacklist state upon release (rather than always returning to `APPROVED`); emits `srm.supplier.updated.v1` when leaving the blacklist without a dedicated status event. Upon admission approval, automatically converts the temporary `TMP-` number to a formal number and initializes the first overall risk assessment.
 
 Admin create, resubmission after rejection and portal role-success handling synchronously invoke SupplierWorkflowCoordinator within the local transaction. Model resolution precedes the start-error catch; missing/unpublished models or query failure can roll back local creation/Saga results. Start-call failures attempt FAILED marking and can commit PENDING_REVIEW/FAILED. markStarted/markFailed use REQUIRED; this is neither post-commit startup nor distributed atomicity.
 
@@ -197,11 +199,11 @@ Responses use `R<T>`; paginated endpoints use `R<PageResult<T>>`, default page=1
 
 ### 5.2 Current Paths
 
-These 77 method/path combinations include current aliases, are relative to /api/srm and do not inherit preceding path fragments.
+These 78 method/path combinations include current aliases, are relative to `/api/srm`, and do not inherit preceding path fragments.
 
 | Controller | Methods and paths |
 |---|---|
-| Supplier insights (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` |
+| Supplier insights (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` · `GET /supplier/{supplierId}/performance` (aggregates procurement fulfillment statistics via `ProcurementInternalClient`) |
 | Suppliers (SupplierController) | `GET /supplier/list` · `GET /supplier/{id}` · `GET /supplier/{id}/overview` · `POST /supplier` · `PUT /supplier/{id}` · `POST /supplier/{id}/transfer` · `DELETE /supplier/{id}` · `POST /supplier/{id}/submit` · `POST /supplier/{id}/withdraw` · `POST /supplier/{id}/cancel` · `POST /supplier/{id}/suspend` · `POST /supplier/{id}/resume` · `POST /supplier/{id}/restore-from-blacklist` · `POST /supplier/{id}/restore` · `POST /supplier/{id}/blacklist` · `POST /supplier/{id}/eliminate` |
 | Risk configuration (RiskIndicatorConfigController) | `GET /risk/config/types` · `POST /risk/config/types` · `PUT /risk/config/types/{id}` · `DELETE /risk/config/types/{id}` · `POST /risk/config/criteria` · `PUT /risk/config/criteria/{id}` · `DELETE /risk/config/criteria/{id}` · `GET /risk/config/thresholds` · `PUT /risk/config/thresholds` |
 | Risk (RiskController) | `GET /risk/list` · `GET /risk/indicators/{supplierId}` · `PUT /risk/indicator/{id}` · `POST /risk/assessment/{supplierId}` · `GET /risk/assessment/history/{supplierId}` |
@@ -230,7 +232,9 @@ An internal owner must not have any portal association with `deleted=0` in the c
 
 Transactions explicitly call `ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId)` for local Outbox insertion with default REQUIRED propagation. Relay later sends to the Broker; stopping Relay does not stop Outbox writes. eventId is top-level in DomainEventEnvelope and passed as msgKey; Outbox msgId is separate. Consumers still need atomic event/intent processing. Payloads may contain explicit ID, version, state, score or amount snapshots, never full account/contact details or invitation tokens.
 
-`srm.supplier.registered.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
+Currently publishes **13 Outbox event types** (`srm.supplier.updated.v1` is emitted by `SupplierServiceImpl` on admin-side edits and blacklist restoration for `omni-master` reconciliation by credit code/name; note that portal `PUT /portal/profile` edits do not currently emit `updated.v1`):
+
+`srm.supplier.registered.v1` · `srm.supplier.updated.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
 
 These are current event types; Outbox insertion and stage completion do not prove Broker delivery.
 
@@ -260,7 +264,7 @@ Preserve tenant isolation, explicit write authorization, state commands, require
 | Supplier portal | [src/views/supplier-portal/index.vue](../omni-frontend/src/views/supplier-portal/index.vue) | Single-page workspace |
 | Shared components | [src/components/srm/SupplierOverview.vue](../omni-frontend/src/components/srm/SupplierOverview.vue) · [src/components/srm/SupplierResourcesDrawer.vue](../omni-frontend/src/components/srm/SupplierResourcesDrawer.vue) · [src/components/srm/EvaluationScorecard.vue](../omni-frontend/src/components/srm/EvaluationScorecard.vue) · [src/components/srm/RiskIndicator.vue](../omni-frontend/src/components/srm/RiskIndicator.vue) · [src/components/srm/RiskDashboard.vue](../omni-frontend/src/components/srm/RiskDashboard.vue) | 360, resources, scorecard and risk |
 
-Shared ApiResponse/PageResult come only from src/types/api.ts. Buttons use matching v-permission; backend authorization is final. 360 uses a Drawer, and the risk dashboard filters by level. SUPPLIER accounts without management access are redirected from admin routes to the portal; multi-role accounts with management access are not categorically portal-only.
+Shared ApiResponse/PageResult come only from src/types/api.ts. Buttons use matching v-permission; backend authorization is final. 360 uses a Drawer (the list page provides a "View Unified Partner 360" entry and displays dual tags for status and blacklist), and the risk dashboard filters by level. SUPPLIER accounts without management access are redirected from admin routes to the portal; multi-role accounts with management access are not categorically portal-only.
 
 ## 9. Portal Quotation Contract
 
@@ -272,7 +276,7 @@ The permanent tenant/requestId ledger stores SHA-256 intent and quotationId/targ
 
 Successful replay precedes new APPROVED/RFQ checks, but still requires DTO/hash validation and portal association. It checks original supplier/rfq/intent, COMPLETED status and current quotation version at least the target, returning the current rather than old target snapshot without republishing. Historical replay does not prove the quote remains editable or eligible for internal batch; conflicting intent under the same requestId returns 409.
 
-Extension steps are in the [development Wiki](guides/scaffold-development.en.md#9-srm-extension-and-container-tests). UI references and historical quote images are in the [image index](wiki/interface-reference.en.md#srm), not new execution evidence.
+Extension steps are in [Harness Secondary Development](wiki/harness-secondary-development.en.md), and complete UI operations and screenshots are in [SRM Usage Tutorial](wiki/usage-srm.en.md).
 
 ## 10. Verification Boundaries
 

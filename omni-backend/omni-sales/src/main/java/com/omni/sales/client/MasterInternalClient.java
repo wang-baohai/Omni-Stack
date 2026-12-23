@@ -8,7 +8,6 @@ import feign.RequestInterceptor;
 import lombok.Data;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -73,6 +72,40 @@ public interface MasterInternalClient {
             @RequestParam("type") String type,
             @RequestParam("sourceId") String sourceId);
 
+    /**
+     * 查询伙伴在指定我方法人、角色下的绑定与三态状态。
+     *
+     * @param headerTenantId  租户请求头
+     * @param tenantId        租户参数
+     * @param partnerId       伙伴 ID
+     * @param legalEntityCode 我方法人编码
+     * @param roleCode        角色
+     * @return 绑定视图
+     */
+    @GetMapping("/api/internal/master/partners/{id}/legal-entity-binding")
+    R<PartnerLegalEntityBinding> partnerLegalEntityBinding(
+            @RequestHeader("X-Tenant-Id") Long headerTenantId,
+            @RequestParam("tenantId") Long tenantId,
+            @PathVariable("id") Long partnerId,
+            @RequestParam("legalEntityCode") String legalEntityCode,
+            @RequestParam("roleCode") String roleCode);
+
+    /**
+     * 校验用户对指定法人的访问授权。
+     *
+     * @param headerTenantId  租户请求头
+     * @param tenantId        租户参数
+     * @param userId          用户 ID
+     * @param legalEntityCode 我方法人编码
+     * @return 是否可访问
+     */
+    @GetMapping("/api/internal/master/legal-entities/access-by-code")
+    R<Boolean> legalEntityAccess(
+            @RequestHeader("X-Tenant-Id") Long headerTenantId,
+            @RequestParam("tenantId") Long tenantId,
+            @RequestParam("userId") Long userId,
+            @RequestParam("legalEntityCode") String legalEntityCode);
+
     /** SKU 摘要。 */
     @Data
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -94,7 +127,31 @@ public interface MasterInternalClient {
         private String partnerCode;
         private String partnerName;
         private Integer status;
+        private String approvalStatus;
+        private String businessStatus;
+        private Integer blacklisted;
+        private Integer isInternal;
         private List<String> roles;
+    }
+
+    /** 伙伴法人绑定与三态摘要。 */
+    @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    class PartnerLegalEntityBinding implements Serializable {
+        @Serial private static final long serialVersionUID = 1L;
+        private Long partnerId;
+        private Integer partnerStatus;
+        private String approvalStatus;
+        private String businessStatus;
+        private Integer blacklisted;
+        private Integer isInternal;
+        private boolean bound;
+        private String cooperationStatus;
+        private String settlementMode;
+        private String paymentTermCode;
+        private String creditPoolMode;
+        private Long creditGroupId;
+        private String financeAccountCode;
     }
 
     /** 来源映射。 */
@@ -107,8 +164,7 @@ public interface MasterInternalClient {
         private String status;
     }
 
-    /** Feign 内部认证配置。 */
-    @Configuration
+    /** Feign 内部认证配置（非全局 @Configuration，仅作用于本客户端子上下文）。 */
     class FeignConfig {
         /**
          * 注入内部令牌。

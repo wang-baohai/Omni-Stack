@@ -113,6 +113,13 @@ Start the optional Sentinel Dashboard separately only when interactive rule moni
 | SRM              | 8105  |
 | Procurement      | 8106  |
 | Asset            | 8107  |
+| Master           | 8108  |
+| Inventory        | 8109  |
+| Finance          | 8110  |
+| Sales            | 8111  |
+| Manufacturing    | 8112  |
+| Project          | 8113  |
+| HR               | 8114  |
 | MySQL            | 3306  |
 | Redis            | 6379  |
 | Nacos            | 8080, 8848  |
@@ -233,13 +240,13 @@ Start the optional Sentinel Dashboard separately only when interactive rule moni
 - Before adding frontend buttons: add `v-permission` directive with the corresponding permission code.
 - Before adding a new microservice: implement `XssConfigProvider` SPI in the new service module; `omni-common` dependency auto-registers XSS filter chain.
 - Before modifying XSS rules or toggle: invalidate Redis cache in `XssConfigServiceImpl` write methods — never rely on TTL expiry for consistency.
-- Before creating a new user task type: read `docs/scheduling.md` Section 4 for constraints and `docs/guides/scheduling.md` Section 9 for the implementation tutorial.
+- Before creating a new user task type: read `docs/scheduling.md` Section 4 for constraints and `docs/wiki/distributed-jobs-project.md` for the implementation guide.
 - Before modifying system task annotations or adding new system tasks: read `docs/scheduling.md` Chapter 2.
 <!-- omni:modules:workflow -->
 - Before writing workflow engine or approval logic: read `docs/workflow.md`.
 <!-- omni:modules:end -->
 <!-- omni:modules:workflow -->
-- Before adding a new candidate resolution strategy or anchor type: read `docs/workflow.md` Section 3.6 for component boundaries and `docs/wiki/workflow-development.md` Section 4 for extension steps.
+- Before adding a new candidate resolution strategy or anchor type: read `docs/workflow.md` Section 3.6 for component boundaries and `docs/wiki/workflow-assignment.md` for extension steps.
 <!-- omni:modules:end -->
 <!-- omni:modules:crm -->
 - Before adding CRM aggregate roots, stages, or permission codes: read `docs/crm.md` (domain model, state machines, hard constraints, extension guide).

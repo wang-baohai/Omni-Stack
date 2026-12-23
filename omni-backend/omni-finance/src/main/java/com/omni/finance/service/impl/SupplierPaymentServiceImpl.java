@@ -21,6 +21,7 @@ import com.omni.finance.mapper.FinPaymentMapper;
 import com.omni.finance.service.LedgerPostingService;
 import com.omni.finance.service.SupplierPaymentApprovalService;
 import com.omni.finance.service.SupplierPaymentService;
+import com.omni.finance.service.support.PartnerMasterGuard;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -61,6 +62,7 @@ public class SupplierPaymentServiceImpl implements SupplierPaymentService {
     private final LedgerPostingService ledgerPostingService;
     private final SupplierPaymentApprovalService approvalService;
     private final PlatformTransactionManager transactionManager;
+    private final PartnerMasterGuard partnerMasterGuard;
 
     @Value("${omni.finance.ledger-code:LEDGER-PILOT-01}")
     private String ledgerCode = "LEDGER-PILOT-01";
@@ -101,6 +103,10 @@ public class SupplierPaymentServiceImpl implements SupplierPaymentService {
         BigDecimal amount = scale(request.getAmount());
         if (amount.compareTo(ap.getOutstandingAmount()) > 0) {
             throw new BusinessException(409, "付款金额超过未清应付");
+        }
+        if (partnerMasterGuard != null) {
+            partnerMasterGuard.requireSupplierPaymentAllowed(tenantId, ap.getSupplierId(),
+                    ledger.getLegalEntityCode());
         }
         FinPayment payment = new FinPayment();
         payment.setTenantId(tenantId);

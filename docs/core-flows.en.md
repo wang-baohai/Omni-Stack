@@ -1,6 +1,6 @@
 # Core Flows
 
-> This reference maintains request/event call chains and state, transaction, authorization, idempotency and failure invariants. Procedures and screenshots belong to the [Wiki](wiki/index.en.md) and domain guides; see [source debugging](wiki/source-debugging.en.md) for breakpoints.
+> This reference maintains request/event call chains and state, transaction, authorization, idempotency and failure invariants. Procedures and screenshots belong to the [Wiki](wiki/index.en.md) and domain tutorials; for principles and source code, see [Architecture & Deep Dives](wiki/authentication-principles.en.md).
 > For an architecture overview, see [architecture.en.md](architecture.en.md). For Docker deployment configuration, see [docker-deployment.en.md](docker-deployment.en.md). For API contracts, see [api-contract.en.md](api-contract.en.md).
 
 ## Flow 1: User Login (Username + Password + Captcha + JWT)
@@ -155,9 +155,9 @@ This section describes current source calls and failure boundaries. See the [Wik
 
 The enterprise SSO entry uses authorization code + PKCE. The default client is `omni-frontend`; `VITE_OAUTH2_CLIENT_ID` can override the frontend value but must match a registration. Authentication is `NONE`. A newly created default client requires PKCE, requests `openid profile`, and has `requireAuthorizationConsent=false`. The initializer does not reset other settings of an existing registration.
 
-`GET /api/auth/session-check` is an explicitly public, read-only session probe. It reads the security context from an existing HttpSession and returns business code 401 without a valid session. It neither creates a session nor promotes that identity into the ordinary REST security context; other business APIs still require a Bearer JWT.
-
 Initiation generates a 64-character verifier, a `BASE64URL(SHA256(verifier))` challenge, and random state. It saves the parameters and opens `Login?oauth2=true`. The form submits the required tenant and real captcha to `/api/auth/session-login`, which establishes and rotates HttpSession. The frontend then opens the saved authorization URL. A frontend JWT login does not replace this server session.
+
+`GET /api/auth/session-check` is an explicitly public, read-only session probe. It reads the security context from an existing HttpSession and returns business code 401 without a valid session. It neither creates a session nor promotes that identity into the ordinary REST security context; other business APIs still require a Bearer JWT.
 
 ### Sequence
 
@@ -673,6 +673,7 @@ interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
 ### Current Status
 
 - SQL mappings, ordinary request resolution and permission-specific resolution have the separate entry points described above. New tables and services must define their own tenant and ownership boundaries.
+- Domains with DataScope explicitly enabled in source configuration are CRM, SRM, Procurement, Asset, Master, Finance, Project, and HR; Inventory, Sales, and Manufacturing explicitly set it to false. Finance's `FinanceDataPermissionHandler` protects only six tables: credit pools, ledgers, credit-limit applications, and reconciliation logs include authorized legal entities plus the shared pool `*`, with applications also intersecting requester scope and reconciliation logs inheriting pool ownership; settlement rules and partner exchange rates filter by authorized legal entities only, exchange rates do not accept `*`, and settlement rules read tenant defaults while validating writes against target legal entity or wider management scope. Auth/Base/Workflow/Gateway do not use this business Handler suite (see each domain's facts); row filtering in this Flow must not be generalized to all services and tables.
 - Online-user listing and kicking retain the service checks in the preceding section; SQL interception does not replace Redis authorization.
 - This flow links current source and regression entry points. Source explanation, unit tests and real database or HTTP/E2E acceptance must be evaluated at their actual evidence scope.
 
@@ -756,7 +757,7 @@ sequenceDiagram
 - All three creation entries publish `USER_CREATED` audit events. Social callbacks also check enabled status, load permissions, issue JWTs and attempt session recording. Existing external associations load the linked user; the association query itself has no tenant predicate.
 - This section records source behavior and failure boundaries. See the authentication guide for real registration, role checks and provider authorization. Source paths and unit tests do not replace a real successful external callback.
 
-[Authentication guide](guides/authentication.en.md)
+[Authentication and authorization deep dive](wiki/authentication-principles.en.md)
 
 ---
 
@@ -818,13 +819,13 @@ The controller explicitly passes the gateway-injected `X-Tenant-Id` to update, d
 
 The creation DTO requires only nonblank `ruleName`, `ruleType` and `pattern`; the service runs `Pattern.compile()` on the pattern. Updates revalidate a supplied pattern. There is no ruleType enum validation here; the sanitizer skips unknown runtime types. Authoritative runtime reads include only rules with `enabled=1`, ordered by `sort_order`.
 
-Auth's provider requires both Redis values for a hit. Missing either key or invalid rule JSON triggers `getAuthoritativeSettings()` and a 30-minute cache fill. Authoritative reads return disabled settings with no rules when configuration is absent or disabled, without creating a record; management `getSettings()` behaves differently.
+Auth's provider requires both Redis values for a hit. Missing either key or invalid rule JSON triggers `getAuthoritativeSettings()` and a 30-minute cache fill. Authoritative reads return `enabled=false` with no rules when configuration is absent or disabled, without creating a record; management `getSettings()` behaves differently.
 
 The shared Servlet Starter provider tries Auth after a cache exception. A failed or ineffective authoritative lookup falls back to local tag, event-attribute and dangerous-protocol rules. Explicit disabled authoritative settings are preserved. Redis read errors in Auth's own provider propagate; the shared Starter fallback does not describe every implementation.
 
 Every write method synchronously deletes `xss:enabled:{tenantId}` and `xss:rules:{tenantId}` inside its database transaction. Cache invalidation and database commit are separate operations. The security/audit guide owns UI operation and recovery steps.
 
-[Security and audit guide](guides/system-security-audit.en.md)
+[Security and audit deep dive](wiki/logging-audit.en.md)
 
 ### Key Components
 
@@ -839,7 +840,7 @@ Every write method synchronously deletes `xss:enabled:{tenantId}` and `xss:rules
 
 ### Current Status
 
-- Source entries cover Servlet parameters, both JSON modules, rule management and response headers. Actual sanitization depends on headers, settings, effective rules and the accessor in use.
+- Source entries cover Servlet parameters, both JSON modules, rule management and response headers. Actual sanitization depends on headers, settings, effective rules and the accessor in use. Current `XssConfigProvider` implementations are the separate `XssConfigProviderImpl` classes in Auth, Base and Workflow plus `CachedServiceXssConfigProvider` in common-service; new services still must provide an SPI implementation and verify wiring rather than assuming all requests are protected solely from dependency declarations.
 - Tenant isolation is enforced through explicit tenant queries and rule ownership checks. Auth's generic DataScope interceptor maps only user, organization and role tables.
 - Distinguish MockMvc/in-memory substitutes, JSON/HTTP integration and real deployment verification. UI screenshots or a successful build do not prove every input or concurrency case.
 
@@ -1038,7 +1039,7 @@ The security-audit listener persists through `@Async("auditExecutor")` and catch
 - The aspect generates an `eventId` for new messages; legacy messages without one receive a stable legacy identifier in the service. Hot and cold tables each have their own unique `event_id` key. The consumer catches duplicate-key failures; other failures are rethrown for middleware handling.
 - Targeted regressions cover the actual dictionary Controller/Service and the actual aspect in tenant-leak scenarios. Source inspection and unit regressions do not replace real MQ, database archival-transaction or scheduling-concurrency verification.
 
-[MQ](mq-reliability.en.md) / [XXL-JOB](scheduling.en.md) / [Source and constraints](guides/system-security-audit.en.md)
+[MQ](mq-reliability.en.md) / [XXL-JOB](scheduling.en.md) / [Operation logs and security audit](wiki/logging-audit.en.md)
 
 ---
 
@@ -1113,7 +1114,7 @@ The log endpoint verifies the parent job first and then fixes `jobId` in its que
 - When an XXL ID is associated, Cron/parameter updates, status and deletion call the remote service before local persistence. Renaming alone does not update the scheduler description. A lost acceptance response or unknown cleanup retains the local association for reconciliation.
 - Startup synchronization scans enabled local rows without XXL IDs, rather than identifying only formal seeds. It does not reconcile unknown registration results and does not justify blindly restarting or creating another job.
 
-[XXL-JOB](scheduling.en.md) / [Wiki](guides/scheduling.en.md)
+[XXL-JOB](scheduling.en.md) / [Distributed scheduled jobs deep dive](wiki/distributed-jobs-principles.en.md)
 
 ---
 
@@ -1219,7 +1220,7 @@ Built-in `DrinkWaterRemindHandler` reads `cupShape`; missing or invalid input us
 - Personal-log tenantId comes from execution parameters; workbench reads verify the parent job first. Log lists sort by descending ID, and statistics restrict tenant/creator through the job relation.
 - This section describes implementation boundaries. Source inspection and existing unit checks do not establish a new real Cron, browser-notification or external-effect acceptance run.
 
-[XXL-JOB](scheduling.en.md) / [Wiki](guides/scheduling.en.md)
+[XXL-JOB](scheduling.en.md) / [Distributed scheduled jobs deep dive](wiki/distributed-jobs-principles.en.md)
 
 ---
 
@@ -1339,7 +1340,7 @@ This section uses current source and bound unit results. Real MySQL concurrency/
 
 ---
 
-Deployment and troubleshooting steps are in [Authentication](guides/authentication.en.md), [Docker Deployment](docker-deployment.en.md) and [Operations](guides/operations-upgrade.en.md). Social callbacks use a browser-reachable Gateway; Compose services use internal service names. The flows on this page define Auth audit events, JWT/JWK, functional permissions and data-scope boundaries.
+Deployment and troubleshooting steps are in [Authentication and authorization deep dive](wiki/authentication-principles.en.md), [Docker Deployment](docker-deployment.en.md) and [Observability integration and troubleshooting](wiki/observability-practice.en.md). Social callbacks use a browser-reachable Gateway; Compose services use internal service names. The flows on this page define Auth audit events, JWT/JWK, functional permissions and data-scope boundaries.
 
 ## Flow 15: SRM Supplier Admission Approval
 

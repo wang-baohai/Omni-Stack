@@ -1,6 +1,6 @@
 # 4. 操作日志：记录动作，也守住敏感信息
 
-运行日志解释技术过程；操作日志记录业务动作。项目用 @OperLog 注解声明采集点，由切面读取必要信息、计算差异并清洗内容，再由生产者发送。Auth 的认证行为单独进入 sys_audit_log，不引入操作日志模块。
+运行日志解释技术过程；操作日志记录业务动作。项目用 @OperLog 注解声明采集点，由切面读取必要信息、计算差异并清洗内容，再由生产者发送。当前共有 **9 个业务服务（55 个文件）** 接入了 `@OperLog`（`base`、`crm`、`srm`、`procurement`、`asset`、`master`、`inventory`、`finance`、`sales`）；`omni-auth` 的认证行为单独进入 `sys_audit_log`，且 `manufacturing`、`project`、`hr` 当前未引入操作日志模块。
 
 ## 注解为什么能减少重复代码
 

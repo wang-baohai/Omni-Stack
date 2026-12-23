@@ -61,8 +61,10 @@ public class SalesController {
     @GetMapping("/tax-configurations")
     @PreAuthorize("hasAuthority('sales:quote:create')")
     public R<List<TaxConfigurationContracts.Version>> taxConfigurations(
-            @RequestParam @Pattern(regexp = "[A-Z]{3}") String currencyCode) {
-        return R.ok(salesOrderService.availableTaxConfigurations(ServiceIdentityContext.requireTenantId(), currencyCode));
+            @RequestParam @Pattern(regexp = "[A-Z]{3}") String currencyCode,
+            @RequestParam(required = false) @Size(max = 64) String legalEntityCode) {
+        return R.ok(salesOrderService.availableTaxConfigurations(
+                ServiceIdentityContext.requireTenantId(), currencyCode, legalEntityCode));
     }
 
     /**

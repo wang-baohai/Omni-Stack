@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: fin-0041-credit-alloc-audit-columns
+      author: omni-stack
+      labels: mdm-upgrade
+      context: finance
+      comment: 补齐 fin_credit_invoice_alloc 的 create_by/update_by 审计列（与 BaseEntity 映射一致）
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              ALTER TABLE fin_credit_invoice_alloc
+                ADD COLUMN create_by varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                ADD COLUMN update_by varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL;
+      rollback:
+        - sql:
+            sql: SELECT 1;

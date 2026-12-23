@@ -50,7 +50,9 @@
     }
 ```
 
-缓存可用就直接返回；没有缓存或缓存已过期，再请求公钥集合。缓存时间由配置控制。网关会检查业务请求的签名，并不等于每次请求都要重新从网络下载公钥。
+缓存可用就直接返回；没有缓存或缓存已过期，再请求公钥集合。缓存时间由配置控制。网关会检查业务请求的签名，并不等于每次请求都要重新从网络下载公钥。在 `omni-auth` 侧，RSA 密钥对通过 `RedisKeyStoreLoader` 结合 `JWK_ENCRYPT_KEY`（32 字符 AES-256-GCM 密钥）加密持久化到 Redis，确保多实例重启后密钥一致；OAuth2 令牌签发与吊销事件由 `OAuth2TokenEventListener` 统一写入安全审计；且序列化的安全上下文遵循 Jackson 3 PTV 白名单约束。
+
+此外，`omni-auth` 向内部服务开放 4 组受 `X-Internal-Token` 保护的内部控制器：`InternalUserController`、`InternalWorkflowIdentityController`（13 个工作流身份/候选端点）、`InternalSecuritySettingsController`（XSS 与安全配置回源）与 `InternalDataScopeController`（数据范围权威解析）。角色体系经迁移 `0052` 已覆盖平台管理、CRM/SRM/采购/资产及全栈 7 大 ERP 与 BP-MDM-2026 客商/信控专用审批角色。
 
 这段代码也不是“所有密钥轮换场景都已经无缝处理”的证明。连接地址、缓存、签名密钥和旧令牌的兼容，需要结合实际配置与测试核对。
 

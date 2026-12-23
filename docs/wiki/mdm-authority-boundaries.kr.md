@@ -22,8 +22,8 @@ flowchart TB
 |---|---|---|---|
 | **소비하는 마이크로서비스 수** | 3개 이상의 비즈니스 도메인이 횡단 공유하는 핵심 엔티티 | 전사 임의의 폼에서 사용하는 드롭다운 열거값 | 1개 핵심 도메인의 회계/현장 운영 규칙에 강하게 결합 |
 | **데이터 구조 형태** | 복합 속성, 다중 역할, 버전 및 크로스 시스템 매핑 보유 | 경량 `code + label + sort + i18n` 키-값 | 도메인 전용 컬럼 보유 (장부 ID, 세율 적용 기간, 로케이션 계층 등) |
-| **대표 사례** | 법인 `md_legal_entity`, 표준 `md_sku`(단위 환산 포함), 통합 `md_partner`, 소스 매핑 | 단위 `proc_material_unit`, SKU 분류 `md_sku_category`, 자산 분류 `asset_category`, 공급업체 분류 `srm_supplier_category` | 창고·로케이션 `inv_warehouse`/`inv_location`, 계정과목 `fin_account`, 환율 `fin_exchange_rate`, 세무 설정 `fin_tax_configuration`, 작업장 임률 `mfg_work_center_rate`, SRM 리스크 지표 |
-| **메뉴 위치** | 플랫폼 및 거버넌스 → 마스터 데이터 관리 | 플랫폼 및 거버넌스 → 사전 및 코드 | 해당 비즈니스 모듈 사이드바의 독립 메뉴 |
+| **대표 사례** | 법인 `md_legal_entity`, 표준 `md_sku`(단위 환산 포함), 통합 거래처 `md_partner` 및 법인 바인딩/변경 요청/거버넌스 정책/거래처 그룹, 소스 매핑 | 단위 `proc_material_unit`, SKU 분류 `md_sku_category`, 자산 분류 `asset_category`, 공급업체 분류 `srm_supplier_category` | 창고·로케이션 `inv_warehouse`/`inv_location`, 계정과목 `fin_account`, 환율 및 거래처 환율 `fin_exchange_rate`/`fin_partner_fx_rate`, 지급조건 및 여신 자금 풀 `fin_partner_settlement_rule`/`fin_credit_*`, 세무 설정 `fin_tax_configuration`, 작업장 단가 `manufacturing_work_center_rate`, SRM 리스크 지표 |
+| **메뉴 위치** | 플랫폼 및 거버넌스 → 마스터 데이터 | 플랫폼 및 거버넌스 → 사전 및 코드 | 해당 비즈니스 모듈 사이드바의 독립 메뉴 |
 
 ::: warning 왜 `asset_category`와 `md_sku_category`를 통제 사전으로 수렴시켰을까요?
 과거에는 자산 대장의 분류와 SKU 단위/분류가 자유 입력 `<el-input>`이어서 같은 '데스크톱 PC'가 `PC`, `pc`, `台式机`, `DESKTOP` 네 가지로 입력되어 집계 리포트가 완전히 망가졌습니다. 통제 `<el-select>`와 백엔드 대문자 정규식 검증으로 수렴한 뒤에는 신규 입력을 표준화하면서도 기존 비표준 이력 값은 읽기 전용으로 유지해 무중단·무파괴 전환을 달성했습니다.

@@ -159,7 +159,7 @@ sequenceDiagram
 
 ### 实现要点
 
-- 只有存在 `TenantModuleProvisioner` Bean 时才装配 handler 与 Function（`MqLogAutoConfiguration.java:101-118`）；
+- 只有存在 `TenantModuleProvisioner` Bean 时才装配 handler 与 Function（`MqLogAutoConfiguration.java:101-122`）；
 - 按 `requestId + moduleId` 查询收据，已存在则跳过；
 - 初始化、`SUCCESS` 收据与成功结果 Outbox 在同一事务内提交；失败先回滚，再用独立事务写 `FAILED` 收据和失败结果消息；
 - 结果事件使用确定性 ID，便于重放核对。
@@ -180,6 +180,12 @@ sequenceDiagram
 - 内部令牌缺失或错误一律拒绝（401）；
 - 外部管理端查询由各服务的 `MqMessageController` 负责，使用 `X-Tenant-Id`。
 
+## 附：ERP 库存过账事件投影与中继自动注册
+
+除 Outbox 核心类外，模块还提供：
+- `StockPostingEvent` / `StockPostingProjection`：供采购、库存等服务统一承载库存过账结果事件与本地投影结构；
+- `MqRelayJobRegistrar`：在启用 XXL-JOB 且满足条件时自动向调度中心幂等注册本服务的 `mqRelayHandler` 任务。
+
 ## 附：状态与处理方式
 
 | 状态 | 含义 | 处理 |
@@ -196,6 +202,6 @@ sequenceDiagram
 <details>
 <summary>事实边界与源码范围说明</summary>
 
-源码范围：模块 15 个 Java 文件；退避与死信逻辑来自 `MqMessageRelayService`。下文的源码与状态说明不能单独证明运行环境已经完成消息投递。
+源码范围：模块 17 个 Java 文件；退避与死信逻辑来自 `MqMessageRelayService`。下文的源码与状态说明不能单独证明运行环境已经完成消息投递。
 
 </details>

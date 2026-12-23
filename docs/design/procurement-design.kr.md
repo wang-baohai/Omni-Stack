@@ -1,6 +1,9 @@
 # 조달 실행 모듈 아키텍처와 구현 기준선
 
-> 2026-07-27의 원 설계 날짜, 단계와 주요 결정을 보존하면서 현재 소스 제약을 기록합니다. 중국어가 사실 원문입니다. 과거 검수는 현재 실행이나 공개 조건을 증명하지 않습니다. 승인된 AI_REVIEW와 HUMAN_REVIEW는 구분하며 [ADR 0003](../adr/0003-authorized-ai-translation-review.md)을 따릅니다.
+> [!IMPORTANT]
+> **현행 엔지니어링 사실은 최상위 문서 [구매 실행 엔지니어링 사실](../procurement.kr.md)으로 통합되었습니다**. 본 페이지는 2026-07-27 MVP 원 설계 결정 및 과거 스냅샷으로만 보존합니다(이후 `0004`~`0012` 마이그레이션으로 추가된 직접 구매, 주문 마감, 반품/교환 보충, 계약, 기초 임포트, 세무 스냅샷, 독립 검수 및 Master/Finance 연동 계약은 모두 [구매 실행 엔지니어링 사실](../procurement.kr.md)과 현재 소스 코드를 기준으로 합니다).
+
+> 본 페이지는 2026-07-27의 원 설계 날짜, 단계와 주요 결정을 보존하며 중국어가 사실 원문입니다. 기존 검수 결론은 당시 범위에만 적용되며 현재 실행 증거나 릴리스 검수를 대체하지 않습니다.
 
 > 원 기록 상태(2026-07-27): MVP 구현 및 검증 완료
 > 프로젝트: Omni-Stack
@@ -9,7 +12,7 @@
 
 설계 근거: `README.md`, 그리고 `docs/`의 architecture, api-contract, backend-patterns, frontend-patterns, core-flows, scheduling, workflow, mq-reliability, docker-deployment 전체 주제 문서. 동시에 `docs/design/srm-design.md`의 SRM 공급업체 모델을 참조한다.
 
-계정, 작업과 화면은 [조달 Wiki](../guides/procurement-flow.kr.md), 확장/Docker 도구는 [개발 Wiki](../guides/scaffold-development.kr.md), 현재 파일은 [소스 색인](../reference/source-map.kr.md)을 참고하세요.
+조작, 계정과 스크린샷은 [구매 관리 사용 튜토리얼](../wiki/usage-procurement.kr.md), 현행 엔지니어링 계약은 [구매 실행 엔지니어링 사실](../procurement.kr.md), 현재 소스 코드는 [소스 색인](../reference/source-map.kr.md)을 참고하세요.
 
 [中文](procurement-design.md) · [English](procurement-design.en.md) · [日本語](procurement-design.jp.md) · [한국어](procurement-design.kr.md)
 
@@ -450,7 +453,7 @@ Overview 요약은 다음을 고정 반환한다: 승인 중 구매요청 수, �
 | Controller | 메서드와 경로 |
 |---|---|
 | 내부 자산 후보 (InternalAssetCandidateController) | `GET /api/internal/procurement/goods-receipt/asset-candidates` |
-| 내부 구매 진행 중 (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`, 테넌트 및 법인별로 유효 미납 수량을 계산, 자세한 내용은 [계획 공급 계약](../plans/erp/contracts.md#9-wp-401-采购未交供给与计划物料) |
+| 내부 구매 진행 중 (InternalOpenSupplyController) | `GET /api/internal/procurement/open-supply`, 테넌트 및 법인별로 유효 미납 수량을 계산, 현행 계약은 [구매 실행 엔지니어링 사실](../procurement.kr.md) 참조 |
 | 내부 초대 (InternalRfqInvitationController) | `GET /api/internal/procurement/rfq/invitations` · `GET /api/internal/procurement/rfq/{rfqId}/invitation` |
 
 ### 7.3 엔드포인트와 DataScope permission 매핑

@@ -9,7 +9,7 @@ Omni-Stack 공식 Wiki에 오신 것을 환영합니다. 문서는 **5개 채널
 | 목적 | 추천 읽기 경로 |
 |---|---|
 | **첫 체험 / 로컬 기동** | [프로젝트 개요](../../README.kr.md) → [프리셋 개요](presets-overview.kr.md) → [프리셋 빠른 선택](../preset-quick-selection.kr.md) → [Docker 배포 가이드](../docker-deployment.kr.md) |
-| **업무 컨설턴트 / 제품 체험** | [플랫폼 및 워크스페이스](usage-platform.kr.md) → [CRM](usage-crm.kr.md) / [SRM 포털](usage-srm.kr.md) / [구매](usage-procurement.kr.md) / [자산](usage-asset.kr.md) → [마스터](usage-master.kr.md) → [영업](usage-sales.kr.md) → [재고](usage-inventory.kr.md) → [제조](usage-manufacturing.kr.md) → [재무 월마감](usage-finance.kr.md) |
+| **업무 컨설턴트 / 제품 체험** | [플랫폼 및 워크스페이스](usage-platform.kr.md) → [CRM](usage-crm.kr.md) / [SRM 포털](usage-srm.kr.md) / [구매](usage-procurement.kr.md) / [자산](usage-asset.kr.md) → [마스터](usage-master.kr.md) → [영업](usage-sales.kr.md) → [재고](usage-inventory.kr.md) → [제조](usage-manufacturing.kr.md) → [재무 월마감](usage-finance.kr.md) → [프로젝트 관리](usage-project.kr.md) / [인사](usage-hr.kr.md) |
 | **아키텍트 / 기술 심층 평가** | [ERP 업무·재무 파노라마](erp-architecture-panorama.kr.md) → [마스터 데이터 거버넌스(MDM)](mdm-why-hub-and-spoke.kr.md) → [워크스페이스 IA](workspace-ia-evolution.kr.md) → [인증·인가](authentication-principles.kr.md) / [멀티테넌시](tenancy-principles.kr.md) / [워크플로](workflow-principles.kr.md) |
 | **개발자 / AI 협업 2차 개발** | [Harness 개념과 필요성](harness-what-and-why.kr.md) → [2차 개발 실전 흐름](harness-secondary-development.kr.md) → [스캐폴드 확장 가이드](../guides/scaffold-development.kr.md) → [시스템 아키텍처](../architecture.kr.md) & [API 계약](../api-contract.kr.md) |
 

@@ -1,6 +1,6 @@
 # コアビジネスフロー
 
-> 本文書はリクエスト・イベントの呼出関係と、状態・トランザクション・認可・冪等性・失敗時の不変条件を管理します。操作と画像は [Wiki](wiki/index.jp.md)および業務ガイド、ブレークポイントは[ソースデバッグ](wiki/source-debugging.jp.md)を参照してください。
+> 本文書はリクエスト・イベントの呼出関係と、状態・トランザクション・認可・冪等性・失敗時の不変条件を管理します。操作とスクリーンショットは [Wiki](wiki/index.jp.md) および各ドメインのチュートリアルを、原理とソースコードは [アーキテクチャと特集](wiki/authentication-principles.jp.md) を参照してください。
 > アーキテクチャの概要については [architecture.jp.md](architecture.jp.md) を参照してください。Docker デプロイメントの設定については [docker-deployment.jp.md](docker-deployment.jp.md) を参照してください。API 契約については [api-contract.jp.md](api-contract.jp.md) を参照してください。
 
 ## Flow 1: ユーザーログイン（ユーザー名 + パスワード + CAPTCHA + JWT）
@@ -673,6 +673,7 @@ interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
 ### 現在のステータス
 
 - SQL マッピング、通常リクエスト解析、特定権限に基づく解析には上記の別々の入口があります。新規テーブルやサービスは自身のテナント・所有権境界を明示する必要があります。
+- ソース設定で DataScope が明示的に有効なドメインは CRM、SRM、Procurement、Asset、Master、Finance、Project、HR であり、Inventory、Sales、Manufacturing は明示的に false です。Finance の `FinanceDataPermissionHandler` は 6 つのテーブルのみを保護します。与信枠プール、台帳、枠申請、照合ログは認可法人および共有プール `*` を含み、申請には申請者範囲も重畳し、照合ログはプールの所有権を継承します。決済ルールと取引先為替レートは認可法人のみで絞り込み、為替レートは `*` を認めず、決済ルールはテナント既定値を読み取り専用とし、書き込みは対象法人またはより広い管理範囲で検証します。Auth/Base/Workflow/Gateway はこの一連の業務 Handler を使用しないため（各ドメインの仕様を参照）、本 Flow の行フィルタリングを全サービス・全テーブルへ一般化できません。
 - オンラインユーザーの一覧と強制ログアウトは前節のサービス検証を維持します。SQL インターセプトは Redis の認可を置き換えません。
 - 現在のソースと回帰の入口を示しています。ソース説明、単体テスト、実 DB または HTTP/E2E の受け入れは実際の証拠範囲で評価します。
 
@@ -756,7 +757,7 @@ sequenceDiagram
 - 3 経路とも `USER_CREATED` 監査イベントを発行します。ソーシャルコールバックは有効状態を確認し、権限読込、JWT 発行、オンライン記録を試みます。既存の外部関連はローカルユーザーを読み込み、関連検索自体にテナント条件はありません。
 - 本文はソースの挙動と失敗境界を記録します。実登録、ロール確認、提供者の認可は認証ガイドを参照してください。ソースや単体テストは実際の外部コールバック成功の代わりにはなりません。
 
-[認証ガイド](guides/authentication.jp.md)
+[認証・認可特集](wiki/authentication-principles.jp.md)
 
 ---
 
@@ -818,13 +819,13 @@ Controller は Gateway が注入した `X-Tenant-Id` を更新・削除・切替
 
 作成 DTO は `ruleName`、`ruleType`、`pattern` の非空だけを要求し、サービスが pattern に `Pattern.compile()` を実行します。更新時は pattern が指定された場合に再検証します。ruleType の列挙検証はなく、不明な実行型はサニタイザーが無視します。権威ある実行設定は `enabled=1` のルールのみを `sort_order` 昇順で取得します。
 
-Auth provider は Redis の 2 値が揃って初めてヒットとします。一方のキー不在や不正なルール JSON は `getAuthoritativeSettings()` に回源し 30 分間キャッシュします。権威読取は設定不在・無効なら無効と空ルールを返し、レコードを作成しません。管理用 `getSettings()` とは挙動が異なります。
+Auth provider は Redis の 2 値が揃って初めてヒットとします。一方のキー不在や不正なルール JSON は `getAuthoritativeSettings()` に回源し 30 分間キャッシュします。権威読取は設定不在・無効なら `enabled=false` と空ルールを返し、レコードを作成しません。管理用 `getSettings()` とは挙動が異なります。
 
 共有 Servlet Starter provider はキャッシュ例外後に Auth を試し、回源失敗や有効な結果がない場合はタグ・イベント属性・危険プロトコルのローカル基線を返します。権威設定の明示的な無効は維持します。Auth 自身の Redis 読取例外は伝播し、共有 Starter の代替策をすべての実装に適用できません。
 
 各書込メソッドは DB トランザクション内で `xss:enabled:{tenantId}` と `xss:rules:{tenantId}` を同期削除します。キャッシュ失効と DB コミットは別の操作です。画面操作と復旧は安全・監査ガイドに集約します。
 
-[安全・監査ガイド](guides/system-security-audit.jp.md)
+[セキュリティ・監査特集](wiki/logging-audit.jp.md)
 
 ### 主要コンポーネント
 
@@ -839,7 +840,7 @@ Auth provider は Redis の 2 値が揃って初めてヒットとします。�
 
 ### 現在のステータス
 
-- Servlet パラメーター、2 種の JSON モジュール、ルール管理、安全ヘッダーのソース入口があります。実際の処理はヘッダー、設定、有効ルール、読取方法に依存します。
+- Servlet パラメーター、2 種の JSON モジュール、ルール管理、安全ヘッダーのソース入口があります。実際の処理はヘッダー、設定、有効ルール、読取方法に依存します。現在の `XssConfigProvider` 実装は Auth、Base、Workflow それぞれの `XssConfigProviderImpl`、および common-service の `CachedServiceXssConfigProvider` です。新規サービスは引き続き SPI 実装を提供して構成を確認する必要があり、依存関係の宣言だけで全リクエストが保護されているとみなすことはできません。
 - テナント隔離は明示的なテナント検索とルール所属確認で実施します。Auth の汎用 DataScope が対象とするのはユーザー・組織・ロールの各表です。
 - MockMvc とメモリ代替、JSON/HTTP 統合、実配置検証は区別します。画面やビルド成功だけで全入力・並行処理の検証を示すものではありません。
 
@@ -1038,7 +1039,7 @@ flowchart TD
 - 新しいメッセージの `eventId` は切面で生成し、ID のない旧メッセージにはサービスが安定した legacy ID を生成する。ホット表とコールド表にはそれぞれ `event_id` の一意キーがある。consumer は重複キー例外を処理し、その他の例外をミドルウェアへ再送出する。
 - 対象回帰テストは実際の辞書 Controller/Service と切面でテナント情報漏えいを検証する。ソース確認と単体回帰は実 MQ、DB アーカイブのトランザクション、スケジュール並行実行の検証を代替しない。
 
-[MQ](mq-reliability.jp.md) / [XXL-JOB](scheduling.jp.md) / [ソースと制約](guides/system-security-audit.jp.md)
+[MQ](mq-reliability.jp.md) / [XXL-JOB](scheduling.jp.md) / [操作ログとセキュリティ監査](wiki/logging-audit.jp.md)
 
 ---
 
@@ -1113,7 +1114,7 @@ sequenceDiagram
 - XXL ID が関連付けられている場合、Cron／パラメーター更新・状態変更・削除はリモート操作を先に行う。名称だけの変更はスケジューラーの説明を更新しない。受理応答欠落や補償結果不明時はローカル関連を保持して照合する。
 - 起動時同期は有効かつ XXL ID のないローカル行を検索し、正式シードだけを区別しているわけではない。不明な登録結果の照合を代替せず、確認なしの再起動・再作成の根拠にはならない。
 
-[XXL-JOB](scheduling.jp.md) / [Wiki](guides/scheduling.jp.md)
+[XXL-JOB](scheduling.jp.md) / [分散スケジュールタスク特集](wiki/distributed-jobs-principles.jp.md)
 
 ---
 
@@ -1219,7 +1220,7 @@ sequenceDiagram
 - 個人ログの tenantId は実行パラメーターから来る。ワークベンチは親を先に検証する。ログ一覧は ID 降順で、統計はジョブ関連を通じて現テナントと作成者を限定する。
 - 本節は現在の実装と境界を示す。ソース確認と既存単体検証は、この回で実 Cron・ブラウザー通知・外部作用を新たに実証したことを意味しない。
 
-[XXL-JOB](scheduling.jp.md) / [Wiki](guides/scheduling.jp.md)
+[XXL-JOB](scheduling.jp.md) / [分散スケジュールタスク特集](wiki/distributed-jobs-principles.jp.md)
 
 ---
 
@@ -1339,7 +1340,7 @@ flowchart LR
 
 ---
 
-配置・調査手順は[認証](guides/authentication.jp.md)、[Docker 配置](docker-deployment.jp.md)、[運用](guides/operations-upgrade.jp.md)へ移しました。外部コールバックはブラウザーから到達可能な Gateway を通り、Compose 内部はサービス名で接続します。Auth 監査、JWT/JWK、機能権限とデータ範囲の境界は本ページの各 Flow を基準とします。
+配置・調査手順は [認証・認可特集](wiki/authentication-principles.jp.md)、[Docker 配置](docker-deployment.jp.md)、[可観測性導入と障害調査](wiki/observability-practice.jp.md) を参照してください。外部コールバックはブラウザーから到達可能な Gateway を通り、Compose 内部はサービス名で接続します。Auth 監査、JWT/JWK、機能権限とデータ範囲の境界は本ページの各 Flow を基準とします。
 
 ## Flow 15: SRM サプライヤー参入承認
 

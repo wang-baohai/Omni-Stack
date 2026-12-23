@@ -56,7 +56,7 @@ flowchart LR
                 new LocalDateDeserializer(DATE_FORMATTER));
 ```
 
-定数は `JacksonConfig.java:36` の `DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss"` です。クラスは Jackson 3 にも同じ形式を `SimpleModule` で登録し、`extendMessageConverters` で MVC 変換器を統一します。
+定数は `JacksonConfig.java:38` の `DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss"` です。クラスは Jackson 3 にも同じ形式を `SimpleModule` で登録し、`extendMessageConverters` で MVC 変換器を統一します。
 
 ### 境界と復旧
 

@@ -25,7 +25,7 @@
 public void archive() { ... }
 ```
 
-双注解的真实例子是 Base 的 `OperLogArchiver` 和 mqlog 的 `MqMessageRelayJob`。`UserJobExecuteHandler` 是个人任务的共享执行入口，只有执行注解，不属于系统维护任务目录。
+当前仓库共有 **5 个双注解系统任务**：`omni-base` 的 `operLogArchiveHandler`（`OperLogArchiver`）、`omni-common-mqlog` 的 `mqRelayHandler`（`MqMessageRelayJob`，随各 Outbox 服务独立执行器注册）、`omni-finance` 的 `creditReconciliationJobHandler` 与 `creditTempLimitExpiryJobHandler`（信控资金池对账与临时额度到期回收），以及 `omni-inventory` 的 `warehouseReceiptRetryHandler`（乱序质检入库重试）。`UserJobExecuteHandler` 是个人任务的共享执行入口，只有执行注解，不属于系统维护任务目录。
 
 ### 实现原文
 

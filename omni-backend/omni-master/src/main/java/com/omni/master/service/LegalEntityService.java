@@ -73,6 +73,16 @@ public interface LegalEntityService {
     boolean hasAccess(Long tenantId, Long userId, Long id);
 
     /**
+     * 按法人编码校验用户是否具备该法人的访问授权。
+     *
+     * @param tenantId        租户 ID
+     * @param userId          用户 ID
+     * @param legalEntityCode 法人编码
+     * @return 是否可访问（法人不存在或停用返回 {@code false}）
+     */
+    boolean hasAccessByCode(Long tenantId, Long userId, String legalEntityCode);
+
+    /**
      * 核对用户对指定财务法人的授权并返回有效身份。
      *
      * @param tenantId 租户 ID
@@ -89,4 +99,6 @@ public interface LegalEntityService {
      * @return 映射结果
      */
     MasterViews.OrgMappingVO mapOrg(MasterRequests.OrgMappingRequest request);
+    /** 授权法人的可用编码。 */
+    List<String> authorizedCodes(Long tenantId, Long userId);
 }

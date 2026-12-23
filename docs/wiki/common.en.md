@@ -56,7 +56,7 @@ No configuration needed: with `omni-common`, `LocalDateTime` / `LocalDate` seria
                 new LocalDateDeserializer(DATE_FORMATTER));
 ```
 
-The constant is at `JacksonConfig.java:36`: `DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss"`. The class also registers the same format for Jackson 3 via `SimpleModule` and implements `extendMessageConverters` so MVC converters share the configuration.
+The constant is at `JacksonConfig.java:38`: `DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss"`. The class also registers the same format for Jackson 3 via `SimpleModule` and implements `extendMessageConverters` so MVC converters share the configuration.
 
 ### Boundaries and recovery
 

@@ -9,9 +9,10 @@ import com.omni.common.service.erp.OrderOpeningDtos;
 import com.omni.common.service.internal.InternalFeignHeadersFactory;
 import feign.RequestInterceptor;
 import lombok.Data;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -36,6 +37,24 @@ public interface SalesInternalClient {
     R<OrderWithFulfillment> order(@RequestHeader("X-Tenant-Id") Long headerTenantId,
                                   @RequestParam("tenantId") Long tenantId,
                                   @PathVariable("id") Long id);
+
+    /**
+     * 汇总已确认订单扣除销退后的未开票净额。
+     *
+     * @param headerTenantId  租户请求头
+     * @param tenantId        租户参数
+     * @param legalEntityCode 我方法人编码
+     * @param partnerId       伙伴 ID
+     * @param currencyCode    币种
+     * @return 未开票净额汇总
+     */
+    @GetMapping("/api/internal/sales/orders/open-unbilled-summary")
+    R<OpenUnbilledSummary> openUnbilledSummary(
+            @RequestHeader("X-Tenant-Id") Long headerTenantId,
+            @RequestParam("tenantId") Long tenantId,
+            @RequestParam("legalEntityCode") String legalEntityCode,
+            @RequestParam("partnerId") Long partnerId,
+            @RequestParam("currencyCode") String currencyCode);
 
     /** 读取已授权项目的履约凭证来源，每页最多一百条。 */
     @GetMapping("/api/internal/sales/orders/project-movements")
@@ -63,6 +82,17 @@ public interface SalesInternalClient {
         @Serial private static final long serialVersionUID = 1L;
         private OrderView order;
         private List<FulfillmentView> fulfillments;
+    }
+
+    /** 未开票净额汇总。 */
+    @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    class OpenUnbilledSummary implements Serializable {
+        @Serial private static final long serialVersionUID = 1L;
+        /** 未开票净额（十进制字符串）。 */
+        private String totalAmount;
+        /** 订单数量。 */
+        private int orderCount;
     }
 
     /** 订单。 */
@@ -117,8 +147,7 @@ public interface SalesInternalClient {
         private String originalActionId;
     }
 
-    /** Feign 内部认证配置。 */
-    @Configuration
+    /** Feign 内部认证配置（非全局 @Configuration，仅作用于本客户端子上下文）。 */
     class FeignConfig {
         /** 注入内部令牌。 */
         @Bean

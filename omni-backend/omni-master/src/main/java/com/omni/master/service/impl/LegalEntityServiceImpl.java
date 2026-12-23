@@ -18,6 +18,7 @@ import com.omni.master.mapper.MdEntityScopeMapper;
 import com.omni.master.mapper.MdLegalEntityMapper;
 import com.omni.master.mapper.MdOrgEntityMappingMapper;
 import com.omni.master.service.LegalEntityService;
+import com.omni.master.service.PartnerCoreService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -48,6 +49,7 @@ public class LegalEntityServiceImpl implements LegalEntityService {
     private final MdEntityScopeMapper entityScopeMapper;
     private final MdOrgEntityMappingMapper orgMappingMapper;
     private final AuthInternalClient authInternalClient;
+    private final PartnerCoreService partnerCoreService;
 
     /** {@inheritDoc} */
     @Override
@@ -119,6 +121,7 @@ public class LegalEntityServiceImpl implements LegalEntityService {
             record.setDeleted(0);
             entityScopeMapper.insert(record);
         }
+        partnerCoreService.syncInternalPartnerForLegalEntity(entity);
         return toVO(entity);
     }
 
@@ -131,20 +134,24 @@ public class LegalEntityServiceImpl implements LegalEntityService {
         if (!current.getVersion().equals(request.getVersion())) {
             throw new BusinessException(409, "法人已被修改，请刷新后重试");
         }
+        String normalizedCurrency = StringUtils.hasText(request.getBaseCurrency())
+                ? request.getBaseCurrency().trim().toUpperCase(java.util.Locale.ROOT)
+                : current.getBaseCurrency();
         int updated = legalEntityMapper.update(null, new LambdaUpdateWrapper<MdLegalEntity>()
                 .eq(MdLegalEntity::getTenantId, tenantId)
                 .eq(MdLegalEntity::getId, id)
                 .eq(MdLegalEntity::getVersion, request.getVersion())
                 .set(MdLegalEntity::getEntityName, request.getEntityName().trim())
-                .set(StringUtils.hasText(request.getBaseCurrency()),
-                        MdLegalEntity::getBaseCurrency, request.getBaseCurrency().toUpperCase())
+                .set(MdLegalEntity::getBaseCurrency, normalizedCurrency)
                 .set(MdLegalEntity::getStatus, request.getStatus())
                 .set(MdLegalEntity::getUpdateTime, LocalDateTime.now())
                 .setSql("version = version + 1"));
         if (updated == 0) {
             throw new BusinessException(409, "法人已被修改，请刷新后重试");
         }
-        return toVO(requireEntity(tenantId, id));
+        MdLegalEntity latest = requireEntity(tenantId, id);
+        partnerCoreService.syncInternalPartnerForLegalEntity(latest);
+        return toVO(latest);
     }
 
     /** {@inheritDoc} */
@@ -232,6 +239,19 @@ public class LegalEntityServiceImpl implements LegalEntityService {
 
     /** {@inheritDoc} */
     @Override
+    public boolean hasAccessByCode(Long tenantId, Long userId, String legalEntityCode) {
+        return runAsInternalTenant(tenantId, () -> {
+            MdLegalEntity entity = legalEntityMapper.selectOne(new LambdaQueryWrapper<MdLegalEntity>()
+                    .eq(MdLegalEntity::getTenantId, tenantId)
+                    .eq(MdLegalEntity::getEntityCode, legalEntityCode)
+                    .eq(MdLegalEntity::getStatus, 1)
+                    .last("LIMIT 1"));
+            return entity != null && userCanAccess(tenantId, userId, entity.getId());
+        });
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public MasterViews.FinancialEntityIdentity financialAccess(Long tenantId, Long userId, String entityCode) {
         return runAsInternalTenant(tenantId, () -> {
             MdLegalEntity entity = legalEntityMapper.selectOne(new LambdaQueryWrapper<MdLegalEntity>()
@@ -291,16 +311,41 @@ public class LegalEntityServiceImpl implements LegalEntityService {
         return toMappingVO(mapping);
     }
 
-    private <T> T runAsInternalTenant(Long tenantId, Supplier<T> supplier) {
-        ServiceIdentityContext.set(new ServiceRequestIdentity(0L, tenantId, "internal"));
-        try {
-            return supplier.get();
-        } finally {
-            ServiceIdentityContext.clear();
-        }
+    @Override
+    public List<String> authorizedCodes(Long tenantId, Long userId) {
+        return runAsInternalTenant(tenantId, () -> {
+            List<Long> unitIds = ancestorUnitIds(userId, tenantId);
+            List<MdOrgEntityMapping> mappings = unitIds.isEmpty() ? List.of()
+                    : orgMappingMapper.selectList(new LambdaQueryWrapper<MdOrgEntityMapping>()
+                    .eq(MdOrgEntityMapping::getTenantId, tenantId)
+                    .in(MdOrgEntityMapping::getOrgUnitId, unitIds)
+                    .eq(MdOrgEntityMapping::getStatus, 1));
+            Set<Long> entityIds = new LinkedHashSet<>();
+            mappings.forEach(mapping -> entityIds.add(mapping.getLegalEntityId()));
+            boolean admin = entityIds.isEmpty() && isSuperAdmin(userId, tenantId);
+            if (admin) {
+                return legalEntityMapper.selectList(new LambdaQueryWrapper<MdLegalEntity>()
+                        .eq(MdLegalEntity::getTenantId, tenantId)
+                        .eq(MdLegalEntity::getStatus, 1))
+                        .stream().map(MdLegalEntity::getEntityCode).toList();
+            }
+            if (entityIds.isEmpty()) {
+                return List.of();
+            }
+            return legalEntityMapper.selectList(new LambdaQueryWrapper<MdLegalEntity>()
+                    .eq(MdLegalEntity::getTenantId, tenantId)
+                    .in(MdLegalEntity::getId, entityIds)
+                    .eq(MdLegalEntity::getStatus, 1))
+                    .stream().map(MdLegalEntity::getEntityCode).toList();
+        });
     }
 
-    private MdLegalEntity requireEntity(Long tenantId, Long id) {        MdLegalEntity entity = legalEntityMapper.selectOne(new LambdaQueryWrapper<MdLegalEntity>()
+    private <T> T runAsInternalTenant(Long tenantId, Supplier<T> supplier) {
+        return com.omni.master.security.MasterSystemScope.runAsSystem(tenantId, supplier);
+    }
+
+    private MdLegalEntity requireEntity(Long tenantId, Long id) {
+        MdLegalEntity entity = legalEntityMapper.selectOne(new LambdaQueryWrapper<MdLegalEntity>()
                 .eq(MdLegalEntity::getTenantId, tenantId)
                 .eq(MdLegalEntity::getId, id)
                 .last("LIMIT 1"));

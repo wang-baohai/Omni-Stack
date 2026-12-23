@@ -2,7 +2,7 @@
 
 > This document records current CRM boundaries, contracts and constraints; Chinese is the factual source. Read it before changing CRM code.
 > Engineering references: [architecture](architecture.en.md), [API contract](api-contract.en.md), [backend patterns](backend-patterns.en.md), [frontend patterns](frontend-patterns.en.md). The [original design](design/crm-design.en.md) is historical; current source takes precedence when they differ.
-> Operations and real screenshots: [CRM Wiki](guides/crm-flow.en.md). Extension and Docker testing: [development Wiki](guides/scaffold-development.en.md#8-crm-extension-and-container-tests).
+> Operations and real screenshots: [CRM Usage Tutorial](wiki/usage-crm.en.md); architecture and extension steps: [Harness Secondary Development](wiki/harness-secondary-development.en.md).
 
 CRM is a standalone microservice (`omni-crm`) covering the pre-sales closed loop: Lead → Follow-up → Customer/Contact → Opportunity → Won or Lost. Products, quotes, contracts, orders, invoicing, collections, marketing automation, and customer-service tickets are **out of scope** for CRM.
 
@@ -127,7 +127,7 @@ DataPermission does not replace explicit row-level write authorization; dedicate
 |---|---|
 | Overview | `crm:overview:list` |
 | Lead | `crm:lead:list/create/update/delete/assign/convert/disqualify` |
-| Customer | `crm:customer:list/create/update/delete/transfer/status/blacklist` |
+| Customer | `crm:customer:list/create/update/delete/transfer/status/blacklist/rename/tax-change` |
 | Contact | `crm:contact:list/create/update/delete` |
 | Opportunity | `crm:opportunity:list/create/update/delete/assign/stage/reopen` |
 | Activity | `crm:activity:list/create/update/delete/complete/cancel` |
@@ -173,14 +173,19 @@ DISQUALIFIED → FOLLOWING (reactivate)
 
 - First conversion requires `QUALIFIED`; `DISQUALIFIED` requires a reason; `CONVERTED` is a terminal state
 
-### 4.2 Customer Status
+### 4.2 Customer Status and Orthogonal Blacklist
 
 ```
-POTENTIAL → ACTIVE → DORMANT / LOST / BLACKLISTED
-DORMANT / LOST / BLACKLISTED → ACTIVE
+POTENTIAL → ACTIVE → DORMANT / LOST
+DORMANT / LOST → ACTIVE
+Any non-blacklisted status (POTENTIAL / ACTIVE / DORMANT / LOST) → Blacklisted (blacklisted=1, records pre_blacklist_status) → Restore original status
 ```
 
-Winning an opportunity can automatically transition a customer from POTENTIAL to ACTIVE. Customers with open opportunities cannot be deleted directly. BLACKLISTED uses a dedicated command and the `crm:customer:blacklist` permission.
+- Winning an opportunity can automatically transition `POTENTIAL` to `ACTIVE`.
+- **Orthogonal Blacklist (`0005`)**: `crm_customer` independently maintains blacklist flags via `blacklisted`, `pre_blacklist_status`, `blacklist_reason`, and `blacklisted_time`, supporting blacklisting from any non-blacklisted state and restoring the exact prior state from `pre_blacklist_status` upon unblacklisting (both require `crm:customer:blacklist`).
+- **Field-Level Permission Guards**: `CustomerServiceImpl.update()` strictly enforces `crm:customer:rename` for customer renaming and `crm:customer:tax-change` for tax ID changes (returns 403 if unauthorized).
+- **Credit Code Normalization and Tenant Uniqueness Guard (`0004`/`0006`)**: Normalizes by stripping whitespace and uppercasing before write; the generated column `active_credit_code_guard` guarantees uniqueness among non-deleted customers within the same tenant (returns 409 on conflict).
+- **Pre-Deletion Cross-Service Reference Guard**: Before deletion, in addition to verifying no open opportunities exist, calls `omni-master` via `MasterInternalClient` to check downstream references (returns 409 if referenced; returns 503 fail-closed if Master is unavailable).
 
 ### 4.3 Opportunity Stages
 
@@ -248,6 +253,7 @@ Paths below are relative to `/api/crm` and are listed in full, without inheritin
 | Activity | `GET /activity/list` · `GET /activity/timeline` · `GET /activity/{id}` · `POST /activity` · `PUT /activity/{id}` · `DELETE /activity/{id}` |
 | Activity commands | `POST /activity/{id}/complete` · `POST /activity/{id}/cancel` · `POST /activity/{id}/reschedule` |
 | Owner candidates | `GET /options/owners` |
+| Internal opportunity API (`InternalOpportunityController`) | Accessible via `X-Internal-Token` + `X-Tenant-Id` for internal Sales/ERP opportunity context queries (not exposed via Gateway) |
 
 ### 5.3 Customer 360 Chunked Permissions
 
@@ -271,11 +277,15 @@ Business transactions call `ReliableMessageRelay.send("crm-domain-out-0", envelo
 
 `DomainEventEnvelope` contains `eventId/eventType/occurredAt/tenantId/producer`, `aggregateType/aggregateId/aggregateVersion`, `actorUserId` and `payload`. eventId is a top-level envelope field passed as msgKey; Outbox msgId is generated separately. msgKey does not replace consumer business idempotency. Payloads contain no full PII.
 
-| eventType | payload |
+CRM is a **one-way event publisher** (`crm_customer` has no `partnerId` column and does not consume Master write-back events), publishing 11 event types in total:
+
+| eventType | payload / Notes |
 |---|---|
-| `crm.lead.converted.v1` | leadId, customerId, contactId, nullable opportunityId |
-| `crm.opportunity.stage-changed.v1` / `crm.opportunity.won.v1` / `crm.opportunity.lost.v1` | opportunityId, stageId, status |
-| `crm.customer.owner-changed.v1` | customerId, oldOwnerUserId/newOwnerUserId, oldOwnerUnitId/newOwnerUnitId, cascadeOpenOpportunities |
+| `crm.lead.created.v1` / `crm.lead.assigned.v1` / `crm.lead.converted.v1` | Lead created, assigned, converted (leadId, customerId, contactId, nullable opportunityId) |
+| `crm.opportunity.stage-changed.v1` / `crm.opportunity.won.v1` / `crm.opportunity.lost.v1` | Opportunity stage transitions and won/lost outcomes (opportunityId, stageId, status) |
+| `crm.activity.completed.v1` | Follow-up activity completed |
+| `crm.customer.owner-changed.v1` | Customer owner changed (old/newOwnerUserId, old/newOwnerUnitId, cascadeOpenOpportunities) |
+| `CRM_CUSTOMER_CREATED` / `CRM_CUSTOMER_UPDATED` / `CRM_CUSTOMER_DELETED` | Published by `CrmCustomerEventPublisher` to `crm-domain-event` (carrying `blacklisted`, `deleted`, `status`, credit code, etc.) for `omni-master` to reconcile into unified partners with credit-code priority |
 
 ### 6.3 Operation Logs
 
@@ -286,7 +296,7 @@ Generic `@OperLog` sanitization follows explicit field rules and does not guaran
 Rules that must be followed before modifying CRM code:
 
 1. **Tenant Isolation**: All `crm_*` tables must have `tenant_id`; TenantLine is always appended; regular APIs never cross tenants
-2. **Versioned commands**：External mutation commands on existing records use tenant + id + version and check affected rows; creation number completion and dedicated cascade SQL are not per-record client version commands
+2. **Versioned commands**: External mutation commands on existing records use tenant + id + version and check affected rows; creation number completion and dedicated cascade SQL are not per-record client version commands
 3. **Fail-Closed**: Missing tenant → 401, missing scope → `id=-1`, Auth unavailable → 503 — never degrade
 4. **ThreadLocal Cleanup**: `ServiceIdentityContext` and `ServiceDataScopeContext` must be cleaned up in `finally` blocks to prevent memory leaks
 5. **Dual Permission Declaration**: Write endpoints must declare both `@PreAuthorize` (functional permission) and `@ServiceDataScope` (data scope) with the same full permission code
@@ -328,18 +338,18 @@ omni-frontend/src/
 
 - `ApiResponse/PageResult` are imported exclusively from `src/types/api.ts`
 - Buttons use the `v-permission` directive with the same permission codes, but the backend is the ultimate security boundary
-- Customer 360 uses a Drawer component
+- Customer 360 uses a Drawer component; the customer list page provides a "View Unified Partner 360" entry (`goPartner360`), the status column displays dual tags for business status and blacklist status, and edit forms automatically disable masked fields when `crm:pii:view` is absent
 - Opportunity page provides both Table and Kanban views
 
 ## 9. Extension and Testing Entry Points
 
-Steps for aggregates, permissions, events and Docker tests are in the [CRM development Wiki](guides/scaffold-development.en.md#8-crm-extension-and-container-tests). Current pipeline/stage APIs are read-only. Management and migration of existing opportunities require separate design; future plans are not current capabilities.
+Steps for adding aggregates, permissions, events, and Docker tests are in [Harness Secondary Development](wiki/harness-secondary-development.en.md) and [Backend Patterns](backend-patterns.en.md). Current pipeline/stage APIs are read-only; management and migration of existing opportunities require separate design, and future plans must not be treated as current capabilities.
 
 ## 10. Verification Boundaries
 
 Unit tests cover state machines, conversion replay, cascades, PII, scope SQL and security failure branches. Mock/in-memory locking tests do not prove real MySQL concurrency or MQ delivery. `CrmMysqlInterceptorIntegrationTest` is enabled only with `CRM_TEST_MYSQL_URL` and requires database credentials. It creates and drops `crm_lead`, so it must target a dedicated disposable test database.
 
-The latest reused Docker Reactor reports contain 16 CRM Surefire reports and 45 cases: 41 passed and 4 MySQL cases conditionally skipped. This is a report snapshot, not a fixed coverage promise. Historical `*IT` classes require `WP008_F_ENABLED` and protected independent fixtures; they are outside the default test conclusion and must not be enabled blindly. Independent real UI/API evidence boundaries are in the [CRM Wiki](guides/crm-flow.en.md).
+In the latest reused Docker Reactor report, CRM unit tests execute in the `omni-crm` module alongside `./mvnw clean install`. Historical `*IT` tests are guarded by `WP008_F_ENABLED` and isolated environments and are excluded from this default test conclusion; do not enable them blindly. For real UI and operation flows, see [CRM Usage Tutorial](wiki/usage-crm.en.md).
 
 ## 11. Current Source Entry Points
 

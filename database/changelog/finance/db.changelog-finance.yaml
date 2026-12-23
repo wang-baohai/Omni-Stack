@@ -77,3 +77,11 @@ databaseChangeLog:
       file: database/changelog/finance/0037-opening-cutover.yaml
   - include:
       file: database/changelog/finance/0038-closing-reconciliation-snapshot.yaml
+  - include:
+      file: database/changelog/finance/0039-payment-term-and-partner-fx.yaml
+  - include:
+      file: database/changelog/finance/0040-credit-control-engine.yaml
+  - include:
+      file: database/changelog/finance/0041-credit-alloc-audit-columns.yaml
+  - include:
+      file: database/changelog/finance/0042-credit-and-payment-term-hardening.yaml

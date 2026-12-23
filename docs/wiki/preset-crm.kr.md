@@ -97,7 +97,7 @@ docker compose ps
 
 ```bash
 docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-crm omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-workflow omni-srm omni-procurement omni-asset xxl-job-admin rocketmq-broker rocketmq-namesrv
+docker compose -p omni-stack stop omni-workflow omni-srm omni-procurement omni-asset omni-master omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr xxl-job-admin rocketmq-broker rocketmq-namesrv
 docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-crm omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
@@ -126,7 +126,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ## 첫 사용
 
-1. `http://localhost:3000`을 열고 개발 테넌트를 선택한 뒤 시드 계정과 **이번에 표시된 CAPTCHA**를 입력합니다. 로컬 데모 관리자는 `admin`입니다(비밀번호는 [첫 기동 튜토리얼](../guides/quick-start.kr.md) 참조). 이전 CAPTCHA를 재사용하거나 인증 우회를 쓰지 마십시오.
+1. `http://localhost:3000`을 열고 개발 테넌트를 선택한 뒤 시드 계정과 **이번에 표시된 CAPTCHA**를 입력합니다. 로컬 데모 관리자는 `admin`입니다(기본 시드와 기동 절차는 [Docker 배포 가이드](../docker-deployment.kr.md) 참조). 이전 CAPTCHA를 재사용하거나 인증 우회를 쓰지 마십시오.
 2. Wiki 홈은 기존 탭에 남기고 내 워크스페이스를 별도 탭으로 엽니다. 앱 디렉터리에서 CRM을 새 탭으로 열면 개요·리드·고객·연락처·영업기회·팔로업 등 CRM 메뉴만 표시됩니다. 권한은 계속 `/api/auth/menus`를 따릅니다.
 3. 권장 순서: 리드 생성 → 팔로업 기록 → 리드 전환(고객/연락처/영업기회 생성) → 영업기회 단계 진행 → 수주 또는 실주 → 고객과 연락처 유지. 데모 데이터에는 일부 전환 결과가 이미 있어 바로 볼 수 있습니다. 신규 기록은 이번 작업이 반환한 ID를 기준으로 하십시오.
 4. 메뉴는 보이는데 목록이 비어 있으면 현재 테넌트와 데이터 범위를 확인합니다. `SALES_REP`는 본인 데이터, `SALES_MANAGER`는 부서 및 하위, `CRM_ADMIN`/`CRM_VIEWER`는 테넌트 단위입니다. 다른 사람의 데이터가 보이지 않는 것은 데이터 권한이 작동한 것일 수 있으며 API 장애와 다릅니다.

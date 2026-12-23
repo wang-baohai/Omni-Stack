@@ -74,7 +74,8 @@ test('追加要求：抽屉全部业务目标使用统一新标签属性，原�
   const blanks = [...drawer.matchAll(/_blank/g)].length
   assert.equal(blanks, 1, '抽屉新标签属性由单一构造入口维护')
   const block = between(drawer, 'function activateHit', '/** 模块入口链接属性', '命中分派')
-  assert.match(block, /if \(hit\.href !== null\) closeDrawer\(\)/)
+  assert.match(block, /if \(hit\.href === null\) return/)
+  assert.match(block, /reportClick\(hit\.moduleCode\)\s*\n\s*closeDrawer\(\)/)
   assert.match(drawer, /v-bind="moduleEntryAttrs\(leaf\.href\)"/)
   assert.doesNotMatch(drawer, /router\.push\(/)
 })

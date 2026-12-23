@@ -35,4 +35,4 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../..
 
 共有設定は公開テンプレートだけです。token、Cookie、OAuth 鍵、秘密アドレス、認証状態、ログ、個人記憶をコミットしません。自動化識別情報と利用枠監視は会話に属し、共有資産には入れません。
 
-四言語教材と現在承認されたレビュー方針は [Wiki 保守ガイド](../docs/wiki/site-maintenance.jp.md)を参照します。人によるレビューは `HUMAN_REVIEW`、本プロジェクトの所有者が明示的に承認した Codex のレビューは `AI_REVIEW` を使い、本文と文書ごとのレビュー証拠にハッシュで結び付けます。操作は現在のユーザー許可とプラットフォーム規則に従い、Skill が追加の外部書込権限を与えることはありません。
+四言語教材と現在承認されたレビュー方針は [リポジトリガバナンスガイド](../docs/repository-governance.md) と [Wiki ホーム](../docs/wiki/index.jp.md) を参照します。人によるレビューは `HUMAN_REVIEW`、本プロジェクトの所有者が明示的に承認した AI レビューは `AI_REVIEW` を使い、本文と文書ごとのレビュー証拠にハッシュで結び付けます。操作は現在のユーザー許可とプラットフォーム規則に従い、Skill が追加の外部書込権限を与えることはありません。

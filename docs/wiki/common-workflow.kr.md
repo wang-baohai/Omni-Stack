@@ -2,7 +2,7 @@
 
 `omni-common-workflow`는 **라이브러리**이며 독립 서비스가 아닙니다. 승인 실행 서비스 `omni-workflow`에 Flowable 엔진 조립, 테넌트 컨텍스트, 범용 승인 동작, 두 가지 확장점을 제공합니다.
 
-업무 서비스(procurement/asset/srm)는 **여기에 의존하지 않습니다**. `/api/internal/workflow`로 `omni-workflow`를 호출하며 Flowable을 내장하지 않습니다.
+업무 서비스(SRM, 구매, 자산, 마스터 데이터, 재무, 인사 등 승인 연계 6개 서비스)는 **여기에 의존하지 않습니다**. `/api/internal/workflow`로 `omni-workflow`를 호출하며 Flowable을 내장하지 않습니다.
 
 ## 0. 세 계층
 
@@ -10,7 +10,7 @@ Omni-Stack의 승인 아키텍처에서는 업무 문서, 승인 실행 서비�
 
 ```mermaid
 flowchart LR
-    BIZ["업무 서비스<br/>procurement/asset/srm"] -->|내부 API| WF["omni-workflow<br/>승인 실행 서비스"]
+    BIZ["업무 서비스(6개)<br/>srm/procurement/asset/master/finance/hr"] -->|내부 API| WF["omni-workflow<br/>승인 실행 서비스"]
     WF --> LIB["omni-common-workflow<br/>엔진 조립/테넌트 컨텍스트/범용 동작"]
     LIB --> FL["Flowable 엔진"]
 ```
@@ -145,7 +145,7 @@ Flowable 조회와 배포에는 테넌트 ID가 필요하지만 엔진 API는 �
 
 ### UserGroupLookup
 
-`UserGroupLookup`은 후보자 해석에 필요한 사용자 그룹 조회이며 `omni-workflow`의 `RbacUserGroupLookup`이 구현합니다. 후보자 리스너가 이를 통해 역할 멤버를 해석합니다.
+`UserGroupLookup`은 Flowable 후보 그룹 확장에 필요한 사용자 그룹 조회 인터페이스이며, `omni-workflow`의 `RbacUserGroupLookup`이 구현을 제공하여 Flowable의 `CandidateManager`가 역할 그룹 소속을 해석하는 데 사용합니다. 주의: `ScopedRoleAssignmentListener`가 태스크 `start` 이벤트에서 `omni:assignment` JSON을 파싱할 때는 (`UserGroupLookup`을 거치지 않고) `AuthInternalClient`를 통해 `omni-auth`의 `InternalWorkflowIdentityController`를 직접 호출합니다.
 
 ### WorkflowNotificationService
 

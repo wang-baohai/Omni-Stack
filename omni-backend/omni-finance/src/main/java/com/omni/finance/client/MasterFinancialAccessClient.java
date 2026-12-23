@@ -29,6 +29,19 @@ public interface MasterFinancialAccessClient {
                        @RequestParam("userId") Long userId,
                        @RequestParam("legalEntityCode") String legalEntityCode);
 
+    /**
+     * 查询当前用户已授权访问的全部启用法人编码列表（供信控数据权限拦截器使用）。
+     *
+     * @param headerTenantId 租户请求头
+     * @param tenantId       租户查询参数
+     * @param userId         可信用户 ID
+     * @return 授权法人编码列表
+     */
+    @GetMapping("/api/internal/master/legal-entities/authorized-codes")
+    R<java.util.List<String>> authorizedCodes(@RequestHeader("X-Tenant-Id") Long headerTenantId,
+                                              @RequestParam("tenantId") Long tenantId,
+                                              @RequestParam("userId") Long userId);
+
     /** 核对用户可办理该法人的付款并返回权威法人 ID。 */
     default Long requireScope(Long tenantId, Long userId, String entityCode) {
         try {

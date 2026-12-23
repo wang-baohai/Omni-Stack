@@ -1,6 +1,6 @@
 # 4. Operation logs: record actions and protect sensitive data
 
-Runtime logs explain technical processing; operation logs record business actions. The project declares collection points with @OperLog. An aspect collects necessary information, calculates changes, sanitizes content, and hands it to a producer. Auth writes authentication events to sys_audit_log and does not depend on the operation-log module.
+Runtime logs explain technical processing; operation logs record business actions. The project declares collection points with @OperLog. An aspect collects necessary information, calculates changes, sanitizes content, and hands it to a producer. Currently **9 business services (55 files)** integrate `@OperLog` (`base`, `crm`, `srm`, `procurement`, `asset`, `master`, `inventory`, `finance`, `sales`); authentication events in `omni-auth` go separately to `sys_audit_log`, and `manufacturing`, `project`, and `hr` currently do not include the operation-log module.
 
 ## Why an annotation reduces repetition
 

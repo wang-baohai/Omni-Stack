@@ -1,6 +1,6 @@
 # 使用 Harness 做二次开发：一个小任务的完整走法
 
-本文用一个任务把 Harness 的五部分串起来：**在 supply-chain 学习工程中，用 CRUD 生成器为“物料品牌”生成一套可运行代码，并验证权限、菜单和构建。** 任务很小，但走法可以复用到其他业务对象，下文命令来自[脚手架开发指南](../guides/scaffold-development.md)。
+本文用一个任务把 Harness 的五部分串起来：**在 supply-chain 学习工程中，用 CRUD 生成器为“物料品牌”生成一套可运行代码，并验证权限、菜单和构建。** 任务很小，但走法可以复用到其他业务对象，完整预设与扩展说明见[预设总览](presets-overview.md)与[自定义预设教程](../custom-preset-tutorial.md)。
 
 ## 完整走法总览与预设选择
 
@@ -37,7 +37,7 @@ flowchart LR
 
 1. 根 [AGENTS.md](../../AGENTS.md) 的硬约束和完成清单；
 2. [架构与工程事实](../architecture.md) 中 supply-chain 的模块边界；
-3. [采购设计](../design/procurement-design.md) 中物料目录的表、权限和数据范围规则。
+3. [采购执行工程事实](../procurement.md) 中物料目录的表、权限和数据范围规则。
 
 读完后应能说出：物料表属于哪个服务、租户拦截范围是什么、写操作需要什么权限码、失败时返回什么。说不出来就继续读，不要开始生成。
 
@@ -55,6 +55,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 ## 第 3 步：预览生成器会改什么
 
 ```bash
+cd generated/learning-supply-chain
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm ci
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- generate crud --spec scaffold/specs/material-brand.yaml --check
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- generate crud --spec scaffold/specs/material-brand.yaml --dry-run

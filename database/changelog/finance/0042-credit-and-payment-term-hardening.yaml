@@ -1,0 +1,97 @@
+databaseChangeLog:
+  - changeSet:
+      id: fin-0042-payment-term-and-fx-guards
+      author: omni-stack
+      labels: mdm-upgrade
+      context: finance
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：付款条件、三层账期规则与客商汇率软删唯一守卫及币种互斥约束
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `fin_payment_term`
+                DROP INDEX `uk_fin_pay_term`,
+                ADD COLUMN `active_term_code_guard` varchar(32) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN `term_code` ELSE NULL END)) STORED
+                  COMMENT '未删除付款条件编码唯一守卫',
+                ADD UNIQUE KEY `uk_fin_pay_term` (`tenant_id`,`active_term_code_guard`);
+              ALTER TABLE `fin_partner_settlement_rule`
+                DROP INDEX `uk_fin_psr`,
+                ADD COLUMN `active_psr_guard` varchar(140) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN CONCAT(`scope_level`, ':', `legal_entity_code`, ':', `partner_id`) ELSE NULL END)) STORED
+                  COMMENT '未删除账期规则唯一守卫',
+                ADD UNIQUE KEY `uk_fin_psr` (`tenant_id`,`active_psr_guard`);
+              ALTER TABLE `fin_partner_fx_rate`
+                DROP INDEX `uk_fin_partner_fx`,
+                ADD COLUMN `active_fx_guard` varchar(180) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN CONCAT(`legal_entity_code`, ':', `partner_id`, ':', `from_currency`, ':', `to_currency`, ':', YEAR(`effective_from`), '-', LPAD(MONTH(`effective_from`), 2, '0'), '-', LPAD(DAY(`effective_from`), 2, '0')) ELSE NULL END)) STORED
+                  COMMENT '未删除客商汇率唯一守卫',
+                ADD UNIQUE KEY `uk_fin_partner_fx` (`tenant_id`,`active_fx_guard`),
+                ADD CONSTRAINT `chk_fin_partner_fx_diff_ccy` CHECK ((`from_currency` <> `to_currency`));
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: fin-0042-credit-pool-and-request-guards
+      author: omni-stack
+      labels: mdm-upgrade
+      context: finance
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：fin_credit_pool 启用态唯一守卫与比例约束、fin_credit_limit_request 软删唯一守卫与数据权限列
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `fin_credit_pool`
+                DROP INDEX `uk_fin_credit_pool_key`,
+                ADD COLUMN `active_pool_key_guard` varchar(200) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN ((`deleted` = 0) AND (`status` = 1)) THEN CONCAT(`pool_scope`, ':', `legal_entity_code`, ':', `partner_id`, ':', `partner_group_id`, ':', `currency_code`) ELSE NULL END)) STORED
+                  COMMENT '启用且未删除资金池唯一守卫（迁移停用后允许重建）',
+                ADD UNIQUE KEY `uk_fin_credit_pool_key` (`tenant_id`,`active_pool_key_guard`),
+                ADD UNIQUE KEY `uk_fin_credit_pool_code` (`tenant_id`,`pool_code`),
+                ADD KEY `idx_fin_credit_pool_group` (`tenant_id`,`partner_group_id`,`status`),
+                ADD CONSTRAINT `chk_fin_credit_pool_ratio_order` CHECK ((`warning_ratio_l1` <= `warning_ratio_l2`));
+              ALTER TABLE `fin_credit_limit_request`
+                ADD COLUMN `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '资金池法人编码（数据权限）' AFTER `pool_id`,
+                ADD COLUMN `requester_user_id` bigint DEFAULT NULL COMMENT '申请人用户 ID（数据权限与 SoD）' AFTER `process_instance_id`,
+                ADD COLUMN `requester_unit_id` bigint DEFAULT NULL COMMENT '申请人主组织 ID（数据权限）' AFTER `requester_user_id`,
+                DROP INDEX `uk_fin_credit_limit_request_no`,
+                ADD COLUMN `active_clr_no_guard` varchar(64) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN (`deleted` = 0) THEN `request_no` ELSE NULL END)) STORED
+                  COMMENT '未删除额度申请单号唯一守卫',
+                ADD UNIQUE KEY `uk_fin_credit_limit_request_no` (`tenant_id`,`active_clr_no_guard`),
+                ADD KEY `idx_fin_clr_requester` (`tenant_id`,`requester_unit_id`,`requester_user_id`);
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: fin-0042-credit-ledger-alloc-and-receipt-cancel
+      author: omni-stack
+      labels: mdm-upgrade
+      context: finance
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：fin_credit_ledger 关联发票 ID、fin_credit_invoice_alloc 上限约束、fin_receipt 取消字段
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `fin_credit_ledger`
+                ADD COLUMN `ref_invoice_id` bigint DEFAULT NULL COMMENT '关联应收发票 ID（核销释放与取消回滚精准溯源）' AFTER `source_no`,
+                ADD KEY `idx_fin_credit_ledger_invoice` (`tenant_id`,`ref_invoice_id`);
+              ALTER TABLE `fin_credit_invoice_alloc`
+                ADD KEY `idx_fin_credit_alloc_pool` (`tenant_id`,`pool_id`,`status`),
+                ADD CONSTRAINT `chk_fin_credit_alloc_bounds` CHECK ((((`reversed_credit` + `released_credit`) <= `credit_occupied`) and ((`reversed_prepaid` + `released_prepaid`) <= `prepaid_occupied`)));
+              ALTER TABLE `fin_receipt`
+                ADD COLUMN `reversal_voucher_id` bigint DEFAULT NULL COMMENT '收款取消红字/反向凭证 ID' AFTER `voucher_id`,
+                ADD COLUMN `cancel_request_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '取消请求幂等键' AFTER `reversal_voucher_id`,
+                ADD COLUMN `cancel_reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '取消原因' AFTER `cancel_request_id`,
+                ADD COLUMN `cancelled_time` datetime DEFAULT NULL COMMENT '取消时间' AFTER `cancel_reason`;
+      rollback:
+        - sql:
+            sql: SELECT 1;

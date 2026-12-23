@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0051-partner-workbench-menus
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      comment: BP-MDM-2026 WP-BP-06：客商审核台、治理策略、群组与财务客商/信控资金池菜单
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO sys_permission
+                  (tenant_id, parent_id, permission_code, permission_name, type, path, depth, sort, status, create_by)
+              SELECT tenant.id, parent.id, menus.permission_code, menus.permission_name, 'MENU', '', menus.depth, menus.sort, 1, 'system'
+              FROM sys_tenant tenant
+              JOIN (
+                  SELECT 'master' AS parent_code, 'master:partner-review' AS permission_code, '客商审核台' AS permission_name, 2 AS depth, 60 AS sort
+                  UNION ALL SELECT 'master', 'master:partner-policy', '客商治理策略', 2, 61
+                  UNION ALL SELECT 'master', 'master:partner-group', '关联客商群组', 2, 62
+                  UNION ALL SELECT 'finance:ap-ar', 'finance:partner-finance', '财务客商与账期汇率', 3, 90
+                  UNION ALL SELECT 'finance:ap-ar', 'finance:credit-pool', '客商信控与资金池', 3, 91
+              ) menus
+              JOIN sys_permission parent ON parent.tenant_id = tenant.id AND parent.permission_code = menus.parent_code
+              WHERE tenant.tenant_code = 'default'
+                AND NOT EXISTS (
+                    SELECT 1 FROM sys_permission existing
+                    WHERE existing.tenant_id = tenant.id AND existing.permission_code = menus.permission_code
+                );
+
+              UPDATE sys_permission permission
+              JOIN sys_tenant tenant ON tenant.id = permission.tenant_id AND tenant.tenant_code = 'default'
+              JOIN sys_permission parent ON parent.id = permission.parent_id AND parent.tenant_id = permission.tenant_id
+              SET permission.path = CONCAT(parent.path, permission.id, '/')
+              WHERE permission.permission_code IN (
+                  'master:partner-review', 'master:partner-policy', 'master:partner-group',
+                  'finance:partner-finance', 'finance:credit-pool'
+              );
+
+              INSERT INTO sys_role_permission (role_id, permission_id)
+              SELECT role.id, permission.id
+              FROM sys_role role
+              JOIN sys_tenant tenant ON tenant.id = role.tenant_id AND tenant.tenant_code = 'default'
+              JOIN sys_permission permission ON permission.tenant_id = role.tenant_id AND permission.status = 1
+              WHERE role.status = 1
+                AND (
+                    (role.role_code IN ('SUPER_ADMIN', 'CRM_ADMIN', 'SALES_MANAGER')
+                     AND permission.permission_code IN ('master:partner-review', 'master:partner-policy', 'master:partner-group'))
+                    OR
+                    (role.role_code IN ('SUPER_ADMIN', 'ERP_PAYMENT_APPROVER')
+                     AND permission.permission_code IN ('finance:partner-finance', 'finance:credit-pool'))
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM sys_role_permission existing
+                    WHERE existing.role_id = role.id AND existing.permission_id = permission.id
+                );
+      rollback:
+        - sql:
+            sql: SELECT 1;

@@ -13,8 +13,8 @@ import {
 } from '../dist/src/preset-generator.js';
 import { findWorkspaceRoot } from '../dist/src/workspace.js';
 
-const OFFICIAL_PRESETS = ['core', 'workflow', 'crm', 'supply-chain', 'full'];
-const BUSINESS_MODULES = ['workflow', 'crm', 'srm', 'procurement', 'asset'];
+const OFFICIAL_PRESETS = ['core', 'workflow', 'crm', 'supply-chain', 'full', 'erp-full'];
+const BUSINESS_MODULES = ['workflow', 'crm', 'srm', 'procurement', 'asset', 'master', 'inventory', 'finance', 'sales', 'manufacturing', 'project', 'hr'];
 const workspaceRoot = findWorkspaceRoot(resolve(import.meta.dirname, '..'));
 const argumentsMap = parseArguments(process.argv.slice(2));
 const presetIds = argumentsMap.presets ?? OFFICIAL_PRESETS;
@@ -210,6 +210,28 @@ async function verifyPresetBusinessChain(presetId, project, environment) {
   else if (presetId === 'workflow') await verifyWorkflowBusinessChain(project, environment, adminHeaders, gateway);
   else if (presetId === 'crm') await verifyCrmBusinessChain(project, environment, adminHeaders, gateway);
   else if (presetId === 'supply-chain') await verifySupplyChainBusinessChain(project, environment, adminHeaders, gateway);
+  else if (presetId === 'erp-full') await verifyErpFullBusinessChain(project, environment, adminHeaders, gateway);
+}
+
+async function verifyErpFullBusinessChain(project, environment, adminHeaders, gateway) {
+  const endpoints = [
+    ['Master', `${gateway}/api/master/legal-entities/list?page=1&size=5`],
+    ['Inventory', `${gateway}/api/inventory/stock/balances/list?page=1&size=5`],
+    ['Finance', `${gateway}/api/finance/accounts/list?page=1&size=5`],
+    ['Sales', `${gateway}/api/sales/order/list?page=1&size=5`],
+    ['Manufacturing', `${gateway}/api/manufacturing/work-orders/list?page=1&size=5`],
+    ['Project', `${gateway}/api/project/list?page=1&size=5`],
+    ['HR', `${gateway}/api/hr/employee/list?page=1&size=5`],
+  ];
+  for (const [label, url] of endpoints) {
+    const response = await requestJson(url, { headers: adminHeaders });
+    assert.equal(response.httpStatus, 200, `erp-full ${label} 列表 HTTP 异常: ${JSON.stringify(response)}`);
+    assert.equal(response.code, 200, `erp-full ${label} 列表查询失败: ${JSON.stringify(response)}`);
+  }
+  const { headers: empHeaders } = await loginAs(project, environment, 'zhangsan', '123456', 1);
+  const denied = await requestJson(`${gateway}/api/master/legal-entities/list?page=1&size=5`, { headers: empHeaders });
+  assert.equal(denied.httpStatus ?? denied.code, 403, `zhangsan 不应访问 Master 法人列表: ${JSON.stringify(denied)}`);
+  console.log('erp-full 业务链 pass: 7 ERP 模块只读入口可达 + zhangsan 403');
 }
 
 async function verifyCoreBusinessChain(project, environment, adminHeaders, gateway) {
@@ -751,7 +773,7 @@ function requiredEnvironment(environment, name) {
 }
 
 function assertProjectName(project) {
-  assert.match(project, /^omni-wp011-(?:core|workflow|crm|supply-chain|full|g4svc|g4crud|dev|lite|fullmode|detached)-[a-z0-9]{8}$/);
+  assert.match(project, /^omni-wp011-(?:core|workflow|crm|supply-chain|full|erp-full|g4svc|g4crud|dev|lite|fullmode|detached)-[a-z0-9]{8}$/);
 }
 
 // ---- row-manifest：登记 project/容器完整ID/卷/网络，供 S17 定点审计 ----

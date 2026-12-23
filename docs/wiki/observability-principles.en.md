@@ -8,7 +8,7 @@ The timeout story and numbers here are teaching examples, not a report of a curr
 
 ![Grafana platform overview: navigation, healthy collection targets and request activity](../images/en-US/monitor-platform.png)
 
-This image comes from the same local full environment. The left menu belongs to the monitoring tool. Healthy targets counts the business services Prometheus can currently scrape; Request rate shows how quickly requests are arriving. The eight targets reflect this full deployment. A core deployment has a different expected count.
+This image was captured from an earlier 8-application deployment environment. The left menu belongs to the monitoring tool. Healthy targets counts how many business services Prometheus can currently scrape; Request rate shows how quickly requests are arriving. The repository's current `prometheus.yml` registers all 15 application targets (`19900–19914`, 15 when the full `erp-full` stack is enabled); for other presets, verify the target count against each preset's closure.
 
 Choose the last hour at the top right, then compare when the curves change. The large 8 is neither an online-user count nor proof that eight business journeys passed. A restart can cause a brief dip; inspect the targets page to understand it.
 

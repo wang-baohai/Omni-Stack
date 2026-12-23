@@ -106,9 +106,9 @@ Where to start: “Customers” on the left.
 
 ![Customer list: number, name, industry, level, phone, status and owner](../images/en-US/crm-customers.png)
 
-What you will see: customer statuses include Potential, Active, Dormant, Lost and Blacklisted. Phones are masked. “360 View”, “Edit” and “More” are available according to your permissions.
-What to click and fill in: click “Create Customer”, fill in the name (required), industry, level, source and contact details, and check any duplicate warning before saving. A new customer starts as Potential and is owned by the person creating it.
-How to recover: when a duplicate is reported, search existing customers first; if the company is genuinely different (same name in another city, for example), add distinguishing details.
+What you will see: customer business statuses include Potential, Active, Dormant, and Lost, displayed independently alongside **orthogonal dual blacklist badges**; phones are masked. The action column displays "360 View", "Open Partner 360", "Edit", and "More" according to your permissions.
+What to click and fill in: click "Create Customer", fill in the name (required), Unified Social Credit Code (automatically trimmed and uppercased by the system and checked for uniqueness within the tenant, returning 409 on duplicates), plus industry, level, source, and contact details; check any duplicate warning before saving. A new customer starts as Potential and is owned by the person creating it.
+How to recover: when a duplicate or credit-code conflict (409) is reported, search existing customers first; if the company is genuinely different, add distinguishing details.
 
 ### 3.2 Customer 360: the whole relationship in one screen
 
@@ -125,14 +125,14 @@ How to recover: empty open opportunities are not necessarily an error — won or
 
 - **Status**: choose “Change Status” from “More”. Potential can become Active; Active can become Dormant or Lost; Dormant and Lost can return to Active. These are specific transitions rather than arbitrary changes between any two statuses.
 - **Transfer ownership**: a manager selects “Transfer Owner”, chooses the colleague, enters a reason and decides whether to transfer open opportunities too. The colleague’s organization must be within the manager’s scope. Contacts and customer activities move with the customer. When the open-opportunity option is selected, those opportunities and their activities move as well.
-- **Blacklist and restore**: a manager with the relevant permission can add an Active customer to the blacklist, or use the dedicated removal action to return it to Active. The ordinary status selector cannot replace these actions. The blacklist is a relationship marker; it does not automatically block every later sales action.
-- **Edit**: the customer row’s “Edit” changes name, industry, level and contact details; existing business records keep the data as it was at the time.
+- **Orthogonal blacklist and restore original status**: a manager holding `crm:customer:blacklist` permission can blacklist a customer in **any non-blacklisted status (Potential / Active / Dormant / Lost)**; the system records `pre_blacklist_status` and displays both the business status and blacklist badges in the list. When unblocking via the dedicated restore action, the customer is **precisely restored to its pre-blacklist business status** (rather than always returning to Active). The blacklist flag syncs to `omni-master`, triggering hard blocks in downstream sales order placement and finance flows.
+- **Edit and field-level permissions**: the customer row's "Edit" changes industry, level, and contact details; if editing **customer name** or **tax ID / credit code**, the server additionally checks `crm:customer:rename` and `crm:customer:tax-change` permissions (returning 403 if unauthorized). If the account lacks `crm:pii:view` permission, the edit dialog automatically disables masked contact fields. Clicking "Open Partner 360" in the row jumps directly to that customer's unified business partner profile in Master Data.
 
-How to recover: refresh and check the current status before choosing an allowed transition. If the colleague is outside your scope, choose someone within it. When another person has changed the record, refresh and review that change before submitting again.
+How to recover: when told a status transition is not allowed or receiving 403 for lacking rename/tax-change permission, refresh to confirm the current status and verify permissions; if the colleague is outside your scope, choose someone within it. When another person has changed the record, refresh and review that change before submitting again.
 
 ### 3.4 Deleting a customer
 
-Delete only a customer created by mistake whose history is no longer needed. Open opportunities prevent deletion; do not close a legitimate sale just to remove the customer. Deletion also removes that customer’s contacts and customer activities and clears related contact references, so check the impact before confirming. Having only closed opportunities does not itself prevent customer deletion.
+Delete only a customer created by mistake whose history is no longer needed. Before deletion, besides checking that no open opportunities exist, the system calls `omni-master` in real time to verify downstream master-data references (returning 409 if references exist, or rejecting fail-closed with 503 if Master Data is unavailable). Deletion also removes that customer's contacts and customer activities and clears related contact references, so check the impact before confirming. Having only closed opportunities does not itself guarantee customer deletion is permitted.
 
 ## 4. Contacts: reach the right person
 

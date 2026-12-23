@@ -47,6 +47,15 @@ public final class ArDtos {
         @NotNull private LocalDate receiptDate;
     }
 
+    /** 收款取消。 */
+    @Data
+    public static class CancelReceiptCmd implements Serializable {
+        @Serial private static final long serialVersionUID = 1L;
+        @NotBlank @Size(max = 128) private String requestId;
+        @NotBlank @Size(max = 500) private String reason;
+        /** 冲销业务日期（可选，缺省使用当前日期）。 */ private LocalDate cancelDate;
+    }
+
     /** 贷项。 */
     @Data
     public static class CreditCmd implements Serializable {
@@ -57,6 +66,7 @@ public final class ArDtos {
         @NotNull @DecimalMin("0.01") @Digits(integer = 17, fraction = 2)
         private BigDecimal amount;
         @NotBlank @Size(max = 500) private String reason;
+        /** 贷项业务日期（可选，缺省使用当前日期）。 */ private LocalDate creditDate;
     }
 
     /** 应收账单视图。 */
@@ -102,6 +112,8 @@ public final class ArDtos {
         private String creditedAmount;
         private String outstandingAmount;
         private String status;
+        private String paymentTermCode;
+        private String dueDate;
     }
 
     /** 收款视图。 */
@@ -115,6 +127,10 @@ public final class ArDtos {
         private String currencyCode;
         private String status;
         private String referenceNo;
+        private String ledgerCode;
+        private String receiveDate;
         private Long voucherId;
+        private Long reversalVoucherId;
+        private String cancelReason;
     }
 }

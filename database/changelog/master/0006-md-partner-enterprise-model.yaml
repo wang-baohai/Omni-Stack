@@ -1,0 +1,280 @@
+databaseChangeLog:
+  - changeSet:
+      id: master-0006-md-partner-enterprise-model
+      author: omni-stack
+      labels: mdm-upgrade
+      context: master
+      runInTransaction: false
+      comment: >
+        SAP BP 三层客商主数据模型落地：扩展 md_partner 为通用法律主体（内部客商/存续状态/正交三态/板块），
+        新增客商×我方法人×角色绑定表与地址、开票税务、银行账户、资质证照、外部系统编码、集团群组六类公共子资源表，
+        并为存量试点伙伴回填 LE-PILOT-01 的默认法人绑定。
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `md_partner`
+                ADD COLUMN `is_internal` tinyint NOT NULL DEFAULT '0' COMMENT '是否内部客商（我方法人同步）',
+                ADD COLUMN `linked_legal_entity_id` bigint DEFAULT NULL COMMENT '关联我方法人 ID',
+                ADD COLUMN `enterprise_status` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT 'ACTIVE' COMMENT '工商存续状态',
+                ADD COLUMN `partner_category` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DIRECT' COMMENT '伙伴分类：DIRECT/AGENT/INTERNAL/INDIVIDUAL',
+                ADD COLUMN `approval_status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'APPROVED' COMMENT '审核态：DRAFT/PENDING/APPROVED/REJECTED/SUSPENDED',
+                ADD COLUMN `business_status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE' COMMENT '运行态：ACTIVE/INACTIVE/ARCHIVED',
+                ADD COLUMN `blacklisted` tinyint NOT NULL DEFAULT '0' COMMENT '风险态：是否黑名单',
+                ADD COLUMN `blacklist_reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '黑名单原因',
+                ADD COLUMN `blacklisted_time` datetime DEFAULT NULL COMMENT '拉黑时间',
+                ADD COLUMN `business_segment` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DEFAULT' COMMENT '业务板块标识',
+                ADD UNIQUE KEY `uk_md_partner_internal_entity` (`tenant_id`,`linked_legal_entity_id`),
+                ADD KEY `idx_md_partner_blacklisted` (`tenant_id`,`blacklisted`,`business_status`),
+                ADD CONSTRAINT `chk_md_partner_blacklisted` CHECK ((`blacklisted` in (0,1))),
+                ADD CONSTRAINT `chk_md_partner_is_internal` CHECK ((`is_internal` in (0,1)));
+              CREATE TABLE `md_partner_legal_entity` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `legal_entity_id` bigint NOT NULL,
+                `legal_entity_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `role_code` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `cooperation_status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `settlement_mode` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CREDIT',
+                `payment_term_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `default_currency` char(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `key_account_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `finance_account_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `owner_user_id` bigint DEFAULT NULL,
+                `owner_unit_id` bigint DEFAULT NULL,
+                `credit_pool_mode` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENTITY_SINGLE',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_ple_unique` (`tenant_id`,`partner_id`,`legal_entity_id`,`role_code`),
+                KEY `idx_md_ple_entity_role` (`tenant_id`,`legal_entity_id`,`role_code`,`cooperation_status`),
+                KEY `idx_md_ple_partner` (`tenant_id`,`partner_id`),
+                CONSTRAINT `fk_md_ple_partner` FOREIGN KEY (`tenant_id`, `partner_id`)
+                  REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `fk_md_ple_legal_entity` FOREIGN KEY (`tenant_id`, `legal_entity_id`)
+                  REFERENCES `md_legal_entity` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_ple_role` CHECK ((`role_code` in ('CUSTOMER','SUPPLIER'))),
+                CONSTRAINT `chk_md_ple_cooperation_status` CHECK ((`cooperation_status` in ('ACTIVE','SUSPENDED','TERMINATED'))),
+                CONSTRAINT `chk_md_ple_settlement_mode` CHECK ((`settlement_mode` in ('PREPAID','CREDIT'))),
+                CONSTRAINT `chk_md_ple_credit_pool_mode` CHECK ((`credit_pool_mode` in ('ENTITY_SINGLE','ENTITY_SHARED','GROUP_SHARED'))),
+                CONSTRAINT `chk_md_ple_currency` CHECK ((char_length(`default_currency`) = 3))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商×我方法人×角色核算绑定';
+              CREATE TABLE `md_partner_ext_code` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `legal_entity_id` bigint NOT NULL DEFAULT '0',
+                `ext_system` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `ext_code` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_partner_ext` (`tenant_id`,`ext_system`,`legal_entity_id`,`ext_code`),
+                KEY `idx_md_partner_ext_partner` (`tenant_id`,`partner_id`),
+                CONSTRAINT `fk_md_partner_ext_partner` FOREIGN KEY (`tenant_id`, `partner_id`)
+                  REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_partner_ext_system` CHECK ((`ext_system` in ('SAP','ORACLE_EBS','TAX_CTRL','CRM_LEGACY','FINANCE'))),
+                CONSTRAINT `chk_md_partner_ext_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商外部系统编码映射';
+              CREATE TABLE `md_partner_address` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `address_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `country_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CN',
+                `province` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `city` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `district` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `detail_address` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `postal_code` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `default_flag` tinyint NOT NULL DEFAULT '0',
+                `status` tinyint NOT NULL DEFAULT '1',
+                `default_type_guard` varchar(80) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((case when ((`default_flag` = 1) and (`deleted` = 0)) then concat(`partner_id`, ':', `address_type`) else NULL end)) STORED
+                  COMMENT '每伙伴每用途唯一默认地址守卫',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_partner_address_default` (`tenant_id`,`default_type_guard`),
+                KEY `idx_md_partner_address_partner` (`tenant_id`,`partner_id`,`address_type`,`status`),
+                CONSTRAINT `fk_md_partner_address_partner` FOREIGN KEY (`tenant_id`, `partner_id`)
+                  REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_partner_address_type` CHECK ((`address_type` in ('REGISTERED','BILLING','SHIPPING','MAILING'))),
+                CONSTRAINT `chk_md_partner_address_default` CHECK ((`default_flag` in (0,1))),
+                CONSTRAINT `chk_md_partner_address_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商多用途地址簿';
+              CREATE TABLE `md_partner_tax_profile` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `tax_no` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `invoice_title` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `taxpayer_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'GENERAL',
+                `registered_address` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `registered_phone` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `bank_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `bank_account_no` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `invoice_email` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `default_flag` tinyint NOT NULL DEFAULT '0',
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_md_partner_tax_partner` (`tenant_id`,`partner_id`,`status`),
+                CONSTRAINT `fk_md_partner_tax_partner` FOREIGN KEY (`tenant_id`, `partner_id`)
+                  REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_partner_taxpayer_type` CHECK ((`taxpayer_type` in ('GENERAL','SMALL_SCALE','OVERSEAS'))),
+                CONSTRAINT `chk_md_partner_tax_default` CHECK ((`default_flag` in (0,1))),
+                CONSTRAINT `chk_md_partner_tax_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商税务开票档案';
+              CREATE TABLE `md_partner_bank_account` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `account_usage` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'BOTH',
+                `currency_code` char(3) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `account_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `account_no` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `bank_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `bank_branch` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `bank_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `swift_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `primary_flag` tinyint NOT NULL DEFAULT '0',
+                `status` tinyint NOT NULL DEFAULT '1',
+                `primary_usage_guard` varchar(80) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((case when ((`primary_flag` = 1) and (`deleted` = 0)) then concat(`partner_id`, ':', `account_usage`) else NULL end)) STORED
+                  COMMENT '每伙伴每用途唯一默认账户守卫',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_partner_bank_primary` (`tenant_id`,`primary_usage_guard`),
+                KEY `idx_md_partner_bank_partner` (`tenant_id`,`partner_id`,`account_usage`,`status`),
+                CONSTRAINT `fk_md_partner_bank_partner` FOREIGN KEY (`tenant_id`, `partner_id`)
+                  REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_partner_bank_usage` CHECK ((`account_usage` in ('RECEIPT','PAYMENT','BOTH'))),
+                CONSTRAINT `chk_md_partner_bank_currency` CHECK ((char_length(`currency_code`) = 3)),
+                CONSTRAINT `chk_md_partner_bank_primary` CHECK ((`primary_flag` in (0,1))),
+                CONSTRAINT `chk_md_partner_bank_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商通用收付款银行账户';
+              CREATE TABLE `md_partner_qualification` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `qualification_type` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `qualification_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `qualification_no` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `issuing_authority` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `issue_date` date DEFAULT NULL,
+                `expiry_date` date DEFAULT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_md_pqual_expiry` (`tenant_id`,`expiry_date`,`status`),
+                KEY `idx_md_pqual_partner` (`tenant_id`,`partner_id`,`status`),
+                CONSTRAINT `fk_md_pqual_partner` FOREIGN KEY (`tenant_id`, `partner_id`)
+                  REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_pqual_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商通用资质证照';
+              CREATE TABLE `md_partner_group` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `group_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `group_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `group_type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CORPORATE_GROUP',
+                `parent_partner_id` bigint DEFAULT NULL,
+                `status` tinyint NOT NULL DEFAULT '1',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_partner_group_code` (`tenant_id`,`group_code`),
+                UNIQUE KEY `uk_md_partner_group_id` (`tenant_id`,`id`),
+                KEY `idx_md_partner_group_type` (`tenant_id`,`group_type`,`status`),
+                CONSTRAINT `chk_md_partner_group_type` CHECK ((`group_type` in ('CORPORATE_GROUP','CREDIT_SHARING','AFFILIATED'))),
+                CONSTRAINT `chk_md_partner_group_status` CHECK ((`status` in (0,1)))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商集团/关联群组';
+              CREATE TABLE `md_partner_group_member` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `group_id` bigint NOT NULL,
+                `partner_id` bigint NOT NULL,
+                `group_type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CORPORATE_GROUP',
+                `credit_group_guard` bigint
+                  GENERATED ALWAYS AS ((case when ((`group_type` = 'CREDIT_SHARING') and (`deleted` = 0)) then `partner_id` else NULL end)) STORED
+                  COMMENT '信用共享群组唯一归属守卫：同组类型下单个伙伴仅能归属一个信用共享群组',
+                `version` int NOT NULL DEFAULT '0',
+                `deleted` tinyint NOT NULL DEFAULT '0',
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_md_partner_group_member` (`tenant_id`,`group_id`,`partner_id`),
+                UNIQUE KEY `uk_md_partner_group_credit` (`tenant_id`,`credit_group_guard`),
+                KEY `idx_md_pgm_partner` (`tenant_id`,`partner_id`),
+                CONSTRAINT `fk_md_pgm_group` FOREIGN KEY (`tenant_id`, `group_id`)
+                  REFERENCES `md_partner_group` (`tenant_id`, `id`),
+                CONSTRAINT `fk_md_pgm_partner` FOREIGN KEY (`tenant_id`, `partner_id`)
+                  REFERENCES `md_partner` (`tenant_id`, `id`),
+                CONSTRAINT `chk_md_pgm_group_type` CHECK ((`group_type` in ('CORPORATE_GROUP','CREDIT_SHARING','AFFILIATED')))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客商群组成员';
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO `md_partner_legal_entity`
+                (`tenant_id`, `partner_id`, `legal_entity_id`, `legal_entity_code`, `role_code`,
+                 `cooperation_status`, `settlement_mode`, `default_currency`, `credit_pool_mode`,
+                 `version`, `deleted`, `create_by`, `create_time`)
+              SELECT role.tenant_id, role.partner_id, entity.id, entity.entity_code, role.role_code,
+                     'ACTIVE', 'CREDIT', entity.base_currency, 'ENTITY_SINGLE',
+                     0, 0, 'system', CURRENT_TIMESTAMP
+              FROM `md_partner_role` role
+              JOIN `md_legal_entity` entity
+                ON entity.tenant_id = role.tenant_id
+               AND entity.entity_code = 'LE-PILOT-01'
+               AND entity.status = 1
+               AND entity.deleted = 0
+              WHERE role.status = 1
+                AND role.deleted = 0
+                AND NOT EXISTS (
+                    SELECT 1 FROM `md_partner_legal_entity` existing
+                    WHERE existing.tenant_id = role.tenant_id
+                      AND existing.partner_id = role.partner_id
+                      AND existing.legal_entity_id = entity.id
+                      AND existing.role_code = role.role_code
+                );
+      rollback:
+        - sql:
+            sql: SELECT 1;

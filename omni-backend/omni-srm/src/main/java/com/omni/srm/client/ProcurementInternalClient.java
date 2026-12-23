@@ -9,7 +9,6 @@ import com.omni.srm.dto.quotation.ProcurementRfqInvitationSummary;
 import feign.RequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -72,7 +71,6 @@ public interface ProcurementInternalClient {
             @RequestParam("to") String to);
 
     /** Feign 内部认证配置。 */
-    @Configuration
     class FeignConfig {
         /**
          * 注入内部服务令牌。

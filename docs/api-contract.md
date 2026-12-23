@@ -1,7 +1,7 @@
 # API 契约
 
 > 本文维护响应、字段、路由、身份头及跨服务消息的当前线格式。源码、配置和 Controller/DTO 定义实际行为；示例中的 ID、日期、地址与状态值只用于说明结构，不代表当前环境数据或验收结果。
-> 业务状态机与实现边界见各领域事实/设计文档；配置、登录、浏览器操作及失败恢复见 [Wiki](wiki/index.md) 和[认证指南](guides/authentication.md)。本地协议授权与外部社交登录是不同链路。
+> 业务状态机与实现边界见各领域事实/设计文档；配置、登录、浏览器操作及失败恢复见 [Wiki](wiki/index.md) 和 [认证授权专题](wiki/authentication-principles.md)。本地协议授权与外部社交登录是不同链路。
 
 ---
 
@@ -134,7 +134,7 @@ JSON 读取错误的映射存在服务差异：SRM/Procurement 的专用 advice 
 
 ### 5.1 本地开发环境路由
 
-当前 [Gateway application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) 的 `spring.cloud.gateway.server.webflux.routes` 有 12 个显式路由，服务发现自动路由关闭：
+当前 [Gateway application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) 的 `spring.cloud.gateway.server.webflux.routes` 有 26 个显式路由，服务发现自动路由关闭：
 
 | 路由 ID | Path 匹配 | 目标 |
 |---|---|---|
@@ -150,8 +150,22 @@ JSON 读取错误的映射存在服务差异：SRM/Procurement 的专用 advice 
 | `omni-srm` | `/api/srm/**` | `lb://omni-srm` |
 | `omni-procurement` | `/api/procurement/**` | `lb://omni-procurement` |
 | `omni-asset` | `/api/asset/**` | `lb://omni-asset` |
+| `block-internal-master` | `/omni-master/internal/**,/omni-master/api/internal/**` | `no://op` |
+| `omni-master` | `/api/master/**` | `lb://omni-master` |
+| `block-internal-inventory` | `/omni-inventory/internal/**,/omni-inventory/api/internal/**` | `no://op` |
+| `omni-inventory` | `/api/inventory/**` | `lb://omni-inventory` |
+| `block-internal-finance` | `/omni-finance/internal/**,/omni-finance/api/internal/**` | `no://op` |
+| `omni-finance` | `/api/finance/**` | `lb://omni-finance` |
+| `block-internal-sales` | `/omni-sales/internal/**,/omni-sales/api/internal/**` | `no://op` |
+| `omni-sales` | `/api/sales/**` | `lb://omni-sales` |
+| `block-internal-manufacturing` | `/omni-manufacturing/internal/**,/omni-manufacturing/api/internal/**` | `no://op` |
+| `omni-manufacturing` | `/api/manufacturing/**` | `lb://omni-manufacturing` |
+| `block-internal-project` | `/omni-project/internal/**,/omni-project/api/internal/**` | `no://op` |
+| `omni-project` | `/api/project/**` | `lb://omni-project` |
+| `block-internal-hr` | `/omni-hr/internal/**,/omni-hr/api/internal/**` | `no://op` |
+| `omni-hr` | `/api/hr/**` | `lb://omni-hr` |
 
-普通业务路由保留完整路径，没有 `StripPrefix`。两个 `no://op` 路由配置 `SetStatus=404`，阻断内部路径；认证或其他前置过滤器也可能先返回自己的错误。
+普通业务路由保留完整路径，没有 `StripPrefix`。九个 `no://op` 路由（前两个加 master、inventory、finance、sales、manufacturing、project、hr 七个）配置 `SetStatus=404`，阻断内部路径；认证或其他前置过滤器也可能先返回自己的错误。
 
 ### 5.2 Docker 部署路由
 
@@ -159,11 +173,13 @@ JSON 读取错误的映射存在服务差异：SRM/Procurement 的专用 advice 
 
 ### 5.3 AuthFilter 白名单路径
 
-精确匹配：`/api/auth/login`、`/api/auth/session-login`、`/api/auth/register`、`/api/auth/captcha`、`/api/auth/tenants`、`/favicon.ico`。
+精确匹配：`/api/auth/login`、`/api/auth/session-login`、`/api/auth/session-check`、`/api/auth/register`、`/api/auth/captcha`、`/api/auth/tenants`、`/favicon.ico`。
 
 前缀匹配：`/api/auth/oauth2/`、`/actuator/`、`/oauth2/`、`/.well-known/`、`/login`、`/error`。这里的前缀判断是 startsWith，不能改写为全部精确匹配；也不代表整族 `/api/auth/**` 公开。
 
 白名单仅跳过该过滤器的 JWT 校验，不创建路由、控制器或下游权限。公开路径仍清除客户端伪造的可信身份头和 Bearer Authorization，保留 OAuth2 协议需要的 Basic Authorization，并设置 `X-Gateway-Forwarded=true`。
+
+**租户头兜底**：`TenantHeaderValidationFilter` 在 AuthFilter（order=-100）之后以 order=100 执行，仅处理 `/api/**`。上述认证公开路径以及所有 `/api/auth/**` 跳过该兜底检查，由 Auth 自行处理租户。其余路径的 `X-Tenant-Id` 缺失或空白时返回 HTTP 400 JSON，`code=400, data=null`；本过滤器不验证租户归属或正整数格式，也不证明下游授权。正常受保护路径的租户头来自已验证 JWT，不信任浏览器自报。
 
 ---
 
@@ -272,7 +288,7 @@ Axios 从 `useUserStore().token` 设置 `Authorization: Bearer <JWT>`，并由 `
 
 正式 Docker Compose 的回调入口为 `http://localhost:8102/api/auth/oauth2/{provider}/callback`，由 Gateway 转发；生产回调使用配置的 Frontend/Gateway HTTPS 域名。提供商登记值必须与实际 redirect_uri 一致，不能将私有容器地址登记为公网入口。发起阶段参数/提供商/租户校验失败仍按 Auth 的错误映射处理，不保证返回 302。
 
-源码入口：[SocialLoginController](../omni-backend/omni-auth/src/main/java/com/omni/auth/controller/SocialLoginController.java)、[OAuth2StateUtils](../omni-backend/omni-auth/src/main/java/com/omni/auth/util/OAuth2StateUtils.java)、[Compose 回调配置](../compose.apps.yaml)。配置、浏览器操作和失败复现统一见[认证指南](guides/authentication.md)；本地授权码/PKCE 与设备码是独立协议链路。
+源码入口：[SocialLoginController](../omni-backend/omni-auth/src/main/java/com/omni/auth/controller/SocialLoginController.java)、[OAuth2StateUtils](../omni-backend/omni-auth/src/main/java/com/omni/auth/util/OAuth2StateUtils.java)、[Compose 回调配置](../compose.apps.yaml)。配置、浏览器操作和失败复现统一见 [设备与社交登录](wiki/authentication-device-social.md)；本地授权码/PKCE 与设备码是独立协议链路。
 
 ---
 

@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0006-partner-governance-approval
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      comment: BP-MDM-2026 WP-BP-03-S02：客商两阶段准入审批与敏感变更审批模型种子
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/workflow-partner-approval.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true

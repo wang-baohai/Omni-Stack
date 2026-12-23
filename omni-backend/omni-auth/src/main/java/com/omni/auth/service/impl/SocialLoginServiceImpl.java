@@ -172,7 +172,7 @@ public class SocialLoginServiceImpl implements SocialLoginService {
                     .username(user.getUsername())
                     .description("社交登录失败: 用户已被禁用")
                     .createBy(user.getUsername())
-                    .extra("reason", "account_disabled")
+                    .extra("reason", "user_disabled")
                     .extra("method", "social")
                     .extra("provider", provider)
                     .build());

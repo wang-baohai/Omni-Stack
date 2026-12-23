@@ -43,7 +43,7 @@ These are responsibilities and representative entry points, not a complete file 
 |---|---|
 | [main.ts](../omni-frontend/src/main.ts), [App.vue](../omni-frontend/src/App.vue) | Pinia/Router/UI/i18n/directive/theme bootstrap; root outlet and component locale |
 | `src/api/` | Shared request.ts and subdomain files such as user.ts, dict.ts, `crm-*`, `srm-*`, `procurement-*`, `asset-*` |
-| `src/stores/` | user.ts, app.ts, permission.ts |
+| `src/stores/` | user.ts, app.ts, permission.ts, workspace.ts, workspaceSignals.ts |
 | [router/index.ts](../omni-frontend/src/router/index.ts) | Static/dynamic routes, view/icon mapping, session cleanup and guards |
 | `src/views/`, `src/components/`, `src/layout/` | Pages, shared components and admin layout; OAuth clients live in views/oauth2-client, not system/oauth2 |
 | `src/composables/` | Dictionary state and BPMN lifecycle; extension modules may also export plain functions |
@@ -75,19 +75,23 @@ Remote/Axios technical messages remain diagnostic; callers use displayMessage/ge
 
 ## 4. State Management (`src/stores/`)
 
-Current setup-store responsibilities:
+Actual responsibilities of the five setup stores:
 
-| Store | State/persistence |
+| Store | Current state and persistence |
 |---|---|
 | [user](../omni-frontend/src/stores/user.ts) | Persists token and username; isLoggedIn tests token presence only; isLoggingOut marks explicit logout |
-| [app](../omni-frontend/src/stores/app.ts) | sidebarCollapsed/theme; omni-theme defaults dark; initial sidebar uses the 768px media condition and is not persisted |
-| [permission](../omni-frontend/src/stores/permission.ts) | permissions/menuTree/menusLoaded/menuLoadState/menuLoadError; in-memory state and shared pending menu Promise |
+| [app](../omni-frontend/src/stores/app.ts) | sidebarCollapsed/theme; omni-theme defaults to light when unpersisted; initial sidebar collapses per the 768px media condition and is not persisted |
+| [permission](../omni-frontend/src/stores/permission.ts) | permissions/menuTree/menusLoaded/menuLoadState/menuLoadError; in-memory state and concurrent menu Promise; module-level sessionEpoch isolates async menu results before and after reset |
+| [workspace](../omni-frontend/src/stores/workspace.ts) | Workspace favorites and recent visits persisted in localStorage (current version 1); recent visits are maintained by recordRecent/recordVisit |
+| [workspaceSignals](../omni-frontend/src/stores/workspaceSignals.ts) | Workspace signals and identity-related state; app drawer clicks report via emitWorkspaceClick with fields including surface, moduleCode, bucket, tenantId and userId; recent_entry is an independent surface |
 
 nickname/avatar are not current userStore fields. i18n owns omni-lang, outside appStore. A token-only logout example is not complete session cleanup.
 
 Router `clearAuthenticatedSession(explicit)` calls user.logout, permission.reset and clearDynamicRoutes in order. user.logout itself clears only token/username; dictionary cache separately observes identity. appStore's theme helper changes the HTML dark class as an explicitly owned DOM side effect; ordinary business stores should not manipulate page DOM freely.
 
-Current menu requests lack the dictionary cache's Token/generation result guard. reset clears state/Promise references, not already-sent requests. Dictionary regressions do not certify equivalent isolation for every shared state module.
+Current async menu requests use permission store's sessionEpoch to check responses before and after reset, and reset clears state and Promise references. A generation guard does not cancel already-sent HTTP requests, nor does it imply that all async states in other stores have equivalent isolation.
+
+Domain grouping for the app drawer and workspace comes from `WORKSPACE_DOMAIN_DEFS` in [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts), currently: finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]. `groupWorkspaceModulesByDomain` groups only the authorized visible entries passed by the caller and drops empty domains; unregistered codes fall into other without fabricating modules. Domain grouping is UI categorization, not authorization or server-side data scope.
 
 ---
 
@@ -102,7 +106,7 @@ Router uses `createWebHistory(import.meta.env.BASE_URL)`. Static means predeclar
 | `/callback`, `/device`, `/device/verify`, `/consent` | Public routes; pages/protocols retain their own checks |
 | `/supplier-portal` | Token and portalAccess policy |
 | `/menu-load-error` | Token required; menu retry |
-| `/admin`, `/admin/dashboard` | Admin layout/default child, subject to management policy |
+| `/admin`, `/admin/dashboard` | Admin layout and platform technical baseline child page; open only to accounts with `system:*` or `monitor:*` permissions, while all other admin-side business accounts automatically redirect to `/workspace` |
 | `/workspace`, `/workspace/overview` | Protected; the workspace root redirects to the unified cockpit, while legacy approvals/jobs routes locate its panels as described in 5.1 |
 | `/admin/:pathMatch(.*)*`, `/:pathMatch(.*)*` | 403/404 views respectively; the former protected, the latter public |
 
@@ -122,7 +126,7 @@ The official CLI passes the catalog-resolved module closure through `OMNI_FRONTE
 
 My Workspace on Home is a native same-origin link opening a new tab with `noopener noreferrer`. It shares the existing session without tokens in URLs. Workspace offers no Home/Wiki return entry.
 
-Overview, approvals and My Jobs share `/workspace/overview`, reusing their lists, forms and APIs. Legacy `/workspace/approvals` and `/workspace/jobs` retain query and locate `#approvals` or `#my-tasks`; there are no three separate maintained pages.
+Overview, app catalog, pending approvals and My Tasks are presented on the same page at `/workspace/overview` via a 46px sticky secondary navigation bar ([WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue)) and a 68%/32% asymmetric Bento cockpit, reusing their original lists, forms and APIs. The app catalog aggregates modules across five business domains via [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts): Finance & Tax (finance), Supply Chain & Sales (crm, srm, procurement, sales, inventory), Manufacturing & Projects (manufacturing, project, asset), HR & Organization (hr), and Platform & Governance (master, system, base, monitor, job, workflow). Unknown modules fall into other. Grouping processes only the passed authorized visible modules, preserves intra-domain ordering, outputs domains in the defined order, skips empty domains, and never fabricates modules or expands permissions. Legacy `/workspace/approvals` and `/workspace/jobs` retain query parameters and locate `#approvals` and `#my-tasks` respectively; three separate pages are not maintained.
 
 Workspace Apps and search cover all authorized menus with actual views. Catalog and drawer business entries open new tabs. Business layouts omit the global Apps button and drawer; their sidebar focuses on the current module. Search filters enterable pages by the stable root `route.meta.appId`, rechecks the target appId and navigates in the current tab. Invalid IDs yield no candidates; URL prefixes do not determine membership.
 
@@ -177,7 +181,7 @@ Historical myJob.ts/systemJob.ts still exist; conventions do not claim a complet
 
 [installElementPlus](../omni-frontend/src/plugins/element-plus.ts), called by main, registers its explicit component/icon/loading-directive lists, not the entire icon library. Globe aliases Connection. Keep iconMap references consistent with the actual registry.
 
-main imports base/dark-variable CSS; initTheme/setTheme applies the document.documentElement dark class. appStore owns theme defaults/persistence; CSS import alone does not switch themes. Use reactive rules and t() when form validation copy must follow locale changes; each view owns its actual implementation.
+main imports base/dark-variable CSS; initTheme/setTheme applies the document.documentElement dark class. appStore owns theme defaults/persistence; CSS import alone does not switch themes. Global styles in [styles/index.scss](../omni-frontend/src/styles/index.scss) adopt the Omni Enterprise Cloud four-layer surface system (L0 `--omni-bg-canvas`, L1 `--omni-bg-surface`, L2 `--omni-bg-subtle`, L3 `--omni-bg-tile`) and shared utility classes (`.omni-page-header`, `.omni-bento-card`, `.omni-bento-group`, `.omni-bento-tile`, `.omni-num`), while the shared top bar [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue) uses a 52px three-segment centered-search layout. Use reactive rules and t() when form validation copy must follow locale changes; each view owns its actual implementation.
 
 ---
 
@@ -207,7 +211,9 @@ The [API contract](api-contract.en.md) owns XSS configuration endpoints, errors 
 
 ## 13. Business Module Structure Pattern
 
-Organize views, APIs, optional stores and four-language locales by domain, covering CRM/SRM/Procurement/Asset and platform features. src/types/api.ts alone owns shared response types.
+Organize views, APIs, optional stores and four-language locales by domain, covering CRM, SRM, Procurement, Asset, Master, Inventory, Sales, Finance, Manufacturing, Project, HR and platform features. src/types/api.ts alone owns shared response types; modules must not duplicate them.
+
+Each business module follows the information architecture convention of "1 real KPI overview page (`overview/index.vue`, concurrently aggregating permission-scoped statistics + quick actions without stacking multi-business `el-tabs`) + an independent left-sidebar menu and route for each core domain/document (`views/<module>/<feature>/index.vue`)". The Finance module is rooted at `finance:overview`, comprising 3 secondary directory groups (`finance:gl`, `finance:ap-ar`, `finance:treasury-tax`) and 16 independent business pages for a total of 17 menu pages; `finance:ap-ar` includes `finance:partner-finance` (financial business partners, payment terms and exchange rates) and `finance:credit-pool` (partner credit control and funding pool). Flat menu permission codes and actual pages for all other modules are authoritative in [menu.ts](../omni-frontend/src/constants/menu.ts) and the router.
 
 Keep router iconMap, constants/menu.ts menuI18nMap, backend sys_permission/sys_role_permission, directives and endpoint permissions aligned; seed changes refresh manifest digests/assertions. The [scaffold guide](guides/scaffold-development.en.md) owns onboarding procedures. Current examples are the [dictionary view](../omni-frontend/src/views/base/dict/index.vue) and [API](../omni-frontend/src/api/dict.ts).
 
@@ -222,7 +228,7 @@ State-bearing composables return named Ref, ComputedRef and operation functions 
 | Principle | Constraint |
 | --- | --- |
 | Single responsibility | Organize by functional domain; reuse shared ApiResponse/PageResult |
-| Reactive returns | When exposing reactive state, Return refs/computed to preserve updates after destructuring; Vue templates unwrap them |
+| Reactive returns | When exposing reactive state, return refs/computed to preserve updates after destructuring; Vue templates unwrap them |
 | Context ownership | Caches and pending requests distinguish tenant and identity context |
 | Lifecycle | Component observers stop with their scope; a module observer is owned separately and stops on context replacement or HMR |
 
@@ -264,7 +270,7 @@ After building the application, the frontend image builds the Wiki from the same
 
 The [frontend Dockerfile](../docker/frontend/Dockerfile) builds with Node 22 and serves dist with Nginx 1.28 on 3000. Current [Nginx](../docker/frontend/nginx.conf) proxies /api/, /oauth2/ and /.well-known/ to omni-gateway:8080 using Docker DNS and provides index.html history fallback.
 
-HTML uses no-cache/no-store, assets one-year immutable caching. Locations declaring add_header explicitly repeat security headers. These are configuration facts, not claims that this stage started services or verified proxy/cache behavior. [Docker deployment](docker-deployment.en.md) and [quick start](guides/quick-start.en.md) own operations and persistence.
+HTML uses no-cache/no-store, assets one-year immutable caching. Locations declaring add_header explicitly repeat security headers. These are configuration facts, not claims that this stage started services or verified proxy/cache behavior. [Docker deployment](docker-deployment.en.md) and [Presets Overview](wiki/presets-overview.en.md) own deployment and persistence operations.
 
 ---
 
@@ -278,6 +284,6 @@ Applications, builds, tests and browser validation run in local Docker. [AGENTS]
 
 ## 17. Troubleshooting Guide
 
-The [troubleshooting guide](guides/troubleshooting.en.md) owns startup/network/build/login/menu/language operations and recovery; [source debugging](wiki/source-debugging.en.md) owns call chains and breakpoints.
+For startup, network, build, login, menu and language troubleshooting operations and recovery, see [Docker deployment](docker-deployment.en.md) and [Platform Usage Tutorial](wiki/usage-platform.en.md).
 
 Preserve actual HTTP/R.code, trace and error origin; inspect identity, menu state/view mapping, permissions and translation separately. Do not conceal failure by changing default ports, clearing shared caches or disabling gates. Record source inspection, tests, static configuration, browser and real-business evidence distinctly.

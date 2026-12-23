@@ -227,7 +227,7 @@ common-service CachedServiceXssConfigProvider は cache 失敗後に Auth を試
 
 sys_mq_message DDL の唯一の所有者は database/changelog/common/0001-mq-schema.yaml で、旧 schema.sql は主生成経路ではありません。mqRelayHandler は @XxlJob と @SystemJobMeta を併記します。中継は PENDING/FAILED をテナント横断走査し、内外管理クエリは tenantId で制限します。MessageSender は broker_type で選び、現実装は RocketMqMessageSender です。
 
-状態、指数バックオフ、死信再送・スキップと拡張は [MQ 信頼性](mq-reliability.jp.md)、断点と回復は [Outbox 開発](wiki/outbox-development.jp.md)が管理します。依存・注釈の存在だけで実行器、Broker、消費や補償の稼働は証明できません。
+状態、指数バックオフ、死信再送・スキップと拡張は [MQ 信頼性](mq-reliability.jp.md)が管理し、ソース実装と復旧は [common-mqlog](wiki/common-mqlog.jp.md) と[統合 MQ 管理](wiki/mq-principles.jp.md)を参照してください。依存・注釈の存在だけで実行器、Broker、消費や補償の稼働は証明できません。
 
 ## Operation Log (OperLog)
 
@@ -342,8 +342,8 @@ WebFlux Gateway は omni-common-redis-reactive のみ、Servlet は同期モジ�
 
 | 項目 | 現規約または正式 Docker 値 |
 |---|---|
-| server.port / SERVER_PORT | ホスト入口 8100–8107、アプリ container HTTP 8080、Frontend 3000 |
-| spring.application.name | omni-auth/base/gateway/workflow/crm/srm/procurement/asset、サービス別 |
+| `server.port` / `SERVER_PORT` | 既定のホスト業務入口 8100–8114（auth 8100、base 8101、gateway 8102、workflow 8103、crm 8104、srm 8105、procurement 8106、asset 8107、master 8108、inventory 8109、finance 8110、sales 8111、manufacturing 8112、project 8113、hr 8114）、アプリコンテナ HTTP 8080、Frontend 3000 |
+| `spring.application.name` | omni-auth、omni-base、omni-gateway、omni-workflow、omni-crm、omni-srm、omni-procurement、omni-asset、omni-master、omni-inventory、omni-finance、omni-sales、omni-manufacturing、omni-project、omni-hr（サービス別設定） |
 | spring.datasource.* | 正式 mysql:3306、サービスごとの `omni_<service>_app`（自 Schema のみ）、OMNI_DB_PASSWORD。Gateway に業務データソースなし |
 | spring.data.redis.* | 正式 redis:6379、DB とシリアライズはサービス別 |
 | spring.cloud.nacos.discovery.server-addr | 正式 nacos:8848。Auth/Base/Workflow とドメインの変数対応は各設定に従う |
@@ -405,7 +405,7 @@ Auth は common-core と common の両方に依存します。common imports が
 
 ## Troubleshooting Guide
 
-再現は[トラブルシューティング](guides/troubleshooting.jp.md)、呼出・変数・断点は[ソースデバッグ](wiki/source-debugging.jp.md)が管理します。アサーション、メソッド権限、テナント、可視性、トランザクションを分けて確認し、空一覧、403、404、接続失敗を同一視しません。
+障害調査と復旧は[導入と障害調査](wiki/observability-practice.jp.md)および [Docker デプロイガイド](docker-deployment.jp.md)を参照してください。アサーション、メソッド権限、テナント、リソース可視性、トランザクション状態を分けて確認し、空一覧、403、404、接続失敗を同一視しません。
 
 [AGENTS.md](../AGENTS.md) に従いローカル Docker で構築・テスト・実行します。container/session、終了コード、既存副作用を記録し、ログ・非公開設定を守ります。実行中の処理を先に確認し、データ初期化・認可無効化・共有資源削除で成功扱いにしません。
 

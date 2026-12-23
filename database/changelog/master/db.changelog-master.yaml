@@ -8,4 +8,14 @@ databaseChangeLog:
   - include:
       file: database/changelog/master/0004-md-sync-inbox.yaml
   - include:
+      file: database/changelog/master/0005-md-partner-identity-upgrade.yaml
+  - include:
+      file: database/changelog/master/0006-md-partner-enterprise-model.yaml
+  - include:
+      file: database/changelog/master/0007-md-partner-governance.yaml
+  - include:
+      file: database/changelog/master/0008-md-partner-hardening.yaml
+  - include:
+      file: database/changelog/master/0009-md-change-source-cancel.yaml
+  - include:
       file: database/changelog/common/db.changelog-common-mq.yaml

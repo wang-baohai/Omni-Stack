@@ -6,25 +6,26 @@
 
 既然 CRM、SRM、采购各自保留自己的业务表，那么业务员新建一个客户或物料后，怎么才能**不用人工再录入一遍**，让主数据中心自动生成标准档案和 `ACTIVE` 来源映射？又怎么保证消息重发十次不会建出十个重复客户、同名同税号冲突时不会静默覆盖老数据？
 
-Omni-Stack 给出的答案是 **“发送侧 Transactional Outbox + 接收侧 `md_sync_inbox` 唯一键幂等 + 复用冲突复核队列”**：上游在本地同事务写入业务表与 `sys_mq_message`，由 XXL-JOB 中继投递至 RocketMQ；主数据消费者先显式建立租户上下文并尝试写入收件箱去重，首次事件交由 `importSources` 自动建档或转入人工复核：
+Omni-Stack 给出的答案是 **“发送侧 Transactional Outbox + 接收侧 4 组独立消费组 + `md_sync_inbox` 唯一键幂等 + 信用代码优先归并 + `master-domain-event` 出站广播”**：上游（CRM/SRM/采购及工作流回执）在本地同事务写入业务表与 `sys_mq_message`，由 XXL-JOB 中继投递至 RocketMQ；主数据侧 4 个独立消费组先显式建立租户上下文并写入收件箱去重，首次事件按统一社会信用代码优先归并建档或转入 `md_match_review(PENDING)` 复核，客商准入/变更审批回执经 `PartnerWorkflowConsumer` 幂等落账，并由 `MasterDomainEventPublisher` 向 `master-domain-event` 发布 v2 信封出站广播事件通知下游：
 
 ```mermaid
 sequenceDiagram
-    participant SRC as CRM/SRM/采购
+    participant SRC as CRM/SRM/采购/Workflow
     participant OUT as sys_mq_message
     participant MQ as RocketMQ
-    participant CON as SyncConsumer
+    participant CON as 4 独立消费组
     participant INB as md_sync_inbox
-    participant MDM as importSources
+    participant MDM as 归并/审批落账 & v2 广播
 
     SRC->>OUT: 同事务写业务表与 Outbox PENDING
     OUT->>MQ: XXL-JOB mqRelayHandler 异步投递
-    MQ->>CON: omni-master-sync-group 消费事件
+    MQ->>CON: 按源域独立消费组拉取事件
     CON->>INB: 设置租户上下文并插入收件箱唯一键
     alt 重复 eventId (DuplicateKeyException)
         INB-->>CON: 幂等跳过，直接返回
     else 首次事件
-        CON->>MDM: 自动建档建映射，冲突转 PENDING 复核
+        CON->>MDM: 信用代码优先归并 / 回执落账，冲突转 PENDING 复核
+        MDM->>MQ: MasterDomainEventPublisher 广播 master-domain-event (v2)
     end
 ```
 

@@ -49,6 +49,18 @@
             <artifactId>omni-common-operlog</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.omni</groupId>
+            <artifactId>omni-common-job</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.omni</groupId>
+            <artifactId>omni-common-mqlog</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.omni</groupId>
+            <artifactId>omni-common-redis</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-stream-rocketmq</artifactId>
         </dependency>

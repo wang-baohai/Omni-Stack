@@ -11,7 +11,8 @@ const { t } = useI18n()
 const loading = ref(false)
 const projects = ref<ProjectView[]>([])
 const selectedProject = ref<ProjectView>()
-const { profit, loadProfit } = useProjectProfit(() => selectedProject.value?.id, '2026-11')
+const period = ref('2026-11')
+const { profit, loadProfit } = useProjectProfit(() => selectedProject.value?.id, period)
 
 /** 加载项目下拉列表。 */
 async function loadProjects() {
@@ -44,6 +45,7 @@ onMounted(() => {
         <el-select v-model="selectedProject" value-key="id" style="width: 240px">
           <el-option v-for="project in projects" :key="project.id" :label="project.projectName" :value="project" />
         </el-select>
+        <el-input v-model="period" style="width: 140px" placeholder="YYYY-MM" />
         <el-button v-permission="'finance:project-profit:read'" type="primary" @click="loadProfit">
           {{ t('projectPage.loadProfit') }}
         </el-button>

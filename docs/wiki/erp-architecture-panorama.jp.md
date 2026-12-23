@@ -1,42 +1,52 @@
-# 1枚の受注が7つのマイクロサービスを動かす：ERP クロスモジュール業財パノラママップ
+# ERP クロスモジュール業財パノラマ：7つのサービス、3つの協調経路、それぞれの根拠境界
 
-本稿では、Omni-Stack のマイクロサービス ERP が**クロス DB の XA 分散トランザクションなし**という制約の下で、「同期による防衛線＋非同期イベントによる収束」アーキテクチャによって7つの独立 DB サービスを協調させ、受注から月次決算までの全経路における「売り越し・受注漏れ・照合不能・責任追跡困難」という定番課題をどう解決しているかを解説します。
+> 本文はアーキテクチャ導読であり、現行リンクがエンドツーエンドで稼働済みまたは業務受入完了であることを証明するものではありません。現行の事実は [マスタデータ](usage-master.jp.md)、[在庫](usage-inventory.jp.md)、[販売](usage-sales.jp.md)、[製造](usage-manufacturing.jp.md)、[財務](usage-finance.jp.md)、[プロジェクト](usage-project.jp.md)、[人事](usage-hr.jp.md) および [コアフロー](../core-flows.jp.md) を参照してください。未検証の旧経路を事実として補完することはしません。
 
-## 1. 中核背景とクロスモジュール全経路ビュー
+## 1. 7つのサービスがそれぞれ独自データを保有する
 
-営業担当者が画面で「受注確定」をクリックした瞬間、システムは単に `sal_order` テーブルに1行挿入するだけではありません。実際のエンタープライズ ERP では、この1回のクリックがドミノ倒しの最初の1枚となり、**マスタデータ検証、在庫引当と出庫、製造 MRP 所要量計算、購買補充と入庫、財務の売掛金・売上・原価の自動仕訳起票、銀行明細消込、さらには月末締めと財務三表の作成**まで連鎖的に動かします。
+| サービス | データベース | 現行の実装境界 |
+|---|---|---|
+| `omni-master` | `omni_master` | 統一取引先、SKU、法人、ソースマッピング、取引先ガバナンスおよびイベント；[事実](../master.jp.md) |
+| `omni-inventory` | `omni_inventory` | 入出庫・残高、引当／出庫、返品、移動、棚卸などの内部 API および在庫変動イベント；[事実](../inventory.jp.md) |
+| `omni-finance` | `omni_finance` | 仕訳伝票、債権債務、決済、月次締め、自動起票結果および財務イベント；[事実](../finance.jp.md) |
+| `omni-sales` | `omni_sales` | 見積、受注、引当／出荷／返品の履行および結果消費；[事実](../sales.jp.md) |
+| `omni-manufacturing` | `omni_manufacturing` | 生産製造伝票と実行；catalog には現在、そのエグゼキュータ `appName`、業務 `handler`、または MQ producer/consumer は未登録；[事実](../manufacturing.jp.md) |
+| `omni-project` | `omni_project` | プロジェクトとタスク、財務委任および権限境界；[事実](../project.jp.md) |
+| `omni-hr` | `omni_hr` | 人事と給与の基盤、Workflow イベントを消費；catalog には現在、その業務 MQ producer は未登録；[事実](../hr.jp.md) |
 
-モノリシックなデータベースであれば、これらすべてを1つの巨大な `@Transactional` に押し込めます。しかしマイクロサービスアーキテクチャでは、7つの ERP サービスがそれぞれ独立したデータベース（`omni_master`、`omni_inventory`、`omni_finance`、`omni_sales`、`omni_manufacturing`、`omni_project`、`omni_hr`）を持ち、**クロス DB の XA 分散ロックは存在しません**。Omni-Stack は呼び出しを「同期の強い事前検証」と「非同期の信頼性イベント」の2軌道に明確に分離しており、全経路フローは次のとおりです。
+上記リンクは対応するモジュールの事実ドキュメント（中国語事実源と同期）を指しており、クリップ済みプロジェクト生成時には CLI が選択モジュールに応じて該当行を削除するかプレーンテキストへ降格します。クリップ後の業務事実は、当該プロジェクトに実際に残されたモジュールのみを基準とします。
+
+7つのデータベースは [MigrationTargetCatalog](../../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java) によって管理されます。各サービスは自身のデータベース内でのみローカルトランザクションを持ち、クロス DB 呼び出しが単一トランザクションを共有したり、単一の一意冪等キーが全ステップの厳密1回実行を保証したりする根拠はありません。
+
+## 2. まず検証可能な3つの境界を見る
 
 ```mermaid
-sequenceDiagram
-    participant CRM as CRM/販売 (sales)
-    participant MDM as マスタ (master)
-    participant INV as 在庫 (inventory)
-    participant MFG as 製造 (mfg)
-    participant FIN as 財務 (finance)
-
-    CRM->>MDM: 顧客/SKU マッピング同期解決 (欠損時 409)
-    CRM->>INV: 受注出庫 (一意 sourceActionId 付与)
-    INV-->>INV: 行ロック検証 (マイナス禁止 + 均価再計算)
-    INV->>FIN: Outbox イベント → 売上原価伝票を生成
-    CRM->>FIN: Outbox イベント → 売掛金・売上伝票を生成
-    CRM->>MFG: MRP 純所要量・発注残読取 → 指図発行と WIP
+flowchart LR
+    CRM["CRM 顧客イベント"] --> INBOX["MasterSourceSyncConsumer<br/>md_sync_inbox"]
+    INBOX --> MDM["omni-master<br/>importSources"]
+    MDM --> OUT["取引先イベント Outbox"]
+    INV["在庫引当／払出／返品"] -->|内部呼び出し| INVDB["omni_inventory<br/>ローカル在庫トランザクション"]
+    INVDB --> EVT["inventory.stock-movement.confirmed.v1<br/>inventory.supplier-return.confirmed.v1"]
+    EVT --> FIN["FinanceStockMovementConsumer<br/>FinanceSupplierReturnConsumer"]
+    FIN --> RESULT["finance.posting.result.v1"]
 ```
 
-## 2. 直感の罠 vs エンジニアリング解法：マイクロサービス ERP の4つの鉄則
+1. **マスタデータの収束**：`MasterSourceSyncServiceImpl.syncSourceEvent` はローカルトランザクション内でサービスアイデンティティを設定し、まず `md_sync_inbox`（`(tenant_id,event_id)` 一意）へ書き込んだ後、`importSources` により登録または手動審査へ振り分けます。重複キーはスキップされ、例外時はロールバック後に `finally` でアイデンティティを解放します。受信失敗と業務上の却下は同じ結果ではありません。
+2. **在庫から財務へ**：Inventory の在庫変動／仕入先返品イベントは Finance のコンシューマーが処理し、Finance が起票結果を発行します。CRM が直接 Finance を呼んで売掛金を生成するわけではありません。イベント名、エンベロープ、冪等 Inbox、失敗リトライは該当ドメインのソースコードとテストで確認する必要があります。
+3. **マスタデータから下流へ**：`MasterDomainEventPublisher` は業務ローカルトランザクション内で Outbox に書き込み、`mqRelayHandler` が非同期送信します。少なくとも1回配信は下流処理の完了を意味しません。販売・財務などはそれぞれ独立して消費・リトライを行い、マッピング欠損時の挙動はドメイン入口ごとに異なります。
 
-| 直感的な実装（落とし穴） | 本番環境で起きるリアルな事故 | Omni-Stack のエンジニアリング解法 |
-|---|---|---|
-| 金額を `double` で保存し、Snowflake ID を JS `number` で送信する | `0.1 + 0.2 = 0.30000000000000004` により月末試算表が常に1円ズレる。19桁の Snowflake ID がフロントエンドで精度落ちし、別伝票番号に化ける | DB はすべて `DECIMAL` を使用し、**金額・数量・Snowflake ID は JSON API ですべて10進数文字列として送受信**。バックエンドは全経路で `BigDecimal` を使用 |
-| サービス間を同期 RPC で5つの DB に直列呼び出しする | 下流の財務サービスが2秒揺らいだだけで受注がタイムアウトし、リトライで在庫が二重引き落としされる | 同期呼び出しは**強い事前検証**（マスタマッピング解決、有効在庫引当など）のみに限定。サービス間の記帳と収束はすべて **Transactional Outbox + RocketMQ + 一意の `sourceActionId` による冪等消費** に統一 |
-| 伝票ミスを修正する際に元の在庫や伝票を直接 `UPDATE` で上書きする | 誰がいつ帳簿を書き換えたか監査で追跡できず、過去レポートの数値が毎日ドリフトする | 在庫と財務は **Append-Only の不変明細・伝票** を徹底。修正は新たな返品移動明細または赤伝（逆仕訳）伝票の起票のみ許可 |
-| 各サービスが独自に取引先・品目テーブルを作って連携しない | 販売と購買で名称がバラバラになり、月末の連結集計が毎回手動の Excel VLOOKUP 頼みになる | **Hub-and-Spoke マスタデータハブ（`omni-master`）** が唯一の権威マッピングを維持し、各ドメインは独自の行レベル権限制御テーブルを保持 |
+## 3. 誤記しやすい4つのポイント
 
-::: tip ERP アーキテクチャの真髄をひと言で
-**同期は「防衛線」（マッピングは存在するか？在庫は足りるか？）だけを守り、非同期が「反響」（伝票起票、原価集計、マスタ同期）を担う。そしてすべてのステップが一意の `sourceActionId` によって、100回リプレイしても完全に同じ結果を保証する。**
-:::
+| 誤解 | 正しい記述方針 |
+|---|---|
+| すべての JSON 数値が文字列である | 財務および資産の一部金額フィールドでのみ10進数文字列が明示的に要求されており、すべての数量、通常 ID、または全 API に一般化してはならない。リクエスト DTO、DB 型、シリアライズ規則を1つずつ確認する。 |
+| すべてのクロスドメイン書き込みが一律 Outbox である | 同期の内部呼び出しもあれば、Outbox、ドメインイベント、結果イベントもある。キュー登録・配信・消費・記帳はそれぞれ別の状態を持つ。Outbox はローカルトランザクションでキュー登録の原子性を保証するものであり、コミット即到達を保証しない。 |
+| 在庫も伝票も自由に修正できる | 移動明細／起票済み伝票の不変性と赤伝逆仕訳、棚卸差異、取消／復元にはそれぞれ固有の状態マシンがある。今回の財務データ権限修正は6テーブルに限定されており、全テーブル保護済みと拡大解釈してはならない。 |
+| `sourceActionId` は万能の共通キーである | 具体的な冪等キー、Inbox 一意制約、テナントおよび集約帰属は各ドメイン実装によって定まる。単一名称ですべての呼び出しを語ってはならず、あらゆる異常や並行実行下で100回リプレイして完全一致するとも主張できない。 |
 
-## 3. 実機検証ガイド
+## 4. テーマ別に読み進める
 
-このパノラマアーキテクチャが実際の画面上で動く様子を1ステップずつ確認したい場合は、[マスタデータ・参照データガバナンスチュートリアル](usage-master.jp.md) から出発し、[販売](usage-sales.jp.md) → [在庫](usage-inventory.jp.md) → [製造](usage-manufacturing.jp.md) → [財務・月次締め](usage-finance.jp.md) の順にハンズオンを進めてみてください。
+- [自動仕訳と月次締め](erp-auto-posting-closing.jp.md)：まず業務イベント・起票結果・伝票・例外リプレイを区別してください。財務の機能範囲は [財務の事実](../finance.jp.md) を基準とし、当該モジュールを含まないクリップ済みプロジェクトにはこれら機能は含まれません。
+- [在庫評価](erp-inventory-valuation.jp.md)：在庫数量・金額の記帳境界と検証済み挙動を区別し、設計ビジョンから厳密原価アルゴリズムが全シナリオを網羅していると演繹しないでください。
+- [製造・プロジェクト・人事](erp-mfg-project-hr-integration.jp.md)：汎用的な財務集計能力と現行ドメインで実装済みの連携入口を区別してください。producer を持たないモジュールをイベント発行中として描いてはいけません。
+- 操作入口は [マスタデータ](usage-master.jp.md)、[販売](usage-sales.jp.md)、[在庫](usage-inventory.jp.md)、[製造](usage-manufacturing.jp.md)、[財務](usage-finance.jp.md) を参照してください。チュートリアル画像やメニューの存在は全経路受入と同義ではありません。

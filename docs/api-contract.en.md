@@ -1,7 +1,7 @@
 # API Contract
 
 > This document maintains the current wire format for responses, fields, routes, identity headers and cross-service messages. Source, configuration and Controller/DTO definitions determine actual behavior. Example IDs, dates, addresses and states illustrate structure; they are not current environment data or acceptance results.
-> Domain fact/design documents own state machines and implementation boundaries. See the [Wiki](wiki/index.en.md) and [authentication guide](guides/authentication.en.md) for configuration, login, browser actions and recovery. Local protocol authorization and external social login are separate flows.
+> Domain fact/design documents own state machines and implementation boundaries. See the [Wiki](wiki/index.en.md) and [Authentication and Authorization](wiki/authentication-principles.en.md) for configuration, login, browser actions and recovery. Local protocol authorization and external social login are separate flows.
 
 ---
 
@@ -134,7 +134,7 @@ The table gives business-resource naming conventions. Action commands, OAuth2/OI
 
 ### 5.1 Local Development Routes
 
-Current `spring.cloud.gateway.server.webflux.routes` in [Gateway application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) defines 12 explicit routes; discovery locator routing is disabled:
+Current `spring.cloud.gateway.server.webflux.routes` in [Gateway application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) defines 26 explicit routes; discovery locator routing is disabled:
 
 | Route ID | Path match | Target |
 |---|---|---|
@@ -150,8 +150,22 @@ Current `spring.cloud.gateway.server.webflux.routes` in [Gateway application.yml
 | `omni-srm` | `/api/srm/**` | `lb://omni-srm` |
 | `omni-procurement` | `/api/procurement/**` | `lb://omni-procurement` |
 | `omni-asset` | `/api/asset/**` | `lb://omni-asset` |
+| `block-internal-master` | `/omni-master/internal/**,/omni-master/api/internal/**` | `no://op` |
+| `omni-master` | `/api/master/**` | `lb://omni-master` |
+| `block-internal-inventory` | `/omni-inventory/internal/**,/omni-inventory/api/internal/**` | `no://op` |
+| `omni-inventory` | `/api/inventory/**` | `lb://omni-inventory` |
+| `block-internal-finance` | `/omni-finance/internal/**,/omni-finance/api/internal/**` | `no://op` |
+| `omni-finance` | `/api/finance/**` | `lb://omni-finance` |
+| `block-internal-sales` | `/omni-sales/internal/**,/omni-sales/api/internal/**` | `no://op` |
+| `omni-sales` | `/api/sales/**` | `lb://omni-sales` |
+| `block-internal-manufacturing` | `/omni-manufacturing/internal/**,/omni-manufacturing/api/internal/**` | `no://op` |
+| `omni-manufacturing` | `/api/manufacturing/**` | `lb://omni-manufacturing` |
+| `block-internal-project` | `/omni-project/internal/**,/omni-project/api/internal/**` | `no://op` |
+| `omni-project` | `/api/project/**` | `lb://omni-project` |
+| `block-internal-hr` | `/omni-hr/internal/**,/omni-hr/api/internal/**` | `no://op` |
+| `omni-hr` | `/api/hr/**` | `lb://omni-hr` |
 
-Normal business routes retain the full path without `StripPrefix`. The two `no://op` routes configure `SetStatus=404` to block internal paths; authentication or other preceding filters may return their own errors first.
+Normal business routes retain the full path without `StripPrefix`. The nine `no://op` routes (the first two plus seven for master, inventory, finance, sales, manufacturing, project and hr) configure `SetStatus=404` to block internal paths; authentication or other preceding filters may return their own errors first.
 
 ### 5.2 Docker Deployment Routes
 
@@ -159,11 +173,13 @@ Official Compose resolves the same `lb://` service names through Nacos. Environm
 
 ### 5.3 AuthFilter Allowlist Paths
 
-Exact matches: `/api/auth/login`, `/api/auth/session-login`, `/api/auth/register`, `/api/auth/captcha`, `/api/auth/tenants`, `/favicon.ico`.
+Exact matches: `/api/auth/login`, `/api/auth/session-login`, `/api/auth/session-check`, `/api/auth/register`, `/api/auth/captcha`, `/api/auth/tenants`, `/favicon.ico`.
 
 Prefix matches: `/api/auth/oauth2/`, `/actuator/`, `/oauth2/`, `/.well-known/`, `/login`, `/error`. Prefix checking uses startsWith, not exact equality. It does not make all `/api/auth/**` public.
 
 The allowlist only skips this filter's JWT validation. It does not create routes, controllers or downstream authorization. Public requests still lose forged trusted identity headers and Bearer Authorization, retain Basic Authorization required by OAuth2, and receive `X-Gateway-Forwarded=true`.
+
+**Tenant header fallback**: `TenantHeaderValidationFilter` runs at order=100 after AuthFilter (order=-100) and handles `/api/**` only. The public authentication paths above and all `/api/auth/**` paths skip this fallback check and let Auth handle tenant resolution. For all other paths, a missing or blank `X-Tenant-Id` returns HTTP 400 JSON with `code=400, data=null`; this filter validates neither tenant ownership nor positive-integer format, and does not prove downstream authorization. On normal protected paths, the tenant header comes from the verified JWT rather than trusting browser-supplied values.
 
 ---
 
@@ -272,7 +288,7 @@ These browser navigation endpoints return HTTP 302 on the normal authorization p
 
 Formal Docker Compose callbacks enter `http://localhost:8102/api/auth/oauth2/{provider}/callback` through Gateway. Production uses the configured Frontend/Gateway HTTPS domain. Provider registration must match the actual redirect_uri; private container addresses are not public callbacks. Initiation parameter/provider/tenant validation failures still use Auth error mapping and are not guaranteed to return 302.
 
-Source: [SocialLoginController](../omni-backend/omni-auth/src/main/java/com/omni/auth/controller/SocialLoginController.java), [OAuth2StateUtils](../omni-backend/omni-auth/src/main/java/com/omni/auth/util/OAuth2StateUtils.java), [Compose callback configuration](../compose.apps.yaml). The [authentication guide](guides/authentication.en.md) owns configuration, browser procedures and failure reproduction. Local authorization-code/PKCE and device-code flows are separate protocols.
+Source: [SocialLoginController](../omni-backend/omni-auth/src/main/java/com/omni/auth/controller/SocialLoginController.java), [OAuth2StateUtils](../omni-backend/omni-auth/src/main/java/com/omni/auth/util/OAuth2StateUtils.java), [Compose callback configuration](../compose.apps.yaml). See [Device and Social Login](wiki/authentication-device-social.en.md) for configuration, browser procedures and failure reproduction. Local authorization-code/PKCE and device-code flows are separate protocols.
 
 ---
 
@@ -456,7 +472,7 @@ The status in the response uses only: `PENDING_ROLE_ASSIGN`, `ROLE_ASSIGN_FAILED
 The current user can query the status via `GET /api/srm/portal/enrollment` and, after a failure, call
 `POST /api/srm/portal/enrollment/retry` to retry idempotently. No PortalUser is created and the enterprise-profile endpoints are not opened before role assignment completes.
 
-Enrollment DTO requires requestId (nonblank,max64), inviteToken (nonblank,max256), name (nonblank,max200) and creditCode (nonblank,max50). creditCode is trimmed and uppercased; the example is not a registered real company code. Unlike ordinary unknown-property behavior, this DTO explicitly rejects every undeclared property, including tenantId/userId, via JsonAnySetter. SRM advice maps JSON-read exceptions to400.
+Enrollment DTO requires requestId (nonblank, max 64), inviteToken (nonblank, max 256), name (nonblank, max 200) and creditCode (nonblank, max 50). creditCode is trimmed and uppercased; the example is not a registered real company code. Unlike ordinary unknown-property behavior, this DTO explicitly rejects every undeclared property, including tenantId/userId, via JsonAnySetter. SRM advice maps JSON-read exceptions to 400.
 
 ### 15.3 Evaluation and Risk
 
@@ -570,7 +586,7 @@ Submit request:
 | `lines[].rfqLineId` | Long | Yes | Positive integer, no duplicates |
 | `lines[].unitPrice` | Decimal String | Yes | Decimal string; `DECIMAL(19,6)`, greater than 0, at most 13 integer digits |
 | `lines[].deliveryDays` | Integer | Yes | 0-3650 |
-| `lines[].remark` | String | No | Max500; service trims and normalizes blank values |
+| `lines[].remark` | String | No | Max 500; service trims and normalizes blank values |
 
 `tenantId/supplierId/rfqNo/material/quantity/currencyCode/lineAmount/totalAmount` are not controllable inputs of this request DTO. The service obtains or computes them from trusted identity, PortalUser and Procurement invitation snapshots. Extra JSON properties may be ignored; an explicit error is not guaranteed. The `R<QuotationVO>` response contains header, version and line snapshots; the next section defines decimal wire values.
 
@@ -578,7 +594,7 @@ Idempotency and concurrency rules:
 
 - `srm_quotation_request` stores tenant-scoped requestId, normalized SHA-256, quotationId and targetVersion. A historical COMPLETED request replays before the new-request supplier/RFQ/deadline/invitation-line checks. It returns the current quotation snapshot without another quotation/Outbox write; replay does not repeat all new-submission checks.
 - A different hash, supplierId or rfqId for the same requestId, a RESERVED/invalid record, or a current quotation older than targetVersion returns business 409.
-- A new request requires the currently approved supplier and freshly reads the SENT RFQ, INVITED/QUOTED invitation and unexpired deadline. validUntil must be future and no earlier than the RFQ deadline. The 1–200 lines must cover exactly all RFQ lines without duplicates. Unavailable dependencies fail closed with 503.
+- A new request requires the currently approved supplier and freshly reads the `SENT` RFQ, `INVITED/QUOTED` invitation and unexpired deadline. validUntil must be future and no earlier than the RFQ deadline. The 1–200 lines must cover exactly all RFQ lines without duplicates. Unavailable dependencies fail closed with 503.
 - `(tenantId, rfqId, supplierId)` permits at most one undeleted quotation. Initial request version=0 persists version 1; updates use the current version, with 409 on conflicts.
 - requestHash excludes requestId and covers `rfqId/version/validUntil/lines`. Lines sort by rfqLineId; prices use six-decimal non-scientific strings; remarks are trimmed and null/blank normalized. It is not a hash of raw JSON bytes. Each `unitPrice × quantity` is rounded HALF_UP to four decimals before summing.
 
@@ -1027,8 +1043,6 @@ A spend-analysis item contains `dimension/dimensionKey/dimensionName/currencyCod
 different currencies must remain separate records, and neither the server nor the frontend may add them directly. Each aggregate SQL of the summary directly hits
 the corresponding requisition, RFQ, purchase-order or goods-receipt aggregate root, and applies the same requester/owner DataScope and
 TenantLine as an ordinary list; spend analysis uses the purchase-order owner scope and must not bypass data permissions via the aggregate query.
-
----
 
 ## 18. Asset MVP Contract
 

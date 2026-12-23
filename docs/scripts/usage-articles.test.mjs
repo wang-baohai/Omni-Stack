@@ -47,6 +47,11 @@ function usageArticlePaths(document) {
 
 test('usage-marked articles keep no code fences, source markers or required source links in every applicable language', () => {
   const manifest = parse(readFileSync(resolve(root, 'docs/docs-manifest.yaml'), 'utf8'))
+  const wiki03 = manifest.documents.filter((document) => document.wiki_section === 'WIKI-03' && document.source.endsWith('.md'))
+  assert.ok(wiki03.length >= 12, 'WIKI-03 应包含全部 12 篇使用教程')
+  for (const document of wiki03) {
+    assert.equal(document.article_kind, 'usage', `${document.id}: WIKI-03 使用教程必须声明 article_kind: usage`)
+  }
   const usage = manifest.documents.filter((document) => document.article_kind === 'usage' && document.source.endsWith('.md'))
   assert.ok(usage.length > 0, '至少应有一篇 usage 文章参与检查')
   for (const document of usage) {

@@ -60,14 +60,27 @@ Archives, migrations, and other system work may span tenants too. Dedicated entr
 
 | Content | Current boundary |
 |---|---|
-| sys_tenant | Controlled tenant directory |
-| sys_permission | Global permission-code catalog; role grants remain tenant-specific |
-| sys_user_job_type | Shared personal-job types; instances retain tenant and creator |
+| `sys_tenant` | Controlled tenant directory (global table, no `tenant_id`) |
+| `sys_permission` | **Tenant-isolated permission-tree table** (`tenant_id NOT NULL`); cloned from a template tenant by `AuthTenantTemplateProvisioner` during new-tenant provisioning, not a global tenantless catalog |
+| `sys_user_job_type` / `oauth2_registered_client` | Shared personal-job type catalog and OAuth2 client registry (job instances retain their own tenant and creator) |
 | Nacos, XXL-JOB, and similar infrastructure | Management-plane rules do not grant unrestricted business access |
 | MQ Relay | Intentional cross-tenant Outbox scan; ordinary queries remain restricted |
 | Flowable ACT_* | Engine tenancy and dedicated query validation, not universal domain TenantLine handling |
 
 Shared content has different ownership rules; it still needs identity and permission checks.
+
+## New-Tenant Provisioning Orchestration and Initialization Boundaries for the 7 ERP Modules
+
+Creating a new tenant is more than inserting a row into `sys_tenant`. `TenantProvisionServiceImpl` in `omni-auth` maintains a `PROVISIONING → ACTIVE / FAILED` state machine: it first clones roles, the permission tree (`sys_permission`), and the default administrator from a template tenant inside Auth, then publishes `tenant.provision-requested.v1` through the Outbox to drive idempotent initialization in other modules (recording receipts in `sys_tenant_provision_receipt`).
+
+`scaffold/catalog/modules.yaml` currently classifies services' tenant initialization capabilities into two categories:
+
+| Initialization mode | Applicable modules | Actual behavior and boundary notes |
+|---|---|---|
+| `event` (async event auto-initialization) | `auth`, `base`, `workflow`, `crm`, `srm`, `procurement` (with `asset` sharing base configuration) | Consumes `tenant.provision-requested.v1`, automatically creates default configs/roles, and reports back via `tenant.provision-result.v1` |
+| `none` (no automatic business seed injection) | **All 7 ERP services**: `master`, `inventory`, `finance`, `sales`, `manufacturing`, `project`, `hr` | Provisioning does not auto-generate default legal entities, chart of accounts, warehouses, tax rates, leave types, or approval routes; after the new tenant becomes `ACTIVE`, administrators must manually create or import business baselines following the master-data and financial opening sequence |
+
+In addition, `TenantServiceImpl` only exposes tenants with `provisioning_status = 'ACTIVE'` in the login tenant list; tenants in `PROVISIONING` or `FAILED` state are rejected (409) so users cannot run business operations in an incompletely initialized tenant.
 
 ## Check a new feature along one complete path
 

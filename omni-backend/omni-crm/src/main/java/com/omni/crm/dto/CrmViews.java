@@ -79,6 +79,14 @@ public final class CrmViews {
         private String region;
         private String address;
         private String status;
+        /** 正交风险态：是否黑名单（0-否，1-是）。 */
+        private Integer blacklisted;
+        /** 拉黑前生命周期状态。 */
+        private String preBlacklistStatus;
+        /** 黑名单原因。 */
+        private String blacklistReason;
+        /** 拉黑时间。 */
+        private LocalDateTime blacklistedTime;
         private Long ownerUserId;
         private Long ownerUnitId;
         private String ownerName;

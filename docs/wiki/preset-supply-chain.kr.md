@@ -60,7 +60,7 @@ base → auth → platform
 | `omni-gateway` | gateway | 통합 진입점과 라우팅 |
 | `omni-frontend` | platform | Vue 프론트엔드 |
 
-catalog는 포트 선언 34건, 고유 포트 33개를 가집니다(`8080`은 nacos와 xxl-job이 모두 선언).
+catalog는 포트 선언 35건, 고유 포트 34개를 가집니다(`8080`은 nacos와 xxl-job이 모두 선언).
 
 | 모듈 | 선언 포트 |
 |---|---|
@@ -69,7 +69,7 @@ catalog는 포트 선언 34건, 고유 포트 33개를 가집니다(`8080`은 na
 | base | 8101, 19901, 9901 |
 | workflow | 8103, 19903, 9903 |
 | srm | 8105, 19905, 9905 |
-| master | 8108, 19908 |
+| master | 8108, 19908, 9908 |
 | procurement | 8106, 19906, 9906 |
 | asset | 8107, 19907, 9907 |
 | nacos | 8080, 8848, 9848 |
@@ -79,7 +79,7 @@ catalog는 포트 선언 34건, 고유 포트 33개를 가집니다(`8080`은 na
 | redis | 6379 |
 | rocketmq | 9876, 10909, 10911, 10912 |
 
-프론트엔드 진입점은 3000이고 업무 서비스는 workflow 8103, SRM 8105, 구매 8106, 자산 8107입니다. `xxl-job`과 nacos는 모두 8080을 선언합니다. 이 저장소의 예시 환경은 `OMNI_XXL_JOB_HOST_PORT=18080`으로 스케줄링 센터를, `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876`으로 NameServer를 매핑합니다. `.env.example`에 등록된 명시적 매핑이며 임의 오프셋이 아닙니다. 포트 충돌 시 점유를 해제하거나 명시 변수를 조정하고 프리셋 폐쇄를 바꾸지 마십시오.
+프론트엔드 진입점은 3000이고 업무 서비스는 workflow 8103, SRM 8105, 구매 8106, 자산 8107, 마스터 데이터 8108입니다. `xxl-job`과 nacos는 모두 8080을 선언합니다. 이 저장소의 예시 환경은 `OMNI_XXL_JOB_HOST_PORT=18080`으로 스케줄링 센터를, `OMNI_ROCKETMQ_NAMESRV_HOST_PORT=19876`으로 NameServer를 매핑합니다. `.env.example`에 등록된 명시적 매핑이며 임의 오프셋이 아닙니다. 포트 충돌 시 점유를 해제하거나 명시 변수를 조정하고 프리셋 폐쇄를 바꾸지 마십시오.
 
 ## 이점과 비용
 
@@ -94,9 +94,9 @@ catalog는 포트 선언 34건, 고유 포트 33개를 가집니다(`8080`은 na
 
 ## 전제와 설정
 
-- **Docker와 리소스**: 이 페이지의 메모리/디스크 안내 이상을 확보하고 3000, 8100, 8101, 8102, 8103, 8105, 8106, 8107, 3306, 6379, 8080, 8848, 9848, 9876 등의 가용성을 확인합니다. 스케줄링과 NameServer 호스트 매핑은 `.env` 명시 변수로 확인합니다.
+- **Docker와 리소스**: 이 페이지의 메모리/디스크 안내 이상을 확보하고 3000, 8100, 8101, 8102, 8103, 8105, 8106, 8107, 8108, 3306, 6379, 8080, 8848, 9848, 9876 등의 가용성을 확인합니다. 스케줄링과 NameServer 호스트 매핑은 `.env` 명시 변수로 확인합니다.
 - **비공개 `.env`**: 데이터베이스, Redis, Nacos 인증, 게이트웨이 검증, `XXL_JOB_ACCESS_TOKEN`, `XXL_JOB_ADMIN_PASSWORD` 등. 실제 값을 커밋하지 말고 예시 값을 비밀로 취급하지 마십시오.
-- **Nacos 설정**: `omni-common.yml`, `omni-auth.yml`, `omni-base.yml`, `omni-workflow.yml`, `omni-srm.yml`, `omni-procurement.yml`, `omni-asset.yml`, `omni-gateway.yml`. Nacos 인증을 켜면 모든 클라이언트가 같은 자격 증명을 사용합니다.
+- **Nacos 설정**: `omni-common.yml`, `omni-auth.yml`, `omni-base.yml`, `omni-workflow.yml`, `omni-srm.yml`, `omni-master.yml`, `omni-procurement.yml`, `omni-asset.yml`, `omni-gateway.yml`. Nacos 인증을 켜면 모든 클라이언트가 같은 자격 증명을 사용합니다.
 - **마이그레이션과 시드**: `omni-db-migrator`가 한 번 실행합니다. 공유 데이터베이스가 이미 초기화되었다면 다시 가져오거나 재실행하거나 초기화하지 마십시오.
 - **내부 신원**: 관리자와 `SRM_ADMIN`, `PROCUREMENT_MANAGER`, `PROCUREMENT_STAFF` 등 시드 역할. 승인은 워크플로 후보자와 데이터 범위에도 의존합니다.
 - **공급업체 포털 신원**: `auth.sql`/`srm.sql`이 테넌트 1에 `supplier1`, `supplier2`와 공급업체 1/2 포털 연결을 제공하며 역할은 `SUPPLIER`입니다. 포털 진입에는 `inviteToken`과 클라이언트 `requestId`가 필요합니다. 유효한 초대나 연결이 없으면 데이터베이스를 직접 편집해 포털 사용자를 "만들지" 마십시오.
@@ -127,23 +127,23 @@ docker compose --parallel 1 --profile supply-chain up -d --build
 docker compose ps
 ```
 
-예상: migrator가 실행 후 종료되고 mysql/redis/nacos/rocketmq/xxl-job과 auth/base/workflow/srm/procurement/asset/gateway/frontend가 기동, 애플리케이션 서비스가 healthy, 프론트엔드 3000 접속 가능. 이 경로는 마이그레이션과 시드를 실행하므로 빈 데이터베이스 또는 초기화가 명시적으로 허용된 환경에만 사용합니다.
+예상: migrator가 실행 후 종료되고 mysql/redis/nacos/rocketmq/xxl-job과 auth/base/workflow/srm/master/procurement/asset/gateway/frontend가 기동, 애플리케이션 서비스가 healthy, 프론트엔드 3000 접속 가능. 이 경로는 마이그레이션과 시드를 실행하므로 빈 데이터베이스 또는 초기화가 명시적으로 허용된 환경에만 사용합니다.
 
 ### 기존 공유 환경의 원위치 부분집합
 
-데이터베이스가 full로 초기화되었다면 migrator를 다시 실행하지 않습니다. 8개 애플리케이션 이미지를 빌드하고 폐쇄 밖의 CRM을 중지한 뒤 원위치 교체합니다.
+데이터베이스가 full 또는 erp-full로 초기화되었다면 migrator를 다시 실행하지 않습니다. 9개 애플리케이션 이미지(`omni-master` 포함)를 빌드하고 폐쇄 밖의 CRM 및 기타 ERP 서비스를 중지한 뒤 원위치 교체합니다.
 
 ```bash
-docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-srm omni-procurement omni-asset omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-crm
-docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-srm omni-procurement omni-asset omni-gateway omni-frontend
+docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
+docker compose -p omni-stack stop omni-crm omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr
+docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-srm omni-master omni-procurement omni-asset omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-- `docker compose --parallel 1 ... build`: 폐쇄 안 8개 애플리케이션 이미지만 빌드하고 migrator를 시작하지 않으며 mysql/redis/nacos/rocketmq/xxl-job도 다시 빌드하지 않습니다.
-- `docker stop`: 폐쇄 밖 CRM을 중지해 같은 환경에 여러 업무 실행면이 남지 않게 합니다. 기반과 데이터 볼륨은 유지합니다.
-- `up -d --no-build --no-deps --force-recreate`: 새 이미지로 8개 애플리케이션을 원위치 교체하고 의존 서비스를 시작하지 않으며 마이그레이션도 실행하지 않습니다.
+- `docker compose --parallel 1 ... build`: 폐쇄 안 9개 애플리케이션 이미지만 빌드하고 migrator를 시작하지 않으며 mysql/redis/nacos/rocketmq/xxl-job도 다시 빌드하지 않습니다.
+- `docker stop`: 폐쇄 밖 CRM 및 6개 확장 ERP 애플리케이션을 중지해 같은 환경에 여러 업무 실행면이 남지 않게 합니다. 기반과 데이터 볼륨은 유지합니다.
+- `up -d --no-build --no-deps --force-recreate`: 새 이미지로 9개 애플리케이션을 원위치 교체하고 의존 서비스를 시작하지 않으며 마이그레이션도 실행하지 않습니다.
 - `ps`: 실제 이미지와 건강을 확인합니다. healthy는 프로세스와 헬스 체크 통과만 의미하며 업무 체인 준비 완료가 아닙니다.
 - `curl`: 프런트엔드의 200을 확인합니다. 토큰 없는 업무 요청의 401은 인증 거절만 증명하며 서비스와 라우트의 가용성은 인가된 요청 성공 및 등록·상태 증거도 필요합니다.
 
@@ -192,7 +192,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 | 증상 | 먼저 확인 | 하지 말 것 |
 |---|---|---|
-| 포트 충돌 | 3000/8100/8101/8102/8103/8105/8106/8107/3306/6379/8080/8848/9848/9876 | 폐쇄 변경 또는 임의 포트 오프셋 |
+| 포트 충돌 | 3000/8100/8101/8102/8103/8105/8106/8107/8108/3306/6379/8080/8848/9848/9876 | 폐쇄 변경 또는 임의 포트 오프셋 |
 | Nacos 인증 실패 | `.env`와 Nacos 자격 증명 일치 | 인증 비활성화 또는 예시 비밀 기록 |
 | 스케줄러 사용 불가 | `XXL_JOB_*`, 18080 매핑, admin 건강 | Outbox 기록을 전달됨으로 취급 |
 | 포털 로그인 후 권한 없음 | `SUPPLIER` 역할, 포털 연결, 초대 상태 | 연결 테이블 직접 기록이나 소유 변경 |
@@ -209,7 +209,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 > 공급업체 포털 시드 연결(`SUPPLIER` 역할과 공급업체 1/2)은 존재하지만 "연결이 존재한다"는 "실제 포털 로그인을 완료했다"와 다릅니다. 이 페이지는 통제된 테스트 신원을 실제 로그인으로 쓰지 않습니다.
 
-[프리셋 개요](presets-overview.kr.md), [SRM 사실 문서](../srm.kr.md), [구매 설계](../design/procurement-design.kr.md)로 이어서 읽으십시오.
+[프리셋 개요](presets-overview.kr.md), [SRM 사실 문서](../srm.kr.md), [구매 실행 엔지니어링 사실](../procurement.kr.md)로 이어서 읽으십시오.
 
 <details>
 <summary>과거 인수 기준 및 커버리지 경계 안내</summary>

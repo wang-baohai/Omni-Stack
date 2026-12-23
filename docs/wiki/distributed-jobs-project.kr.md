@@ -17,7 +17,13 @@ XXL-JOB에는 호출 방법을, 프로젝트에는 이름, 기본 주기, 인수
 
 실행 애너테이션만 있으면 프로젝트 시스템 목록에 포함된다고 보장할 수 없고, 설명 애너테이션만으로는 실행할 수 없습니다. 자동 등록은 없는 작업만 추가하고 기존 Cron과 인수를 보존하므로 재시작해도 관리자의 설정을 덮어쓰지 않습니다. 실행기를 껐다면 목록에 있다고 백그라운드에서 실행되는 것은 아닙니다.
 
-MQ 중계와 로그 보관은 유지보수 작업입니다. 개인 작업 공통 진입점에는 실행 애너테이션만 있으므로 시스템 목록에 표시하려고 시스템 메타데이터를 추가하면 안 됩니다.
+현재 프로젝트에는 **5개의 이중 애너테이션 시스템 유지보수 작업**과 **11개의 실행기 AppName**(실행기 포트 `9900–9911`, 게이트웨이 `9902` 제외)이 있습니다:
+- `operLogArchiveHandler`(`omni-base`): 작업 로그 보관;
+- `mqRelayHandler`(`omni-common-mqlog`): MQ Outbox 비동기 중계(Outbox에 연동된 각 서비스 실행기에서 독립 등록);
+- `creditReconciliationJobHandler` / `creditTempLimitExpiryJobHandler`(`omni-finance`): 거래처 여신 자금 풀 대사 및 임시 한도 만료 회수;
+- `warehouseReceiptRetryHandler`(`omni-inventory`): 비순차 품질검사 입고 재시도.
+
+주의할 점: 플랫폼 관리 측 `/api/job/system-job/*` 인터페이스는 `omni-base`에 로컬 등록된 시스템 작업의 목록과 트리거만 프록시하므로, 나머지 10개 마이크로서비스의 실행기와 시스템 작업 상태는 기본 XXL-JOB Admin에서 확인해야 합니다. 개인 작업의 공통 실행 진입점 `userJobExecuteHandler`에는 `@XxlJob` 애너테이션만 있으며, 시스템 목록에 표시하려고 `@SystemJobMeta`를 추가해서는 안 됩니다.
 
 ## 개인 작업: 개별 시간표와 공통 진입점
 

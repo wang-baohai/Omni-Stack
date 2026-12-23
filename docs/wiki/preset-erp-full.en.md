@@ -32,25 +32,30 @@ The dependency topology at a glance:
 flowchart LR
     CORE["Foundation<br/>auth · base · gateway"] --> MDM["master (8108)<br/>Master Data Hub"]
     CORE --> WF["workflow (8103)<br/>Approval Engine"]
-    MDM --> SALES["sales (8111)<br/>crm (8104)"]
+    CORE --> CRM["crm (8104)<br/>Customers & Deals"]
+    MDM --> SALES["sales (8111)"]
+    CRM --> SALES
     MDM --> INV["inventory (8109)"]
-    MDM --> PROC["procurement / srm<br/>asset (8105–8107)"]
+    SALES --> INV
+    MDM --> PROC["srm / procurement / asset<br/>(8105–8107)"]
     MDM --> MFG["manufacturing (8112)"]
+    PROC --> MFG
+    INV --> MFG
     MDM --> FIN["finance (8110)"]
     WF --> HR["hr (8114)"]
     CORE --> PROJ["project (8113)"]
     SALES --> FIN
     INV --> FIN
     PROC --> FIN
-    MFG --> INV
 ```
 
 ## Actual Services and Ports Overview
 
-The 21 closure modules correspond to the following core runtime and business microservice ports (all routed uniformly through `omni-gateway`, accessed from the host via frontend `http://localhost:3000`):
+The 21 closure modules correspond to **23 Compose services** (15 backend microservices, 1 frontend, 1 one-shot migrator `omni-db-migrator`, and 6 infrastructure containers). Backend containers listen on internal port `8080`, with default host-mapped ports listed below (browsers access everything through frontend `http://localhost:3000` via `omni-gateway`):
 
-| Service | Source Module | Internal Port | Core Responsibilities |
+| Service | Source Module | Default Host Port | Core Responsibilities |
 | --- | --- | --- | --- |
+| `omni-db-migrator` | platform | — (one-shot exit) | Liquibase schema migrations and seed initialization for 16 database targets |
 | `omni-frontend` | platform | 3000 | Vue 3 cloud console workspace and full-module UI |
 | `omni-auth` / `omni-base` / `omni-gateway` | auth / base / gateway | 8100 / 8101 / 8102 | Authentication & authorization, RBAC, dictionaries, unified gateway |
 | `omni-workflow` | workflow | 8103 | Flowable BPMN approval runtime |
@@ -63,7 +68,7 @@ The 21 closure modules correspond to the following core runtime and business mic
 | `omni-manufacturing` | manufacturing | 8112 | BOM, work centers, MRP calculation & shop-floor production work orders |
 | `omni-project` | project | 8113 | Project initiation, WBS task breakdown, timesheets & budget control |
 | `omni-hr` | hr | 8114 | Employee profiles, org/positions, attendance/shifts & payroll calculation |
-| Infrastructure stack | mysql / redis / nacos / rocketmq / xxl-job | 3306 / 6379 / 8848 / 9876 / 18080 | Storage, cache, discovery/config, reliable messaging & distributed scheduling |
+| Infrastructure stack | mysql / redis / nacos / rocketmq / xxl-job | 3306 / 6379 / 8848 / 19876 / 18080 | Storage, cache, discovery/config, reliable messaging (namesrv+broker) & distributed scheduling |
 
 ## Benefits and Resource Budget
 
@@ -75,8 +80,8 @@ The 21 closure modules correspond to the following core runtime and business mic
 All services and tools run inside containers—never start backend or frontend dev servers directly on the host:
 
 ```bash
-# 1. Start the full stack (ensure .env has private passwords and secrets configured per docs/docker-deployment.md)
-docker compose --profile full up -d
+# 1. Start all 7 full-stack ERP services (ensure .env has private passwords and secrets configured per docs/docker-deployment.md)
+docker compose --profile erp-full up -d
 
 # 2. Or start the source subset via the repository CLI using the erp-full preset
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev up --preset erp-full --project-name omni-stack

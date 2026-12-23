@@ -13,10 +13,13 @@ const LITE_PRESETS = new Set(['core', 'workflow', 'crm']);
 /** 需要实时消费者或调度器的服务，lite 模式没有这些客户端的显式关闭证据路径。 */
 const HEAVY_INFRASTRUCTURE_SERVICES = ['rocketmq-namesrv', 'rocketmq-broker', 'xxl-job-admin'];
 /** 需要实时消费者（MQ/调度）的业务服务：catalog 里没有 Outbox-only 证据声明，lite 一律拒绝。 */
-const LITE_UNSAFE_CONSUMER_SERVICES = ['omni-srm', 'omni-procurement', 'omni-asset'];
-const OBSERVABILITY_SERVICES = [
+const LITE_UNSAFE_CONSUMER_SERVICES = [
+  'omni-srm', 'omni-procurement', 'omni-asset',
+  'omni-master', 'omni-inventory', 'omni-finance', 'omni-sales', 'omni-hr',
+];
+export const OBSERVABILITY_SERVICES = [
   'otel-collector', 'prometheus', 'pushgateway', 'node-exporter', 'cadvisor',
-  'alertmanager', 'alertmanager-ui', 'tempo', 'loki', 'alloy', 'grafana',
+  'alertmanager', 'alertmanager-ui', 'tempo', 'loki', 'alloy', 'grafana', 'grafana-image-renderer',
 ];
 const FUNCTION_ENVIRONMENT_KEYS = [
   'OMNI_AUTH_FUNCTION_DEFINITION',

@@ -6,7 +6,7 @@
 > 원 설계 날짜: 2026-07-27
 > 현재 역할: 설계 결정, 구현 기준선 스냅샷과 중요한 이력을 보존합니다. 현재 규칙은 SRM 사실 문서에서 일원화하여 관리합니다.
 
-현재 [SRM 사실](../srm.kr.md), [기능 안내](../wiki/feature-tour.kr.md), [소스 색인](../reference/source-map.kr.md), [개발 안내](../guides/scaffold-development.kr.md)를 참조하세요. 사전 조건, 사용자 자격, 절차, 화면과 복구는 Wiki의 역할입니다. 설계 결정은 유지하되 요구 사항과 과거 계획을 이번 검수 증거로 보지 않습니다. 관련 사실은 [핵심 흐름](../core-flows.kr.md), [Workflow](../workflow.kr.md), [조달](procurement-design.kr.md), [자산](asset-design.kr.md)에 있습니다.
+현재 [SRM 사실](../srm.kr.md), [SRM 운영 가이드](../wiki/usage-srm.kr.md), [소스 색인](../reference/source-map.kr.md), [개발 안내](../guides/scaffold-development.kr.md)를 참조하세요. 사전 조건, 사용자 자격, 절차, 화면과 복구는 Wiki의 역할입니다. 설계 결정은 유지하되 요구 사항과 과거 계획을 이번 검수 증거로 보지 않습니다. 관련 사실은 [핵심 흐름](../core-flows.kr.md), [Workflow](../workflow.kr.md), [조달 사실](../procurement.kr.md), [자산 사실](../asset.kr.md)에 있습니다.
 
 문서의 책임: 이 페이지의 구현 표, 상태 머신, 권한과 API 설명은 커밋 `9b23ab972f1dcac4116ae95fb5cd56442e2961e4`에서 검토한 설계 기준선의 스냅샷으로 보존합니다. 구현 결과를 원 설계 날짜로 소급하여 기록하는 것은 아닙니다. 이후의 현행 계약은 [SRM 사실 문서](../srm.kr.md)에서만 관리하며, 이 페이지를 별도로 수정할 수 있는 두 번째 사실 원본으로 사용하지 않습니다. 장기 설계 결정이 바뀌면 이 페이지를 갱신하고 현재 사실 및 ADR과의 관계를 명시합니다. 조작 절차와 실행 증거는 계속 Wiki에 둡니다.
 
@@ -534,7 +534,7 @@ SRM은 common-service `CachedServiceXssConfigProvider`를 재사용하며 별도
 
 진입점은 `omni-backend/omni-srm/src/main/java/com/omni/srm/SrmApplication.java`와 client/config/controller/dto/entity/mapper/security/service/workflow/consumer/domain입니다. 실제 리소스는 application.yml/application-lite.yml입니다. EnableDiscoveryClient, EnableFeignClients, MapperScan과 영역 SecurityConfig/common-service를 조합합니다.
 
-원래 계획으로 기존 모듈을 재전송성하지 않습니다. SQL/마이그레이션은 현 Mapper/Liquibase, 개발 작업은 [개발 안내](../guides/scaffold-development.kr.md)를 따릅니다.
+원래 계획으로 기존 모듈을 재생성하지 않습니다. SQL/마이그레이션은 현 Mapper/Liquibase, 개발 작업은 [개발 안내](../guides/scaffold-development.kr.md)를 따릅니다.
 
 ### 11.2 현재 관련 파일
 

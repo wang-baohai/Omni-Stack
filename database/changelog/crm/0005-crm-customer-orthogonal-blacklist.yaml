@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: crm-0005-customer-orthogonal-blacklist
+      author: omni-stack
+      labels: mdm-upgrade
+      context: crm
+      runInTransaction: false
+      comment: >
+        CRM 客户正交黑名单列：blacklisted 独立于生命周期 status，并记录拉黑前状态以便精准恢复；
+        兼容既有 status='BLACKLISTED' 历史行回填 blacklisted=1 与 pre_blacklist_status='ACTIVE'。
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `crm_customer`
+                ADD COLUMN `blacklisted` tinyint NOT NULL DEFAULT '0' COMMENT '正交风险态：是否黑名单',
+                ADD COLUMN `pre_blacklist_status` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '拉黑前生命周期状态',
+                ADD COLUMN `blacklist_reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '黑名单原因',
+                ADD COLUMN `blacklisted_time` datetime DEFAULT NULL COMMENT '拉黑时间',
+                ADD KEY `idx_crm_customer_blacklisted` (`tenant_id`,`blacklisted`,`status`),
+                ADD CONSTRAINT `chk_crm_customer_blacklisted` CHECK ((`blacklisted` in (0,1)));
+              UPDATE `crm_customer`
+              SET `blacklisted` = 1,
+                  `pre_blacklist_status` = COALESCE(`pre_blacklist_status`, 'ACTIVE'),
+                  `blacklisted_time` = COALESCE(`blacklisted_time`, `update_time`, CURRENT_TIMESTAMP)
+              WHERE `status` = 'BLACKLISTED'
+                AND `deleted` = 0;
+      rollback:
+        - sql:
+            sql: SELECT 1;

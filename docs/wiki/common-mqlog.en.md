@@ -159,7 +159,7 @@ When Auth provisions a new tenant it publishes `tenant.provision-requested.v1`. 
 
 ### Implementation points
 
-- the handler and Function are assembled only when a `TenantModuleProvisioner` bean exists (`MqLogAutoConfiguration.java:101-118`);
+- the handler and Function are assembled only when a `TenantModuleProvisioner` bean exists (`MqLogAutoConfiguration.java:101-122`);
 - it looks up a receipt by `requestId + moduleId` and skips if present;
 - initialization, the `SUCCESS` receipt and success-result Outbox commit together. On failure, that transaction rolls back before a separate transaction records the `FAILED` receipt and failure-result message;
 - result events use deterministic IDs for replay verification.
@@ -180,6 +180,12 @@ When Auth provisions a new tenant it publishes `tenant.provision-requested.v1`. 
 - a missing or wrong internal token is rejected (401);
 - external admin queries use each service's `MqMessageController` with `X-Tenant-Id`.
 
+## Appendix: ERP stock-posting event projection & relay auto-registration
+
+Beyond the core Outbox classes, the module also provides:
+- `StockPostingEvent` / `StockPostingProjection`: unified stock-posting result event and local projection structure shared by procurement, inventory, and related services;
+- `MqRelayJobRegistrar`: idempotently auto-registers the service's `mqRelayHandler` job with the scheduling center when XXL-JOB is enabled and conditions are met.
+
 ## Appendix: states and handling
 
 | State | Meaning | Handling |
@@ -196,6 +202,6 @@ Previous: [common-job](common-job.en.md); next: [common-workflow](common-workflo
 <details>
 <summary>Fact Boundary & Source Scope Notes</summary>
 
-Source scope: 15 Java files; backoff and dead-letter logic come from `MqMessageRelayService`. Source and state descriptions alone do not prove runtime delivery.
+Source scope: 17 Java files; backoff and dead-letter logic come from `MqMessageRelayService`. Source and state descriptions alone do not prove runtime delivery.
 
 </details>

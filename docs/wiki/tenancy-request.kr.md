@@ -44,6 +44,8 @@ tenant_id, username, status=1을 함께 사용하므로 다른 회사의 같은 
 
 assertion은 하위 서비스가 신원 출처를 검사하는 서명 자료입니다. 현재 userId, tenantId, username, 발급 시각만 서명하고 역할·권한 헤더·메서드·주소·본문은 포함하지 않습니다. 반복 방지용 무작위 식별자 nonce도 없습니다. 역할과 권한은 게이트웨이의 헤더 정리 및 신뢰하는 서비스 네트워크에도 의존하므로 요청 전체를 서명한다고 설명하면 안 됩니다.
 
+`AuthFilter`(`order = -100`) 뒤에는 게이트웨이가 `/api/**` 경로의 테넌트 헤더 안전망으로 `TenantHeaderValidationFilter`(`order = 100`)도 실행합니다. 공개 인증 허용 목록과 모든 `/api/auth/**` 경로는 건너뛰며, 그 밖의 보호된 업무 요청에서 `X-Tenant-Id`가 누락되었거나 공백이면 즉시 HTTP 400 JSON(`code=400, data=null`)을 반환해 빈 테넌트 요청이 하위 서비스로 통과하는 것을 차단합니다.
+
 ## 세 번째: 출처 검증 후 요청 신원 설정
 
 일반 common-service 업무 체인에서 GatewayPreAuthenticationFilter가 assertion·시간·평문 헤더와의 일치를 검사하고 인증 객체를 만듭니다. 그 뒤 ServiceIdentityFilter가 사용자·테넌트 ID가 양의 정수인지 확인하여 ServiceIdentityContext를 설정합니다.
@@ -90,7 +92,7 @@ common-service는 테넌트 기능이 켜졌을 때 아래 처리기를 등록�
 
 requireTenantId는 유효한 신원이 없으면 실패하며 기본 회사를 추측하지 않습니다. appliesTo는 이 서비스가 담당하는 테넌트 업무 테이블인지 답합니다.
 
-전체 저장소의 CRM·SRM·구매·자산은 crm_, srm_, proc_, ast_를 각각 대상으로 합니다. sys_mq_message는 제외하여 백그라운드 릴레이가 다른 회사의 대기 메시지도 조회하게 합니다. 모든 테이블에 tenant_id가 있다고 가정하면 안 됩니다.
+전체 저장소에서 `common-service`에 연동된 11개 업무 서비스 모두 `TenantLine` 테넌트 인터셉트가 활성화되어 있습니다: CRM(`crm_`), SRM(`srm_`), 구매(`proc_`), 자산(`ast_`), 그리고 7대 ERP 서비스 전체—마스터 데이터(`md_`), 재고(`inv_`), 재무(`fin_`), 영업(`sales_`), 제조(`manufacturing_`), 프로젝트(`prj_`), 인사(`hr_`). 이들 정책은 모두 `sys_mq_message`(Outbox가 있는 서비스)를 가로채지 않으며, 그렇지 않으면 크로스 테넌트 백그라운드 릴레이가 다른 회사의 대기 메시지를 누락하게 됩니다. 모든 테이블에 `tenant_id`가 있다고 일괄 가정해서는 안 됩니다.
 
 ## 한 프로젝트 안의 서로 다른 경로
 

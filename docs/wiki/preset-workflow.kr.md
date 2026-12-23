@@ -75,7 +75,7 @@ full로 초기화되어 있으면 migrator를 다시 실행하지 않습니다. 
 
 ```bash
 docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-workflow omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-crm omni-srm omni-procurement omni-asset xxl-job-admin rocketmq-broker rocketmq-namesrv
+docker compose -p omni-stack stop omni-crm omni-srm omni-procurement omni-asset omni-master omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr xxl-job-admin rocketmq-broker rocketmq-namesrv
 docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-workflow omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/

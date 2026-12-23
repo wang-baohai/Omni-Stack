@@ -41,4 +41,16 @@ public class SrmSupplier extends SrmOwnedEntity {
     /** Workflow 审批完成时间 */ private LocalDateTime workflowCompletedTime;
     /** 当前审批轮次 */ private Integer approvalAttempt;
     /** 审批通过时间 */ private LocalDateTime approvedTime;
+
+    /** 正交风险态：是否黑名单 */
+    private Integer blacklisted;
+
+    /** 拉黑前生命周期状态 */
+    private String preBlacklistStatus;
+
+    /** 黑名单原因 */
+    private String blacklistReason;
+
+    /** 拉黑时间 */
+    private LocalDateTime blacklistedTime;
 }

@@ -9,7 +9,6 @@ import com.omni.finance.dto.ProcurementMatchDtos;
 import feign.RequestInterceptor;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -60,8 +59,7 @@ public interface ProcurementInternalClient {
             @RequestParam(value = "fromDate", required = false) String fromDate,
             @RequestParam("asOfDate") String asOfDate);
 
-    /** Feign 内部认证配置。 */
-    @Configuration
+    /** Feign 内部认证配置（非全局 @Configuration，仅作用于本客户端子上下文）。 */
     class FeignConfig {
         /**
          * 注入服务间共享令牌。

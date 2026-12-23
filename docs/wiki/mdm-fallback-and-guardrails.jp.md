@@ -17,9 +17,9 @@ flowchart TD
     SOFT --> FIX
 ```
 
-## 2. 販売受注：ゼロトレランスの構造化 409 厳格遮断 + ワンクリック補完遷移
+## 2. 販売見積作成：ゼロトレランスの構造化 409 厳格遮断 + ワンクリック補完遷移
 
-販売受注は在庫引当と売掛金計上に直結するため、権威取引先マッピングが欠損したまま通すと「持ち主不明の売掛金」が発生します。そのため `SalesOrderServiceImpl` はマッピング欠損時に機械解析可能なプレフィックス付き HTTP 409 を即座に送出します。
+販売伝票は後続の在庫引当と売掛金計上に直結するため、権威取引先マッピングが欠損したまま通すと「持ち主不明の売掛金」が発生します。そのため `SalesOrderServiceImpl.createQuote()` は**見積作成段階**でマッピング欠損を検知した時点で機械解析可能なプレフィックス付き HTTP 409 を即座に送出します。
 
 <!-- omni:source path="omni-backend/omni-sales/src/main/java/com/omni/sales/service/impl/SalesOrderServiceImpl.java" -->
 ```java
@@ -34,9 +34,9 @@ flowchart TD
 
 ## 3. 製造 MRP：工場全体の生産計画を止めない、明示ログ + 画面イエロー警告
 
-対照的に製造 MRP 計算は、1回の実行で数百件の販売需要と購買発注残を集計します。過去の購買発注残1件に SKU マッピングがないだけで API 全体を 409 で落とすと、工場全体の生産計画が停止してしまいます。かといって従来のような「無言フォールバック」も危険で、計画担当者がすべての発注残が織り込まれたと誤認してしまいます。
+対照的に製造 MRP 計算は、1回の実行で数百件の販売需要と購買発注残を集計します。過去の購買発注残1件に SKU マッピングがないだけで API 全体を 409 で落とすと、工場全体の生産計画が停止してしまいます。かといって従来のような「無言フォールバック」も危険で、計画担当者がすべての発注残が正確に照合されたと誤認してしまいます。
 
-そこで `ManufacturingPlanServiceImpl` は **「計算を止めない + 二重の明示警告」** を採用しました。バックエンドで `@Slf4j` `log.warn` を出力しつつ欠損一覧を `PlanView.unmappedSupplyWarnings` に格納し、フロントエンドの計画画面上部に目立つ黄色の `<el-alert type="warning">` とソースマッピング画面への直リンクを表示します。
+そこで `ManufacturingPlanServiceImpl` は **「供給をスキップせず `(materialCode, unit)` のフォールバック照合へ降格 + 二重の明示警告」** を採用しました。バックエンドで `@Slf4j` `log.warn` を出力しつつ欠損一覧を `PlanView.unmappedSupplyWarnings` に格納し、フロントエンドの計画画面上部に目立つ黄色の `<el-alert type="warning">` とソースマッピング画面への直リンクを表示します（注意：この警告はそのレスポンスでのみ返され、DB に永続化されないため画面更新で消えます）。
 
 <!-- omni:source path="omni-backend/omni-manufacturing/src/main/java/com/omni/manufacturing/service/impl/ManufacturingPlanServiceImpl.java" -->
 ```java
@@ -47,12 +47,21 @@ flowchart TD
             }
 ```
 
-## 4. モジュール依存のドリフト防止を CLI 単体テストに組み込む
+## 4. BP-MDM-2026 取引先ガードレール階層：Fail-Closed と Fail-Open の対照
+
+マッピング欠損以外にも、下流サービスが `omni-master` をリアルタイム呼び出しして取引先ガバナンス状態を検証する際、同様にリスク水準に応じて障害時ポリシーを分けています。
+
+| 下流呼び出しポイント | 検証対象 | `omni-master` 障害時ポリシー | 設計理由 |
+|---|---|---|---|
+| CRM 顧客削除／販売受注変換（`confirmQuote`）／購買見積依頼・発注作成／ワークフロー支払・与信承認 | 下流参照、ブラックリスト、登録承認状態、法人紐付けおよび法人権限 | **Fail-Closed（拒否、403/409/503）** | マスタ障害ウィンドウ中にブラックリスト・未承認・法人越境認可の防衛線が迂回されることを防ぐ |
+| 財務の一部内部表示／補助照会（`PartnerMasterGuard` の特定の非遮断経路） | 取引先補助プロファイル情報と表示補強 | **統制された Fail-Open／主帳簿保護のための縮退** | マスタの一時的な揺らぎで発生済み業務の総勘定元帳照会や必要な照合が止まるのを防ぎ、同時に警告ログを記録して事後確認に回す |
+
+## 5. モジュール依存のドリフト防止を CLI 単体テストに組み込む
 
 かつて `sales`・`manufacturing`・`procurement` のコードはすべて `omni-master` を呼び出していたのに、`scaffold/catalog/modules.yaml` で `master` 依存の宣言が漏れ、さらに7つの ERP モジュールのフロントエンド globs も欠落していたため、生成プロジェクトにマスタサービスが入らない問題がありました。現在 `tools/omni-cli/test/catalog.test.ts` には2つの静的スキャン単体テストが組み込まれています。
 - すべてのバックエンドの `@FeignClient` / `masterClient` 呼び出しを自動走査し、`modules.yaml` の依存閉包を検証する。
 - `omni-frontend/src/views/<module>` に実ビューを持つ業務モジュールの `viewGlobs` と `apiGlobs` が空配列でないことを自動検証する。
 
-## 5. 実機検証ガイド
+## 6. 実機検証入口
 
 販売の 409 リカバリ誘導と製造 MRP 計画画面の操作イメージは、[販売管理チュートリアル](usage-sales.jp.md) および [製造実行チュートリアル](usage-manufacturing.jp.md) をご覧ください。

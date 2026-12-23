@@ -1,10 +1,10 @@
 # 消息可靠性发送（Transactional Outbox）
 
-本文定义当前入队、投递、管理和消费边界。操作步骤与真实截图见 [可靠消息 Wiki](wiki/outbox-development.md)，断点与竞争测试见 [源码调试](wiki/source-debugging.md#outbox)。
+本文定义当前入队、投递、管理和消费边界。概念原理与实操排查见 [统一 MQ 管理专题](wiki/mq-principles.md) 与 [common-mqlog](wiki/common-mqlog.md)。
 
 ## 1. 架构概览
 
-`ReliableMessageRelay` 定义在 common-core；common-mqlog 提供本地 Outbox、XXL-JOB 中继和发送策略。Base 的管理聚合目前只覆盖 Base 与 CRM，不能据此断言其他服务的 Outbox 已显示在统一页面。
+`ReliableMessageRelay` 定义在 common-core；common-mqlog 提供本地 Outbox、XXL-JOB 中继和发送策略。Base 的管理聚合目前只覆盖 Base 与 CRM，不能据此断言其他服务的 Outbox 已显示在统一页面。`omni-common-mqlog` 直接依赖出现在 11 个服务，但各服务是否声明 Stream binding、是否启用中继与具体业务消费者应查 catalog 与运行配置；依赖数不等于实际生产方数量。
 
 - 入队生成唯一 msgId、序列化 payload、校验正 tenantId，并写入本服务的 sys_mq_message。当前 broker_type 固定为 rocketmq。
 - 四参数 send 使用 REQUIRED。业务与 Outbox 的原子性要求调用发生在同一数据源、同一有效本地事务内；Controller 的 @OperLog 后处理不能自动证明已结束的业务事务与日志入队原子提交。

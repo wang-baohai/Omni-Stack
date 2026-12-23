@@ -139,13 +139,26 @@ async function submitQuote() {
   }
 }
 
+const confirmingQuoteId = ref<string | number | null>(null)
+const quoteConfirmTokens = new Map<string | number, string>()
+
 async function confirm(row: QuoteView) {
+  if (confirmingQuoteId.value === row.id) return
+  let requestId = quoteConfirmTokens.get(row.id)
+  if (!requestId) {
+    requestId = `UI-QC-${row.id}-${Date.now()}`
+    quoteConfirmTokens.set(row.id, requestId)
+  }
+  confirmingQuoteId.value = row.id
   try {
-    await confirmQuote(row.id, `UI-QC-${row.id}-${Date.now()}`)
+    await confirmQuote(row.id, requestId)
+    quoteConfirmTokens.delete(row.id)
     ElMessage.success(t('common.success'))
     await loadQuotes()
   } catch (error) {
     await handleMappingMissingError(error)
+  } finally {
+    confirmingQuoteId.value = null
   }
 }
 
@@ -192,7 +205,13 @@ onMounted(() => {
         <el-table-column prop="status" :label="t('financePage.status')" width="120" />
         <el-table-column :label="t('common.actions')" width="140" fixed="right">
           <template #default="{ row }">
-            <el-button v-permission="'sales:order:confirm'" size="small" @click="confirm(row)">
+            <el-button
+              v-permission="'sales:order:confirm'"
+              size="small"
+              :loading="confirmingQuoteId === row.id"
+              :disabled="confirmingQuoteId === row.id || row.status !== 'DRAFT'"
+              @click="confirm(row)"
+            >
               {{ t('salesPage.confirm') }}
             </el-button>
           </template>

@@ -97,7 +97,7 @@ onMounted(() => {
         <el-table-column prop="status" :label="t('manufacturingPage.status')" width="110" />
         <el-table-column :label="t('common.actions')" width="160" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click.stop="selectProject(row); openTaskDialog()">
+            <el-button v-permission="'project:task:create'" size="small" @click.stop="selectProject(row); openTaskDialog()">
               {{ t('projectPage.addTask') }}
             </el-button>
           </template>

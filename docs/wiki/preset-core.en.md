@@ -86,13 +86,13 @@ If the database was already initialized by full, do not run the migrator again. 
 
 ```bash
 docker compose --parallel 1 -p omni-stack build omni-auth omni-base omni-gateway omni-frontend
-docker compose -p omni-stack stop omni-workflow omni-crm omni-srm omni-procurement omni-asset xxl-job-admin rocketmq-broker rocketmq-namesrv
+docker compose -p omni-stack stop omni-workflow omni-crm omni-srm omni-procurement omni-asset omni-master omni-inventory omni-finance omni-sales omni-manufacturing omni-project omni-hr xxl-job-admin rocketmq-broker rocketmq-namesrv
 docker compose -p omni-stack up -d --no-build --no-deps --force-recreate omni-auth omni-base omni-gateway omni-frontend
 docker compose -p omni-stack ps
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/
 ```
 
-Fill the stop list from the services actually registered in the current environment; do not copy another preset. core contains no workflow, CRM, SRM, procurement, asset, xxl-job or RocketMQ. Keep mysql/redis/nacos and their data; do not run `down -v` or clear volumes. After verification, restore all services with `up -d` for the registered set.
+Fill the stop list from the services actually registered in the current environment; do not copy another preset. core contains no workflow, CRM, SRM, procurement, asset, master data, or the 6 ERP business services, nor xxl-job or RocketMQ. Keep mysql/redis/nacos and their data; do not run `down -v` or clear volumes. After verification, restore all services with `up -d` for the registered set.
 
 ## Path 2: generate an independent core project
 
@@ -152,7 +152,7 @@ Historical record: G6 structure (7 modules/8 services), generated backend build 
 - **Verified**: core closure resolution, 8-service list, ports and resource hints; source application image build; in-place replacement of auth/base/gateway/frontend in the same `omni-stack` project; healthy services, frontend 200, real CAPTCHA login 200; core-window menus and workspace UI (including the conclusion that business residue is driven by shared-database grants); healthy after restoring the full service set; generated G6/G7, delivery-role self-sufficiency (no source, no socket), in-place replacement of the four generated images with real entry verification, and restoration of repository images afterwards; delivery gate `automated-delivery-pass`.
 - **Unverified**: first install on a clean empty database; runtime measurement of "no business menus" under core seeds (mechanism and seed tailoring proven, runtime pending an independent empty-database environment); release readiness (`release_ready=false`, translations pending designated review); scheduled job execution (core has no scheduler).
 
-Continue with [the preset overview](presets-overview.en.md) or the [first-start guide](../guides/quick-start.en.md).
+Continue with [the presets overview](presets-overview.en.md) or the [Docker deployment guide](../docker-deployment.en.md).
 
 <details>
 <summary>Historical acceptance criteria and coverage boundary notes</summary>

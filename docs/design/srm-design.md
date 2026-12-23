@@ -6,7 +6,7 @@
 > 原设计日期：2026-07-27
 > 当前职责：保留设计决策、已实现基线快照和重要历史；当前规则由 SRM 事实文档统一维护。
 
-当前模块事实见 [SRM](../srm.md)，操作入口见 [功能导览](../wiki/feature-tour.md)，开发入口见 [源码索引](../reference/source-map.md) 与 [开发指南](../guides/scaffold-development.md)。运行前提、身份、步骤、截图和恢复属于 Wiki。本页保留设计决策，不把测试要求或历史计划当作本轮验收证据。相关事实见 [核心流程](../core-flows.md)、[Workflow](../workflow.md)、[采购设计](procurement-design.md) 和 [资产设计](asset-design.md)。
+当前模块事实见 [SRM](../srm.md)，操作入口见 [SRM 操作指南](../wiki/usage-srm.md)，开发入口见 [源码索引](../reference/source-map.md) 与 [开发指南](../guides/scaffold-development.md)。运行前提、身份、步骤、截图和恢复属于 Wiki。本页保留设计决策，不把测试要求或历史计划当作本轮验收证据。相关事实见 [核心流程](../core-flows.md)、[Workflow](../workflow.md)、[采购事实](../procurement.md) 和 [资产事实](../asset.md)。
 
 职责边界：本页的实现表、状态机、权限和 API 描述保留为提交 `9b23ab972f1dcac4116ae95fb5cd56442e2961e4` 中已复核的设计基线快照；这不是把实现结果追记到原设计日期。后续当前契约只在 [SRM 事实](../srm.md) 维护，本页不作为第二份可独立修改的事实源。长期设计决定变化时更新本页，并说明与当前事实及 ADR 的关系；操作和运行证据仍属于 Wiki。
 

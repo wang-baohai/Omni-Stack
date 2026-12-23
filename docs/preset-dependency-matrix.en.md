@@ -13,7 +13,7 @@
 | workflow | capability | base | rocketmq, xxl-job, master | None | omni-common-workflow, omni-workflow | omni-workflow | workflow |
 | crm | business | base | rocketmq, xxl-job, master | None | omni-crm | omni-crm | crm |
 | srm | business | workflow | rocketmq, xxl-job, procurement | None | omni-srm | omni-srm | srm |
-| master | business | auth, base | None | None | omni-master | omni-master | master |
+| master | business | auth, base | rocketmq, xxl-job, sales, finance, workflow | None | omni-master | omni-master | master |
 | procurement | business | srm, master | rocketmq, xxl-job, finance, workflow | None | omni-procurement | omni-procurement | procurement |
 | asset | business | procurement, srm | rocketmq, xxl-job, master, finance, workflow | None | omni-asset | omni-asset | asset |
 | nacos | infrastructure | platform | mysql | None | None | nacos | None |
@@ -24,7 +24,7 @@
 | rocketmq | infrastructure | None | None | None | None | rocketmq-namesrv, rocketmq-broker | None |
 | inventory | business | auth, base, master | None | None | omni-inventory | omni-inventory | inventory |
 | finance | business | auth, base, master | rocketmq, xxl-job, asset, inventory, manufacturing, procurement, project, sales, srm, workflow | None | omni-finance | omni-finance | finance |
-| sales | business | auth, base, crm, master, inventory | rocketmq, xxl-job | None | omni-sales | omni-sales | sales |
+| sales | business | auth, base, crm, master, inventory, finance | rocketmq, xxl-job | None | omni-sales | omni-sales | sales |
 | manufacturing | business | platform, auth, base, master, inventory, procurement | finance, sales | None | omni-manufacturing | omni-manufacturing | manufacturing |
 | project | business | platform, auth, base | None | None | omni-project | omni-project | project |
 | hr | business | platform, auth, base, workflow | finance | None | omni-hr | omni-hr | hr |

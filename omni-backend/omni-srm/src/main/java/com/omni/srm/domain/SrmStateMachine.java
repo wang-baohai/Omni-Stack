@@ -33,8 +33,8 @@ public final class SrmStateMachine {
             SupplierStatus.APPROVING, Set.of(SupplierStatus.APPROVED, SupplierStatus.REJECTED, SupplierStatus.PENDING_REVIEW),
             SupplierStatus.REJECTED, Set.of(SupplierStatus.PENDING_REVIEW, SupplierStatus.APPROVING),
             SupplierStatus.APPROVED, Set.of(SupplierStatus.SUSPENDED, SupplierStatus.BLACKLISTED, SupplierStatus.ELIMINATED),
-            SupplierStatus.SUSPENDED, Set.of(SupplierStatus.APPROVED, SupplierStatus.ELIMINATED),
-            SupplierStatus.BLACKLISTED, Set.of(SupplierStatus.APPROVED),
+            SupplierStatus.SUSPENDED, Set.of(SupplierStatus.APPROVED, SupplierStatus.BLACKLISTED, SupplierStatus.ELIMINATED),
+            SupplierStatus.BLACKLISTED, Set.of(SupplierStatus.APPROVED, SupplierStatus.SUSPENDED),
             SupplierStatus.ELIMINATED, Set.of());
 
     private SrmStateMachine() {

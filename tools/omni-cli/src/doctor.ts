@@ -9,7 +9,7 @@ import { listPresetIds, resolvePreset } from './presets.js';
 const COMPOSE_INTERPOLATION_FILES = [
   'compose.yaml', 'compose.infra.yaml', 'compose.apps.yaml', 'compose.observability.yaml',
 ];
-const DEVELOPMENT_PROFILES = ['core', 'workflow', 'crm', 'supply-chain', 'full', 'observability'];
+const DEVELOPMENT_PROFILES = ['core', 'workflow', 'crm', 'supply-chain', 'full', 'erp-full', 'observability'];
 const MINIMUM_FREE_GIB = 5;
 const CAPTURED_DETAIL_LIMIT = 240;
 

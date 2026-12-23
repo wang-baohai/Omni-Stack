@@ -1,0 +1,113 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0008-partner-approval-user-task-assignment
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      comment: >
+        为客商两阶段准入与敏感变更审批的 userTask 补齐多实例候选人分配（flowable:assignee=
+        \${userId} + multiInstanceLoopCharacteristics candidateUserIds），并将其作为新的草稿版本
+        供发布使用，修复种子任务无人可办的问题。
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO wf_process_model_version
+                (tenant_id, model_id, version, status, bpmn_xml, designer_json, create_time, update_time)
+              SELECT model.tenant_id, model.id,
+                     (SELECT COALESCE(MAX(v.version), 0) + 1 FROM wf_process_model_version v WHERE v.model_id = model.id),
+                     'DRAFT',
+                     '<?xml version="1.0" encoding="UTF-8"?>
+              <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xmlns:flowable="http://flowable.org/bpmn"
+              xmlns:omni="http://omni.com/workflow"
+              id="Definitions_partner_onboarding" targetNamespace="partner-onboarding">
+              <process id="partner_onboarding_two_stage" name="客商准入两阶段审批" isExecutable="true">
+              <startEvent id="submit" name="提交准入申请" flowable:initiator="initiator" />
+              <userTask id="qualification-review" name="业务资质审核" flowable:assignee="${userId}">
+              <extensionElements>
+              <flowable:executionListener event="start" delegateExpression="${scopedRoleAssignmentListener}" />
+              <omni:assignment>{"roleCode":"PROCUREMENT_MANAGER","anchorType":"START_USER_PRIMARY_UNIT","anchorParams":{},"scopeMode":"SAME_UNIT","fallbackStrategy":"ERROR","approvalMode":"ANY"}</omni:assignment>
+              </extensionElements>
+              <multiInstanceLoopCharacteristics isSequential="false" flowable:collection="candidateUserIds" flowable:elementVariable="userId" />
+              </userTask>
+              <exclusiveGateway id="finance-gateway" name="是否需要财务审" default="flow-skip-finance" />
+              <userTask id="finance-review" name="财务核算审核（补录财务编码/付款条件）" flowable:assignee="${userId}">
+              <extensionElements>
+              <flowable:executionListener event="start" delegateExpression="${scopedRoleAssignmentListener}" />
+              <omni:assignment>{"roleCode":"PROCUREMENT_MANAGER","anchorType":"START_USER_PRIMARY_UNIT","anchorParams":{},"scopeMode":"SAME_UNIT","fallbackStrategy":"ERROR","approvalMode":"ANY"}</omni:assignment>
+              </extensionElements>
+              <multiInstanceLoopCharacteristics isSequential="false" flowable:collection="candidateUserIds" flowable:elementVariable="userId" />
+              </userTask>
+              <endEvent id="approved" name="准入通过" />
+              <sequenceFlow id="flow-submit" sourceRef="submit" targetRef="qualification-review" />
+              <sequenceFlow id="flow-qualified" sourceRef="qualification-review" targetRef="finance-gateway" />
+              <sequenceFlow id="flow-finance" sourceRef="finance-gateway" targetRef="finance-review">
+              <conditionExpression xsi:type="tFormalExpression">${approvalMode == "TWO_STAGE"}</conditionExpression>
+              </sequenceFlow>
+              <sequenceFlow id="flow-skip-finance" sourceRef="finance-gateway" targetRef="approved" />
+              <sequenceFlow id="flow-finance-done" sourceRef="finance-review" targetRef="approved" />
+              </process>
+              </definitions>', '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+              FROM wf_process_model model
+              WHERE model.tenant_id = 1 AND model.model_key = 'partner_onboarding_two_stage'
+                AND NOT EXISTS (
+                    SELECT 1 FROM wf_process_model_version v
+                    WHERE v.model_id = model.id AND v.status = 'DRAFT'
+                      AND v.bpmn_xml LIKE '%multiInstanceLoopCharacteristics%'
+                );
+              UPDATE wf_process_model model
+              JOIN wf_process_model_version v
+                ON v.model_id = model.id AND v.tenant_id = model.tenant_id AND v.status = 'DRAFT'
+               AND v.version = (SELECT MAX(v2.version) FROM wf_process_model_version v2 WHERE v2.model_id = model.id)
+              SET model.current_draft_version_id = v.id
+              WHERE model.tenant_id = 1 AND model.model_key = 'partner_onboarding_two_stage';
+              INSERT INTO wf_process_model_version
+                (tenant_id, model_id, version, status, bpmn_xml, designer_json, create_time, update_time)
+              SELECT model.tenant_id, model.id,
+                     (SELECT COALESCE(MAX(v.version), 0) + 1 FROM wf_process_model_version v WHERE v.model_id = model.id),
+                     'DRAFT',
+                     '<?xml version="1.0" encoding="UTF-8"?>
+              <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xmlns:flowable="http://flowable.org/bpmn"
+              xmlns:omni="http://omni.com/workflow"
+              id="Definitions_partner_change" targetNamespace="partner-change">
+              <process id="partner_change_approval" name="客商敏感变更审批" isExecutable="true">
+              <startEvent id="submit" name="提交敏感变更申请" flowable:initiator="initiator" />
+              <userTask id="approve-change" name="敏感变更审批（更名/税号/开票银行）" flowable:assignee="${userId}">
+              <extensionElements>
+              <flowable:executionListener event="start" delegateExpression="${scopedRoleAssignmentListener}" />
+              <omni:assignment>{"roleCode":"PROCUREMENT_MANAGER","anchorType":"START_USER_PRIMARY_UNIT","anchorParams":{},"scopeMode":"SAME_UNIT","fallbackStrategy":"ERROR","approvalMode":"ANY"}</omni:assignment>
+              </extensionElements>
+              <multiInstanceLoopCharacteristics isSequential="false" flowable:collection="candidateUserIds" flowable:elementVariable="userId" />
+              </userTask>
+              <exclusiveGateway id="change-result" name="审批结果" default="flow-reject" />
+              <endEvent id="approved" name="变更通过" />
+              <endEvent id="rejected" name="变更驳回" />
+              <sequenceFlow id="flow-submit" sourceRef="submit" targetRef="approve-change" />
+              <sequenceFlow id="flow-decide" sourceRef="approve-change" targetRef="change-result" />
+              <sequenceFlow id="flow-approve" sourceRef="change-result" targetRef="approved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+              </sequenceFlow>
+              <sequenceFlow id="flow-reject" sourceRef="change-result" targetRef="rejected" />
+              </process>
+              </definitions>', '{}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+              FROM wf_process_model model
+              WHERE model.tenant_id = 1 AND model.model_key = 'partner_change_approval'
+                AND NOT EXISTS (
+                    SELECT 1 FROM wf_process_model_version v
+                    WHERE v.model_id = model.id AND v.status = 'DRAFT'
+                      AND v.bpmn_xml LIKE '%multiInstanceLoopCharacteristics%'
+                );
+              UPDATE wf_process_model model
+              JOIN wf_process_model_version v
+                ON v.model_id = model.id AND v.tenant_id = model.tenant_id AND v.status = 'DRAFT'
+               AND v.version = (SELECT MAX(v2.version) FROM wf_process_model_version v2 WHERE v2.model_id = model.id)
+              SET model.current_draft_version_id = v.id
+              WHERE model.tenant_id = 1 AND model.model_key = 'partner_change_approval';
+      rollback:
+        - sql:
+            sql: SELECT 1;

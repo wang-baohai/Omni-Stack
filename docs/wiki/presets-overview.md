@@ -71,7 +71,7 @@ platform, auth, base, nacos, gateway, mysql, redis
 
 ## 历史验证快照与口径边界
 
-引入 `erp-full` 之前针对旧五预设（`core` / `workflow` / `crm` / `supply-chain` / `full`）的源码路径与生成路径实测记录已归档至 [历史五预设实测快照](../evidence/historical-five-presets-snapshot.md)。历史快照只保留当时的容器数与阶段过程线索，**不能代替当前版本的空库首装、完整覆盖门禁或跨模块业务闭环验证**。
+引入 `erp-full` 之前针对旧五预设（`core` / `workflow` / `crm` / `supply-chain` / `full`）的源码路径与生成路径实测记录已归档至仓内证据 `docs/evidence/historical-five-presets-snapshot.md`。历史快照只保留当时的容器数与阶段过程线索，**不能代替当前版本的空库首装、完整覆盖门禁或跨模块业务闭环验证**。
 
 ## 选择时先问四个问题
 

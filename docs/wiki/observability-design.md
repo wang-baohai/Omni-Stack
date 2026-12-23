@@ -50,7 +50,7 @@ ECS 结构化标准输出则是日志格式设置。即使没有启用 Loki，�
 
 ## 为什么指标端口和业务端口不同
 
-标准 Compose 中，应用的容器内业务端口是 8080，管理端口按服务分配为 19900–19907。管理端口供内部网络采集，不映射宿主机，也不经过 Gateway。宿主机访问应用仍使用项目规定的业务标准端口。
+标准 Compose 中，应用的容器内业务端口是 8080，管理端口按全部 15 个服务分配为 19900–19914（auth/base/gateway/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr）。管理端口供内部网络采集，不映射宿主机，也不经过 Gateway。宿主机访问应用仍使用项目规定的业务标准端口。
 
 因此在业务端口访问 /actuator/prometheus 得到 404，不能直接认定指标不存在。应核对对应服务的管理端口、网络和暴露端点，而不是随意增加宿主端口。
 

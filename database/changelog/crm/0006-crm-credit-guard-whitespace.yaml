@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: crm-0006-credit-guard-whitespace
+      author: omni-stack
+      labels: mdm-upgrade
+      context: crm
+      runInTransaction: false
+      comment: BP-MDM-2026 返修：统一 crm_customer 信用代码生成列去全部空白规范化口径
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              UPDATE `crm_customer`
+              SET `credit_code` = UPPER(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(`credit_code`), ' ', ''), '\t', ''), '\r', ''), '\n', ''))
+              WHERE `credit_code` IS NOT NULL AND `credit_code` <> '';
+              ALTER TABLE `crm_customer`
+                DROP INDEX `uk_crm_customer_active_credit`,
+                DROP COLUMN `active_credit_code_guard`,
+                ADD COLUMN `active_credit_code_guard` varchar(64) COLLATE utf8mb4_unicode_ci
+                  GENERATED ALWAYS AS ((CASE WHEN ((`deleted` = 0) AND (`credit_code` IS NOT NULL) AND (`credit_code` <> ''))
+                    THEN UPPER(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(`credit_code`), ' ', ''), '\t', ''), '\r', ''), '\n', ''))
+                    ELSE NULL END)) STORED
+                  COMMENT '有效信用代码唯一守卫（去全部空白并大写）',
+                ADD UNIQUE KEY `uk_crm_customer_active_credit` (`tenant_id`,`active_credit_code_guard`);
+      rollback:
+        - sql:
+            sql: SELECT 1;

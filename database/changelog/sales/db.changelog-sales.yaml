@@ -17,3 +17,5 @@ databaseChangeLog:
       file: database/changelog/sales/0007-order-opening.yaml
   - include:
       file: database/changelog/common/0005-order-opening-batch.yaml
+  - include:
+      file: database/changelog/sales/0008-order-credit-freeze-flag.yaml

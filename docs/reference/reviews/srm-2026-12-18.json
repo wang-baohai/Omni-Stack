@@ -1,0 +1,54 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "srm",
+  "source": "docs/srm.md",
+  "source_sha256": "8cd86667a42f9756ad8d51f1bc404a2dfa834b8b57ef074b968c3c11673645c7",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/srm.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "d28f6957a717ecc65103e9f361e36f627ae2c6c21706ca805382fa0a596ab348",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full SRM module facts including section 6 BP-MDM-2026 supplier sync, orthogonal blacklist, SUSPENDED<->BLACKLISTED transitions, and resume event emission.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural en-US enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/srm.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "d2c246daac647ea9633d75b45a74cf83fe1f3f8598a989e64a98270a0aa26e6d",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full SRM module facts including section 6 BP-MDM-2026 supplier sync, orthogonal blacklist, SUSPENDED<->BLACKLISTED transitions, and resume event emission.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural ja-JP enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/srm.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-18 22:00:00",
+      "result": "approved",
+      "translation_sha256": "12b99c8bbafae748b985c3fa34a7e607b6a1925b93438ae112fbd3ae71d40788",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified full SRM module facts including section 6 BP-MDM-2026 supplier sync, orthogonal blacklist, SUSPENDED<->BLACKLISTED transitions, and resume event emission.",
+        "technical_literals": "Verified table names, API endpoints, permission codes, event types, role codes, and configuration keys remain verbatim and accurate.",
+        "security_and_failure_semantics": "Verified RBAC, @ServiceDataScope row/legal-entity scoping, PII masking, fail-closed 503/409 semantics, and idempotency rules match zh-CN source.",
+        "language_and_terminology": "Verified natural ko-KR enterprise ERP terminology and consistent glossary alignment with zh-CN source.",
+        "images_and_links": "Verified relative documentation links and section heading counts match zh-CN source cleanly."
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -62,6 +63,36 @@ public class ArController {
             entityClass = FinReceipt.class, idExpr = "#result.data.id")
     public R<ArDtos.ReceiptView> receive(@Valid @RequestBody ArDtos.ReceiveCmd command) {
         return R.ok(arService.receive(ServiceIdentityContext.requireTenantId(), command));
+    }
+
+    /**
+     * 取消已确认收款并回滚应收核销、信控占用及总账凭证。
+     *
+     * @param id      收款 ID
+     * @param command 取消命令
+     * @return 收款视图
+     */
+    @PostMapping("/receipt/{id}/cancel")
+    @PreAuthorize("hasAuthority('finance:receipt:cancel')")
+    @OperLog(module = "收款", operType = OperType.UPDATE,
+            entityClass = FinReceipt.class, idExpr = "#id")
+    public R<ArDtos.ReceiptView> cancelReceipt(
+            @PathVariable @Positive Long id,
+            @Valid @RequestBody ArDtos.CancelReceiptCmd command) {
+        return R.ok(arService.cancelReceipt(ServiceIdentityContext.requireTenantId(), id, command));
+    }
+
+    /**
+     * 查询收款单列表。
+     *
+     * @param partnerId 伙伴 ID，可空
+     * @return 收款视图列表
+     */
+    @GetMapping("/receipts")
+    @PreAuthorize("hasAuthority('finance:ar:list')")
+    public R<List<ArDtos.ReceiptView>> receipts(
+            @RequestParam(required = false) @Positive Long partnerId) {
+        return R.ok(arService.listReceipts(ServiceIdentityContext.requireTenantId(), partnerId));
     }
 
     /**

@@ -30,8 +30,15 @@ const manifestText = fs.readFileSync(MANIFEST, 'utf8');
 const yamlModule = await import('yaml');
 const manifest = yamlModule.parse(manifestText);
 
-const { rows, chineseOnlyCount, done, pending, rendered } = buildReviewQueue(manifest,
-  (relativePath) => fs.existsSync(path.resolve(ROOT, relativePath)) ? fs.readFileSync(path.resolve(ROOT, relativePath), 'utf8') : null);
+const fileCache = new Map();
+const readCached = (relativePath) => {
+  const fullPath = path.resolve(ROOT, relativePath);
+  if (fileCache.has(fullPath)) return fileCache.get(fullPath);
+  const content = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, 'utf8') : null;
+  fileCache.set(fullPath, content);
+  return content;
+};
+const { rows, chineseOnlyCount, done, pending, rendered } = buildReviewQueue(manifest, readCached);
 const renderQueue = () => rendered;
 if (generate) {
   fs.writeFileSync(QUEUE, renderQueue(), 'utf8');

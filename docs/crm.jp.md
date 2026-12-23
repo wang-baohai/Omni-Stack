@@ -1,10 +1,8 @@
 # CRM 販売パイプライン
 
-[中文](crm.md) | [English](crm.en.md) | [한국어](crm.kr.md)
-
 > 本文書は現在の CRM 実装の境界、契約、制約を記録します。中国語版を事実の原本とし、CRM コードの変更前に読んでください。
 > 工程資料：[アーキテクチャ](architecture.jp.md)、[API 契約](api-contract.jp.md)、[バックエンド規約](backend-patterns.jp.md)、[フロントエンド規約](frontend-patterns.jp.md)。[原設計](design/crm-design.jp.md) は履歴資料であり、相違がある場合は現在のソースを優先します。
-> 操作と実画面は [CRM Wiki](guides/crm-flow.jp.md)、拡張と Docker テストは [開発 Wiki](guides/scaffold-development.jp.md#8-crm-拡張とコンテナテスト) を参照してください。
+> 操作チュートリアルと実画面は [CRM 使用チュートリアル](wiki/usage-crm.jp.md)、アーキテクチャと拡張手順は [Harness 二次開発](wiki/harness-secondary-development.jp.md) を参照してください。
 
 CRM は独立したマイクロサービス `omni-crm` であり、プリセールスのクローズドループをカバーします：リード → フォロー → 顧客/連絡先 → 商談 → 受注または失注。製品、見積、契約、注文、請求、入金、マーケティング自動化、カスタマーサービスチケットは CRM の範囲外です。
 
@@ -129,7 +127,7 @@ DataPermission は明示的な行レベル書込認可を代替しません。�
 |---|---|
 | Overview | `crm:overview:list` |
 | Lead | `crm:lead:list/create/update/delete/assign/convert/disqualify` |
-| Customer | `crm:customer:list/create/update/delete/transfer/status/blacklist` |
+| Customer | `crm:customer:list/create/update/delete/transfer/status/blacklist/rename/tax-change` |
 | Contact | `crm:contact:list/create/update/delete` |
 | Opportunity | `crm:opportunity:list/create/update/delete/assign/stage/reopen` |
 | Activity | `crm:activity:list/create/update/delete/complete/cancel` |
@@ -175,14 +173,19 @@ DISQUALIFIED → FOLLOWING（再有効化）
 
 - 初回変換は `QUALIFIED` が必要；`DISQUALIFIED` は理由が必須；`CONVERTED` は終端状態
 
-### 4.2 Customer ステータス
+### 4.2 Customer ステータスと直交ブラックリスト
 
 ```
-POTENTIAL → ACTIVE → DORMANT / LOST / BLACKLISTED
-DORMANT / LOST / BLACKLISTED → ACTIVE
+POTENTIAL → ACTIVE → DORMANT / LOST
+DORMANT / LOST → ACTIVE
+任意の非ブラックリスト状態（POTENTIAL / ACTIVE / DORMANT / LOST）→ ブラックリスト登録（blacklisted=1、pre_blacklist_status を記録）→ 元の状態へ復元
 ```
 
-商談の受注により POTENTIAL から ACTIVE へ自動遷移可能です。顧客にオープンな商談がある場合は直接削除できません。BLACKLISTED は独立したコマンドと `crm:customer:blacklist` 権限を使用します。
+- Opportunity 受注により `POTENTIAL` を `ACTIVE` へ自動遷移可能。
+- **直交ブラックリスト（`0005`）**：`crm_customer` は `blacklisted`、`pre_blacklist_status`、`blacklist_reason`、`blacklisted_time` によってブラックリストフラグを独立管理し、任意の非ブラックリスト状態からの登録に対応。解除時は `pre_blacklist_status` に基づいて元の状態へ正確に復元（いずれも `crm:customer:blacklist` が必要）。
+- **フィールド単位の権限ガード**：`CustomerServiceImpl.update()` は顧客名変更および税番号変更に対してそれぞれ `crm:customer:rename` と `crm:customer:tax-change` を厳格検証（無権限時は 403 を返却）。
+- **信用コード正規化とテナント一意ガード（`0004`/`0006`）**：書込み前に空白除去および大文字化で正規化し、生成列 `active_credit_code_guard` により同一テナント内の未削除顧客での一意性を保証（競合時は 409 を返却）。
+- **削除前のサービス横断参照防線**：削除前にオープン商談が存在しないことを確認するほか、`MasterInternalClient` 経由で `omni-master` の下流参照を検証（参照存在時は 409、Master 利用不可時は 503 フェイルクローズド）。
 
 ### 4.3 Opportunity 段階
 
@@ -250,6 +253,7 @@ POST /api/crm/lead/{id}/convert
 | 活動 | `GET /activity/list` · `GET /activity/timeline` · `GET /activity/{id}` · `POST /activity` · `PUT /activity/{id}` · `DELETE /activity/{id}` |
 | 活動コマンド | `POST /activity/{id}/complete` · `POST /activity/{id}/cancel` · `POST /activity/{id}/reschedule` |
 | 担当候補 | `GET /options/owners` |
+| 内部商談 API（`InternalOpportunityController`） | `X-Internal-Token` + `X-Tenant-Id` 経由で販売/ERP 内部の商談コンテキスト照会用（Gateway 経由では非公開） |
 
 ### 5.3 Customer 360 ブロック別権限
 
@@ -273,11 +277,15 @@ POST /api/crm/lead/{id}/convert
 
 `DomainEventEnvelope` は `eventId/eventType/occurredAt/tenantId/producer`、`aggregateType/aggregateId/aggregateVersion`、`actorUserId`、`payload` を持ちます。eventId は信封の最上位で msgKey に渡され、Outbox msgId は別途生成されます。msgKey はコンシューマの業務冪等性を代替しません。payload に完全な PII は含めません。
 
-| eventType | payload |
+CRM は**片方向イベント配信元**（`crm_customer` は `partnerId` 列を持たず、Master からの書戻しイベントも消費しない）であり、計 11 種のイベントを配信します：
+
+| eventType | payload / 説明 |
 |---|---|
-| `crm.lead.converted.v1` | leadId、customerId、contactId、null 可の opportunityId |
-| `crm.opportunity.stage-changed.v1` / `crm.opportunity.won.v1` / `crm.opportunity.lost.v1` | opportunityId、stageId、status |
-| `crm.customer.owner-changed.v1` | customerId、oldOwnerUserId/newOwnerUserId、oldOwnerUnitId/newOwnerUnitId、cascadeOpenOpportunities |
+| `crm.lead.created.v1` / `crm.lead.assigned.v1` / `crm.lead.converted.v1` | リード新規作成・割当・変換（leadId、customerId、contactId、null 可の opportunityId） |
+| `crm.opportunity.stage-changed.v1` / `crm.opportunity.won.v1` / `crm.opportunity.lost.v1` | 商談の段階遷移および受注/失注（opportunityId、stageId、status） |
+| `crm.activity.completed.v1` | フォロー活動の完了 |
+| `crm.customer.owner-changed.v1` | 顧客担当者の変更（old/newOwnerUserId、old/newOwnerUnitId、cascadeOpenOpportunities） |
+| `CRM_CUSTOMER_CREATED` / `CRM_CUSTOMER_UPDATED` / `CRM_CUSTOMER_DELETED` | `CrmCustomerEventPublisher` が `crm-domain-event` へ配信（`blacklisted`、`deleted`、`status`、信用コード等を含む）。`omni-master` が信用コード優先で統合取引先へ名寄せするために利用 |
 
 ### 6.3 操作ログ
 
@@ -330,18 +338,18 @@ omni-frontend/src/
 
 - `ApiResponse/PageResult` は `src/types/api.ts` からのみインポート
 - ボタンは `v-permission` ディレクティブで同じコードを使用しますが、バックエンドが最終的なセキュリティ境界です
-- Customer 360 は Drawer コンポーネントを使用
+- Customer 360 は Drawer コンポーネントを使用；顧客一覧画面に「統合取引先 360 を表示」エントリ（`goPartner360`）を提供し、ステータス列は業務ステータスとブラックリストの二重タグを同時表示、`crm:pii:view` がない場合は編集フォームでマスク対象フィールドを自動編集不可化
 - Opportunity ページはテーブル + カンバンのデュアルビューを提供
 
 ## 9. 拡張とテストの入口
 
-集約、権限、イベント、Docker テストの手順は [開発 Wiki の CRM 拡張](guides/scaffold-development.jp.md#8-crm-拡張とコンテナテスト) に移動しました。現在のパイプライン/段階 API は読み取り専用です。管理機能や既存商談の移行は別途設計が必要で、将来計画を現行機能と見なしてはいけません。
+集約、権限、イベントの追加および Docker テスト手順は [Harness 二次開発](wiki/harness-secondary-development.jp.md) および [バックエンド規約](backend-patterns.jp.md) を参照してください。現在のパイプライン/段階 API は読み取り専用です。管理機能の開放や既存商談の移行は別途設計が必要であり、将来計画を現行機能と見なしてはいけません。
 
 ## 10. 検証の境界
 
 単体テストは状態機械、変換再実行、連鎖更新、PII、スコープ SQL、安全上の失敗分岐を含みます。Mock/メモリロックは実 MySQL の並行性や MQ 配送を証明しません。`CrmMysqlInterceptorIntegrationTest` は `CRM_TEST_MYSQL_URL` 設定時だけ有効で、テスト DB 資格情報も必要です。`crm_lead` を作成/削除するため、専用の破棄可能テスト DB だけを対象にします。
 
-最新の再利用 Docker Reactor 報告では、CRM の Surefire 報告は 16、用例は 45 で、41 成功、MySQL 4 件は条件付きスキップでした。これは今回の報告値で固定カバレッジの約束ではありません。履歴 `*IT` は `WP008_F_ENABLED` と独立環境の保護が必要で、今回の通常テストの結論には含まれず、無条件に有効化できません。実 UI/API の独立した証拠範囲は [CRM Wiki](guides/crm-flow.jp.md) にあります。
+最新の再利用 Docker Reactor 報告では、CRM 単体テストは `omni-crm` モジュールで `./mvnw clean install` に伴い実行されます。履歴 `*IT` は `WP008_F_ENABLED` と独立環境の保護が必要で、今回の通常テストの結論には含まれず、無条件に有効化できません。実際の画面と操作フローは [CRM 使用チュートリアル](wiki/usage-crm.jp.md) を参照してください。
 
 ## 11. 現在のソース入口
 

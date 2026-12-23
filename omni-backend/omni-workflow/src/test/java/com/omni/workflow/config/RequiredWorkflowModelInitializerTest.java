@@ -38,7 +38,10 @@ class RequiredWorkflowModelInitializerTest {
                 model(5L, "supplier-onboarding", "supplier"),
                 model(6L, "erp-payment-approval", "ERP_PAYMENT"),
                 model(7L, "erp-hr-leave-approval", "ERP_HR_LEAVE"),
-                model(8L, "erp-stocktake-resolution", "ERP_STOCKTAKE_RESOLUTION"));
+                model(8L, "erp-stocktake-resolution", "ERP_STOCKTAKE_RESOLUTION"),
+                model(9L, "partner_onboarding_two_stage", "PARTNER_ONBOARDING"),
+                model(10L, "partner_change_approval", "PARTNER_CHANGE"),
+                model(11L, "credit_temp_limit_approval", "CREDIT_LIMIT"));
         when(modelMapper.selectList(ArgumentMatchers.any())).thenReturn(models);
         RequiredWorkflowModelInitializer initializer = new RequiredWorkflowModelInitializer(
                 modelMapper, versionMapper, workflowModelService);
@@ -47,7 +50,8 @@ class RequiredWorkflowModelInitializerTest {
 
         assertThat(models).extracting(WfProcessModel::getCategory)
                 .containsExactly("purchase", "ASSET_TRANSFER", "ASSET_DISPOSAL", "SRM_SUPPLIER_ONBOARDING",
-                        "ERP_PAYMENT", "ERP_HR_LEAVE", "ERP_STOCKTAKE_RESOLUTION");
+                        "ERP_PAYMENT", "ERP_HR_LEAVE", "ERP_STOCKTAKE_RESOLUTION",
+                        "partner_onboarding", "partner_change", "credit_limit");
         verify(workflowModelService).publishModel(2L, "system");
         verify(workflowModelService).publishModel(3L, "system");
         verify(workflowModelService).publishModel(4L, "system");
@@ -55,6 +59,9 @@ class RequiredWorkflowModelInitializerTest {
         verify(workflowModelService).publishModel(6L, "system");
         verify(workflowModelService).publishModel(7L, "system");
         verify(workflowModelService).publishModel(8L, "system");
+        verify(workflowModelService).publishModel(9L, "system");
+        verify(workflowModelService).publishModel(10L, "system");
+        verify(workflowModelService).publishModel(11L, "system");
     }
 
     private WfProcessModel model(Long id, String key, String category) {

@@ -60,14 +60,27 @@ MQ 릴레이는 기반 시스템 책임으로 모든 테넌트의 대기 메시�
 
 | 내용 | 현재 경계 |
 |---|---|
-| sys_tenant | 통제된 테넌트 목록 |
-| sys_permission | 전역 권한 코드, 역할 인가는 테넌트별 |
-| sys_user_job_type | 공통 개인 작업 유형, 각 작업은 테넌트와 생성자를 가짐 |
+| `sys_tenant` | 통제된 테넌트 목록(전역 테이블, `tenant_id` 없음) |
+| `sys_permission` | **테넌트별 격리 권한 트리 테이블**(`tenant_id NOT NULL`); 신규 테넌트 개통 시 `AuthTenantTemplateProvisioner`가 템플릿 테넌트에서 복제하며 전역 무테넌트 목록이 아님 |
+| `sys_user_job_type` / `oauth2_registered_client` | 공통 개인 작업 유형 목록 및 OAuth2 클라이언트 등록 테이블(작업 인스턴스는 각자의 테넌트와 생성자를 보유) |
 | Nacos·XXL-JOB 등 | 관리 영역 규칙이 업무 데이터의 무제한 접근을 허용하지 않음 |
 | MQ Relay | 의도적 Outbox 교차 조회, 일반 쿼리는 제한 |
 | Flowable ACT_* | 엔진과 전용 쿼리에서 검사하며 일반 도메인 TenantLine에 일괄 위임하지 않음 |
 
 공유는 소유 규칙이 다르다는 뜻이며 신원·권한 검사를 없애지 않습니다.
+
+## 신규 테넌트 개통 오케스트레이션과 7대 ERP 모듈 초기화 경계
+
+신규 테넌트 생성은 단순히 `sys_tenant`에 한 행을 넣는 작업이 아닙니다. `omni-auth`의 `TenantProvisionServiceImpl`은 `PROVISIONING → ACTIVE / FAILED` 상태 머신을 관리하며, 먼저 Auth 내부에서 템플릿 테넌트로부터 역할·권한 트리(`sys_permission`)·기본 관리자를 복제한 뒤 Outbox로 `tenant.provision-requested.v1`을 발행해 다른 모듈의 멱등 초기화를 구동합니다(영수증은 `sys_tenant_provision_receipt`에 기록).
+
+현재 `scaffold/catalog/modules.yaml`은 각 서비스의 테넌트 초기화 능력을 두 유형으로 나눕니다.
+
+| 초기화 방식 | 적용 모듈 | 실제 동작 및 주의 경계 |
+|---|---|---|
+| `event`(비동기 이벤트 자동 초기화) | `auth`, `base`, `workflow`, `crm`, `srm`, `procurement`(및 기본 설정을 공유하는 `asset`) | `tenant.provision-requested.v1`을 소비해 기본 설정·역할을 자동 생성하고 `tenant.provision-result.v1`을 회신 |
+| `none`(업무 시드 자동 주입 없음) | **7대 ERP 서비스 전체**: `master`, `inventory`, `finance`, `sales`, `manufacturing`, `project`, `hr` | 개통 후 기본 법인 주체·계정과목표·창고·세율·휴가 유형·승인 라우팅을 자동 생성하지 않음. 신규 테넌트가 `ACTIVE`가 된 뒤 관리자가 마스터 데이터와 재무 개시 순서에 따라 직접 생성하거나 가져와 업무 기준선을 구축해야 함 |
+
+또한 `TenantServiceImpl`은 로그인 테넌트 목록에서 `provisioning_status = 'ACTIVE'`인 테넌트만 허용하고 `PROVISIONING` 또는 `FAILED` 상태 테넌트는 거부(409)하여, 초기화가 끝나지 않은 테넌트에서 업무를 수행하는 일을 방지합니다.
 
 ## 새 기능을 한 경로로 확인하기
 

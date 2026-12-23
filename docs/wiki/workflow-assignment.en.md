@@ -26,7 +26,7 @@ Ordinary starts reject simulation as another user and remove reserved initiator 
         safeVariables.remove(HrLeaveApprovalPolicy.MANAGER_VARIABLE);
 ```
 
-This makes the trusted initiator available when the first node resolves people. Flowable's authentication context is cleared in finally so the next request on the thread does not inherit it. This startup cleanup does not imply reserved fields in later approval variables are filtered.
+This makes the trusted initiator available when the first node resolves people; the ordinary entry also rejects direct starts of controlled dedicated models (payment, leave, stocktake disposal, etc.) and strips reserved payment, leave, and stocktake variables. Flowable's authentication context is cleared in finally so the next request on the thread does not inherit it. This cleanup happens at startup; see the next page for variable guards during approval completion in general vs. controlled flows.
 
 ## Choose an explicit version, not only a name
 
@@ -47,7 +47,7 @@ Idempotency here means replaying the same business intent without starting anoth
     }
 ```
 
-A repeat does not silently succeed in every case. The project compares business identifiers, model version and initiator, rejecting mismatches. It does not compare title, display name or a full digest of all variables.
+A repeat does not silently succeed in every case. The project compares business identifiers, model version, and initiator, rejecting mismatches; for controlled dedicated flows (payment, leave, stocktake variance disposal, business-partner/credit-control), it also compares a **SHA-256 `intentHash`** computed from the frozen snapshot to prevent replaying the same document number with a tampered amount or entity; general flows do not compare title, display name, or a digest of all ordinary variables.
 
 A STARTED record returns its original instance with replayed=true; an in-progress request returns 409. A FAILED record can be reserved again with the same requestId. Changing requestId while hitting the same failed business key does not automatically grant retry rights. After a timeout, use formal queries to establish state and retry the same intent with the same requestId rather than inventing new IDs.
 
@@ -97,7 +97,7 @@ The designer installs a node start execution listener. It resolves candidates **
                     delegateExecution, approvalMode, candidateUserIds.size());
 ```
 
-candidateUserIds is the collection, userId is the per-person element, and the assignee refers to userId. Counters are initialized on this activity's multi-instance root. A root-local marker prevents reinitialization or reusing a previous node's votes.
+candidateUserIds is the collection, userId is the per-person element, and the assignee refers to userId. Counters are initialized on this activity's multi-instance root. A root-local marker prevents reinitialization or reusing a previous node's votes. For controlled dedicated models such as ERP payment, HR leave, stocktake disposal, and business-partner/credit-control, `ScopedRoleAssignmentListener` additionally provides dedicated short-circuit dispatch branches that resolve candidates via `AuthInternalClient` and `PaymentApprovalMasterClient` (querying `omni-master` legal-entity authorization in real time) and enforce requester/counter recusal.
 
 The legacy TaskListener entry only logs and cannot replace this start listener. A compatible collection expression shares the resolution service, but legacy delegates differ in error and fallback handling. Missing assignment or roleCode can also cause an early return. Do not promise identical failure behavior for all old models.
 

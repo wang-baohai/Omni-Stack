@@ -2,7 +2,7 @@
 
 > 本文记录当前 CRM 实现的边界、契约和约束；中文为事实源。修改 CRM 代码前先读本文。
 > 工程入口：[架构](architecture.md)、[API 契约](api-contract.md)、[后端规范](backend-patterns.md)、[前端规范](frontend-patterns.md)。[原始设计](design/crm-design.md) 是历史基线，发生差异时以当前源码为准。
-> 操作教程与真实截图见 [CRM Wiki](guides/crm-flow.md)；扩展和 Docker 测试步骤见 [开发 Wiki](guides/scaffold-development.md#8-crm-扩展与容器测试)。
+> 操作教程与真实截图见 [CRM 使用教程](wiki/usage-crm.md)；架构与扩展步骤见 [Harness 二次开发](wiki/harness-secondary-development.md)。
 
 CRM 是独立微服务 `omni-crm`，覆盖售前闭环：线索 → 跟进 → 客户/联系人 → 商机 → 赢单或输单。产品、报价、合同、订单、开票、回款、营销自动化和客服工单不在 CRM 范围内。
 
@@ -127,7 +127,7 @@ DataPermission 不能替代显式的行级写授权；专用 SQL 可能忽略 ow
 |---|---|
 | Overview | `crm:overview:list` |
 | Lead | `crm:lead:list/create/update/delete/assign/convert/disqualify` |
-| Customer | `crm:customer:list/create/update/delete/transfer/status/blacklist` |
+| Customer | `crm:customer:list/create/update/delete/transfer/status/blacklist/rename/tax-change` |
 | Contact | `crm:contact:list/create/update/delete` |
 | Opportunity | `crm:opportunity:list/create/update/delete/assign/stage/reopen` |
 | Activity | `crm:activity:list/create/update/delete/complete/cancel` |
@@ -173,14 +173,19 @@ DISQUALIFIED → FOLLOWING（重新激活）
 
 - 首次转换要求 `QUALIFIED`；`DISQUALIFIED` 必填原因；`CONVERTED` 为终态
 
-### 4.2 Customer 状态
+### 4.2 Customer 状态与正交黑名单
 
 ```
-POTENTIAL → ACTIVE → DORMANT / LOST / BLACKLISTED
-DORMANT / LOST / BLACKLISTED → ACTIVE
+POTENTIAL → ACTIVE → DORMANT / LOST
+DORMANT / LOST → ACTIVE
+任意非黑名单状态（POTENTIAL / ACTIVE / DORMANT / LOST）→ 拉黑（blacklisted=1，记录 pre_blacklist_status）→ 恢复原状态
 ```
 
-Opportunity 赢单可将 POTENTIAL 自动转为 ACTIVE。客户有开放商机时不能直接删除。BLACKLISTED 使用独立命令和 `crm:customer:blacklist` 权限。
+- Opportunity 赢单可将 `POTENTIAL` 自动转为 `ACTIVE`。
+- **正交黑名单（`0005`）**：`crm_customer` 通过 `blacklisted`、`pre_blacklist_status`、`blacklist_reason`、`blacklisted_time` 独立维护拉黑标记，支持任意非黑名单态拉黑；解禁后按 `pre_blacklist_status` 精准恢复原态（均需 `crm:customer:blacklist`）。
+- **字段级权限守卫**：`CustomerServiceImpl.update()` 对客户更名和税号变更分别强校 `crm:customer:rename` 与 `crm:customer:tax-change`（无权返回 403）。
+- **信用代码规范化与租户唯一守卫（`0004`/`0006`）**：写入前去空白大写规范化，由生成列 `active_credit_code_guard` 保障同租户未删除客户唯一（冲突返回 409）。
+- **删除前跨服务引用防线**：删除前除校验无开放商机外，还经 `MasterInternalClient` 校验 `omni-master` 下游引用（存在引用返回 409，Master 不可用时 503 fail-closed）。
 
 ### 4.3 Opportunity 阶段
 
@@ -248,6 +253,7 @@ POST /api/crm/lead/{id}/convert
 | 活动 | `GET /activity/list` · `GET /activity/timeline` · `GET /activity/{id}` · `POST /activity` · `PUT /activity/{id}` · `DELETE /activity/{id}` |
 | 活动命令 | `POST /activity/{id}/complete` · `POST /activity/{id}/cancel` · `POST /activity/{id}/reschedule` |
 | 负责人候选 | `GET /options/owners` |
+| 内部商机接口（`InternalOpportunityController`） | 经 `X-Internal-Token` + `X-Tenant-Id` 供销售/ERP 内部查询商机上下文（不经 Gateway 暴露） |
 
 ### 5.3 Customer 360 分块权限
 
@@ -271,11 +277,15 @@ POST /api/crm/lead/{id}/convert
 
 `DomainEventEnvelope` 包含 `eventId/eventType/occurredAt/tenantId/producer`、`aggregateType/aggregateId/aggregateVersion`、`actorUserId` 和 `payload`。eventId 位于信封顶层，作为 msgKey 传递；Outbox msgId 另行生成，msgKey 不替代消费者业务幂等。payload 不传完整 PII。
 
-| eventType | payload |
+CRM 为**单向事件发布方**（`crm_customer` 无 `partnerId` 列，也不消费 Master 回写事件），共发布 11 类事件：
+
+| eventType | payload / 说明 |
 |---|---|
-| `crm.lead.converted.v1` | leadId、customerId、contactId、可空 opportunityId |
-| `crm.opportunity.stage-changed.v1` / `crm.opportunity.won.v1` / `crm.opportunity.lost.v1` | opportunityId、stageId、status |
-| `crm.customer.owner-changed.v1` | customerId、oldOwnerUserId/newOwnerUserId、oldOwnerUnitId/newOwnerUnitId、cascadeOpenOpportunities |
+| `crm.lead.created.v1` / `crm.lead.assigned.v1` / `crm.lead.converted.v1` | 线索新建、分配、转换（leadId、customerId、contactId、可空 opportunityId） |
+| `crm.opportunity.stage-changed.v1` / `crm.opportunity.won.v1` / `crm.opportunity.lost.v1` | 商机阶段流转与赢/输单（opportunityId、stageId、status） |
+| `crm.activity.completed.v1` | 跟进活动完成 |
+| `crm.customer.owner-changed.v1` | 客户负责人变更（old/newOwnerUserId、old/newOwnerUnitId、cascadeOpenOpportunities） |
+| `CRM_CUSTOMER_CREATED` / `CRM_CUSTOMER_UPDATED` / `CRM_CUSTOMER_DELETED` | 由 `CrmCustomerEventPublisher` 发布至 `crm-domain-event`（含 `blacklisted`、`deleted`、`status`、信用代码等），供 `omni-master` 按信用代码优先归并为统一客商 |
 
 ### 6.3 操作日志
 
@@ -328,18 +338,18 @@ omni-frontend/src/
 
 - `ApiResponse/PageResult` 只从 `src/types/api.ts` 导入
 - 按钮使用 `v-permission` 同码指令，但后端是最终安全边界
-- Customer 360 使用 Drawer 组件
+- Customer 360 使用 Drawer 组件；客户列表页提供「查看统一客商 360」入口（`goPartner360`），状态列同时展示业务状态与黑名单双标签，无 `crm:pii:view` 时编辑表单自动禁编脱敏字段
 - Opportunity 页面提供表格 + Kanban 双视图
 
 ## 9. 扩展与测试入口
 
-新增聚合、权限、事件及 Docker 测试步骤已归入 [开发 Wiki 的 CRM 扩展](guides/scaffold-development.md#8-crm-扩展与容器测试)。当前管道/阶段只有读取 API；开放管理、迁移既有商机等需要另行设计，不能把未来规划当作现有能力。
+新增聚合、权限、事件及 Docker 测试步骤见 [Harness 二次开发](wiki/harness-secondary-development.md) 与 [后端规范](backend-patterns.md)。当前管道/阶段只有读取 API；开放管理、迁移既有商机等需要另行设计，不能把未来规划当作现有能力。
 
 ## 10. 验证边界
 
 单元测试包含状态机、转换重放、级联、PII、范围 SQL 与安全失败分支；Mock/内存锁测试不证明真实 MySQL 并发或 MQ 投递。`CrmMysqlInterceptorIntegrationTest` 只有设置 `CRM_TEST_MYSQL_URL` 才启用，且还需要测试库凭据；它会创建和删除 `crm_lead`，只能指向专用可销毁测试库。
 
-最新复用的 Docker Reactor 报告中，CRM 有 16 个 Surefire 报告、45 个用例：41 通过、4 个 MySQL 用例按条件跳过。该数是本次报告快照，不是固定测试覆盖承诺。历史 `*IT` 受 `WP008_F_ENABLED` 和独立环境保护，不包含在本次默认测试结论中；不可盲目启用。真实界面与 API 演练的独立证据边界见 [CRM Wiki](guides/crm-flow.md)。
+最新复用的 Docker Reactor 报告中，CRM 单元测试在 `omni-crm` 模块随 `./mvnw clean install` 执行。历史 `*IT` 受 `WP008_F_ENABLED` 和独立环境保护，不包含在本次默认测试结论中；不可盲目启用。真实界面与操作流程见 [CRM 使用教程](wiki/usage-crm.md)。
 
 ## 11. 当前源码入口
 

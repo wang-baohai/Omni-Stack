@@ -90,7 +90,7 @@ sequenceDiagram
 
 ### 問題
 
-テナント分離とデータ権限は全 SQL に一貫して適用され、順序も正しくなければなりません。テナント条件 → データ範囲 → 楽観ロック → ページングです。
+テナント分離とデータ権限は全 SQL に一貫して適用され、順序も正しくなければなりません。テナント条件 → データ範囲 → 楽観ロック → ページングであり、現行順序は **TenantLine → DataPermission → OptimisticLocker → Pagination** に固定されています。
 
 ### 実装原文
 
@@ -332,6 +332,14 @@ Consumer は処理後に `InboxMetrics.record(destination, result)` を呼びま
 - メトリクスは消費結果を反映し、MQ 配送成功を証明しません。
 - メトリクス欠落は消費失敗を意味せず、未導入の可能性があります。
 
+## 9. ERP サービス横断の共通協業コンポーネント
+
+7 大 ERP サービスの組み込みに伴い、`omni-common-service` には業務サービス間で再利用する協業コンポーネントが追加されました（計 11 の業務サービスが本モジュールを導入：`crm`、`srm`、`procurement`、`asset`、`master`、`inventory`、`finance`、`sales`、`manufacturing`、`project`、`hr`）：
+
+- **期首残高設定の共通ストレージと DTO**（`OrderOpeningDtos` / `OrderOpeningStore`）：購買・販売などの注文系期首取込に対する統一構造と冪等永続化ラッパーを提供；
+- **税務設定プロジェクション**（`ApprovedTaxProjection`）：購買・販売・財務が承認済み税務設定を共有するための読み取り専用プロジェクション構造；
+- **プロジェクト帰属と収益委任**（`ProjectOrderAccess` / `ProjectOrderClient` / `ProjectProfitDelegation`）：サービス横断のプロジェクト検証および HMAC 署名付きプロジェクト収益照会委任メカニズムを提供。
+
 ## 付録：機能族と検証
 
 | 機能族 | 検証入口 |
@@ -350,6 +358,6 @@ Consumer は処理後に `InboxMetrics.record(destination, result)` を呼びま
 <details>
 <summary>事実境界とソース範囲に関する注記</summary>
 
-事実境界：29 個の Java ファイルを 8 つの機能族にまとめます。今回はアプリを起動しておらず、組み込み結論はソース条件に基づきます。
+事実境界：本モジュールは 35 個の Java ファイルで構成され、11 の業務サービス（`crm`/`srm`/`procurement`/`asset`/`master`/`inventory`/`finance`/`sales`/`manufacturing`/`project`/`hr`）をカバーします。今回はアプリを起動しておらず、組み込み結論はソース条件に基づきます。
 
 </details>

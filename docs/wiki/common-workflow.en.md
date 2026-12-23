@@ -2,7 +2,7 @@
 
 `omni-common-workflow` is a **library**, not a standalone service. It provides the approval runtime service `omni-workflow` with Flowable engine assembly, tenant context, generic approval actions and two extension points.
 
-Business services (procurement, asset, SRM) **do not depend on it**: they call `omni-workflow` through `/api/internal/workflow` and never embed Flowable themselves.
+Business services (the 6 approval-integrated services: SRM, procurement, asset, master data, finance, and HR) **do not depend on it**: they call `omni-workflow` through `/api/internal/workflow` and never embed Flowable themselves.
 
 ## 0. Three layers
 
@@ -10,7 +10,7 @@ In Omni-Stack's approval architecture, business records, the approval runtime se
 
 ```mermaid
 flowchart LR
-    BIZ["Business services<br/>procurement/asset/srm"] -->|internal API| WF["omni-workflow<br/>approval runtime service"]
+    BIZ["Business services (6)<br/>srm/procurement/asset/master/finance/hr"] -->|internal API| WF["omni-workflow<br/>approval runtime service"]
     WF --> LIB["omni-common-workflow<br/>engine assembly/tenant context/generic actions"]
     LIB --> FL["Flowable engine"]
 ```
@@ -145,7 +145,7 @@ This is **direct reassignment**: the method does not create a `DELEGATED` state,
 
 ### UserGroupLookup
 
-`UserGroupLookup` is the user-group lookup used by candidate resolution; `RbacUserGroupLookup` in `omni-workflow` implements it, and the candidate listener resolves role members through it.
+`UserGroupLookup` is the user-group lookup interface required by Flowable candidate-group extensions; `RbacUserGroupLookup` in `omni-workflow` implements it so Flowable's `CandidateManager` can resolve role-group membership. Note: when `ScopedRoleAssignmentListener` parses `omni:assignment` JSON on the task `start` event, it calls `omni-auth`'s `InternalWorkflowIdentityController` directly via `AuthInternalClient` (rather than going through `UserGroupLookup`).
 
 ### WorkflowNotificationService
 

@@ -7,7 +7,7 @@ import { reviewErrors, translationLocales } from './translation-review.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const preset = process.argv[2]
-assert.ok(['core', 'workflow', 'crm', 'supply-chain', 'full'].includes(preset))
+assert.ok(['core', 'workflow', 'crm', 'supply-chain', 'full', 'erp-full'].includes(preset))
 const checks = []
 function run(command, args, cwd = root) {
   const result = spawnSync(command, args, { cwd, encoding: 'utf8', stdio: 'inherit' })

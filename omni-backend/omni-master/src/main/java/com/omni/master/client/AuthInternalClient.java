@@ -6,7 +6,6 @@ import feign.RequestInterceptor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -68,9 +67,8 @@ public interface AuthInternalClient {
                               @RequestParam("tenantId") Long tenantId);
 
     /**
-     * Feign 内部认证配置。
+     * Feign 内部认证配置（非全局 @Configuration，仅作用于本客户端子上下文）。
      */
-    @Configuration
     class FeignConfig {
         /**
          * 注入内部服务令牌。
@@ -80,7 +78,7 @@ public interface AuthInternalClient {
          */
         @Bean
         public RequestInterceptor internalTokenInterceptor(
-                @Value("${omni.internal.api.token:}") String token) {
+                @Value("${omni.service.internal-api.token:}") String token) {
             return template -> {
                 if (StringUtils.hasText(token)) {
                     template.header("X-Internal-Token", token);
