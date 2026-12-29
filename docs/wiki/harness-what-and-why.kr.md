@@ -25,6 +25,10 @@ flowchart LR
     LEDGER -. "체크포인트 재개" .-> CTX
 ```
 
+Omni-Stack에서는 이러한 게이트와 통제된 도구를 compose.tools.yaml의 컨테이너 파이프라인에 고정해 모든 변경 사항이 재현 가능하게 검증되도록 합니다.
+
+![compose.tools.yaml의 자동 품질 게이트 및 도구 컨테이너 파이프라인](../images/ko-KR/evidence-harness-quality-gates.png)
+
 ## 실용적인 판단 기준
 
 Harness의 유무는 어떤 모델을 쓰는지가 아니라 세 질문으로 판단합니다.

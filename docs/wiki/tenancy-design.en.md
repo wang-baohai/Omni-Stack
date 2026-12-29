@@ -20,7 +20,9 @@ A shared-table design requires more than an extra column: every later access mus
 
 Business tables store the owning company identifier tenant_id. Server identity, explicit queries, tenant plugins, and domain data scope control access together.
 
-The project also separates databases by microservice responsibility. Authentication data and domain data have their own owners. That is **separation by service**, not a new set of databases for each company.
+![System tenant directory screen: a single shared microservice base separates each company's workspace by tenant identifier](../images/en-US/system-tenants.png)
+
+The project also separates databases by microservice responsibility. Authentication data and domain data have their own owners. That is separation by service, not a new set of databases for each company.
 
 Separate these two dimensions:
 
@@ -43,17 +45,19 @@ The next page uses real 3.5.16 source to show the mechanism rather than just lis
 
 ## Three kinds of “shared” that need care
 
-**Shared login still needs separate authorization.** Recognizing a person at one entry does not decide the tenant and operation at each business service.
+Shared login still needs separate authorization. Recognizing a person at one entry does not decide the tenant and operation at each business service.
 
-**A common plugin does not mean identical service configuration.** Auth explicitly provides tenant conditions; common-service domains can enable tenant/scope plugins; Workflow handles business and engine tables separately.
+A common plugin does not mean identical service configuration. Auth explicitly provides tenant conditions; common-service domains can enable tenant/scope plugins; Workflow handles business and engine tables separately.
 
-**A shared cache still distinguishes ownership.** One Redis can hold several companies' data when keys, reads, and invalidation retain the right company.
+A shared cache still distinguishes ownership. One Redis can hold several companies' data when keys, reads, and invalidation retain the right company.
 
 When reading an implementation, identify which path it uses instead of relying on a general slogan.
 
 ## Why global content still needs protection
 
-Tenant directories (`sys_tenant`), personal-job type catalogs (`sys_user_job_type`), OAuth2 client registrations, and infrastructure such as Nacos and XXL-JOB are not all ordinary business records owned by one company. By contrast, although `sys_permission` is often mistaken for a global catalog, its current table schema actually enforces `tenant_id NOT NULL` and is cloned from a template during new-tenant provisioning orchestration—making it a tenant-isolated permission tree.
+Tenant directories (sys_tenant), personal-job type catalogs (sys_user_job_type), OAuth2 client registrations, and infrastructure such as Nacos and XXL-JOB are not all ordinary business records owned by one company. By contrast, although sys_permission is often mistaken for a global catalog, its current table schema actually enforces tenant_id NOT NULL and is cloned from a template during new-tenant provisioning orchestration—making it a tenant-isolated permission tree.
+
+![Menu and permission tree management screen: each tenant independently maintains its own permission tree cloned from templates](../images/en-US/system-menu-permission-tree.png)
 
 Shared content has a different management boundary. It does not grant anonymous or ordinary business requests unrestricted read/write access. A relay scanning multiple tenants' messages does not justify cross-tenant business queries.
 

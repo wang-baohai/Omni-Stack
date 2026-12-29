@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "cargo-fundamentals-evolution",
+  "source": "docs/wiki/cargo-fundamentals-evolution.md",
+  "source_sha256": "3928b7d34f4544b9f06343dc79b1816e642c7f1ed7e7f1ebf417f1c73fe0fc39",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/cargo-fundamentals-evolution.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "614b11fae4d47998f164464b075e554bfcdfd4c57ff06d489b6388c957b4e6ed",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete four-generation air cargo evolution, Omni-Stack architectural rationale, honest capability boundary comparison, five future directions, and next-step navigation map in en-US.",
+        "technical_literals": "Verified all protocol, route, and service literals (Cargo-IMP, FBL/4, IATA ONE Record, /agent-portal, /api/booking/open/**, /api/internal/, 66 RBAC permissions, omni-booking, omni-workflow, omni-finance, AOC, GHA, DCS, CASS, e-AWB) match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified portal identity override, internal route 404 blocking, 6 default-off tenant flags, zero Flowable coupling, and honest scope boundaries remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero Han/CJK leakage and full usage-article compliance.",
+        "images_and_links": "Verified en-US screenshot path (../images/en-US/booking-cba-publish.png) and all 11 localized .en.md links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/cargo-fundamentals-evolution.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "93a6de776d4352bed90ce76edfda162f1709ca02f3bd6654656dc2ca1443d1cc",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete four-generation air cargo evolution, Omni-Stack architectural rationale, honest capability boundary comparison, five future directions, and next-step navigation map in ja-JP.",
+        "technical_literals": "Verified all protocol, route, and service literals (Cargo-IMP, FBL/4, IATA ONE Record, /agent-portal, /api/booking/open/**, /api/internal/, 66 RBAC permissions, omni-booking, omni-workflow, omni-finance, AOC, GHA, DCS, CASS, e-AWB) match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified portal identity override, internal route 404 blocking, 6 default-off tenant flags, zero Flowable coupling, and honest scope boundaries remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with ja-JP.json terminology and zero source-language leakage.",
+        "images_and_links": "Verified ja-JP screenshot path (../images/ja-JP/booking-cba-publish.png) and all 11 localized .jp.md links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/cargo-fundamentals-evolution.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "5e18ae30713f365da2b47d3a6364ee0e8cbaf888eb430b25bb1d9e53e7494b92",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete four-generation air cargo evolution, Omni-Stack architectural rationale, honest capability boundary comparison, five future directions, and next-step navigation map in ko-KR.",
+        "technical_literals": "Verified all protocol, route, and service literals (Cargo-IMP, FBL/4, IATA ONE Record, /agent-portal, /api/booking/open/**, /api/internal/, 66 RBAC permissions, omni-booking, omni-workflow, omni-finance, AOC, GHA, DCS, CASS, e-AWB) match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified portal identity override, internal route 404 blocking, 6 default-off tenant flags, zero Flowable coupling, and honest scope boundaries remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with ko-KR.json terminology and zero Han character leakage.",
+        "images_and_links": "Verified ko-KR screenshot path (../images/ko-KR/booking-cba-publish.png) and all 11 localized .kr.md links resolve cleanly."
+      }
+    }
+  }
+}

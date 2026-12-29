@@ -4,7 +4,7 @@
 
 ## 1. 프리셋 선택과 생성
 
-프리셋은 모듈을 선택하고 catalog가 의존 폐포를 계산합니다. `preset list`는 6종의 정식 프리셋(`core`, `workflow`, `crm`, `supply-chain`, `full`, `erp-full`)을 출력하며 `explain crm`은 explicit와 resolved를 표시합니다. 모듈 구성과 자원 예산은 [의존성 매트릭스](../preset-dependency-matrix.kr.md)를 기준으로 합니다.
+프리셋은 모듈을 선택하고 catalog가 의존 폐포를 계산합니다. preset list는 6종의 정식 프리셋(core, workflow, crm, supply-chain, full, erp-full)을 출력하며 explain crm은 explicit와 resolved를 표시합니다. 모듈 구성과 자원 예산은 [의존성 매트릭스](../preset-dependency-matrix.kr.md)를 기준으로 합니다.
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset list
@@ -19,7 +19,11 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset validate crm --output generated/wiki-crm
 ```
 
-`preset created: crm@...`와 `generated preset valid`를 확인합니다. scaffold.lock의 sourceDigest와 scaffoldDigest는 각각 원본 및 생성 프로젝트의 scaffold/ 디렉터리를 고정합니다. catalog, 프리셋, 문서와 AI 입력은 별도 해시/리소스 검사 대상입니다. 잠금 파일은 전체 애플리케이션 소스의 서명이 아니며 컴파일이나 업무 검증을 증명하지 않습니다. 새 디렉터리의 compose.tools.yaml, compose.docs.yaml, ai/adapters/bootstrap.mjs를 사용하고 자신의 저장소 URL과 비공개 .env를 준비합니다. 원본 저장소 절대 경로에 의존하지 않습니다.
+preset created: crm@...와 generated preset valid를 확인합니다. scaffold.lock의 sourceDigest와 scaffoldDigest는 각각 원본 및 생성 프로젝트의 scaffold/ 디렉터리를 고정합니다. catalog, 프리셋, 문서와 AI 입력은 별도 해시/리소스 검사 대상입니다. 잠금 파일은 전체 애플리케이션 소스의 서명이 아니며 컴파일이나 업무 검증을 증명하지 않습니다. 새 디렉터리의 compose.tools.yaml, compose.docs.yaml, ai/adapters/bootstrap.mjs를 사용하고 자신의 저장소 URL과 비공개 .env를 준비합니다. 원본 저장소 절대 경로에 의존하지 않습니다.
+
+아래 그림은 preset create 실행 전에 명시적 모듈 경계를 확인할 수 있도록 원본 저장소 scaffold/presets/ 아래 6종 정식 프리셋 구성 선언을 보여줍니다.
+
+![scaffold/presets 내 6종 정식 프리셋 구성 선언](../images/ko-KR/evidence-omni-cli-presets.png)
 
 ## 2. 일부 서비스 실행과 lite 모드
 
@@ -98,6 +102,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 볼륨을 보존합니다. 이번 실행의 고유 업무 키로 학습 데이터를 정리합니다. generated의 정확한 대상과 추가 개인 파일을 확인한 후 소유한 출력만 삭제합니다. 알 수 없는 디렉터리 덮어쓰기, git clean/reset --hard, Docker 전역 prune을 하지 않습니다. 원시 로그와 token은 저장소 밖에 둡니다. 런타임 문제 해결 및 관측성 진입점은 [관측성 연동과 문제 해결](../wiki/observability-practice.kr.md)을 참고하세요.
 
+위 검증 단계는 compose.tools.yaml이 제공하는 통합 컨테이너 빌드 및 품질 게이트 진입점에 기반해 로컬 검증 기준의 일관성을 유지합니다.
+
+![compose.tools.yaml의 컨테이너화 품질 게이트 및 빌드 검증 설정](../images/ko-KR/evidence-harness-quality-gates.png)
+
 ## 7. 실제 터미널 결과와 비교
 
 [2026-10-12 검증 기록](../reference/evidence/scaffold-2026-10-12.json)은 입력 소스 해시, 도구와 이미지 식별자, 시간, 검증 범위를 보관합니다. 아래 링크는 로컬 Docker의 실제 터미널 텍스트이며 네 언어가 공유합니다. 비공개 출력 경로의 자리표시자를 shell에 그대로 붙여 넣지 마세요.
@@ -125,10 +133,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ### 8.1 애그리거트, 권한, 이벤트 추가
 
-1. `database/changelog/crm/`에 forward-only changeSet을 추가하고 기존 master에 연결하며 실행된 마이그레이션은 바꾸지 않습니다. `CrmTenantEntity`는 BaseEntity에 tenantId를 추가합니다. owner, version, deleted의 존재는 구체적인 집계 테이블/엔터티에 따라 다르며 모든 새 테이블의 필수 열은 아닙니다. 실제 owner 매핑, 낙관적 잠금과 삭제 전략에 맞춰 schema/엔터티를 설계하고 기본 감사 규약을 유지합니다.
-2. 별도 요청/응답 DTO, Mapper, Service 인터페이스/구현, Controller를 추가합니다. 실제 `CrmDataPermissionHandler`에 owner 매핑을 등록하며 없는 owner 열을 필터링하지 않습니다.
-3. `scripts/sql/seed/auth.sql`에 API 권한과 역할 할당을 추가합니다. 필요하면 `crm.sql`과 `database/seed/manifest.yaml`의 SHA-256/검증 조건도 갱신합니다. `@PreAuthorize`와 `@ServiceDataScope`는 동일한 전체 코드를 사용하고 쓰기에 `@OperLog`, 버튼에 `v-permission`을 추가합니다.
-4. 트랜잭션에서 tenantId를 명시하여 `ReliableMessageRelay.send("crm-domain-out-0", envelope, tenantId, eventId)`를 호출하며 payload에 전체 PII를 넣지 않습니다. 소비자는 봉투 최상위 `eventId`를 읽고 소비자 식별자, 테넌트, 업무 의도와 함께 원자적으로 중복/충돌을 검사합니다. Broker msgKey만으로 업무 한 번 실행이 보장되지 않습니다.
+1. database/changelog/crm/에 forward-only changeSet을 추가하고 기존 master에 연결하며 실행된 마이그레이션은 바꾸지 않습니다. CrmTenantEntity는 BaseEntity에 tenantId를 추가합니다. owner, version, deleted의 존재는 구체적인 집계 테이블/엔터티에 따라 다르며 모든 새 테이블의 필수 열은 아닙니다. 실제 owner 매핑, 낙관적 잠금과 삭제 전략에 맞춰 schema/엔터티를 설계하고 기본 감사 규약을 유지합니다.
+2. 별도 요청/응답 DTO, Mapper, Service 인터페이스/구현, Controller를 추가합니다. 실제 CrmDataPermissionHandler에 owner 매핑을 등록하며 없는 owner 열을 필터링하지 않습니다.
+3. scripts/sql/seed/auth.sql에 API 권한과 역할 할당을 추가합니다. 필요하면 crm.sql과 database/seed/manifest.yaml의 SHA-256/검증 조건도 갱신합니다. @PreAuthorize와 @ServiceDataScope는 동일한 전체 코드를 사용하고 쓰기에 @OperLog, 버튼에 v-permission을 추가합니다.
+4. 트랜잭션에서 tenantId를 명시하여 ReliableMessageRelay.send("crm-domain-out-0", envelope, tenantId, eventId)를 호출하며 payload에 전체 PII를 넣지 않습니다. 소비자는 봉투 최상위 eventId를 읽고 소비자 식별자, 테넌트, 업무 의도와 함께 원자적으로 중복/충돌을 검사합니다. Broker msgKey만으로 업무 한 번 실행이 보장되지 않습니다.
 5. 다른 테넌트/owner, identity/scope 누락, 오래된 버전, 잘못된 상태, 롤백, 중복 메시지, PII 분기를 검증합니다. 보이지 않는 레코드 404, 버전/상태 충돌 409를 기대하고 실제 API의 HTTP와 R.code를 기록합니다.
 
 현재 Opportunity 파이프라인 관리 UI는 없습니다. 단계 관리 API/UI와 기존 참조 마이그레이션은 별도 설계가 필요하며 테이블 직접 수정만으로 확장이 완료되지 않습니다.
@@ -147,7 +155,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 ### 8.3 MySQL 인터셉터 검증이 필요한 경우
 
-`CrmMysqlInterceptorIntegrationTest`는 `crm_lead`를 DROP/CREATE합니다. 이번에 새로 만든 폐기 가능한 빈 DB만 대상으로 하며 기존 업무 DB를 사용하지 않습니다. 저장소 밖에 비공개 mysql-it.env(MYSQL_DATABASE=crm_it 및 강한 MYSQL_ROOT_PASSWORD), crm-it.env(CRM_TEST_MYSQL_URL은 `jdbc:mysql://crm-it-mysql:3306/crm_it?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai`, CRM_TEST_MYSQL_USERNAME=root, 같은 CRM_TEST_MYSQL_PASSWORD)를 준비합니다. 자격 증명을 Git, 이미지, 공유 터미널 기록에 넣지 않습니다.
+CrmMysqlInterceptorIntegrationTest는 crm_lead를 DROP/CREATE합니다. 이번에 새로 만든 폐기 가능한 빈 DB만 대상으로 하며 기존 업무 DB를 사용하지 않습니다. 저장소 밖에 비공개 mysql-it.env(MYSQL_DATABASE=crm_it 및 강한 MYSQL_ROOT_PASSWORD), crm-it.env(CRM_TEST_MYSQL_URL은 jdbc:mysql://crm-it-mysql:3306/crm_it?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai, CRM_TEST_MYSQL_USERNAME=root, 같은 CRM_TEST_MYSQL_PASSWORD)를 준비합니다. 자격 증명을 Git, 이미지, 공유 터미널 기록에 넣지 않습니다.
 
 PowerShell 예제는 학습 프로젝트 루트에서 이번 실행 소유 이름을 사용합니다. 비공개 경로/볼륨 이름은 작업자가 설정합니다. 이름 충돌 시 소유 관계를 확인하고 기존 리소스를 덮어쓰지 않습니다.
 

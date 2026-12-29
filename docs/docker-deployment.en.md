@@ -27,19 +27,23 @@ The main repository’s full profile declares 15 persistent services and one one
 
 Source: [compose.yaml](../compose.yaml), [compose.apps.yaml](../compose.apps.yaml), [compose.infra.yaml](../compose.infra.yaml).
 
+After the standard omni-stack project brings up the full stack and passes health checks, the container orchestration runtime status looks like this:
+
+![Container health status output in the standard Docker Compose project](images/en-US/evidence-docker-compose-ps.png)
+
 ## 2. Container Network Topology
 
-The standard project is `omni-stack` with default network `omni-stack_default`. Containers use Compose service names and container ports; host mappings are different addresses. Frontend/Gateway mappings do not specify a host IP, while other business diagnostics and middleware mappings bind to `127.0.0.1`. Management ports are not published. Check Docker state for actual exposure; local orchestration does not establish production HTTPS, isolation or high availability.
+The standard project is omni-stack with default network omni-stack_default. Containers use Compose service names and container ports; host mappings are different addresses. Frontend/Gateway mappings do not specify a host IP, while other business diagnostics and middleware mappings bind to 127.0.0.1. Management ports are not published. Check Docker state for actual exposure; local orchestration does not establish production HTTPS, isolation or high availability.
 
 Source: [compose.apps.yaml](../compose.apps.yaml), [compose.infra.yaml](../compose.infra.yaml).
 
 ## 3. Startup Chain & Health Checks
 
-Each service’s `depends_on` and probes define its startup conditions. Running containers, successful probes, completed migration and usable business functions are different states. The current Compose and image configuration own the complete fields.
+Each service’s depends_on and probes define its startup conditions. Running containers, successful probes, completed migration and usable business functions are different states. The current Compose and image configuration own the complete fields.
 
 ### 3.1 Layered Startup Order
 
-The migrator starts after MySQL is healthy. Nacos, XXL-JOB and backend migration gates require `service_completed_successfully`. Gateway explicitly waits for the migrator, Redis and Auth, not every downstream service. Frontend has no Compose `depends_on`; its dynamic DNS proxy can start before Gateway is ready, with requests failing in the meantime. The following excerpt shows actual Gateway and Frontend dependencies.
+The migrator starts after MySQL is healthy. Nacos, XXL-JOB and backend migration gates require service_completed_successfully. Gateway explicitly waits for the migrator, Redis and Auth, not every downstream service. Frontend has no Compose depends_on; its dynamic DNS proxy can start before Gateway is ready, with requests failing in the meantime. The following excerpt shows actual Gateway and Frontend dependencies.
 
 ```mermaid
 flowchart LR
@@ -62,25 +66,25 @@ Source: [compose.apps.yaml](../compose.apps.yaml), [compose.infra.yaml](../compo
 
 ### 3.2 Health Check Configuration Overview
 
-Backend probes use `MANAGEMENT_SERVER_PORT`. Formal Compose sets management ports `19900`–`19914` for the 15 services (auth 19900, base 19901, gateway 19902, workflow 19903, crm 19904, srm 19905, procurement 19906, asset 19907, master 19908, inventory 19909, finance 19910, sales 19911, manufacturing 19912, project 19913, hr 19914) without publishing those ports. The Dockerfile’s `8080` probe fallback does not read application YAML management ports; standalone image runs must explicitly keep them consistent. Startup grace is a probe setting, not a cold-start duration guarantee. The repository adds no separate Frontend health probe.
+Backend probes use MANAGEMENT_SERVER_PORT. Formal Compose sets management ports 19900–19914 for the 15 services (auth 19900, base 19901, gateway 19902, workflow 19903, crm 19904, srm 19905, procurement 19906, asset 19907, master 19908, inventory 19909, finance 19910, sales 19911, manufacturing 19912, project 19913, hr 19914) without publishing those ports. The Dockerfile’s 8080 probe fallback does not read application YAML management ports; standalone image runs must explicitly keep them consistent. Startup grace is a probe setting, not a cold-start duration guarantee. The repository adds no separate Frontend health probe.
 
 | Service | Probe | Interval / timeout / retries / startup grace |
 | --- | --- | --- |
-| `mysql` | `CMD-SHELL` / `mysqladmin ping` | `10s / 5s / 5 / 30s` |
-| `redis` | `CMD-SHELL` / `REDISCLI_AUTH / redis-cli ping` | `10s / 5s / 5 / 10s` |
-| `nacos` | `CMD` / `http://localhost:8848/nacos/` | `15s / 5s / 5 / 60s` |
+| mysql | CMD-SHELL / mysqladmin ping | 10s / 5s / 5 / 30s |
+| redis | CMD-SHELL / REDISCLI_AUTH / redis-cli ping | 10s / 5s / 5 / 10s |
+| nacos | CMD / `http://localhost:8848/nacos/` | 15s / 5s / 5 / 60s |
 
 <!-- omni:modules:rocketmq -->
 | Service | Probe | Interval / timeout / retries / startup grace |
 | --- | --- | --- |
-| `rocketmq-namesrv` | `CMD-SHELL` / `/dev/tcp/127.0.0.1/9876` | `10s / 5s / 5 / 30s` |
-| `rocketmq-broker` | `CMD-SHELL` / `/dev/tcp/127.0.0.1/10911` | `15s / 5s / 5 / 60s` |
+| rocketmq-namesrv | CMD-SHELL / /dev/tcp/127.0.0.1/9876 | 10s / 5s / 5 / 30s |
+| rocketmq-broker | CMD-SHELL / /dev/tcp/127.0.0.1/10911 | 15s / 5s / 5 / 60s |
 <!-- omni:modules:end -->
 
 <!-- omni:modules:xxl-job -->
 | Service | Probe | Interval / timeout / retries / startup grace |
 | --- | --- | --- |
-| `xxl-job-admin` | `CMD-SHELL` / `/dev/tcp/localhost/8080` | `15s / 5s / 5 / 60s` |
+| xxl-job-admin | CMD-SHELL / /dev/tcp/localhost/8080 | 15s / 5s / 5 / 60s |
 <!-- omni:modules:end -->
 
 Source: [Dockerfile](../docker/backend/Dockerfile), [compose.apps.yaml](../compose.apps.yaml), [compose.infra.yaml](../compose.infra.yaml).
@@ -91,7 +95,7 @@ Business services, the migrator, frontend and Broker have their own formal Docke
 
 ### 4.1 Backend Microservice Build
 
-The backend builder supplies JDK 25 and invokes Maven Wrapper. `dependency:go-offline` is a best-effort warmup; its failure does not waive the actual `package -pl '!omni-db-migrator'` gate. `SERVICE_NAME` chooses the final JAR rather than trimming that stage’s reactor. A separate migrator image runs its module tests. The command does not set `-DskipTests`, but conditional tests can still skip, so inspect reports. The excerpt shows actual build and entrypoint instructions.
+The backend builder supplies JDK 25 and invokes Maven Wrapper. dependency:go-offline is a best-effort warmup; its failure does not waive the actual package -pl '!omni-db-migrator' gate. SERVICE_NAME chooses the final JAR rather than trimming that stage’s reactor. A separate migrator image runs its module tests. The command does not set -DskipTests, but conditional tests can still skip, so inspect reports. The excerpt shows actual build and entrypoint instructions.
 
 ```dockerfile
 FROM maven:3.9-eclipse-temurin-25-alpine AS build
@@ -107,7 +111,7 @@ Source: [Dockerfile](../docker/backend/Dockerfile), [Dockerfile](../docker/migra
 
 ### 4.2 Frontend Build
 
-The frontend builder uses `node:22-alpine`, runs locked `npm ci` with a BuildKit npm cache and retry settings, then produces the production build. The runtime is `nginx:1.28-alpine`, copying dist and formal Nginx configuration and listening on 3000. These Dockerfile steps alone do not establish lint, browser or business acceptance.
+The frontend builder uses node:22-alpine, runs locked npm ci with a BuildKit npm cache and retry settings, then produces the production build. The runtime is nginx:1.28-alpine, copying dist and formal Nginx configuration and listening on 3000. These Dockerfile steps alone do not establish lint, browser or business acceptance.
 
 ```dockerfile
 FROM node:22-alpine AS build
@@ -125,25 +129,25 @@ Source: [Dockerfile](../docker/frontend/Dockerfile).
 
 ## 5. Compose Layered Configuration Breakdown
 
-`compose.yaml` includes `compose.infra.yaml`, `compose.apps.yaml` and `compose.observability.yaml`, combining services through profiles. Distinguish the standard business model from optional observability. A service has one formal definition. This reference explains boundaries; the Wiki owns complete startup operations.
+compose.yaml includes compose.infra.yaml, compose.apps.yaml and compose.observability.yaml, combining services through profiles. Distinguish the standard business model from optional observability. A service has one formal definition. This reference explains boundaries; the Wiki owns complete startup operations.
 
 Source: [compose.yaml](../compose.yaml), [compose.observability.yaml](../compose.observability.yaml).
 
 ### 5.1 MySQL 8.4
 
-MySQL 8.4 uses an explicit named data volume, normally `omni-stack_omni-mysql-data`. Its entrypoint no longer mounts aggregate SQL. The migration administrator creates databases and migrates them; each application uses a dedicated `omni_<service>_app` account scoped to its own schema, and the shared `omni_app` cross-schema grants are revoked after the switch. Nacos/XXL-JOB currently use root for their vendor database connections, so least privilege cannot be claimed for all infrastructure. Existing business tables without Liquibase history cause direct migrate to fail.
+MySQL 8.4 uses an explicit named data volume, normally omni-stack_omni-mysql-data. Its entrypoint no longer mounts aggregate SQL. The migration administrator creates databases and migrates them; each application uses a dedicated `omni_<service>_app` account scoped to its own schema, and the shared omni_app cross-schema grants are revoked after the switch. Nacos/XXL-JOB currently use root for their vendor database connections, so least privilege cannot be claimed for all infrastructure. Existing business tables without Liquibase history cause direct migrate to fail.
 
 Source: [compose.infra.yaml](../compose.infra.yaml), [LiquibaseMigrationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/LiquibaseMigrationService.java).
 
 ### 5.2 Redis 7.4
 
-Formal Redis 7.4 configuration declares a password and named volume, normally `omni-stack_omni-redis-data`, without explicitly enabling AOF. Check image/runtime configuration and actual persistence; retaining a volume does not mean every key reached disk or survives restart. The probe uses configured authentication, while TCP/running alone proves no session, cache or JWK behavior. Keep real passwords within private configuration/log boundaries.
+Formal Redis 7.4 configuration declares a password and named volume, normally omni-stack_omni-redis-data, without explicitly enabling AOF. Check image/runtime configuration and actual persistence; retaining a volume does not mean every key reached disk or survives restart. The probe uses configured authentication, while TCP/running alone proves no session, cache or JWK behavior. Keep real passwords within private configuration/log boundaries.
 
 Source: [compose.infra.yaml](../compose.infra.yaml).
 
 ### 5.3 Nacos v3.1.1
 
-Nacos v3.1.1 runs standalone with a MySQL vendor database. Ports 8080, 8848 and 9848 serve the console, HTTP API and client gRPC; formal host mappings are loopback-only. `NACOS_AUTH_TOKEN` and node identity secrets differ from console credentials. Clients share `NACOS_USERNAME=nacos` and its private password. After migration, bootstrap conditionally updates only the public seed BCrypt hash, preserving modified accounts.
+Nacos v3.1.1 runs standalone with a MySQL vendor database. Ports 8080, 8848 and 9848 serve the console, HTTP API and client gRPC; formal host mappings are loopback-only. NACOS_AUTH_TOKEN and node identity secrets differ from console credentials. Clients share NACOS_USERNAME=nacos and its private password. After migration, bootstrap conditionally updates only the public seed BCrypt hash, preserving modified accounts.
 
 Source: [compose.infra.yaml](../compose.infra.yaml), [NacosAdminBootstrap.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/NacosAdminBootstrap.java).
 
@@ -152,7 +156,7 @@ Source: [compose.infra.yaml](../compose.infra.yaml), [NacosAdminBootstrap.java](
 The project’s preset closure determines whether this capability is delivered. The implementation below applies only when that module is included.
 
 <!-- omni:modules:rocketmq -->
-NameServer uses container port 9876 and default host port 19876; this does not mean every Windows machine reserves the same range. Broker uses the repository image based on official 5.3.2, preparing the named-volume directory as uid 3000. Its standard volume is `omni-stack_omni-rocketmq-data`. Published ports are 10909, 10911 and 10912, excluding 10910. A TCP probe does not prove reliable-message delivery.
+NameServer uses container port 9876 and default host port 19876; this does not mean every Windows machine reserves the same range. Broker uses the repository image based on official 5.3.2, preparing the named-volume directory as uid 3000. Its standard volume is omni-stack_omni-rocketmq-data. Published ports are 10909, 10911 and 10912, excluding 10910. A TCP probe does not prove reliable-message delivery.
 
 Source: [Dockerfile](../docker/rocketmq/Dockerfile), [broker-docker.conf](../docker/rocketmq/broker-docker.conf), [compose.infra.yaml](../compose.infra.yaml).
 <!-- omni:modules:end -->
@@ -162,7 +166,7 @@ Source: [Dockerfile](../docker/rocketmq/Dockerfile), [broker-docker.conf](../doc
 The project’s preset closure determines whether this capability is delivered. The implementation below applies only when that module is included.
 
 <!-- omni:modules:xxl-job -->
-XXL-JOB Admin v3.3.1 PARAMS configure the database and a nonempty accessToken, not `xxl.job.login.username/password` login overrides. After migrate, bootstrap writes the private password’s SHA-256 only when the fixed admin account still matches the public seed hash; modified values remain unchanged. Executor accessToken values must match Admin. Changes to an existing Admin login password require coordinated database/private configuration updates. `.env.example` specifies 14–20 characters for this password.
+XXL-JOB Admin v3.3.1 PARAMS configure the database and a nonempty accessToken, not xxl.job.login.username/password login overrides. After migrate, bootstrap writes the private password’s SHA-256 only when the fixed admin account still matches the public seed hash; modified values remain unchanged. Executor accessToken values must match Admin. Changes to an existing Admin login password require coordinated database/private configuration updates. .env.example specifies 14–20 characters for this password.
 
 Source: [compose.infra.yaml](../compose.infra.yaml), [XxlJobAdminBootstrap.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/XxlJobAdminBootstrap.java).
 <!-- omni:modules:end -->
@@ -171,25 +175,25 @@ Source: [compose.infra.yaml](../compose.infra.yaml), [XxlJobAdminBootstrap.java]
 
 The main-repository reference includes Auth, Base, Workflow, CRM, SRM, Procurement, Asset, Gateway, Master, Inventory, Finance, Sales, Manufacturing, Project and HR. Their business container port is 8080, management ports are separate, and application databases are module-specific. Generated projects use retained configuration and the preset scope at the top of the page. The 15-service section title describes the main baseline, not a generated project’s running count. The table projects formal application configuration.
 
-| Service | `database` | Current source of truth |
+| Service | database | Current source of truth |
 | --- | --- | --- |
-| `omni-auth` | `omni_auth` | [application.yml](../omni-backend/omni-auth/src/main/resources/application.yml) |
-| `omni-base` | `omni_base` | [application.yml](../omni-backend/omni-base/src/main/resources/application.yml) |
-| `omni-workflow` | `omni_workflow` | [application.yml](../omni-backend/omni-workflow/src/main/resources/application.yml) |
-| `omni-crm` | `omni_crm` | [application.yml](../omni-backend/omni-crm/src/main/resources/application.yml) |
-| `omni-srm` | `omni_srm` | [application.yml](../omni-backend/omni-srm/src/main/resources/application.yml) |
-| `omni-procurement` | `omni_procurement` | [application.yml](../omni-backend/omni-procurement/src/main/resources/application.yml) |
-| `omni-asset` | `omni_asset` | [application.yml](../omni-backend/omni-asset/src/main/resources/application.yml) |
-| `omni-gateway` | `—` | [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) |
-| `omni-master` | `omni_master` | [application.yml](../omni-backend/omni-master/src/main/resources/application.yml) |
-| `omni-inventory` | `omni_inventory` | [application.yml](../omni-backend/omni-inventory/src/main/resources/application.yml) |
-| `omni-finance` | `omni_finance` | [application.yml](../omni-backend/omni-finance/src/main/resources/application.yml) |
-| `omni-sales` | `omni_sales` | [application.yml](../omni-backend/omni-sales/src/main/resources/application.yml) |
-| `omni-manufacturing` | `omni_manufacturing` | [application.yml](../omni-backend/omni-manufacturing/src/main/resources/application.yml) |
-| `omni-project` | `omni_project` | [application.yml](../omni-backend/omni-project/src/main/resources/application.yml) |
-| `omni-hr` | `omni_hr` | [application.yml](../omni-backend/omni-hr/src/main/resources/application.yml) |
+| omni-auth | omni_auth | [application.yml](../omni-backend/omni-auth/src/main/resources/application.yml) |
+| omni-base | omni_base | [application.yml](../omni-backend/omni-base/src/main/resources/application.yml) |
+| omni-workflow | omni_workflow | [application.yml](../omni-backend/omni-workflow/src/main/resources/application.yml) |
+| omni-crm | omni_crm | [application.yml](../omni-backend/omni-crm/src/main/resources/application.yml) |
+| omni-srm | omni_srm | [application.yml](../omni-backend/omni-srm/src/main/resources/application.yml) |
+| omni-procurement | omni_procurement | [application.yml](../omni-backend/omni-procurement/src/main/resources/application.yml) |
+| omni-asset | omni_asset | [application.yml](../omni-backend/omni-asset/src/main/resources/application.yml) |
+| omni-gateway | — | [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) |
+| omni-master | omni_master | [application.yml](../omni-backend/omni-master/src/main/resources/application.yml) |
+| omni-inventory | omni_inventory | [application.yml](../omni-backend/omni-inventory/src/main/resources/application.yml) |
+| omni-finance | omni_finance | [application.yml](../omni-backend/omni-finance/src/main/resources/application.yml) |
+| omni-sales | omni_sales | [application.yml](../omni-backend/omni-sales/src/main/resources/application.yml) |
+| omni-manufacturing | omni_manufacturing | [application.yml](../omni-backend/omni-manufacturing/src/main/resources/application.yml) |
+| omni-project | omni_project | [application.yml](../omni-backend/omni-project/src/main/resources/application.yml) |
+| omni-hr | omni_hr | [application.yml](../omni-backend/omni-hr/src/main/resources/application.yml) |
 
-Business ports are 8100–8114 in the same order as the table above (gateway is 8102 with no business database); inside Compose application containers, all listen on 8080. The `erp-full` profile in `compose.apps.yaml` includes all applications, while `full` and `supply-chain` currently retain the CRM/SRM/Procurement/Asset/Master combination and are not equivalent to `erp-full`; the exact delivery closure is governed by the catalog and preset documentation.
+Business ports are 8100–8114 in the same order as the table above (gateway is 8102 with no business database); inside Compose application containers, all listen on 8080. The erp-full profile in compose.apps.yaml includes all applications, while full and supply-chain currently retain the CRM/SRM/Procurement/Asset/Master combination and are not equivalent to erp-full; the exact delivery closure is governed by the catalog and preset documentation.
 
 ### 5.7 Frontend
 
@@ -203,19 +207,19 @@ Configuration combines Spring environment overrides and explicit YAML placeholde
 
 ### 6.1 Conversion Rules
 
-For example, `SERVER_PORT` configures business ports, while `MANAGEMENT_SERVER_PORT` and `MANAGEMENT_PORT` participate in management configuration and probe conventions. Compose uses `SPRING_CLOUD_NACOS_*_SERVER_ADDR` for Auth/Base/Workflow and also declares `NACOS_SERVER_ADDR` for CRM/Gateway/SRM and other YAML placeholders. Inspect each service. This page does not maintain a universal rule that mechanically replaces every hyphen with an underscore.
+For example, SERVER_PORT configures business ports, while MANAGEMENT_SERVER_PORT and MANAGEMENT_PORT participate in management configuration and probe conventions. Compose uses `SPRING_CLOUD_NACOS_*_SERVER_ADDR` for Auth/Base/Workflow and also declares NACOS_SERVER_ADDR for CRM/Gateway/SRM and other YAML placeholders. Inspect each service. This page does not maintain a universal rule that mechanically replaces every hyphen with an underscore.
 
 Source: [compose.apps.yaml](../compose.apps.yaml), [application.yml](../omni-backend/omni-auth/src/main/resources/application.yml), [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml).
 
 ### 6.2 Priority (High to Low)
 
-Command-line arguments, environment, profile files and imported configuration all participate in final values. Several current services declare `optional:nacos:...` imports; Nacos is not universally the lowest-priority source. Inspect active profiles, declared imports and key origins when diagnosing overrides. Publish only nonsecret key names and redacted conclusions.
+Command-line arguments, environment, profile files and imported configuration all participate in final values. Several current services declare optional:nacos:... imports; Nacos is not universally the lowest-priority source. Inspect active profiles, declared imports and key origins when diagnosing overrides. Publish only nonsecret key names and redacted conclusions.
 
 Source: [application.yml](../omni-backend/omni-auth/src/main/resources/application.yml), [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml).
 
 ### 6.3 Typical Overrides in Docker Deployment
 
-Inside Compose, databases, Redis, Nacos and NameServer use service names. Browser callbacks use browser-accessible entry points. Auth YAML falls back to OAuth port 8100, while formal Compose explicitly overrides `AUTH_OAUTH2_*_REDIRECT_URI` to Gateway 8102. The three paths appear in the actual configuration excerpt. Provider registration must match exactly; configuration does not prove successful external OAuth callbacks. Current Auth Compose also declares HTTP/HTTPS proxying through `host.docker.internal:7897` and internal NO_PROXY entries. These are source-configured addresses; external connectivity and proxy availability still need actual verification.
+Inside Compose, databases, Redis, Nacos and NameServer use service names. Browser callbacks use browser-accessible entry points. Auth YAML falls back to OAuth port 8100, while formal Compose explicitly overrides `AUTH_OAUTH2_*_REDIRECT_URI` to Gateway 8102. The three paths appear in the actual configuration excerpt. Provider registration must match exactly; configuration does not prove successful external OAuth callbacks. Current Auth Compose also declares HTTP/HTTPS proxying through host.docker.internal:7897 and internal NO_PROXY entries. These are source-configured addresses; external connectivity and proxy availability still need actual verification.
 
 ```yaml
 AUTH_FRONTEND_BASE_URL: http://localhost:3000
@@ -231,15 +235,15 @@ Source: [compose.apps.yaml](../compose.apps.yaml), [.env.example](../.env.exampl
 
 ## 7. Nginx Reverse Proxy Configuration
 
-Formal Compose Servlet services use the Spring Boot `server.max-http-request-header-size` property mapped to the `SERVER_MAXHTTPREQUESTHEADERSIZE` environment variable. The shared backend image also sets 32 KiB so the gateway can forward the complete ERP permission scope.
+Formal Compose Servlet services use the Spring Boot server.max-http-request-header-size property mapped to the SERVER_MAXHTTPREQUESTHEADERSIZE environment variable. The shared backend image also sets 32 KiB so the gateway can forward the complete ERP permission scope.
 
-The formal file is `docker/frontend/nginx.conf`. Container proxies target Gateway 8080. Current rules also include Docker DNS, header buffers, security headers and caching, so a simplified static proxy_pass example is not the complete current configuration.
+The formal file is docker/frontend/nginx.conf. Container proxies target Gateway 8080. Current rules also include Docker DNS, header buffers, security headers and caching, so a simplified static proxy_pass example is not the complete current configuration.
 
 Source: [nginx.conf](../docker/frontend/nginx.conf).
 
 ### 7.1 Configuration Breakdown
 
-`resolver 127.0.0.11 valid=10s ipv6=off` works with a variable upstream to avoid resolving an old container address only at startup. `/api/`, `/oauth2/` and `/.well-known/` proxy to Gateway; SPA routes fall back to index.html. HTML is not cached, while content-hashed assets use long caching. Locations redeclare required security headers to retain the baseline. The excerpt covers dynamic proxying only and cannot replace the entire file.
+resolver 127.0.0.11 valid=10s ipv6=off works with a variable upstream to avoid resolving an old container address only at startup. /api/, /oauth2/ and /.well-known/ proxy to Gateway; SPA routes fall back to index.html. HTML is not cached, while content-hashed assets use long caching. Locations redeclare required security headers to retain the baseline. The excerpt covers dynamic proxying only and cannot replace the entire file.
 
 ```nginx
 resolver 127.0.0.11 valid=10s ipv6=off;
@@ -257,23 +261,27 @@ Source: [nginx.conf](../docker/frontend/nginx.conf).
 
 ### 7.2 Common Mistake: proxy_pass Port
 
-Use `omni-gateway:8080` inside Docker. Port 8102 is a host mapping, and container localhost refers to that container. A route through `host.docker.internal` is not the formal proxy path; do not assume reachability or assert unmeasured performance. Gateway’s management health port is 19902. An actuator 404 on its business port does not mean the service stopped.
+Use omni-gateway:8080 inside Docker. Port 8102 is a host mapping, and container localhost refers to that container. A route through host.docker.internal is not the formal proxy path; do not assume reachability or assert unmeasured performance. Gateway’s management health port is 19902. An actuator 404 on its business port does not mean the service stopped.
 
 ## 8. Data Initialization & Persistence
 
-`database/changelog/` owns schema, `scripts/sql/seed/` owns formal DML, and `database/seed/manifest.yaml` owns inputs and assertions. Old manual init/migrate scripts are no longer runtime entries. Migration, existing-database adoption and normal application startup have different side effects and verification scopes.
+database/changelog/ owns schema, scripts/sql/seed/ owns formal DML, and database/seed/manifest.yaml owns inputs and assertions. Old manual init/migrate scripts are no longer runtime entries. Migration, existing-database adoption and normal application startup have different side effects and verification scopes.
 
 ### 8.1 Database Initialization Chain
 
-The main repository migration directory declares 14 business targets and 2 vendor targets. The seed manifest `1.0.3-erp-repair` registers 33 sources and 44 assertions. Generated projects use their own manifest. The formal migrator uses a dedicated administrator account for platform database creation, schema and seed migration, conditional XXL-JOB/Nacos bootstrap and seed verification. Business tables without Liquibase history reject direct migrate. adopt-current first verifies structural fingerprints, seeds and backup/restore evidence, then requires a two-phase confirmation exactly matching this report's `ADOPT:<sha256>` before syncing the baseline. The migrator supports seed-accept-ids to record approved assertion differences. Formal Compose does not declare that override by default, and the formal seed acceptance of the repair plan is based on `acceptedOverrides=0`.
+The main repository migration directory declares 14 business targets and 2 vendor targets. The seed manifest 1.0.3-erp-repair registers 33 sources and 44 assertions. Generated projects use their own manifest. The formal migrator uses a dedicated administrator account for platform database creation, schema and seed migration, conditional XXL-JOB/Nacos bootstrap and seed verification. Business tables without Liquibase history reject direct migrate. adopt-current first verifies structural fingerprints, seeds and backup/restore evidence, then requires a two-phase confirmation exactly matching this report's `ADOPT:<sha256>` before syncing the baseline. The migrator supports seed-accept-ids to record approved assertion differences. Formal Compose does not declare that override by default, and the formal seed acceptance of the repair plan is based on acceptedOverrides=0.
 
-Managed `omni_<service>_app` accounts use a dedicated schema of their own service, with runtime privileges SELECT, INSERT, UPDATE and DELETE. The migrator first confirms the account scope and completes the privileges of the literal schema, then revokes the old grants of that account within the original same-named scope. When MySQL disables `partial_revokes`, an escaped underscore qualifies the schema. Dedicated vendor accounts run through the original bootstrap path. Global, cross-schema, table-level or role grants require ownership verification before formal migration. Workflow uses the Flowable tables created by the formal migrator, with `database-schema-update: false` at runtime.
+Managed `omni_<service>_app` accounts use a dedicated schema of their own service, with runtime privileges SELECT, INSERT, UPDATE and DELETE. The migrator first confirms the account scope and completes the privileges of the literal schema, then revokes the old grants of that account within the original same-named scope. When MySQL disables partial_revokes, an escaped underscore qualifies the schema. Dedicated vendor accounts run through the original bootstrap path. Global, cross-schema, table-level or role grants require ownership verification before formal migration. Workflow uses the Flowable tables created by the formal migrator, with database-schema-update: false at runtime.
 
 Source: [MigrationTargetCatalog.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java), [MigrationCommandRunner.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/command/MigrationCommandRunner.java), [AdoptionService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/AdoptionService.java), [BackupEvidenceService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/BackupEvidenceService.java), [SeedVerificationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/seed/SeedVerificationService.java), [manifest.yaml](../database/seed/manifest.yaml).
 
+The screenshot below shows the database migration targets registered in MigrationTargetCatalog and the Outbox topology across business databases:
+
+![MigrationTargetCatalog database targets and Outbox integration topology](images/en-US/evidence-erp-outbox-topology.png)
+
 ### 8.2 Data Persistence Strategy
 
-The standard MySQL, Redis and Broker business volumes survive container recreation; ordinary down is not a data-deletion operation. `down -v` can remove business data and is not routine failure recovery. Recovery checks backup digests, source/restore server identity, age and actual restoration. An existing backup file is not a verified restore. Production backups and high availability require separate design.
+The standard MySQL, Redis and Broker business volumes survive container recreation; ordinary down is not a data-deletion operation. down -v can remove business data and is not routine failure recovery. Recovery checks backup digests, source/restore server identity, age and actual restoration. An existing backup file is not a verified restore. Production backups and high availability require separate design.
 
 Source: [compose.infra.yaml](../compose.infra.yaml), [BackupEvidenceService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/BackupEvidenceService.java).
 
@@ -287,7 +295,7 @@ Formal Compose/Dockerfiles do not configure global Docker-daemon registry-mirror
 
 ### 9.2 Maven Dependency Acceleration
 
-Backend and migrator Dockerfiles use `omni-backend/docker-settings.xml`, whose Aliyun mirror declares `mirrorOf=central` only. Warmup and package use Wrapper and formal settings. Tolerating warmup failures does not tolerate release-build failures. Cache/retry configuration does not guarantee current network downloads.
+Backend and migrator Dockerfiles use omni-backend/docker-settings.xml, whose Aliyun mirror declares mirrorOf=central only. Warmup and package use Wrapper and formal settings. Tolerating warmup failures does not tolerate release-build failures. Cache/retry configuration does not guarantee current network downloads.
 
 ```xml
 <mirror>
@@ -302,7 +310,7 @@ Source: [docker-settings.xml](../omni-backend/docker-settings.xml), [Dockerfile]
 
 ### 9.3 npm Dependency Acceleration
 
-The formal frontend Dockerfile uses a BuildKit npm cache, lockfile and fetch retries, without configuring `npm config set registry https://registry.npmmirror.com`. An optional mirror example is not current configuration. Separately validate registry/proxy changes and the lockfile rather than deleting every cache as diagnosis.
+The formal frontend Dockerfile uses a BuildKit npm cache, lockfile and fetch retries, without configuring npm config set registry https://registry.npmmirror.com. An optional mirror example is not current configuration. Separately validate registry/proxy changes and the lockfile rather than deleting every cache as diagnosis.
 
 Source: [Dockerfile](../docker/frontend/Dockerfile).
 
@@ -329,7 +337,7 @@ netsh interface ipv4 show excludedportrange protocol=tcp
 
 ## 11. Nacos v3.1.1 Health Check Endpoint Changes
 
-For Nacos v3.1.1, this repository configures an HTTP `GET /nacos/` probe. This does not establish endpoint history for every Nacos version. Console/API responses do not prove all applications registered.
+For Nacos v3.1.1, this repository configures an HTTP GET /nacos/ probe. This does not establish endpoint history for every Nacos version. Console/API responses do not prove all applications registered.
 
 ### 11.1 Change Description
 
@@ -375,7 +383,7 @@ The address Broker advertises must resolve and connect from the client’s netwo
 The project’s preset closure determines whether this capability is delivered. The implementation below applies only when that module is included.
 
 <!-- omni:modules:rocketmq -->
-Formal `docker/rocketmq/broker-docker.conf` declares `brokerIP1=rocketmq-broker`, one Broker and ASYNC_MASTER/ASYNC_FLUSH. Compose mounts that configuration and a named data volume and starts with --enable-proxy. The main repository’s single-node setup does not verify clusters or access from other networks.
+Formal docker/rocketmq/broker-docker.conf declares brokerIP1=rocketmq-broker, one Broker and ASYNC_MASTER/ASYNC_FLUSH. Compose mounts that configuration and a named data volume and starts with --enable-proxy. The main repository’s single-node setup does not verify clusters or access from other networks.
 
 ```properties
 brokerClusterName = DefaultCluster
@@ -394,7 +402,7 @@ Source: [broker-docker.conf](../docker/rocketmq/broker-docker.conf), [compose.in
 The project’s preset closure determines whether this capability is delivered. The implementation below applies only when that module is included.
 
 <!-- omni:modules:rocketmq -->
-Current applications use container address `rocketmq-namesrv:9876`; check the precise environment key in each service. Outbox insertion, Relay jobs, Broker receipt and consumer business commit are separate stages. Configuration or TCP success cannot be combined into delivery success.
+Current applications use container address rocketmq-namesrv:9876; check the precise environment key in each service. Outbox insertion, Relay jobs, Broker receipt and consumer business commit are separate stages. Configuration or TCP success cannot be combined into delivery success.
 
 ```yaml
 ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
@@ -405,7 +413,7 @@ Source: [compose.apps.yaml](../compose.apps.yaml).
 
 ## 13. Scaling Guide
 
-The repository delivers a local single-instance topology without a formal `compose.scale.yaml`. Service-discovery code alone does not make the fixed-port model directly scalable or establish production capacity.
+The repository delivers a local single-instance topology without a formal compose.scale.yaml. Service-discovery code alone does not make the fixed-port model directly scalable or establish production capacity.
 
 ### 13.1 Horizontal Scaling of Backend Services
 
@@ -498,39 +506,39 @@ Formal files are the sole execution source of truth. This section centralizes pr
 
 ### 16.1 Service Port Mapping Table
 
-This is a projection of the main repository’s formal default mappings, listing only explicitly published ports. The 15 management ports `19900`–`19914` have no host mapping. Generated projects use retained local configuration; actual bindings and health require runtime inspection.
+This is a projection of the main repository’s formal default mappings, listing only explicitly published ports. The 15 management ports 19900–19914 have no host mapping. Generated projects use retained local configuration; actual bindings and health require runtime inspection.
 
 | Service | Formal default port mapping |
 | --- | --- |
-| `omni-auth` | `127.0.0.1:8100:8080` |
-| `omni-base` | `127.0.0.1:8101:8080` |
-| `omni-workflow` | `127.0.0.1:8103:8080` |
-| `omni-crm` | `127.0.0.1:8104:8080` |
-| `omni-srm` | `127.0.0.1:8105:8080` |
-| `omni-procurement` | `127.0.0.1:8106:8080` |
-| `omni-asset` | `127.0.0.1:8107:8080` |
-| `omni-gateway` | `8102:8080` |
-| `omni-frontend` | `3000:3000` |
-| `mysql` | `127.0.0.1:3306:3306` |
-| `redis` | `127.0.0.1:6379:6379` |
-| `nacos` | `127.0.0.1:8080:8080`<br>`127.0.0.1:8848:8848`<br>`127.0.0.1:9848:9848` |
+| omni-auth | 127.0.0.1:8100:8080 |
+| omni-base | 127.0.0.1:8101:8080 |
+| omni-workflow | 127.0.0.1:8103:8080 |
+| omni-crm | 127.0.0.1:8104:8080 |
+| omni-srm | 127.0.0.1:8105:8080 |
+| omni-procurement | 127.0.0.1:8106:8080 |
+| omni-asset | 127.0.0.1:8107:8080 |
+| omni-gateway | 8102:8080 |
+| omni-frontend | 3000:3000 |
+| mysql | 127.0.0.1:3306:3306 |
+| redis | 127.0.0.1:6379:6379 |
+| nacos | 127.0.0.1:8080:8080<br>127.0.0.1:8848:8848<br>127.0.0.1:9848:9848 |
 
 <!-- omni:modules:rocketmq -->
 | Service | Formal default port mapping |
 | --- | --- |
-| `rocketmq-namesrv` | `127.0.0.1:19876:9876` |
-| `rocketmq-broker` | `127.0.0.1:10909:10909`<br>`127.0.0.1:10911:10911`<br>`127.0.0.1:10912:10912` |
+| rocketmq-namesrv | 127.0.0.1:19876:9876 |
+| rocketmq-broker | 127.0.0.1:10909:10909<br>127.0.0.1:10911:10911<br>127.0.0.1:10912:10912 |
 <!-- omni:modules:end -->
 
 <!-- omni:modules:xxl-job -->
 | Service | Formal default port mapping |
 | --- | --- |
-| `xxl-job-admin` | `127.0.0.1:18080:8080` |
+| xxl-job-admin | 127.0.0.1:18080:8080 |
 <!-- omni:modules:end -->
 
 ### 16.2 Local Initialization Accounts and Secret Sources
 
-Real secrets remain in private .env. `:?` rejects missing/empty values without proving placeholder replacement, strength or valid credentials. doctor treats replace-with and angle-bracket values as unconfigured and reports key names only; start scripts do not run doctor automatically. Current authentication/business facts and Wikis own application bootstrap accounts, tenants, Portal roles and password rules. Copying an admin string does not prove login success.
+Real secrets remain in private .env. :? rejects missing/empty values without proving placeholder replacement, strength or valid credentials. doctor treats replace-with and angle-bracket values as unconfigured and reports key names only; start scripts do not run doctor automatically. Current authentication/business facts and Wikis own application bootstrap accounts, tenants, Portal roles and password rules. Copying an admin string does not prove login success.
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev doctor
@@ -573,6 +581,6 @@ These entries own orchestration, builds, proxies, migration, seeds, presets, doc
 
 ## Appendix: Build Artifact Size Reference
 
-This page omits MB estimates lacking measurement time, image ID, platform and build scope. Image names use `OMNI_IMAGE_NAMESPACE`, default omni. Valid size evidence binds actual image identity; source tags alone do not prove local usage. Inventory and cleanup first establish ownership, references, backups and recoverability.
+This page omits MB estimates lacking measurement time, image ID, platform and build scope. Image names use OMNI_IMAGE_NAMESPACE, default omni. Valid size evidence binds actual image identity; source tags alone do not prove local usage. Inventory and cleanup first establish ownership, references, backups and recoverability.
 
 Source: [compose.apps.yaml](../compose.apps.yaml), [compose.infra.yaml](../compose.infra.yaml).

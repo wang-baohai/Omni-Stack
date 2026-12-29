@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo-capacity-pricing",
+  "source": "docs/wiki/usage-cargo-capacity-pricing.md",
+  "source_sha256": "8c3dc629daac63e5e6875b111ee1026bc08588475c73396161b8c65af6fdceb9",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo-capacity-pricing.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "4ead9dfb85c9bdbde4169c0b44c39743f79a6e0d16cd9ce1f239ff9ad5038736",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/usage-cargo-capacity-pricing.md and docs/wiki/usage-cargo-capacity-pricing.en.md for en-US during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/usage-cargo-capacity-pricing.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (en-US) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo-capacity-pricing.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "0724d5877c7931a3cce506c938f53f56f057bc022ca44b77321879e7cef8decf",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/usage-cargo-capacity-pricing.md and docs/wiki/usage-cargo-capacity-pricing.jp.md for ja-JP during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/usage-cargo-capacity-pricing.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ja-JP) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo-capacity-pricing.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "3cbf716f0dc925d801a30017eabe282b1af19cf98bce9cf613a7a9a447f3abd2",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/usage-cargo-capacity-pricing.md and docs/wiki/usage-cargo-capacity-pricing.kr.md for ko-KR during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/usage-cargo-capacity-pricing.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ko-KR) and valid published internal links with zero zh-CN image reuse."
+      }
+    }
+  }
+}

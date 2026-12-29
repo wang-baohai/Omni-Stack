@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "wiki-site-interface-copy",
+  "source": "docs/.vitepress/locales/zh-CN.json",
+  "source_sha256": "ae5945d6e4ed394558a58ee16d3789a95d311d4482b8cee435258f3cfb071e68",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/.vitepress/locales/en-US.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 21:05:00",
+      "result": "approved",
+      "translation_sha256": "b119ad90f27aa43657695e08a9d54a2da6532eed29fcbf95f83a35fca2c0effa",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified added cargoArch.fundamentals subgroup label and 1..8 sequential WIKI-17 navTitles match docs/.vitepress/locales/zh-CN.json 1:1 in en-US.",
+        "technical_literals": "Verified all JSON keys, chapter codes, subgroup keys, and document IDs match verbatim across en-US and zh-CN.",
+        "security_and_failure_semantics": "Verified notice strings, source-only disclaimers, and navigation semantics remain intact in en-US.",
+        "language_and_terminology": "Verified concise, natural en-US sidebar titles aligned with the Air Cargo fundamentals and engine chapters.",
+        "images_and_links": "Verified valid JSON syntax and 100% alignment with CARGO_ARCH_SUBGROUPS in docs/scripts/prepare-site.mjs."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/.vitepress/locales/ja-JP.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 21:05:00",
+      "result": "approved",
+      "translation_sha256": "e14026cb233d8b80ace91aa384cefb6b3b2da1af5e38e75fcf3488d949094891",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified added cargoArch.fundamentals subgroup label and 1..8 sequential WIKI-17 navTitles match docs/.vitepress/locales/zh-CN.json 1:1 in ja-JP.",
+        "technical_literals": "Verified all JSON keys, chapter codes, subgroup keys, and document IDs match verbatim across ja-JP and zh-CN.",
+        "security_and_failure_semantics": "Verified notice strings, source-only disclaimers, and navigation semantics remain intact in ja-JP.",
+        "language_and_terminology": "Verified concise, natural ja-JP sidebar titles aligned with the Air Cargo fundamentals and engine chapters.",
+        "images_and_links": "Verified valid JSON syntax and 100% alignment with CARGO_ARCH_SUBGROUPS in docs/scripts/prepare-site.mjs."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/.vitepress/locales/ko-KR.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 21:05:00",
+      "result": "approved",
+      "translation_sha256": "4bd9379b34635ab103b9b382f2684c5c185695d900378ab42f649dd5f6252ada",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified added cargoArch.fundamentals subgroup label and 1..8 sequential WIKI-17 navTitles match docs/.vitepress/locales/zh-CN.json 1:1 in ko-KR.",
+        "technical_literals": "Verified all JSON keys, chapter codes, subgroup keys, and document IDs match verbatim across ko-KR and zh-CN.",
+        "security_and_failure_semantics": "Verified notice strings, source-only disclaimers, and navigation semantics remain intact in ko-KR.",
+        "language_and_terminology": "Verified concise, natural ko-KR sidebar titles aligned with the Air Cargo fundamentals and engine chapters.",
+        "images_and_links": "Verified valid JSON syntax and 100% alignment with CARGO_ARCH_SUBGROUPS in docs/scripts/prepare-site.mjs."
+      }
+    }
+  }
+}

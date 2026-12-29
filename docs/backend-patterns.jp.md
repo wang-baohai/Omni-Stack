@@ -15,19 +15,19 @@ HTTP/validation   Domain rules   SQL/data access
 
 - HTTP 入力を受け、宣言済み制約を検証し、入口の権限・本人情報を確認して Service を呼びます。ドメインの状態遷移と永続化規則は Service が担います。
 - 通常の業務 API は `R<T>` / `R<PageResult<T>>` を使用します。OAuth/OIDC、リダイレクト、Actuator などは各プロトコルの応答を維持します。
-- `@Valid` は DTO に宣言された制約を実行するもので、テナント所属、可視性、一意性や業務状態の検証を代替しません。DTO は独立クラスまたは static 内部クラスとします。
+- @Valid は DTO に宣言された制約を実行するもので、テナント所属、可視性、一意性や業務状態の検証を代替しません。DTO は独立クラスまたは static 内部クラスとします。
 - URL、HTTP メソッド、フィールドは実際の Controller が定義します。模式例・抜粋は完全な呼出可能 API ではありません。書込入口の追加では権限 seed、移行検証とフロントエンド権限も更新します。
 
 ### Service Layer
 
-- `XxxService` と `XxxServiceImpl` を分け、業務実装に `@Service` を付けてコンストラクタで依存を渡します。
+- XxxService と XxxServiceImpl を分け、業務実装に @Service を付けてコンストラクタで依存を渡します。
 - 原子性が必要なローカル境界にトランザクションを宣言します。読み取り専用の要否は整合性要件で判断し、既存の全メソッドにトランザクションがあるとは推定しません。
 - 新規ドメイン Service には本人情報・tenantId・業務引数を明示し、HTTP オブジェクトはアダプタに置きます。既存の例外はモジュール契約に従って扱います。
 
 ### Repository / DAO Layer
 
-- 業務永続化は主に MyBatis-Plus の `XxxMapper` を使います。Flowable 内部の永続化はエンジンが管理し、それを汎用 JPA 導入の根拠とはしません。
-- Mapper はデータアクセス、Service はドメイン判断を担います。値は `#{}` でバインドし、動的な表名・列名・ソート識別子には制御されたマッピングを用い、利用者入力を直接連結しません。
+- 業務永続化は主に MyBatis-Plus の XxxMapper を使います。Flowable 内部の永続化はエンジンが管理し、それを汎用 JPA 導入の根拠とはしません。
+- Mapper はデータアクセス、Service はドメイン判断を担います。値は #{} でバインドし、動的な表名・列名・ソート識別子には制御されたマッピングを用い、利用者入力を直接連結しません。
 - 独自 SQL、子表結合とテナント横断ジョブでは所属・データ範囲を個別確認します。Starter の依存追加だけで全 SQL の保護は証明できません。
 
 ## Dependency Injection (DI)
@@ -43,7 +43,7 @@ public class UserController {
 }
 ```
 
-`@Autowired` フィールド注入は禁止です。通常は `@RequiredArgsConstructor` + `final` を使います。`@Lazy`、任意依存、初期化分岐が必要なら明示コンストラクタ、`@Bean` メソッド、`ObjectProvider` を使えます。既存の OperLogProducer / OperLogAutoConfiguration が例です。
+@Autowired フィールド注入は禁止です。通常は @RequiredArgsConstructor + final を使います。@Lazy、任意依存、初期化分岐が必要なら明示コンストラクタ、@Bean メソッド、ObjectProvider を使えます。既存の OperLogProducer / OperLogAutoConfiguration が例です。
 
 ### 設計上の根拠: なぜ @RequiredArgsConstructor を使い @Autowired を使わないのか
 
@@ -56,7 +56,7 @@ public class UserController {
 
 ## Validation
 
-`@Valid @RequestBody` と Jakarta Bean Validation を組み合わせます。以下は CreateDictTypeRequest の抜粋で、他フィールドと imports は省略しています。四言語ともソースの中国語診断文を保持します。
+@Valid @RequestBody と Jakarta Bean Validation を組み合わせます。以下は CreateDictTypeRequest の抜粋で、他フィールドと imports は省略しています。四言語ともソースの中国語診断文を保持します。
 
 ```java
 /** 字典类型编码 */
@@ -149,7 +149,7 @@ imports は java、jakarta、第三者、com.omni の順でグループ化しま
 
 ## Comments
 
-新規 public クラス・メソッドに Javadoc を付け、重要フィールドや不明瞭な処理を必要に応じ説明します。コードコメントは中国語とし、名前の繰返しを避けます。TODO は `// TODO: [module] description`、FIXME は問題と境界を明示します。規約を既存コード全体の適合証明にしません。
+新規 public クラス・メソッドに Javadoc を付け、重要フィールドや不明瞭な処理を必要に応じ説明します。コードコメントは中国語とし、名前の繰返しを避けます。TODO は // TODO: [module] description、FIXME は問題と境界を明示します。規約を既存コード全体の適合証明にしません。
 
 ## Security & Permission
 
@@ -188,6 +188,10 @@ common-service 永続化を有効にした CRM/SRM/Procurement/Asset は TenantL
 
 新しいテーブルは所属サービスの DataScopeTablePolicy / handler を更新し、owner、現在の使用者、テナント共有、子関係を区別します。存在しない owner 列への条件や組織 ID をユーザー外部キーとみなす対応を作りません。DataPermission は Pagination より前です。
 
+下図は、MyBatisPlusConfig においてデータ権限インターセプターがページネーションインターセプターより先に登録されているソース証拠です。
+
+![MyBatisPlusConfig でデータ権限がページネーションより先に登録されるチェーン証拠](images/ja-JP/evidence-common-mybatis-chain.png)
+
 OnlineUserServiceImpl は Redis オンライン利用者を明示確認します。ALL は横断動作を保ち、他はテナント所属の後に SELF または組織範囲を検査します。強制ログアウトは Redis 更新と成功監査の前に対象確認し、本人・テナント・有効範囲欠落は業務コード 403 です。この固有動作を全 SQL に一般化しません。
 
 ### ThreadLocal Usage Guidelines
@@ -218,6 +222,10 @@ XssFilter はテナント Header から設定を取得します。テナント�
 規則フィルタは出力エンコーディングやリッチテキストの信頼方針を代替しません。Gateway の X-Content-Type-Options: nosniff、X-Frame-Options: DENY、Referrer-Policy は応答防御で、入力を浄化しません。
 
 Auth XssConfigProviderImpl は xss:enabled:{tenantId} / xss:rules:{tenantId} を TTL 30 分で使います。開閉・規則更新後は XssConfigServiceImpl が両キーを削除し、TTL 任せにしません。削除はローカルトランザクション内なので commit と並行 cache 再投入の競合解消を証明しません。Auth Provider は全 Redis 障害を捕捉して DB に戻るわけでもありません。
+
+テナント単位の XSS スイッチとフィルタルールはシステム管理画面で一元管理でき、更新時にキャッシュ無効化をトリガーします。
+
+![システム管理画面のテナント単位 XSS 防御設定画面](images/ja-JP/system-xss-config.png)
 
 common-service CachedServiceXssConfigProvider は cache 失敗後に Auth を試し、失敗・結果なしなら DefaultXssSettingsFallback の有効な基準規則へ戻ります。正式な設定が無効ならその状態を保持します。Provider の設定順、Jackson と Filter Bean を同時確認します。[開発ガイド](guides/scaffold-development.jp.md)を参照してください。
 
@@ -283,7 +291,7 @@ public R<SysDictType> update(@PathVariable Long id,
 
 ### Development Constraints
 
-- 操作ログが必要な新規書込は機密性に応じ注釈を設定します。**omni-auth は omni-common-operlog 依存も @OperLog も禁止**です。認証イベントは sys_audit_log に保存し、ログイン記録は読み取り専用投影で、別 sys_login_log は作りません。
+- 操作ログが必要な新規書込は機密性に応じ注釈を設定します。omni-auth は omni-common-operlog 依存も @OperLog も禁止です。認証イベントは sys_audit_log に保存し、ログイン記録は読み取り専用投影で、別 sys_login_log は作りません。
 - Mapper と SpEL の実解決が必要です。tenantId 属性を持つスナップショットは現在の正 tenantId と一致するものだけを残し、属性のないグローバル型は既存動作を保ちます。スナップショット確認は書込認可ではありません。
 - OperLogSanitizer は対象項目、電話、メール、資格情報断片の規則秘匿で、任意テキスト全部の秘匿ではありません。長い文字列は先頭 4000 文字に ...[TRUNCATED] を付加するため全長 4000 以下ではありません。JSON が不正になることがあり、DB スナップショット列は JSON なので長大スナップショットの保存成功を保証しません。
 - 対象メソッドの例外は伝播します。後処理は Exception を捕捉し、SpEL / Mapper 探索には局所フォールバックがあります。実行前スナップショットの照会と ID cast はすべて保護内ではなく、全収集失敗が業務に影響しないとは断定できません。
@@ -342,13 +350,13 @@ WebFlux Gateway は omni-common-redis-reactive のみ、Servlet は同期モジ�
 
 | 項目 | 現規約または正式 Docker 値 |
 |---|---|
-| `server.port` / `SERVER_PORT` | 既定のホスト業務入口 8100–8114（auth 8100、base 8101、gateway 8102、workflow 8103、crm 8104、srm 8105、procurement 8106、asset 8107、master 8108、inventory 8109、finance 8110、sales 8111、manufacturing 8112、project 8113、hr 8114）、アプリコンテナ HTTP 8080、Frontend 3000 |
-| `spring.application.name` | omni-auth、omni-base、omni-gateway、omni-workflow、omni-crm、omni-srm、omni-procurement、omni-asset、omni-master、omni-inventory、omni-finance、omni-sales、omni-manufacturing、omni-project、omni-hr（サービス別設定） |
+| server.port / SERVER_PORT | 既定のホスト業務入口 8100–8114（auth 8100、base 8101、gateway 8102、workflow 8103、crm 8104、srm 8105、procurement 8106、asset 8107、master 8108、inventory 8109、finance 8110、sales 8111、manufacturing 8112、project 8113、hr 8114）、アプリコンテナ HTTP 8080、Frontend 3000 |
+| spring.application.name | omni-auth、omni-base、omni-gateway、omni-workflow、omni-crm、omni-srm、omni-procurement、omni-asset、omni-master、omni-inventory、omni-finance、omni-sales、omni-manufacturing、omni-project、omni-hr（サービス別設定） |
 | spring.datasource.* | 正式 mysql:3306、サービスごとの `omni_<service>_app`（自 Schema のみ）、OMNI_DB_PASSWORD。Gateway に業務データソースなし |
 | spring.data.redis.* | 正式 redis:6379、DB とシリアライズはサービス別 |
 | spring.cloud.nacos.discovery.server-addr | 正式 nacos:8848。Auth/Base/Workflow とドメインの変数対応は各設定に従う |
 | spring.cloud.nacos.discovery.ip | Compose は container 検出用に空。ホスト loopback 固定ではない |
-| auth.jwks.uri / AUTH_JWKS_URI | Gateway YAML `http://localhost:8100/oauth2/jwks`、Compose `http://omni-auth:8080/oauth2/jwks` |
+| auth.jwks.uri / AUTH_JWKS_URI | Gateway YAML `http://localhost:8100/oauth2/jwks`、Compose http://omni-auth:8080/oauth2/jwks |
 | auth.jwks.cache-ttl | Gateway 既定 5m |
 | spring.profiles.active | Spring Profile、Compose profile、CLI preset を区別 |
 
@@ -362,7 +370,7 @@ common-mybatis YAML は map-underscore-to-camel-case=true、論理削除列 dele
 
 | 項目 | 現 Base または正式 Docker 値 |
 |---|---|
-| xxl.job.admin.addresses | YAML http://127.0.0.1:18080/xxl-job-admin、Compose http://xxl-job-admin:8080/xxl-job-admin |
+| xxl.job.admin.addresses | YAML `http://127.0.0.1:18080/xxl-job-admin`、Compose http://xxl-job-admin:8080/xxl-job-admin |
 | xxl.job.executor.appname | omni-base |
 | xxl.job.executor.port | Base YAML 9901。属性クラスの汎用 fallback 9999、他サービスは個別設定 |
 | xxl.job.executor.address / ip | Compose http://omni-base:9901/ / omni-base |

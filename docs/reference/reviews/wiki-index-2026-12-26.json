@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "wiki-index",
+  "source": "docs/wiki/index.md",
+  "source_sha256": "c1e5cf60f2157a0d4c6dfea416f0e52ceb74215fafa36d9f28000fe9aa9843fb",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/index.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:15:00",
+      "result": "approved",
+      "translation_sha256": "5c10fa107beb5139e733cfa3b2a417aaf3b5231ee55ed0a59e935f18a3e097d0",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated 4-locale Wiki home page map to reflect the 14 top-level menus (Project overview -> Illustrated tutorials -> 12 deep-dive topics). Matches docs/wiki/index.md in en-US.",
+        "technical_literals": "Verified all section IDs, route paths, JSON keys, and technical terms match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified canonical links, preset fallback semantics, and source-only boundaries remain intact in en-US.",
+        "language_and_terminology": "Verified natural en-US phrasing aligned with Omni-Stack localized UI conventions with zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US image paths and sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/index.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:15:00",
+      "result": "approved",
+      "translation_sha256": "4389ef8c8ece55d9ff2d97721585222e0734e626429a5631ef63f44387d648a0",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated 4-locale Wiki home page map to reflect the 14 top-level menus (Project overview -> Illustrated tutorials -> 12 deep-dive topics). Matches docs/wiki/index.md in ja-JP.",
+        "technical_literals": "Verified all section IDs, route paths, JSON keys, and technical terms match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified canonical links, preset fallback semantics, and source-only boundaries remain intact in ja-JP.",
+        "language_and_terminology": "Verified natural ja-JP phrasing aligned with Omni-Stack localized UI conventions with zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP image paths and sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/index.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:15:00",
+      "result": "approved",
+      "translation_sha256": "f0ce3b7cecfb6493acb5a71cb0b4f3cdbba4798e0f81aca9287b1f405a91c589",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated 4-locale Wiki home page map to reflect the 14 top-level menus (Project overview -> Illustrated tutorials -> 12 deep-dive topics). Matches docs/wiki/index.md in ko-KR.",
+        "technical_literals": "Verified all section IDs, route paths, JSON keys, and technical terms match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified canonical links, preset fallback semantics, and source-only boundaries remain intact in ko-KR.",
+        "language_and_terminology": "Verified natural ko-KR phrasing aligned with Omni-Stack localized UI conventions with zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR image paths and sibling links resolve cleanly."
+      }
+    }
+  }
+}

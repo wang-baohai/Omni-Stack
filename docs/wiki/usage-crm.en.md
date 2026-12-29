@@ -73,11 +73,11 @@ How to recover: the form stops you when the name is missing; if a duplicate is s
 
 The simplest way to record a call or visit is “Quick Follow-up” in the lead row: enter the subject, type, content and planned time, then save. Saving a plan does not mark it complete. After the interaction, find the activity in “Activities” and choose “Complete”. The lead row’s “Timeline” lets you read existing activities without creating or changing a record.
 
-- **Moving a lead to “following”**: create and complete a follow-up activity for the lead; the status then changes from “new lead” to “following”. That is the real rule, not a button that sets the status directly.
-- **Assigning an owner**: a manager can select leads and use “Batch Assign”, or choose assignment from the row’s “More” menu. Select the colleague and enter a reason, then refresh to check the owner. The colleague must be active, have an organization and fall within your assignment scope. A department manager cannot assign to a different department outside that scope. Representatives without assignment permission do not see the action.
-- **Disqualify and reopen**: disqualify when there is no value; when the prospect returns, reopen the lead and it becomes “following” again.
-- **Qualify**: only a “following” lead can be qualified; after that it is ready for conversion.
-- **Edit**: use “More” → “Edit” in the row to change company, mobile and source; a converted lead cannot be edited.
+- Moving a lead to “following”: create and complete a follow-up activity for the lead; the status then changes from “new lead” to “following”. That is the real rule, not a button that sets the status directly.
+- Assigning an owner: a manager can select leads and use “Batch Assign”, or choose assignment from the row’s “More” menu. Select the colleague and enter a reason, then refresh to check the owner. The colleague must be active, have an organization and fall within your assignment scope. A department manager cannot assign to a different department outside that scope. Representatives without assignment permission do not see the action.
+- Disqualify and reopen: disqualify when there is no value; when the prospect returns, reopen the lead and it becomes “following” again.
+- Qualify: only a “following” lead can be qualified; after that it is ready for conversion.
+- Edit: use “More” → “Edit” in the row to change company, mobile and source; a converted lead cannot be edited.
 
 How to recover: a status error means the previous step is incomplete (for example, qualifying before completing a follow-up); complete the steps in order instead of clicking repeatedly.
 
@@ -106,7 +106,7 @@ Where to start: “Customers” on the left.
 
 ![Customer list: number, name, industry, level, phone, status and owner](../images/en-US/crm-customers.png)
 
-What you will see: customer business statuses include Potential, Active, Dormant, and Lost, displayed independently alongside **orthogonal dual blacklist badges**; phones are masked. The action column displays "360 View", "Open Partner 360", "Edit", and "More" according to your permissions.
+What you will see: customer business statuses include Potential, Active, Dormant, and Lost, displayed independently alongside orthogonal dual blacklist badges; phones are masked. The action column displays "360 View", "Open Partner 360", "Edit", and "More" according to your permissions.
 What to click and fill in: click "Create Customer", fill in the name (required), Unified Social Credit Code (automatically trimmed and uppercased by the system and checked for uniqueness within the tenant, returning 409 on duplicates), plus industry, level, source, and contact details; check any duplicate warning before saving. A new customer starts as Potential and is owned by the person creating it.
 How to recover: when a duplicate or credit-code conflict (409) is reported, search existing customers first; if the company is genuinely different, add distinguishing details.
 
@@ -123,16 +123,16 @@ How to recover: empty open opportunities are not necessarily an error — won or
 
 ### 3.3 Status, transfer and blacklist
 
-- **Status**: choose “Change Status” from “More”. Potential can become Active; Active can become Dormant or Lost; Dormant and Lost can return to Active. These are specific transitions rather than arbitrary changes between any two statuses.
-- **Transfer ownership**: a manager selects “Transfer Owner”, chooses the colleague, enters a reason and decides whether to transfer open opportunities too. The colleague’s organization must be within the manager’s scope. Contacts and customer activities move with the customer. When the open-opportunity option is selected, those opportunities and their activities move as well.
-- **Orthogonal blacklist and restore original status**: a manager holding `crm:customer:blacklist` permission can blacklist a customer in **any non-blacklisted status (Potential / Active / Dormant / Lost)**; the system records `pre_blacklist_status` and displays both the business status and blacklist badges in the list. When unblocking via the dedicated restore action, the customer is **precisely restored to its pre-blacklist business status** (rather than always returning to Active). The blacklist flag syncs to `omni-master`, triggering hard blocks in downstream sales order placement and finance flows.
-- **Edit and field-level permissions**: the customer row's "Edit" changes industry, level, and contact details; if editing **customer name** or **tax ID / credit code**, the server additionally checks `crm:customer:rename` and `crm:customer:tax-change` permissions (returning 403 if unauthorized). If the account lacks `crm:pii:view` permission, the edit dialog automatically disables masked contact fields. Clicking "Open Partner 360" in the row jumps directly to that customer's unified business partner profile in Master Data.
+- Status: choose “Change Status” from “More”. Potential can become Active; Active can become Dormant or Lost; Dormant and Lost can return to Active. These are specific transitions rather than arbitrary changes between any two statuses.
+- Transfer ownership: a manager selects “Transfer Owner”, chooses the colleague, enters a reason and decides whether to transfer open opportunities too. The colleague’s organization must be within the manager’s scope. Contacts and customer activities move with the customer. When the open-opportunity option is selected, those opportunities and their activities move as well.
+- Orthogonal blacklist and restore original status: a manager holding crm:customer:blacklist permission can blacklist a customer in any non-blacklisted status (Potential / Active / Dormant / Lost); the system records pre_blacklist_status and displays both the business status and blacklist badges in the list. When unblocking via the dedicated restore action, the customer is precisely restored to its pre-blacklist business status (rather than always returning to Active). The blacklist flag syncs to omni-master, triggering hard blocks in downstream sales order placement and finance flows.
+- Edit and field-level permissions: the customer row's "Edit" changes industry, level, and contact details; if editing customer name or tax ID / credit code, the server additionally checks crm:customer:rename and crm:customer:tax-change permissions (returning 403 if unauthorized). If the account lacks crm:pii:view permission, the edit dialog automatically disables masked contact fields. Clicking "Open Partner 360" in the row jumps directly to that customer's unified business partner profile in Master Data.
 
 How to recover: when told a status transition is not allowed or receiving 403 for lacking rename/tax-change permission, refresh to confirm the current status and verify permissions; if the colleague is outside your scope, choose someone within it. When another person has changed the record, refresh and review that change before submitting again.
 
 ### 3.4 Deleting a customer
 
-Delete only a customer created by mistake whose history is no longer needed. Before deletion, besides checking that no open opportunities exist, the system calls `omni-master` in real time to verify downstream master-data references (returning 409 if references exist, or rejecting fail-closed with 503 if Master Data is unavailable). Deletion also removes that customer's contacts and customer activities and clears related contact references, so check the impact before confirming. Having only closed opportunities does not itself guarantee customer deletion is permitted.
+Delete only a customer created by mistake whose history is no longer needed. Before deletion, besides checking that no open opportunities exist, the system calls omni-master in real time to verify downstream master-data references (returning 409 if references exist, or rejecting fail-closed with 503 if Master Data is unavailable). Deletion also removes that customer's contacts and customer activities and clears related contact references, so check the impact before confirming. Having only closed opportunities does not itself guarantee customer deletion is permitted.
 
 ## 4. Contacts: reach the right person
 
@@ -146,8 +146,8 @@ If the table is wider than the screen, drag its bottom scrollbar to the right to
 ![Contact actions: horizontal scrolling reveals the complete primary-contact button and Edit and Delete](../images/en-US/crm-contacts-primary-actions.png)
 
 What to click and fill in: click “Create Contact” on the contact page, select the customer, and enter the name, mobile, email and job title. A frequently used contact can be marked as primary.
-- **Edit**: the contact row’s “Edit” changes title, mobile and email; setting a new primary contact clears the old marker.
-- **Delete**: choose “Delete” in the contact row after checking that the person and their links are no longer needed. A primary contact can also be deleted without choosing another first. Arrange a replacement beforehand if the business still needs a main point of contact.
+- Edit: the contact row’s “Edit” changes title, mobile and email; setting a new primary contact clears the old marker.
+- Delete: choose “Delete” in the contact row after checking that the person and their links are no longer needed. A primary contact can also be deleted without choosing another first. Arrange a replacement beforehand if the business still needs a main point of contact.
 How to recover: the customer must exist and be visible to you. Check your scope if you cannot find it, or create the customer first when needed. Deleting a contact clears activity and opportunity references to that person. If the business still needs a primary contact, choose a replacement before deciding to delete.
 
 ## 5. Opportunities: manage amount and stage
@@ -199,10 +199,10 @@ How to recover: the related object must exist and be within your data scope; pic
 
 ![Completed activity: scrolling right reveals the customer’s activity status and actual completion time](../images/en-US/crm-activity-completed.png)
 
-- **Complete**: click “Complete” in the row; the activity becomes completed and writes back the latest follow-up time on the customer or lead. A “new lead” becomes “following” after completion.
-- **Edit**: while an activity is Planned, you can change its subject, type, content and planned times. Save and refresh to confirm. Keep completed activities as the record of what happened, and create a new activity for the next interaction.
-- **Cancel and reschedule**: a cancelled activity can be rescheduled back to planned.
-- **Delete**: delete only unfinished activities you do not need to keep.
+- Complete: click “Complete” in the row; the activity becomes completed and writes back the latest follow-up time on the customer or lead. A “new lead” becomes “following” after completion.
+- Edit: while an activity is Planned, you can change its subject, type, content and planned times. Save and refresh to confirm. Keep completed activities as the record of what happened, and create a new activity for the next interaction.
+- Cancel and reschedule: a cancelled activity can be rescheduled back to planned.
+- Delete: delete only unfinished activities you do not need to keep.
 
 ## 7. One complete story
 
@@ -217,21 +217,21 @@ General recovery: a status error means the previous step is incomplete; missing 
 
 ## 8. Common failures and recovery
 
-- **No CRM menu after signing in**: confirm whether your role includes CRM menus; an ordinary employee without CRM permission is the correct result.
-- **Empty list**: clear the filters first; confirm there really is no data instead of treating it as a fault:
+- No CRM menu after signing in: confirm whether your role includes CRM menus; an ordinary employee without CRM permission is the correct result.
+- Empty list: clear the filters first; confirm there really is no data instead of treating it as a fault:
 
 ![Empty filter: the list shows no data when the keyword matches nothing](../images/en-US/crm-lead-empty.png)
 
-- **Permission denied**: use an identity with access, or ask an administrator to grant the menu to your role. An employee opening CRM sees:
+- Permission denied: use an identity with access, or ask an administrator to grant the menu to your role. An employee opening CRM sees:
 
 ![Access denied: an ordinary employee is blocked from a CRM page](../images/en-US/crm-employee-403.png)
 
-- **Conversion refused**: check that the lead is Qualified, the customer and contact match, and the record is within your scope. If it is already converted, continue with the linked records instead of creating duplicates.
-- **Opportunity cannot advance**: refresh and check whether it is closed, whether the target stage is enabled, and whether a backward-move or loss reason is missing. The customer’s blacklist marker is not a blanket block on stage changes.
-- **Reschedule fails**: only a cancelled activity can be rescheduled back to planned.
+- Conversion refused: check that the lead is Qualified, the customer and contact match, and the record is within your scope. If it is already converted, continue with the linked records instead of creating duplicates.
+- Opportunity cannot advance: refresh and check whether it is closed, whether the target stage is enabled, and whether a backward-move or loss reason is missing. The customer’s blacklist marker is not a blanket block on stage changes.
+- Reschedule fails: only a cancelled activity can be rescheduled back to planned.
 
 <details>
-<summary>Verification Boundaries and Screenshot Notes</summary>
+<summary>Verification Boundaries and Screenshot `Notes</summary>`
 
 - Every screenshot comes from the real environment in local Docker (development tenant, shared data), and page and button names follow what the interface shows. The numbers and names in the examples are one business snapshot from the shared development database; the tutorial does not clear or rewrite existing business objects for demonstration and does not represent fixed seeds.
 - Dedicated local test accounts have completed independent scope checks for Sales Representative (self scope), Sales Manager (department and sub-department scope), and CRM Viewer (read-only), verifying out-of-scope access refusal, read-only write refusal, and contact-detail masking. A Sales Representative also completed follow-up, qualification, conversion, closed-won, and rescheduling after cancellation. Most illustrations here use an administrator identity; an ordinary representative may see shorter lists and no assignment or delete buttons — never expand account permissions just to make screens match the illustrations.

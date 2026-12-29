@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo",
+  "source": "docs/wiki/usage-cargo.md",
+  "source_sha256": "51cf3add426fd8cd4dba39afeffbe07b6318823080dc3684616c708f3a51ffa7",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "bc5db1b63ea934a2dc81cb308710cf7af74910092c0e8cc1b2f00ffee0de00d5",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated overview menu/page counts (22 pages, 8 pricing menus), pricing pain points, and 3 plain-language glossary rows (TACT/ALL-IN, MDBL/DBSY, 6-tab diagnostic trace). Matches docs/wiki/usage-cargo.md in en-US.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized en-US screenshot paths exist on disk and all sibling markdown links resolve cleanly in en-US."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "c7ade3a1274f5ca081c0cfa7e430da85f0039a6645741c888c913efd5e605336",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated overview menu/page counts (22 pages, 8 pricing menus), pricing pain points, and 3 plain-language glossary rows (TACT/ALL-IN, MDBL/DBSY, 6-tab diagnostic trace). Matches docs/wiki/usage-cargo.md in ja-JP.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths exist on disk and all sibling markdown links resolve cleanly in ja-JP."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "da2a4a222fbf0bdea2a32acb36375671a876e08ff80583842f9e7704d550af52",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated overview menu/page counts (22 pages, 8 pricing menus), pricing pain points, and 3 plain-language glossary rows (TACT/ALL-IN, MDBL/DBSY, 6-tab diagnostic trace). Matches docs/wiki/usage-cargo.md in ko-KR.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths exist on disk and all sibling markdown links resolve cleanly in ko-KR."
+      }
+    }
+  }
+}

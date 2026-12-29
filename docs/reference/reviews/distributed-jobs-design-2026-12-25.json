@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "distributed-jobs-design",
+  "source": "docs/wiki/distributed-jobs-design.md",
+  "source_sha256": "5956a30d43f684f5fe2b7b7cc090df6db7ca9e0f00ef8fb4d9f0f5df7fc66d12",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/distributed-jobs-design.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "e575d9c4515dd32b768b0b0d0a8c0af50ca6708fe2f9d1ce83ebd3a3d398ea48",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/distributed-jobs-design.md and docs/wiki/distributed-jobs-design.en.md for en-US during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/distributed-jobs-design.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (en-US) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/distributed-jobs-design.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "0cebed0ba9c3ae824627685c033ff3eb0ad6c68d71dc7b231342d0aca2143b70",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/distributed-jobs-design.md and docs/wiki/distributed-jobs-design.jp.md for ja-JP during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/distributed-jobs-design.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ja-JP) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/distributed-jobs-design.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "aecdb22dbb750db6f8f734f679fe3da4d6ae6fcc61beecbf8ef5cb639cb3010c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/distributed-jobs-design.md and docs/wiki/distributed-jobs-design.kr.md for ko-KR during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/distributed-jobs-design.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ko-KR) and valid published internal links with zero zh-CN image reuse."
+      }
+    }
+  }
+}

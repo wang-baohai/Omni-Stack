@@ -1,11 +1,11 @@
 # CRM の設計判断と拡張境界
 
 > 本書は CRM の設計上の取捨選択、実装範囲と拡張の前提を管理します。現在の状態遷移、フィールド、API、失敗動作は [CRM の事実](../crm.jp.md)、[API 契約](../api-contract.jp.md)とソースが管理し、操作・画像は [CRM Wiki](../wiki/usage-crm.jp.md)が管理します。
-> 元の日付フィールドは 2026-07-12 ですが、その日の実装・受入状態は推定しません。以前の全文は Git の `3ef2fbc:docs/design/crm-design.jp.md` に残ります。旧マイルストーンは現在の証拠を代替しません。四言語の受入は[承認済み AI_REVIEW](../adr/0003-authorized-ai-translation-review.md)に従い、人手の翻訳レビューを必須としません。
+> 元の日付フィールドは 2026-07-12 ですが、その日の実装・受入状態は推定しません。以前の全文は Git の 3ef2fbc:docs/design/crm-design.jp.md に残ります。旧マイルストーンは現在の証拠を代替しません。四言語の受入は[承認済み AI_REVIEW](../adr/0003-authorized-ai-translation-review.md)に従い、人手の翻訳レビューを必須としません。
 
 ## 1. 設計結論
 
-独立した Servlet サービス `omni-crm` を選び、販売前のデータ、業務コマンド、デプロイに明確な所有者を置きます。Auth は識別・認可、Base は共通機能、Workflow はエンジンを所有します。CRM は Auth をデータベース横断で照会せず、Flowable を内蔵しません。
+独立した Servlet サービス omni-crm を選び、販売前のデータ、業務コマンド、デプロイに明確な所有者を置きます。Auth は識別・認可、Base は共通機能、Workflow はエンジンを所有します。CRM は Auth をデータベース横断で照会せず、Flowable を内蔵しません。
 
 | 判断領域 | 既存構造と現在の参照先 | 拡張境界 |
 |---|---|---|
@@ -60,29 +60,29 @@ common-service と必要な OperLog/Job/MQ を組み合わせます。完全な�
 
 Lead、Customer/Contact、Opportunity、Activity、Pipeline ごとに責務を分けます。転換、ステージ、owner 変更は履歴・関連を記録し、ルート認可を迂回する独立汎用リソースにはしません。
 
-Activity の `root_type + root_id` は多態的な関連です。通常の外部キーだけで業務可視性を表現できず、Service が存在・同一テナント・アクセスを確認します。連絡先/活動の owner スナップショットは照会時の集約間依存を減らす一方、移管・転換時の同期保守が必要です。
+Activity の root_type + root_id は多態的な関連です。通常の外部キーだけで業務可視性を表現できず、Service が存在・同一テナント・アクセスを確認します。連絡先/活動の owner スナップショットは照会時の集約間依存を減らす一方、移管・転換時の同期保守が必要です。
 
 ### 4.2 共通フィールドとルール
 
-テナントと業務 owner を分け、`create_by` はユーザー名の監査に使い SELF の帰属にはしません。新フィールドが現在の owner、過去の実行者、監査人のどれを表すか明示します。BaseEntity だけで全項目の自動設定を推定しません。
+テナントと業務 owner を分け、create_by はユーザー名の監査に使い SELF の帰属にはしません。新フィールドが現在の owner、過去の実行者、監査人のどれを表すか明示します。BaseEntity だけで全項目の自動設定を推定しません。
 
 金額、通貨、日時は[現在の CRM 規則](../crm.jp.md)と[API 契約](../api-contract.jp.md)に従います。MVP の単一通貨は根拠となる為替レートなしの合計を防ぎます。番号と一意性は DB/Service の境界で扱い、電話・メールは重複候補に用います。
 
-通常編集を status/owner/stage コマンドと分け、version、履歴、関連更新の入口を明確にします。転換の一意キーは `(tenant_id, lead_id)` で、全テナントを通じた leadId 一意ではありません。関連追加前にライフサイクル、削除、認可継承を決めます。
+通常編集を status/owner/stage コマンドと分け、version、履歴、関連更新の入口を明確にします。転換の一意キーは (tenant_id, lead_id) で、全テナントを通じた leadId 一意ではありません。関連追加前にライフサイクル、削除、認可継承を決めます。
 
 ### 4.3 主要テーブル
 
-現在の `crm_*` DDL は `database/changelog/crm/` が一元管理します。本書には設計分類を残し、全列・索引一覧を複製しません。
+現在の `crm_*` DDL は database/changelog/crm/ が一元管理します。本書には設計分類を残し、全列・索引一覧を複製しません。
 
 | 設計責務 | 現在のテーブル |
 |---|---|
-| リードと転換 | `crm_lead`、`crm_lead_conversion` |
-| 顧客と連絡先 | `crm_customer`、`crm_contact` |
-| 商談とステージ履歴 | `crm_opportunity`、`crm_opportunity_stage_history` |
-| 活動と帰属履歴 | `crm_activity`、`crm_owner_change_log` |
-| パイプライン、ステージ、テナント設定 | `crm_pipeline`、`crm_pipeline_stage`、`crm_tenant_config` |
+| リードと転換 | crm_lead、crm_lead_conversion |
+| 顧客と連絡先 | crm_customer、crm_contact |
+| 商談とステージ履歴 | crm_opportunity、crm_opportunity_stage_history |
+| 活動と帰属履歴 | crm_activity、crm_owner_change_log |
+| パイプライン、ステージ、テナント設定 | crm_pipeline、crm_pipeline_stage、crm_tenant_config |
 
-11 表はいずれも tenant_id を宣言しますが、owner/version/deleted の組合せが全表同一ではなく、DDL メタデータは実 DB の移行証明でもありません。`crm_approval_request` と `crm_inbox_event` は候補で、今回の CRM main/schema/seed 範囲には実装が見つかっておらず、現行の導入済み表には数えません。
+11 表はいずれも tenant_id を宣言しますが、owner/version/deleted の組合せが全表同一ではなく、DDL メタデータは実 DB の移行証明でもありません。crm_approval_request と crm_inbox_event は候補で、今回の CRM main/schema/seed 範囲には実装が見つかっておらず、現行の導入済み表には数えません。
 
 ## 5. 状態マシンとコアフロー
 
@@ -112,17 +112,17 @@ Activity の `root_type + root_id` は多態的な関連です。通常の外部
 
 ### 6.1 信頼チェーン
 
-Gateway が JWT を検証し、サービスが署名済み識別アサーションを検証して Authentication を構築します。`X-Gateway-Forwarded:true` 自体は証明ではありません。現署名は識別/時刻を対象とし、全ロール、範囲、要求内容を含みません。署名とネットワークの境界は[アーキテクチャ](../architecture.jp.md)を参照します。
+Gateway が JWT を検証し、サービスが署名済み識別アサーションを検証して Authentication を構築します。X-Gateway-Forwarded:true 自体は証明ではありません。現署名は識別/時刻を対象とし、全ロール、範囲、要求内容を含みません。署名とネットワークの境界は[アーキテクチャ](../architecture.jp.md)を参照します。
 
 ### 6.2 権限ツリーとロール
 
 機能権限、データ範囲、PII 表示権を分けます。CRM の ALL も現在 tenant に制限されます。メニュー/ボタンは表示制御で、サーバー認可を代替しません。実ロールと完全な code は事実文書・正式 Auth seed が管理します。
 
-共有プールとテナント横断管理は別設計です。`platform:crm:cross-tenant` は原案の候補名で、ここで納品済み API を宣言するものではありません。ログイン成功から default USER の CRM 権限は推定しません。
+共有プールとテナント横断管理は別設計です。platform:crm:cross-tenant は原案の候補名で、ここで納品済み API を宣言するものではありません。ログイン成功から default USER の CRM 権限は推定しません。
 
 ### 6.3 Auth 内部データ範囲契約
 
-現 Auth クライアントは tenantId と完全な permissionCode を明示し、対象権限を付与するロールを統合します。`InternalDataScopeDTO` は securityVersion 指紋を持ちますが、その存在はキャッシュ・失効伝播・要求結合の全面実装を証明しません。
+現 Auth クライアントは tenantId と完全な permissionCode を明示し、対象権限を付与するロールを統合します。InternalDataScopeDTO は securityVersion 指紋を持ちますが、その存在はキャッシュ・失効伝播・要求結合の全面実装を証明しません。
 
 表示名は縮退できても認可範囲は拡大できません。403/503 と組織 batch の実動作は [CRM 連携](../crm.jp.md)が管理します。CRM は Auth Mapper をコピーせず、業務表を DB 横断で読みません。
 
@@ -130,7 +130,7 @@ Gateway が JWT を検証し、サービスが署名済み識別アサーショ�
 
 common-service の事前認証、識別 Filter、メソッド DataScope、永続化構成を再利用します。CRM は SecurityConfig、CrmTenantTablePolicy、DataScopeTablePolicy を実装する CrmDataPermissionHandler を提供します。旧独立構成テンプレートの未実装扱いにはしません。
 
-現在は `TenantLine → DataPermission → OptimisticLock → Pagination` の順です。scope はエンドポイント権限で解決し finally で復元/クリアします。表方針とルート確認にはドメインの関与が必要です。Advisor/Filter 図だけで実 proxy、非同期、統合検証を代替しません。
+現在は TenantLine → DataPermission → OptimisticLock → Pagination の順です。scope はエンドポイント権限で解決し finally で復元/クリアします。表方針とルート確認にはドメインの関与が必要です。Advisor/Filter 図だけで実 proxy、非同期、統合検証を代替しません。
 
 ### 6.5 書き込み操作の行レベル認可
 
@@ -182,7 +182,7 @@ sequenceDiagram
     Note over C,W: 候補案。照合と取消の契約が必要
 ```
 
-候補状態は `PENDING_START/RUNNING/APPROVED/REJECTED/CANCELLED/START_FAILED`、businessKey 案は `crm:{aggregateType}:{tenantId}:{aggregateId}:{approvalRequestId}` です。CRM が業務を書き、Workflow は CRM DB を直接変更しません。
+候補状態は PENDING_START/RUNNING/APPROVED/REJECTED/CANCELLED/START_FAILED、businessKey 案は crm:{aggregateType}:{tenantId}:{aggregateId}:{approvalRequestId} です。CRM が業務を書き、Workflow は CRM DB を直接変更しません。
 
 ### 8.4 XXL-JOB
 
@@ -190,10 +190,10 @@ sequenceDiagram
 
 | 候補 Handler | 候補頻度 | 設計責務 |
 |---|---|---|
-| `crmFollowupReminderHandler` | 毎分 | 期限到達のフォロー通知イベント |
-| `crmLeadSlaHandler` | 5 分ごと | 時間内に連絡されないリードの処理 |
-| `crmOpportunityStaleHandler` | 毎時または毎日 | 長期未活動商談の識別 |
-| `crmApprovalReconcileHandler` | 10 分ごと | 将来の承認投影照合 |
+| crmFollowupReminderHandler | 毎分 | 期限到達のフォロー通知イベント |
+| crmLeadSlaHandler | 5 分ごと | 時間内に連絡されないリードの処理 |
+| crmOpportunityStaleHandler | 毎時または毎日 | 長期未活動商談の識別 |
+| crmApprovalReconcileHandler | 10 分ごと | 将来の承認投影照合 |
 
 記録種類で走査し、各フォローにスケジューラのジョブを作りません。実装時に tenant 列挙、system context の finally クリア、原子的な取得、再入、重複排除を定義します。二つの注釈と実行前提は[スケジューリング](../scheduling.jp.md)が管理します。
 

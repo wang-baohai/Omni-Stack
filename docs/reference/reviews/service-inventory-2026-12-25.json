@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "service-inventory",
+  "source": "docs/inventory.md",
+  "source_sha256": "b0ada0c88ac3ea9ab9820b4be7188d3a9636669fd666eceb379ac6ff097e4d30",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/inventory.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "bd92792993f9d842e31893175ecbde6500cbc1ba2722cb1b218726c9e970cbca",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/inventory.md and docs/inventory.en.md for en-US during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/inventory.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (en-US) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/inventory.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "ec66c4bbc544439f1d15e209c2203f7d152803afb2f4cfcb9d469994d7b2b7e2",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/inventory.md and docs/inventory.jp.md for ja-JP during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/inventory.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ja-JP) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/inventory.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "075a19d1df53226e43c13698dcf4e159a9318698246f429011dc4d111d162a83",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/inventory.md and docs/inventory.kr.md for ko-KR during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/inventory.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ko-KR) and valid published internal links with zero zh-CN image reuse."
+      }
+    }
+  }
+}

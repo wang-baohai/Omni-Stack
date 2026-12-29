@@ -34,7 +34,7 @@ Cron は秒、分、時、日付などの位置で実行時刻を表します。
 
 ## 本プロジェクトの二つの系統
 
-システムジョブはプロジェクトに同梱されており、現在のリポジトリ全体には **5 つの二重アノテーション付きシステムジョブ**があります：操作ログのアーカイブ（`operLogArchiveHandler`）、MQ メッセージ中継（`mqRelayHandler`、各 Outbox 対応サービスの実行器ごとに独立登録）、財務与信管理の照合（`creditReconciliationJobHandler`）、財務一時与信枠の期限回収（`creditTempLimitExpiryJobHandler`）、および在庫の順序逆転品質検査入庫リトライ（`warehouseReceiptRetryHandler`）で、権限を持つ管理者が保守します。個人ジョブは水分補給の通知など、ユーザーが「マイワークスペース」で作り、現在のテナントと作成者に属する仕事です。
+システムジョブはプロジェクトに同梱されており、現在のリポジトリ全体には 5 つの二重アノテーション付きシステムジョブがあります：操作ログのアーカイブ（operLogArchiveHandler）、MQ メッセージ中継（mqRelayHandler、各 Outbox 対応サービスの実行器ごとに独立登録）、財務与信管理の照合（creditReconciliationJobHandler）、財務一時与信枠の期限回収（creditTempLimitExpiryJobHandler）、および在庫の順序逆転品質検査入庫リトライ（warehouseReceiptRetryHandler）で、権限を持つ管理者が保守します。個人ジョブは水分補給の通知など、ユーザーが「マイワークスペース」で作り、現在のテナントと作成者に属する仕事です。
 
 同じ XXL-JOB を使っても入口、帰属、ログは異なります。個人ジョブをネイティブ Admin で変更して、ワークスペースの帰属検査を迂回しないでください。
 
@@ -45,6 +45,10 @@ flowchart TD
     SYS --> MGR["システムスケジュール画面<br/>@PreAuthorize 権限制御"]
     USER --> WS["ワークスペース「個人ジョブ」<br/>createBy 行レベル検証"]
 ```
+
+![システム定期ジョブ管理画面：システム権限を持つ管理者が基盤レベルの定期ジョブを一元管理する](../images/ja-JP/platform-system-jobs.png)
+
+![ワークスペース個人ジョブ管理画面：一般ユーザーが現在のテナント内で自分宛の定期通知を管理する](../images/ja-JP/platform-jobs.png)
 
 ## 読む順序
 

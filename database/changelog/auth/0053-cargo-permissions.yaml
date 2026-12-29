@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0053-cargo-permissions
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade
+      comment: 新增航空货运三服务（flight/pricing/booking）菜单、API权限及吨控/代理人门户角色
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/cargo-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

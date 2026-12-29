@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "cargo-booking",
+  "source": "docs/cargo-booking.md",
+  "source_sha256": "3586e6adcfafcc8545214c60e0b966db215867d94bbb94c13d57411851de98ab",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/cargo-booking.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 10:50:00",
+      "result": "approved",
+      "translation_sha256": "42bd83870b4100e30d2a4fee65ccee00b6a0a7645779aa707693e189d34e3f7a",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified omni-flight 41 flt_* tables (flight/0001-0006), omni-booking 51 bkg_* tables + 5 MySQL 8 realtime views (booking/0001-0010), 114 permissions (auth/0055), 30 admin views + /agent-portal, and cross-link to cargo-capacity-season-scr-and-gantt match docs/cargo-booking.md in en-US.",
+        "technical_literals": "Verified all table/view names (v_flight_booked, v_sp_booked, v_sp_quota, v_routing_availability, flt_dynamic_flight, bkg_exceed_goods, bkg_truck_order), XXL-JOB handlers, Outbox topics, and IATA/permission codes match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified TenantLine prefix boundaries, RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, and NULLIF/GREATEST view guards remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized en-US screenshot paths exist on disk and all sibling markdown links including wiki/cargo-capacity-season-scr-and-gantt.en.md resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/cargo-booking.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 10:50:00",
+      "result": "approved",
+      "translation_sha256": "33b09b2fd157aabae9bb33cc6ed6e5139feae95bfc9db6d3f1b5da17501e1d80",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified omni-flight 41 flt_* tables (flight/0001-0006), omni-booking 51 bkg_* tables + 5 MySQL 8 realtime views (booking/0001-0010), 114 permissions (auth/0055), 30 admin views + /agent-portal, and cross-link to cargo-capacity-season-scr-and-gantt match docs/cargo-booking.md in ja-JP.",
+        "technical_literals": "Verified all table/view names (v_flight_booked, v_sp_booked, v_sp_quota, v_routing_availability, flt_dynamic_flight, bkg_exceed_goods, bkg_truck_order), XXL-JOB handlers, Outbox topics, and IATA/permission codes match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified TenantLine prefix boundaries, RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, and NULLIF/GREATEST view guards remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths exist on disk and all sibling markdown links including wiki/cargo-capacity-season-scr-and-gantt.jp.md resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/cargo-booking.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 10:50:00",
+      "result": "approved",
+      "translation_sha256": "d451bfdc88f3939c3e5cfa26ff76b6e07ac50ce284f787490fb92f0221a11f5b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified omni-flight 41 flt_* tables (flight/0001-0006), omni-booking 51 bkg_* tables + 5 MySQL 8 realtime views (booking/0001-0010), 114 permissions (auth/0055), 30 admin views + /agent-portal, and cross-link to cargo-capacity-season-scr-and-gantt match docs/cargo-booking.md in ko-KR.",
+        "technical_literals": "Verified all table/view names (v_flight_booked, v_sp_booked, v_sp_quota, v_routing_availability, flt_dynamic_flight, bkg_exceed_goods, bkg_truck_order), XXL-JOB handlers, Outbox topics, and IATA/permission codes match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified TenantLine prefix boundaries, RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, and NULLIF/GREATEST view guards remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths exist on disk and all sibling markdown links including wiki/cargo-capacity-season-scr-and-gantt.kr.md resolve cleanly."
+      }
+    }
+  }
+}

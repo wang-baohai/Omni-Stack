@@ -48,9 +48,11 @@ A multi-instance activity creates separate tasks for several people at the same 
                 leave(executionEntity, nrOfInstances, nrOfCompletedInstances, isCompletionConditionSatisfied);
 ```
 
-The engine checks whether all instances completed **or** the model's completion condition is satisfied. With the project's condition—any rejection, or enough approval votes—the node may finish before everyone acts.
+The engine checks whether all instances completed or the model's completion condition is satisfied. With the project's condition—any rejection, or enough approval votes—the node may finish before everyone acts.
 
 The expression must produce a boolean: true or false. The framework does not invent the company's required vote count. The task page connects ALL, ANY and the project counters.
+
+![ALL multi-instance partial approval progress: the node keeps waiting for remaining approvers until the full threshold is met](../images/en-US/workflow-ui-all-partial-progress.png)
 
 ## Fourth stop: explain disappearing remaining tasks
 
@@ -66,7 +68,9 @@ MultiInstanceActivityBehavior, lines 266–269:
 
 This removes multi-instance executions and related data using DELETE_REASON_END. The same class defines that constant as MI_END. A task whose reviewer has not voted can end this way when an early completion condition is met.
 
-**The system ended the remaining wait according to a rule; those people did not cast approval votes.** The project's legacy auto-approved display label does not change that fact.
+The system ended the remaining wait according to a rule; those people did not cast approval votes. The project's legacy auto-approved display label does not change that fact.
+
+![ANY multi-instance early completion progress: once a single approval satisfies the completion condition, remaining tasks are cleared with MI_END](../images/en-US/workflow-ui-any-auto-approved-progress.png)
 
 ## Deployment also uses a command
 

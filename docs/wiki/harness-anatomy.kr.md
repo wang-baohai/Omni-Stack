@@ -7,18 +7,18 @@ Harness는 단일 부품이 아닙니다. 구매 요청서에 "예산 과목"을
 문맥은 저장소 전체가 아니라 작업과 관련된 현재 사실입니다.
 
 - 스키마: 구매 요청서는 `proc_*` 테이블에 있고 테넌트 필드는 인터셉터가 처리합니다.
-- 모듈 경계: 승인은 `omni-workflow`에서 실행되고, 구매 서비스는 Flowable을 추가하지 않습니다.
+- 모듈 경계: 승인은 omni-workflow에서 실행되고, 구매 서비스는 Flowable을 추가하지 않습니다.
 - 기존 API: 요청과 응답은 `R<T>`, 페이지네이션은 `R<PageResult<T>>`를 따릅니다.
 - 오류 의미: 권한 부족, 입력 오류, 데이터 범위 거부가 각각 어떤 상태에 대응하는지.
 
-Omni-Stack에서 이 사실은 `AGENTS.md`, `docs/architecture.md`, `docs/api-contract.md`, 각 모듈 문서에 있습니다. 문맥의 질은 양이 아니라 "현재인가"로 결정됩니다. 오래된 사실은 없는 사실보다 위험합니다.
+Omni-Stack에서 이 사실은 AGENTS.md, docs/architecture.md, docs/api-contract.md, 각 모듈 문서에 있습니다. 문맥의 질은 양이 아니라 "현재인가"로 결정됩니다. 오래된 사실은 없는 사실보다 위험합니다.
 
 ## 2. 도구: 행위를 실제로 일으키기
 
 모델에는 텍스트 출력만이 아니라 엔지니어링 행위 실행이 필요합니다.
 
-- 빌드와 테스트: Maven Wrapper, 프런트엔드 `npm run build` / `npm run lint`.
-- 생성기: `tools/omni-cli`가 서비스, CRUD, 축소된 프리셋 프로젝트를 생성합니다.
+- 빌드와 테스트: Maven Wrapper, 프런트엔드 npm run build / npm run lint.
+- 생성기: tools/omni-cli가 서비스, CRUD, 축소된 프리셋 프로젝트를 생성합니다.
 - 데이터베이스: Liquibase 마이그레이션과 통제된 시드.
 - 실행 환경: 로컬 Docker의 서비스, 브라우저, 로그.
 
@@ -28,8 +28,8 @@ Omni-Stack에서 이 사실은 `AGENTS.md`, `docs/architecture.md`, `docs/api-co
 
 제약은 저장소에 적혀 사람과 모델 모두 읽을 수 있는 규칙입니다.
 
-- 쓰기 작업은 `resource:action` 권한 코드를 선언하고 시드와 프런트엔드 `v-permission`을 동기화합니다.
-- 테넌트 차단은 모듈 테이블에만 적용하고 `sys_mq_message`는 전체 스캔 대상으로 유지합니다.
+- 쓰기 작업은 resource:action 권한 코드를 선언하고 시드와 프런트엔드 v-permission을 동기화합니다.
+- 테넌트 차단은 모듈 테이블에만 적용하고 sys_mq_message는 전체 스캔 대상으로 유지합니다.
 - 금액 필드는 십진 문자열을 쓰고 JSON 숫자로 보내지 않습니다.
 - 데이터 권한 인터셉터는 페이지네이션 인터셉터보다 먼저 등록합니다.
 
@@ -48,6 +48,10 @@ Omni-Stack에서 이 사실은 `AGENTS.md`, `docs/architecture.md`, `docs/api-co
 | 납품 | 생성물 자체 빌드와 축소 | 이 저장소에 대한 암묵 의존 |
 
 검증은 "가장 편한 명령 하나 실행"이 아닙니다. 변경은 영향을 받는 가장 높은 계층에서 확인해야 하며, 낮은 계층 통과만으로 높은 계층의 정확성을 증명할 수 없습니다.
+
+아래 그림은 Omni-Stack이 compose.tools.yaml과 CLI에 구현한 계층별 검증 및 품질 게이트 진입점을 보여줍니다.
+
+![Omni-Stack 컨테이너화 품질 게이트 및 계층별 검증 파이프라인](../images/ko-KR/evidence-harness-quality-gates.png)
 
 ## 5. 피드백과 체크포인트: 다음 실행을 가능하게
 

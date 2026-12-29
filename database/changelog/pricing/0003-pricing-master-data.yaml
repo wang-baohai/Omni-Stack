@@ -1,0 +1,375 @@
+databaseChangeLog:
+  - changeSet:
+      id: pricing-0003-master-data-schema
+      author: omni-stack
+      labels: database:pricing,pricing-enhancement
+      runInTransaction: false
+      comment: WP-P02 运价主数据与计费参数底座（12张业务表）
+      preConditions:
+        - dbms:
+            type: mysql
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: prc_group
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `prc_group` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `group_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'AIRPORT/CARGO/AGENT/FLIGHT/ULD/COUNTRY/REGION',
+                `group_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `group_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `match_mode` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'INCLUDE' COMMENT 'INCLUDE包含/EXCLUDE排除',
+                `ref_count` int NOT NULL DEFAULT 0 COMMENT '被协议或规则引用计数（>0禁止修改编码与模式）',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_group` (`tenant_id`, `group_type`, `group_code`),
+                KEY `idx_prc_group_type` (`tenant_id`, `group_type`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运价多态分组主表';
+
+              CREATE TABLE `prc_group_member` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `group_id` bigint NOT NULL COMMENT '关联 prc_group.id，避免跨类型 group_code 冲突',
+                `member_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `member_name` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `member_mode` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'INCLUDE' COMMENT 'INCLUDE/EXCLUDE',
+                `sort_order` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_group_member` (`tenant_id`, `group_id`, `member_code`),
+                KEY `idx_prc_group_member_gid` (`tenant_id`, `group_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运价分组成员明细表';
+
+              CREATE TABLE `prc_weight_level` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `level_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `level_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `level_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'WEIGHT' COMMENT 'WEIGHT重量等级/DENSITY密度比',
+                `has_min_charge` tinyint NOT NULL DEFAULT 1 COMMENT '是否包含 M 最低运费列',
+                `di` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ALL' COMMENT 'D/I/ALL',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_weight_level` (`tenant_id`, `level_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='重量等级与密度比模板主表';
+
+              CREATE TABLE `prc_weight_level_item` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `level_id` bigint NOT NULL,
+                `break_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'M/N/Q45/Q100/Q300/Q500/Q1000',
+                `min_weight` decimal(19,3) NOT NULL DEFAULT 0.000,
+                `max_weight` decimal(19,3) DEFAULT NULL,
+                `sort_order` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_wl_item` (`tenant_id`, `level_id`, `break_code`),
+                KEY `idx_prc_wl_item_lid` (`tenant_id`, `level_id`, `sort_order`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='重量等级分界点明细';
+
+              CREATE TABLE `prc_weight_level_scale` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `level_id` bigint NOT NULL,
+                `scale_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '如 1:167 / 1:200 / 1:300 / 1:500',
+                `min_density` decimal(19,4) NOT NULL DEFAULT 0.0000 COMMENT '最小密度 kg/m3',
+                `max_density` decimal(19,4) DEFAULT NULL COMMENT '最大密度 kg/m3',
+                `sort_order` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_wl_scale` (`tenant_id`, `level_id`, `scale_code`),
+                KEY `idx_prc_wl_scale_lid` (`tenant_id`, `level_id`, `sort_order`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='密度比（泡重比）分档明细';
+
+              CREATE TABLE `prc_uld_base_weight` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `uld_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'PMC/PAG/AKE/PLA等板箱类型',
+                `actype` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ALL' COMMENT '适用机型，ALL表示全机型',
+                `di` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I' COMMENT 'D/I/ALL',
+                `pivot_weight` decimal(19,3) NOT NULL COMMENT '基重(kg)',
+                `max_weight` decimal(19,3) NOT NULL COMMENT '限重(kg)',
+                `volume_cbm` decimal(19,3) DEFAULT 0.000 COMMENT '标准容积(m3)',
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_uld_bw` (`tenant_id`, `uld_type`, `actype`, `di`, `effective_date`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='ULD集装器基重标准';
+
+              CREATE TABLE `prc_uld_base_weight_log` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `uld_base_weight_id` bigint NOT NULL,
+                `uld_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `actype` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `before_pivot_weight` decimal(19,3) DEFAULT NULL,
+                `after_pivot_weight` decimal(19,3) NOT NULL,
+                `before_max_weight` decimal(19,3) DEFAULT NULL,
+                `after_max_weight` decimal(19,3) NOT NULL,
+                `change_reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `operator_name` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `operated_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_uld_log_ref` (`tenant_id`, `uld_base_weight_id`, `operated_time`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='ULD基重变更留痕日志';
+
+              CREATE TABLE `prc_area_precision` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `area_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'CN/US/EU/JP/KR/GLOBAL',
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'CNY/USD/EUR/JPY/KRW/*',
+                `scene_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'PRICE单价/CHARGE运费/EXTRA杂费/HANDLE佣金手续费',
+                `decimal_scale` int NOT NULL DEFAULT 2 COMMENT '保留小数位 0-6',
+                `rounding_mode` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'HALF_UP' COMMENT 'HALF_UP/UP/DOWN/HALF_EVEN',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_area_prec` (`tenant_id`, `area_code`, `currency_code`, `scene_type`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='区域与币种计费精度配置';
+
+              CREATE TABLE `prc_line_min_weight` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `origin` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '始发站三字码或分组码',
+                `dest` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '目的站三字码或分组码',
+                `di` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `product_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ALL',
+                `min_chargeable_weight` decimal(19,3) NOT NULL COMMENT '航线最低计费重量(kg)',
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_line_min_wt` (`tenant_id`, `origin`, `dest`, `di`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航线最低计费重量配置';
+
+              CREATE TABLE `prc_agent_min_charge` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `origin` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ALL',
+                `dest` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ALL',
+                `di` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `min_charge_amount` decimal(19,4) NOT NULL COMMENT '代理人最低运费',
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_agent_min_chg` (`tenant_id`, `agent_six_code`, `di`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='代理人最低运费配置';
+
+              CREATE TABLE `prc_fx_rate` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `from_currency` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `to_currency` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `rate_date` date NOT NULL COMMENT '汇率生效日（算价按30天窗口向前回溯）',
+                `exchange_rate` decimal(19,6) NOT NULL COMMENT '6位精度兑换汇率',
+                `source_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'MANUAL' COMMENT 'MANUAL/SYNC',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_fx_rate` (`tenant_id`, `from_currency`, `to_currency`, `rate_date`),
+                KEY `idx_prc_fx_lookup` (`tenant_id`, `from_currency`, `to_currency`, `status`, `rate_date`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运价币种汇率表';
+
+              CREATE TABLE `prc_serial_config` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `biz_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'AGREEMENT/TEMPLATE/ADJUST/QUOTA_RELIEF/PENALTY',
+                `prefix` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `date_pattern` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'yyyyMMdd',
+                `seq_length` int NOT NULL DEFAULT 4,
+                `current_date_key` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+                `current_seq` bigint NOT NULL DEFAULT 0,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_serial_cfg` (`tenant_id`, `biz_type`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运价业务流水号生成器配置';
+
+  - changeSet:
+      id: pricing-0003-master-data-seed
+      author: omni-stack
+      labels: database:pricing,pricing-enhancement
+      comment: WP-P02 运价主数据默认种子（分组、重量等级、密度比、ULD基重、区域精度、航线最低重、代理最低费、汇率与流水号）
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              INSERT IGNORE INTO prc_group (tenant_id, group_type, group_code, group_name, match_mode, status, remark, create_by) VALUES
+                (1, 'AIRPORT', 'GRP-US-WEST', '美西核心枢纽机场组', 'INCLUDE', 'ACTIVE', 'LAX/SFO/SEA美西干线目的站', 'system'),
+                (1, 'AIRPORT', 'GRP-EU-CORE', '欧洲核心枢纽机场组', 'INCLUDE', 'ACTIVE', 'FRA/AMS/CDG/LHR欧洲枢纽', 'system'),
+                (1, 'AIRPORT', 'GRP-EXCL-REMOTE', '偏远禁售机场排除组', 'EXCLUDE', 'ACTIVE', '排除偏远支线机场不适用标准特惠', 'system'),
+                (1, 'CARGO', 'GRP-COLD-SPL', '温控冷链特货组', 'INCLUDE', 'ACTIVE', 'PER/COL/ICE冷链特货代码组', 'system'),
+                (1, 'AGENT', 'GRP-CORE-BSA', '核心包量代理组', 'INCLUDE', 'ACTIVE', '一线协议包量代理集合', 'system');
+
+              INSERT IGNORE INTO prc_group_member (tenant_id, group_id, member_code, member_name, member_mode, sort_order, create_by)
+              SELECT 1, g.id, m.code, m.name, 'INCLUDE', m.ord, 'system'
+              FROM prc_group g
+              JOIN (
+                SELECT 'AIRPORT' gtype, 'GRP-US-WEST' gcode, 'LAX' code, '洛杉矶国际机场' name, 1 ord
+                UNION ALL SELECT 'AIRPORT', 'GRP-US-WEST', 'SFO', '旧金山国际机场', 2
+                UNION ALL SELECT 'AIRPORT', 'GRP-US-WEST', 'SEA', '西雅图塔科马机场', 3
+                UNION ALL SELECT 'AIRPORT', 'GRP-EU-CORE', 'FRA', '法兰克福国际机场', 1
+                UNION ALL SELECT 'AIRPORT', 'GRP-EU-CORE', 'AMS', '阿姆斯特丹史基浦机场', 2
+                UNION ALL SELECT 'AIRPORT', 'GRP-EU-CORE', 'CDG', '巴黎戴高乐机场', 3
+                UNION ALL SELECT 'AIRPORT', 'GRP-EXCL-REMOTE', 'ANC', '安克雷奇机场', 1
+                UNION ALL SELECT 'CARGO', 'GRP-COLD-SPL', 'PER', '易腐鲜活货物', 1
+                UNION ALL SELECT 'CARGO', 'GRP-COLD-SPL', 'COL', '冷链温控货物', 2
+                UNION ALL SELECT 'CARGO', 'GRP-COLD-SPL', 'ICE', '干冰温控货物', 3
+                UNION ALL SELECT 'AGENT', 'GRP-CORE-BSA', 'AGT001', '华东核心协议代理', 1
+                UNION ALL SELECT 'AGENT', 'GRP-CORE-BSA', 'AGT002', '华南核心协议代理', 2
+              ) m ON g.tenant_id = 1 AND g.group_type = m.gtype AND g.group_code = m.gcode;
+
+              INSERT IGNORE INTO prc_weight_level (tenant_id, level_code, level_name, level_type, has_min_charge, di, status, remark, create_by) VALUES
+                (1, 'WL-INT-STD', '国际标准7档重量等级', 'WEIGHT', 1, 'I', 'ACTIVE', 'M/N/Q45/Q100/Q300/Q500/Q1000', 'system'),
+                (1, 'WL-DOM-STD', '国内标准5档重量等级', 'WEIGHT', 1, 'D', 'ACTIVE', 'M/N/Q45/Q100/Q300', 'system'),
+                (1, 'DS-INT-STD', '国际泡重密度比标准模板', 'DENSITY', 0, 'I', 'ACTIVE', '1:167 / 1:200 / 1:300 / 1:500', 'system');
+
+              INSERT IGNORE INTO prc_weight_level_item (tenant_id, level_id, break_code, min_weight, max_weight, sort_order, create_by)
+              SELECT 1, wl.id, i.bcode, i.min_w, i.max_w, i.ord, 'system'
+              FROM prc_weight_level wl
+              JOIN (
+                SELECT 'WL-INT-STD' lcode, 'M' bcode, 0.000 min_w, 0.000 max_w, 1 ord
+                UNION ALL SELECT 'WL-INT-STD', 'N', 0.001, 44.999, 2
+                UNION ALL SELECT 'WL-INT-STD', 'Q45', 45.000, 99.999, 3
+                UNION ALL SELECT 'WL-INT-STD', 'Q100', 100.000, 299.999, 4
+                UNION ALL SELECT 'WL-INT-STD', 'Q300', 300.000, 499.999, 5
+                UNION ALL SELECT 'WL-INT-STD', 'Q500', 500.000, 999.999, 6
+                UNION ALL SELECT 'WL-INT-STD', 'Q1000', 1000.000, NULL, 7
+                UNION ALL SELECT 'WL-DOM-STD', 'M', 0.000, 0.000, 1
+                UNION ALL SELECT 'WL-DOM-STD', 'N', 0.001, 44.999, 2
+                UNION ALL SELECT 'WL-DOM-STD', 'Q45', 45.000, 99.999, 3
+                UNION ALL SELECT 'WL-DOM-STD', 'Q100', 100.000, 299.999, 4
+                UNION ALL SELECT 'WL-DOM-STD', 'Q300', 300.000, NULL, 5
+              ) i ON wl.tenant_id = 1 AND wl.level_code = i.lcode;
+
+              INSERT IGNORE INTO prc_weight_level_scale (tenant_id, level_id, scale_code, min_density, max_density, sort_order, create_by)
+              SELECT 1, wl.id, s.scode, s.min_d, s.max_d, s.ord, 'system'
+              FROM prc_weight_level wl
+              JOIN (
+                SELECT 'DS-INT-STD' lcode, '1:167' scode, 0.0000 min_d, 166.9999 max_d, 1 ord
+                UNION ALL SELECT 'DS-INT-STD', '1:200', 167.0000, 199.9999, 2
+                UNION ALL SELECT 'DS-INT-STD', '1:300', 200.0000, 299.9999, 3
+                UNION ALL SELECT 'DS-INT-STD', '1:500', 300.0000, NULL, 4
+              ) s ON wl.tenant_id = 1 AND wl.level_code = s.lcode;
+
+              INSERT IGNORE INTO prc_uld_base_weight (tenant_id, uld_type, actype, di, pivot_weight, max_weight, volume_cbm, effective_date, expire_date, status, remark, create_by) VALUES
+                (1, 'PMC', 'B77F', 'I', 2800.000, 5035.000, 11.500, '2026-01-01', '2030-12-31', 'ACTIVE', '主舱标准宽体货机大板', 'system'),
+                (1, 'PAG', 'ALL',  'I', 2500.000, 4626.000, 10.500, '2026-01-01', '2030-12-31', 'ACTIVE', '通用标准88x125板', 'system'),
+                (1, 'AKE', 'ALL',  'I', 700.000,  1588.000, 4.300,  '2026-01-01', '2030-12-31', 'ACTIVE', '腹舱LD3标准集装箱', 'system'),
+                (1, 'PMC', 'ALL',  'D', 2400.000, 4500.000, 11.000, '2026-01-01', '2030-12-31', 'ACTIVE', '国内宽体机标准大板', 'system');
+
+              INSERT IGNORE INTO prc_area_precision (tenant_id, area_code, currency_code, scene_type, decimal_scale, rounding_mode, status, remark, create_by) VALUES
+                (1, 'CN', 'CNY', 'PRICE',  2, 'HALF_UP', 'ACTIVE', '人民币单价保留2位', 'system'),
+                (1, 'CN', 'CNY', 'CHARGE', 2, 'HALF_UP', 'ACTIVE', '人民币总运费保留2位', 'system'),
+                (1, 'CN', 'CNY', 'EXTRA',  2, 'HALF_UP', 'ACTIVE', '人民币杂费保留2位', 'system'),
+                (1, 'CN', 'CNY', 'HANDLE', 2, 'HALF_UP', 'ACTIVE', '人民币佣金保留2位', 'system'),
+                (1, 'US', 'USD', 'PRICE',  2, 'HALF_UP', 'ACTIVE', '美元单价保留2位', 'system'),
+                (1, 'US', 'USD', 'CHARGE', 2, 'HALF_UP', 'ACTIVE', '美元运费保留2位', 'system'),
+                (1, 'US', 'USD', 'EXTRA',  2, 'HALF_UP', 'ACTIVE', '美元杂费保留2位', 'system'),
+                (1, 'US', 'USD', 'HANDLE', 2, 'HALF_UP', 'ACTIVE', '美元佣金保留2位', 'system'),
+                (1, 'JP', 'JPY', 'PRICE',  0, 'HALF_UP', 'ACTIVE', '日元单价取整', 'system'),
+                (1, 'JP', 'JPY', 'CHARGE', 0, 'HALF_UP', 'ACTIVE', '日元运费取整', 'system'),
+                (1, 'KR', 'KRW', 'CHARGE', 0, 'HALF_UP', 'ACTIVE', '韩元运费取整', 'system'),
+                (1, 'GLOBAL', '*', 'PRICE',  2, 'HALF_UP', 'ACTIVE', '全局兜底单价精度', 'system'),
+                (1, 'GLOBAL', '*', 'CHARGE', 2, 'HALF_UP', 'ACTIVE', '全局兜底运费精度', 'system'),
+                (1, 'GLOBAL', '*', 'EXTRA',  2, 'HALF_UP', 'ACTIVE', '全局兜底杂费精度', 'system'),
+                (1, 'GLOBAL', '*', 'HANDLE', 2, 'HALF_UP', 'ACTIVE', '全局兜底佣金精度', 'system');
+
+              INSERT IGNORE INTO prc_line_min_weight (tenant_id, origin, dest, di, product_code, min_chargeable_weight, effective_date, expire_date, status, remark, create_by) VALUES
+                (1, 'PVG', 'LAX', 'I', 'ALL', 45.000, '2026-01-01', '2030-12-31', 'ACTIVE', '浦东至洛杉矶航线最低计费重45kg', 'system'),
+                (1, 'PVG', 'FRA', 'I', 'ALL', 45.000, '2026-01-01', '2030-12-31', 'ACTIVE', '浦东至法兰克福航线最低计费重45kg', 'system');
+
+              INSERT IGNORE INTO prc_agent_min_charge (tenant_id, agent_six_code, origin, dest, di, currency_code, min_charge_amount, effective_date, expire_date, status, remark, create_by) VALUES
+                (1, 'AGT001', 'PVG', 'LAX', 'I', 'CNY', 420.0000, '2026-01-01', '2030-12-31', 'ACTIVE', '核心代理美西航线最低运费', 'system');
+
+              INSERT IGNORE INTO prc_fx_rate (tenant_id, from_currency, to_currency, rate_date, exchange_rate, source_type, status, remark, create_by) VALUES
+                (1, 'USD', 'CNY', '2026-12-20', 7.250000, 'MANUAL', 'ACTIVE', '美元兑人民币基准汇率', 'system'),
+                (1, 'EUR', 'CNY', '2026-12-20', 7.850000, 'MANUAL', 'ACTIVE', '欧元兑人民币基准汇率', 'system'),
+                (1, 'JPY', 'CNY', '2026-12-20', 0.048500, 'MANUAL', 'ACTIVE', '日元兑人民币基准汇率', 'system'),
+                (1, 'KRW', 'CNY', '2026-12-20', 0.005200, 'MANUAL', 'ACTIVE', '韩元兑人民币基准汇率', 'system'),
+                (1, 'GBP', 'CNY', '2026-12-20', 9.150000, 'MANUAL', 'ACTIVE', '英镑兑人民币基准汇率', 'system');
+
+              INSERT IGNORE INTO prc_serial_config (tenant_id, biz_type, prefix, date_pattern, seq_length, current_date_key, current_seq, status, create_by) VALUES
+                (1, 'AGREEMENT',    'AGM', 'yyyyMMdd', 4, '', 0, 'ACTIVE', 'system'),
+                (1, 'TEMPLATE',     'TPL', 'yyyyMMdd', 4, '', 0, 'ACTIVE', 'system'),
+                (1, 'ADJUST',       'ADJ', 'yyyyMMdd', 4, '', 0, 'ACTIVE', 'system'),
+                (1, 'QUOTA_RELIEF', 'QLF', 'yyyyMMdd', 4, '', 0, 'ACTIVE', 'system'),
+                (1, 'PENALTY',      'PNL', 'yyyyMMdd', 4, '', 0, 'ACTIVE', 'system');

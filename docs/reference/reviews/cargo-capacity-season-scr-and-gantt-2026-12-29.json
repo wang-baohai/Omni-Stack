@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "cargo-capacity-season-scr-and-gantt",
+  "source": "docs/wiki/cargo-capacity-season-scr-and-gantt.md",
+  "source_sha256": "632975d5f268d6df924d173adb9e0af945dcc3fb008f7741040d6b1e9693134b",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/cargo-capacity-season-scr-and-gantt.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 10:50:00",
+      "result": "approved",
+      "translation_sha256": "aeec50da3cc63baec74d2bbe8dc8515f6e918efa50ba0b59cea4475db13f8ee8",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified all four sections covering SSOT two-table dynamics, aircraft cabin doors & SCR-SSIM 80% rate, loop routes & 5-mode Gantt publish, and 4-tier realtime availability views & downstream execution match docs/wiki/cargo-capacity-season-scr-and-gantt.md in en-US.",
+        "technical_literals": "Verified all SQL view names, Java service classes (FlightIngestService, SsimScrParser, CapacityPlanningEngine, BookingAllocateTxService, FlightEditChangeStrategy), IATA codes (SAL/SRD/HDB/SHL/KPL, PER/XPS/MLS, BULK), and formulas match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified virtual-aircraft draft rejection, fail-closed departure guards, REQUIRES_NEW atomic rollback semantics, and GREATEST/NULLIF anti-double-counting & zero-division guards remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US technical prose with zero unintended source-language leakage and consistent air cargo terminology.",
+        "images_and_links": "Verified Mermaid flowchart syntax and all sibling relative links resolve cleanly in en-US."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/cargo-capacity-season-scr-and-gantt.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 10:50:00",
+      "result": "approved",
+      "translation_sha256": "790b1884eba2880cfd1f86a57931f16a9adb48a629fd2d33f02bd6d93f1eecf7",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified all four sections covering SSOT two-table dynamics, aircraft cabin doors & SCR-SSIM 80% rate, loop routes & 5-mode Gantt publish, and 4-tier realtime availability views & downstream execution match docs/wiki/cargo-capacity-season-scr-and-gantt.md in ja-JP.",
+        "technical_literals": "Verified all SQL view names, Java service classes (FlightIngestService, SsimScrParser, CapacityPlanningEngine, BookingAllocateTxService, FlightEditChangeStrategy), IATA codes (SAL/SRD/HDB/SHL/KPL, PER/XPS/MLS, BULK), and formulas match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified virtual-aircraft draft rejection, fail-closed departure guards, REQUIRES_NEW atomic rollback semantics, and GREATEST/NULLIF anti-double-counting & zero-division guards remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP technical prose with zero unintended source-language leakage and consistent air cargo terminology.",
+        "images_and_links": "Verified Mermaid flowchart syntax and all sibling relative links resolve cleanly in ja-JP."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/cargo-capacity-season-scr-and-gantt.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 10:50:00",
+      "result": "approved",
+      "translation_sha256": "c9832c4eb47793a8baa8a83faf792f72d0ba128eac6329a0fb0c1be37fcec110",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified all four sections covering SSOT two-table dynamics, aircraft cabin doors & SCR-SSIM 80% rate, loop routes & 5-mode Gantt publish, and 4-tier realtime availability views & downstream execution match docs/wiki/cargo-capacity-season-scr-and-gantt.md in ko-KR.",
+        "technical_literals": "Verified all SQL view names, Java service classes (FlightIngestService, SsimScrParser, CapacityPlanningEngine, BookingAllocateTxService, FlightEditChangeStrategy), IATA codes (SAL/SRD/HDB/SHL/KPL, PER/XPS/MLS, BULK), and formulas match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified virtual-aircraft draft rejection, fail-closed departure guards, REQUIRES_NEW atomic rollback semantics, and GREATEST/NULLIF anti-double-counting & zero-division guards remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR technical prose with zero unintended source-language leakage and consistent air cargo terminology.",
+        "images_and_links": "Verified Mermaid flowchart syntax and all sibling relative links resolve cleanly in ko-KR."
+      }
+    }
+  }
+}

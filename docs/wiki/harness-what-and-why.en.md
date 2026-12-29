@@ -25,6 +25,10 @@ flowchart LR
     LEDGER -. "Resume checkpoint" .-> CTX
 ```
 
+In Omni-Stack, these gates and controlled tools are codified inside containerized pipelines via compose.tools.yaml so every change undergoes repeatable verification:
+
+![Automated quality gates and tool-container pipeline in compose.tools.yaml](../images/en-US/evidence-harness-quality-gates.png)
+
 ## A practical test
 
 Do not judge a project's harness by which model it uses; ask three questions:

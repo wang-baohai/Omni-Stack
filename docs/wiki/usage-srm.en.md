@@ -62,7 +62,7 @@ Verify the company name and credit code before saving to avoid duplicate records
 
 ### 2.2 Approval Flow and Resubmission After Rejection
 
-Approvers process onboarding tasks assigned to them under "My Workspace → My Approvals". Once approved, the list status updates to "Approved", and the system automatically converts the temporary `TMP-` number into a formal code and initializes the first comprehensive risk assessment. If rejected, review the approval comments and revise the company profile first: internal staff trigger a new approval round via "More → Resubmit" on the row, while portal suppliers submit revisions from the company profile page.
+Approvers process onboarding tasks assigned to them under "My Workspace → My Approvals". Once approved, the list status updates to "Approved", and the system automatically converts the temporary TMP- number into a formal code and initializes the first comprehensive risk assessment. If rejected, review the approval comments and revise the company profile first: internal staff trigger a new approval round via "More → Resubmit" on the row, while portal suppliers submit revisions from the company profile page.
 
 ## 3. Find Suppliers, View 360 Profile, and Transfer Ownership
 
@@ -91,7 +91,7 @@ Open the "More" dropdown menu on the corresponding row; available actions depend
 | Under approval and this round must end | The actual initiator withdraws or cancels approval with permission | Original to-do tasks end and the supplier returns to pending state |
 | Approved, pausing cooperation temporarily | Suspend | List shows Suspended |
 | Suspended, resuming cooperation | Use the Resume action for the suspended state | List shows Approved again |
-| Approved or Suspended, prohibiting cooperation | Add to Blacklist (orthogonally records `pre_blacklist_status` and `blacklisted=1`) | List displays both the original status and blacklist badge, broadcasting synchronously to Master Data and downstream guardrails |
+| Approved or Suspended, prohibiting cooperation | Add to Blacklist (orthogonally records pre_blacklist_status and blacklisted=1) | List displays both the original status and blacklist badge, broadcasting synchronously to Master Data and downstream guardrails |
 | Blacklisted, allowing cooperation again | Use the dedicated Remove from Blacklist action | Accurately restores the pre-blacklist state (Approved returns to Approved; Suspended returns to Suspended) |
 | Approved or Suspended, deciding to terminate cooperation | Eliminate | Shows Eliminated while preserving complete business history |
 
@@ -99,7 +99,7 @@ Resuming from suspension and removing from blacklist are two separate commands a
 
 ## 5. Maintain Contacts, Qualifications, and Bank Accounts
 
-Open the resource maintenance drawer via "More → Related Resources" on a supplier row and switch across the **Contacts, Qualifications, and Bank Accounts** tabs:
+Open the resource maintenance drawer via "More → Related Resources" on a supplier row and switch across the Contacts, Qualifications, and Bank Accounts tabs:
 
 | Resource | Key fields to fill in and verify | Business constraints |
 | --- | --- | --- |
@@ -178,7 +178,7 @@ Switch to the "Performance Evaluations" tab for read-only access to multi-period
 
 ## 10. Portal RFQ Quotations: Respond to Procurement Invitations
 
-Switch to the portal "RFQ Quotations" tab to view all procurement RFQ invitations sent to your company (for example **RFQ-1-1**, currently in "Quoted" status with a total quotation amount of `CNY 1535`). Click the action column to open quotation details and submit or revise your quotation using the latest version number.
+Switch to the portal "RFQ Quotations" tab to view all procurement RFQ invitations sent to your company (for example RFQ-1-1, currently in "Quoted" status with a total quotation amount of CNY 1535). Click the action column to open quotation details and submit or revise your quotation using the latest version number.
 
 ![Supplier portal RFQ quotations: invited RFQ list and current quotation amount](../images/en-US/srm-portal-quotation.png)
 
@@ -203,8 +203,8 @@ Ordinary internal employees without SRM permissions trigger a 403 Access Denied 
 | Portal shows no RFQ or blocks quoting | Company onboarding status, invitation eligibility, deadline, and RFQ status | Contact procurement to verify invitation and deadline without crossing boundaries |
 
 <details>
-<summary>Verification Boundaries and Screenshot Notes</summary>
+<summary>Verification Boundaries and Screenshot `Notes</summary>`
 
-- All 17 sets of four-language screenshots in this tutorial were captured via Playwright in a live local Docker runtime using the standard `1440×900` new shell, featuring formal seed suppliers ("华信精密制造有限公司" and "远启新材料股份有限公司") and a live `RFQ-1-1` quotation sample; controlled short-lived test sessions do not represent human CAPTCHA sign-in.
+- All 17 sets of four-language screenshots in this tutorial were captured via Playwright in a live local Docker runtime using the standard 1440×900 new shell, featuring formal seed suppliers ("华信精密制造有限公司" and "远启新材料股份有限公司") and a live RFQ-1-1 quotation sample; controlled short-lived test sessions do not represent human CAPTCHA sign-in.
 
 </details>

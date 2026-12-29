@@ -1,48 +1,58 @@
 # Omni-Stack 项目文档
 
-欢迎阅读 Omni-Stack 官方 Wiki。文档按 **5 大频道** 组织：**快速开始**（定位、预设与 Docker 部署）→ **使用教程**（12 篇全栈图文实操）→ **架构与专题**（ERP 业财闭环、主数据 MDM、工作台 IA 与平台底层原理）→ **二次开发**（Harness 方法与脚手架扩展）→ **工程事实**（系统边界、契约与领域规范）。
+欢迎阅读 Omni-Stack 官方 Wiki。全站按**从入门体验到架构深挖**的自然顺序组织为 **14 个顶层菜单**：先通过唯一的「项目介绍」快速了解平台、挑选预设并容器启动，紧接着直接进入「全功能图文使用教程」看懂每一项功能解决什么痛点，随后按由底座到业务的精确顺序深入 **12 大专题**（每大专题均沿“零基础入门 → 业务流 → 设计思路 → 业务/应用/数据/技术四层架构”递进）。
 
 [English](index.en.md) · [日本語](index.jp.md) · [한국어](index.kr.md) · [项目简介与亮点](../../README.md)
 
+![云控制台工作台概览与业务应用目录入口](../images/zh-CN/platform-workspace.png)
+
 ## 按角色快速进入
 
-| 你的目标 | 推荐起步路径 |
+| 阅读目标 | 推荐起步路径 |
 |---|---|
-| **第一次体验 / 本地启动** | [项目简介与亮点](../../README.md) → [预设概览与取舍](presets-overview.md) → [预设快速选择](../preset-quick-selection.md) → [Docker 部署指南](../docker-deployment.md) |
-| **业务顾问 / 产品体验** | [平台与工作台](usage-platform.md) → [CRM](usage-crm.md) / [SRM 门户](usage-srm.md) / [采购](usage-procurement.md) / [资产](usage-asset.md) → [主数据](usage-master.md) → [销售](usage-sales.md) → [库存](usage-inventory.md) → [制造](usage-manufacturing.md) → [财务月结](usage-finance.md) → [项目管理](usage-project.md) / [人力资源](usage-hr.md) |
-| **架构师 / 技术深度评估** | [ERP 业财全景](erp-architecture-panorama.md) → [主数据治理 MDM](mdm-why-hub-and-spoke.md) → [云控制台工作台 IA](workspace-ia-evolution.md) → [认证授权](authentication-principles.md) / [多租户](tenancy-principles.md) / [工作流](workflow-principles.md) |
-| **开发者 / AI 协作二次开发** | [Harness 是什么与为什么](harness-what-and-why.md) → [二次开发完整走法](harness-secondary-development.md) → [脚手架预设与扩展](../guides/scaffold-development.md) → [系统架构](../architecture.md) & [API 契约](../api-contract.md) |
+| 首次体验与本地启动 | [项目简介与亮点](../../README.md) -> [预设概览与取舍](presets-overview.md) -> [Docker 部署指南](../docker-deployment.md) |
+| 业务顾问与产品实操 | [平台与工作台](usage-platform.md) -> [CRM](usage-crm.md) / [SRM 门户](usage-srm.md) / [采购](usage-procurement.md) / [资产](usage-asset.md) -> [航空货运订舱（5 篇图文实操）](usage-cargo.md) -> [ERP 核心业财产（7 篇图文实操）](usage-master.md) |
+| 架构师与平台研发 | [主数据专题](mdm-why-hub-and-spoke.md) -> [认证授权与控制台](authentication-principles.md) -> [多租户](tenancy-principles.md) -> [工作审批流](workflow-principles.md) -> [可靠异步消息](mq-principles.md) -> [分布式定时任务](distributed-jobs-principles.md) -> [统一日志](logging-principles.md) -> [可观测](observability-principles.md) -> [Common 能力](common-core.md) |
+| AI 工程与行业深挖 | [Harness + AI + 工程事实](harness-what-and-why.md) -> [系统架构](../architecture.md) -> [ERP 专题](erp-fundamentals-basics.md) -> [航空货运专题](cargo-fundamentals-basics.md) |
 
-> 教程中的截图与业务单号均来自真实容器实测，仅作示范；实际运行结果以你的本地环境返回为准。
+> 教程中的界面截图与业务单号均采集自真实 Docker 运行环境，仅作操作示范；实际单号与界面数据以你的本地环境为准。
 
-## 五大频道与章节地图
+## 全站 14 项顶层菜单地图
 
-| 频道 | 章节入口 | 核心内容 |
-|---|---|---|
-| **1. 快速开始** | [项目简介](../../README.md) · [预设选型与容器部署](presets-overview.md) | 定位与技术基线、6 大预设（`core`~`erp-full`）对比、[依赖矩阵](../preset-dependency-matrix.md)与 [Docker 部署](../docker-deployment.md) |
-| **2. 使用教程** | [全功能图文使用教程](usage-platform.md) | 分 4 个业务域子组（平台与工作台 / 客户与供应链 / ERP 核心业财产 / 项目与人力）串联全部 12 篇真实截图实操 |
-| **3. 架构与专题（业务）** | [ERP 业财闭环](erp-architecture-panorama.md) · [主数据 MDM](mdm-why-hub-and-spoke.md) · [工作台 IA](workspace-ia-evolution.md) | 无跨库 XA 的业财全景、移动加权计价、自动过账与关账、Hub-and-Spoke 主数据同步、4 视角工作台与 4 卡治理 |
-| **3. 架构与专题（底座）** | [认证授权](authentication-principles.md) · [多租户](tenancy-principles.md) · [工作流](workflow-principles.md) · [MQ](mq-principles.md) · [定时任务](distributed-jobs-principles.md) · [日志](logging-principles.md) · [可观测](observability-principles.md) · [Common 库](common-core.md) | 从零原理到框架源码与排障实践，系统讲透安全、隔离、审批、Outbox、XXL-JOB、日志采集、观测告警与 10 个共享库 |
-| **4. 二次开发** | [Harness 与二次开发](harness-what-and-why.md) | Harness 思想与实践、完整二次开发小任务演练、[脚手架服务/CRUD 生成](../guides/scaffold-development.md)与 AI 协作规范 |
-| **5. 工程事实** | [平台核心事实](../architecture.md) · [业务域事实](../crm.md) | 查表式权威参考：系统边界、API 契约、前后端模式、可观测基线，以及 CRM/SRM/采购/资产与 7 大 ERP 服务事实 |
+| 序号 | 顶层菜单 | 入口直达 | 核心内容定位 |
+|---:|---|---|---|
+| 1 | 项目介绍 | [项目简介](../../README.md) · [预设概览](presets-overview.md) · [Docker 部署](../docker-deployment.md) | 唯一介绍入口：平台定位、六大预设选型与一键本地容器启动 |
+| 2 | 全功能图文使用教程 | [平台与工作台](usage-platform.md) · [航空货运](usage-cargo.md) · [主数据与 ERP](usage-master.md) | 紧跟项目介绍直接进入：零基础概念 + 真实界面截图，讲清为什么有、干什么、解决什么问题 |
+| 3 | 专题 1：主数据专题 | [主数据枢纽辐射架构](mdm-why-hub-and-spoke.md) | 客商/SKU/法人/参照数据治理、三层权威边界、Outbox+Inbox 收敛与防漂移 |
+| 4 | 专题 2：认证授权专题（统一认证+控制台） | [认证与授权入门](authentication-principles.md) · [工作台 4 视角 IA](workspace-ia-evolution.md) | OAuth2/PKCE/SSO/社交/门户认证体系 + 云控制台工作台 IA 与 RBAC 治理 |
+| 5 | 专题 3：多租户和数据隔离专题 | [多租户入门与隔离](tenancy-principles.md) | 共享库多租户、`TenantLine` 拦截、行级数据范围控制与异步/任务租户边界 |
+| 6 | 专题 4：工作审批流专题 | [审批工作流入门](workflow-principles.md) | Flowable 引擎原理、双版本发布、候选人解析、多人会签与异步结果回写 |
+| 7 | 专题 5：可靠异步消息专题 | [可靠异步消息入门](mq-principles.md) | Transactional Outbox 模式、RocketMQ 投递中继、指数退避、幂等消费与死信恢复 |
+| 8 | 专题 6：分布式定时任务专题 | [分布式调度入门](distributed-jobs-principles.md) | XXL-JOB 内核原理、系统任务与个人任务双轨架构、失败恢复与任务扩展 |
+| 9 | 专题 7：统一日志专题 | [三类日志区分](logging-principles.md) | 运行日志/操作日志/安全审计三轨治理、ECS 采集链路、差异脱敏与故障排查 |
+| 10 | 专题 8：可观测专题 | [可观测性入门](observability-principles.md) | 指标/链路/日志三支柱栈、W3C 链路关联、10 看板体系、告警规则与 SLO 目标 |
+| 11 | 专题 9：Common 能力专题 | [common-core 契约与 SPI](common-core.md) | 10 个公共支撑库职责分层、Servlet vs WebFlux 边界与自动装配扩展 |
+| 12 | 专题 10：Harness + AI 专题 + 工程事实 | [Harness 工程方法](harness-what-and-why.md) · [系统架构](../architecture.md) · [API 契约](../api-contract.md) | Harness 与 AI 协作、脚手架预设扩展，以及全部平台与业务域权威工程事实查表 |
+| 13 | 专题 11：ERP 专题 | [ERP 零基础入门](erp-fundamentals-basics.md) · [ERP 全景架构](erp-architecture-panorama.md) | 从四流合一入门到全栈业财闭环、销售/库存/制造/总账/往来/项目/人力深度机制 |
+| 14 | 专题 12：航空货运专题 | [航空货运零基础入门](cargo-fundamentals-basics.md) · [三服务与算价引擎](cargo-architecture-three-services.md) | 运力排班、12 步校验与算价引擎 v2、5 面板批复与 120% 分票、CBA FBL/4 与拉货补班 |
 
 ## 仓库目录职责
 
-| 目录 | 负责什么 | 什么时候进入 |
+| 目录 | 职责范围 | 查阅时机 |
 |---|---|---|
-| `omni-backend/` | Spring Boot 微服务与 10 个 `omni-common-*` 共享库 | 看后端实现、鉴权、租户、工作流和全栈 ERP 业务域 |
-| `omni-frontend/` | Vue 3 单应用（官网 Wiki、云控制台工作台、业务后台、供应商门户） | 看界面、路由、权限、工作台 IA 与前端测试 |
-| `scaffold/` | 模块目录与六种预设的单一事实源 | 选择或裁剪预设、确认模块依赖关系 |
-| `database/` | Liquibase 增量迁移与种子断言清单 | 核对表结构、正式种子和迁移状态 |
-| `docker/` · `compose*.yaml` | 应用、工具和文档镜像构建与本地编排 | 本地启动、容器构建或部署排障 |
-| `docs/` | 事实文档、设计基线、四语 Wiki 与文档质量门 | 查契约、读教程、核对多语言发布状态 |
-| `ai/` | 共享 AI 资产的规范源与工具适配器 | 使用或维护 Skill / Prompt / Knowledge 工作流 |
-| `tools/` | `omni-cli`、预设生成、文档与质量脚本 | 生成独立预设工程、执行质量门禁或文档检查 |
-| `observability/` | 指标、链路、日志和告警配置 | 配置与调试本地可观测栈 |
-| `scripts/` | 正式 SQL 种子、受控 fixture 与运维脚本 | 初始化数据或运行受控验证夹具 |
+| omni-backend/ | Spring Boot 微服务与十个共享公共库 | 查看后端实现、鉴权、多租户、工作流与全栈业务域 |
+| omni-frontend/ | Vue 3 单应用（官网文档门户、云控制台工作台与各类业务界面） | 查看页面组件、路由权限、工作台信息架构与前端测试 |
+| scaffold/ | 模块依赖目录与六种预设的单一事实源 | 选择或裁剪预设、核对模块依赖关系 |
+| database/ | Liquibase 增量迁移与种子校验断言清单 | 核对数据库表结构、正式种子和迁移状态 |
+| docker/ 与 compose*.yaml | 应用、构建工具和文档镜像的构建与本地编排 | 本地启动、容器构建或部署排障 |
+| docs/ | 工程事实文档、设计基线、四语 Wiki 与文档质量门 | 查阅契约、阅读教程、核对多语言发布状态 |
+| ai/ | 共享 AI 资产规范源与工具适配器 | 使用或维护技能、提示词与知识工作流 |
+| tools/ | omni-cli 裁剪工具、预设生成与文档质量校验脚本 | 生成独立预设工程、执行质量门禁或文档检查 |
+| observability/ | 指标、链路追踪、日志采集与告警规则配置 | 配置与调试本地可观测性组件 |
+| scripts/ | 正式 SQL 种子、受控采图夹具与运维脚本 | 初始化演示数据或运行验证夹具 |
 
-## 仓库关系与工程参考
+## 仓库关系与维护基准
 
-- **双远端与单一事实源**：源码以 [GitHub](https://github.com/wang-baohai/Omni-Stack) 为 `origin`，[Gitee](https://gitee.com/wang-baohai/Omni-Stack) 为 `gitee` 同步远端。Wiki 正文直接来自本仓库 `docs/`，不维护第二份正文。
-- **四语复核基准**：中文是内容基准，其他语言的审校与同步状态以 [文档清单](../docs-manifest.yaml) 为准；站点能够构建不代表译文已完成复核。
-- **精确契约查阅**：核对系统边界、请求流转或接口规范时，请直接查阅 [系统架构](../architecture.md)、[核心流程](../core-flows.md) 与 [API 契约](../api-contract.md)。
+- 单一事实源：代码以 [GitHub](https://github.com/wang-baohai/Omni-Stack) 为主远端，[Gitee](https://gitee.com/wang-baohai/Omni-Stack) 保持同步。Wiki 页面内容直接来源于仓库 docs/ 目录，不额外维护副本。
+- 四语同步口径：中文为权威基准版本，英、日、韩三语的审校与同步状态统一登记在 [文档清单](../docs-manifest.yaml) 中。
+- 精确契约核对：排查系统边界、接口字段或请求链路时，请直接参考 [系统架构](../architecture.md)、[核心流程](../core-flows.md) 与 [API 契约](../api-contract.md)。

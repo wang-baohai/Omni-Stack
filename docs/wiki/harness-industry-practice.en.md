@@ -21,10 +21,10 @@ The post groups common failures of long-running agents into two: trying to do to
 
 The described flow can be split into four observable actions:
 
-1. **Initializer agent**: prepare `init.sh`, a progress file and an initial commit so later sessions have a stable starting point.
-2. **Incremental progress**: later sessions are asked to advance in small steps and leave clear artifacts for the next one.
-3. **Feature list**: record features in a JSON list and update status only through a `passes` field.
-4. **Commits and summaries**: require the agent to commit progress and write summaries so history is traceable.
+1. Initializer agent: prepare init.sh, a progress file and an initial commit so later sessions have a stable starting point.
+2. Incremental progress: later sessions are asked to advance in small steps and leave clear artifacts for the next one.
+3. Feature list: record features in a JSON list and update status only through a passes field.
+4. Commits and summaries: require the agent to commit progress and write summaries so history is traceable.
 
 The common idea is to move "where we are, what remains, how to continue" out of the conversation and into verifiable objects in the repository. This matches the feedback/checkpoint part of a harness, but the file names and exact flow belong to that organization and should not be transplanted unchanged into every project.
 
@@ -39,11 +39,15 @@ Omni-Stack shares the goal but implements it differently:
 | Dimension | The case | This project today |
 |---|---|---|
 | Progress carrier | Progress file, feature list | Manifest status, evidence files, unfinished list (process records are not in the product repository) |
-| Constraint carrier | Prompts and repository artifacts | `AGENTS.md`, architecture/API/pattern documents, hard constraints |
+| Constraint carrier | Prompts and repository artifacts | AGENTS.md, architecture/API/pattern documents, hard constraints |
 | Verification carrier | Commits, summaries, tool execution | Builds, tests, quality gates, real Docker runs |
 | Fact invalidation | Not expanded | Source-digest refresh invalidates translations; source-excerpt tests compare originals |
 
 The "this project" column describes only current, locatable implementation. Similarity helps explain the concept; it does not claim equivalence.
+
+The screenshot below shows how Omni-Stack consolidates constraints and verification into containerized quality gates via compose.tools.yaml:
+
+![Repository containerized quality gates and verification pipeline in Omni-Stack](../images/en-US/evidence-harness-quality-gates.png)
 
 ## How to cite this source
 

@@ -14,6 +14,8 @@ Some follow-up work should not keep a user waiting, such as delivering operation
 
 Outbox is not a queue inside the Broker, and the management page is not the transport path. It displays sending records, retries, and dead letters; completed business work still requires checking the consumer result.
 
+![Unified MQ message management page: inspect Outbox delivery records, failed retries, and dead-letter entries by tenant and status](../images/en-US/platform-mq-messages.png)
+
 ## Why record an intention first?
 
 Saving business data and then sending directly can leave committed data with a failed send. Sending first can leave a delivered message with rolled-back business data. Outbox lets business data and the intention to send commit together in one effective local transaction, with sending performed later.
@@ -31,8 +33,10 @@ flowchart LR
     RELAY -. "Exceeds max_retry" .-> DLQ["DEAD_LETTER<br/>Resend / Skip in UI"]
 ```
 
+![Transactional Outbox component structure: business writes and sys_mq_message inserts commit within the same local transaction](../images/en-US/evidence-common-mqlog-outbox.png)
+
 ::: tip Full-Stack ERP Real-World Cases
-Beyond operation logs, Omni-Stack's [Cross-Service Async Master Data Sync](mdm-event-sync-inbox.en.md) and [Goods Receipt → Automatic Fixed Asset Card Creation](erp-architecture-panorama.en.md) are also built entirely on this `omni-common-mqlog` Outbox foundation.
+Beyond operation logs, Omni-Stack's [Cross-Service Async Master Data Sync](mdm-event-sync-inbox.en.md) and [Goods Receipt → Automatic Fixed Asset Card Creation](erp-architecture-panorama.en.md) are also built entirely on this omni-common-mqlog Outbox foundation.
 :::
 
 ## Reading order

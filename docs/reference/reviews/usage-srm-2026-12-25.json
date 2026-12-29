@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-srm",
+  "source": "docs/wiki/usage-srm.md",
+  "source_sha256": "d3b75f7b7ceebf0424ff66bf28589df2b3371120ee86e420e3a1f4a2b01ff7e2",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-srm.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "5fc207417d62b2309e4e06e9e95fa6aabc6e8905abdd8e8d44cede2d2cad94bf",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/usage-srm.md and docs/wiki/usage-srm.en.md for en-US during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/usage-srm.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (en-US) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-srm.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "dc62abf4e803dc2ea9f5069763751147cdf7d1ff3bc8ac8df6ce0f0f36d288ec",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/usage-srm.md and docs/wiki/usage-srm.jp.md for ja-JP during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/usage-srm.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ja-JP) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-srm.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "9ef969516adbe8d96f59ed2686f7b729ed728d357686732852d66f27b4d12c2e",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/usage-srm.md and docs/wiki/usage-srm.kr.md for ko-KR during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/usage-srm.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ko-KR) and valid published internal links with zero zh-CN image reuse."
+      }
+    }
+  }
+}

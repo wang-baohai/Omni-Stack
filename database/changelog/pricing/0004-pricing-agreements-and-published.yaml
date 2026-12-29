@@ -1,0 +1,323 @@
+databaseChangeLog:
+  - changeSet:
+      id: pricing-0004-agreements-and-published-schema
+      author: omni-stack
+      labels: database:pricing,pricing-enhancement
+      runInTransaction: false
+      comment: WP-P03 二级运价模板、协议草稿、审批删除与3表发布读模型（11张业务表）
+      preConditions:
+        - dbms:
+            type: mysql
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: prc_rate_template_l1
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `prc_rate_template_l1` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `template_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `template_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `business_line` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CARGO' COMMENT 'CARGO/EXPRESS/CHARTER',
+                `di` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I' COMMENT 'D/I/ALL',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_tpl_l1` (`tenant_id`, `template_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='一级运价大类模板';
+
+              CREATE TABLE `prc_rate_template_l2` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `l1_id` bigint NOT NULL,
+                `template_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `template_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `pricing_meth` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'WEIGHTLEVEL/MDBL/DBSY/ZBLJ/DBLJ/DXLD/THLD/BJMS/BCMS/KCBC',
+                `package_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'BULK' COMMENT 'BULK散货/ULD集装器/MIXED混合',
+                `pm_flag` tinyint NOT NULL DEFAULT 0 COMMENT '是否销售通告/特惠标记',
+                `optimal_flag` tinyint NOT NULL DEFAULT 0 COMMENT '是否优选协议标记（阻断低优先级）',
+                `booking_flag` tinyint NOT NULL DEFAULT 1 COMMENT '是否允许订舱选用',
+                `weight_level_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `density_level_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `default_sales_policy_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_tpl_l2` (`tenant_id`, `template_code`),
+                KEY `idx_prc_tpl_l2_l1` (`tenant_id`, `l1_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='二级运价计价方式模板';
+
+              CREATE TABLE `prc_agreement` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agreement_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `agreement_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `template_l2_id` bigint DEFAULT NULL,
+                `pricing_meth` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'WEIGHTLEVEL',
+                `sales_policy_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `agent_group_id` bigint DEFAULT NULL,
+                `vip_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `product_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `area_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CN',
+                `effective_date` date NOT NULL,
+                `expire_date` date NOT NULL,
+                `status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT/APPROVING/PUBLISHED/REJECTED/EXPIRED/DELETED',
+                `version_no` int NOT NULL DEFAULT 1,
+                `parent_agreement_id` bigint DEFAULT NULL COMMENT '修订/复制来源协议ID',
+                `publish_time` datetime DEFAULT NULL COMMENT '正式发布时间（审批回调幂等锚点）',
+                `workflow_request_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_business_key` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `process_instance_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `approval_attempt` int NOT NULL DEFAULT 0,
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_agreement_no` (`tenant_id`, `agreement_no`),
+                KEY `idx_prc_agreement_status` (`tenant_id`, `status`, `sales_policy_code`, `effective_date`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运价协议主表（草稿与审批态）';
+
+              CREATE TABLE `prc_agreement_item` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agreement_id` bigint NOT NULL,
+                `origin` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `dest` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `origin_group_id` bigint DEFAULT NULL,
+                `dest_group_id` bigint DEFAULT NULL,
+                `trans_airports` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_no` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `cargo_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `spl_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `cargo_group_id` bigint DEFAULT NULL,
+                `uld_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `is_all_in` tinyint NOT NULL DEFAULT 0 COMMENT '独立全包价标记（与extra_flag解耦，仅收AW制单费）',
+                `extra_flag` tinyint NOT NULL DEFAULT 1 COMMENT '是否收取标准杂费',
+                `allowed_extra_codes` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '指定杂费代码逗号分隔',
+                `optimal_flag` tinyint NOT NULL DEFAULT 0 COMMENT '优选标记',
+                `pm_flag` tinyint NOT NULL DEFAULT 0 COMMENT '销售通告标记',
+                `min_charge` decimal(19,4) NOT NULL DEFAULT 0.0000,
+                `sort_order` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_agm_item_aid` (`tenant_id`, `agreement_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运价协议航线与适用条件行';
+
+              CREATE TABLE `prc_agreement_item_price` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agreement_id` bigint NOT NULL,
+                `item_id` bigint NOT NULL,
+                `break_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'M/N/Q45/Q100/Q300/Q500/Q1000/PIVOT/OVER_PIVOT/FLAT',
+                `weight_break` decimal(19,3) DEFAULT NULL COMMENT '数值型重量分界点，用于数值升序排序',
+                `density_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '密度比分档码(MDBL)',
+                `uld_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '集装器类型(DBSY/BJMS/BCMS)',
+                `price_type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'UNIT' COMMENT 'UNIT/PIVOT/OVER_PIVOT/FLAT/DISCOUNT_RATE',
+                `unit_price` decimal(19,4) NOT NULL,
+                `sort_order` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_agm_price_item` (`tenant_id`, `item_id`, `weight_break`, `break_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运价协议明细价格矩阵';
+
+              CREATE TABLE `prc_agreement_date_range` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agreement_id` bigint NOT NULL,
+                `start_date` date NOT NULL,
+                `end_date` date NOT NULL,
+                `day_of_week` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '1234567' COMMENT '适用班期1-7',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_agm_date_aid` (`tenant_id`, `agreement_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运价协议多期有效期与班期';
+
+              CREATE TABLE `prc_agreement_base_price` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agreement_id` bigint NOT NULL,
+                `base_agreement_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `sales_policy_code_list` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '必填：基准价绑定的销售政策列表（逗号分隔）',
+                `discount_rate` decimal(10,4) NOT NULL DEFAULT 1.0000 COMMENT '折扣系数(如0.9500表示95折)',
+                `adjust_amount` decimal(19,4) NOT NULL DEFAULT 0.0000 COMMENT '固定增减额',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_agm_base_aid` (`tenant_id`, `agreement_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运价协议基准价联动配置';
+
+              CREATE TABLE `prc_agreement_delete` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `delete_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `agreement_id` bigint NOT NULL,
+                `agreement_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'APPROVING' COMMENT 'APPROVING/APPROVED/REJECTED',
+                `workflow_request_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_business_key` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `process_instance_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `approval_attempt` int NOT NULL DEFAULT 1,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_agm_del_no` (`tenant_id`, `delete_no`),
+                KEY `idx_prc_agm_del_aid` (`tenant_id`, `agreement_id`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='已发布协议审批删除申请表';
+
+              CREATE TABLE `prc_rate_published_group` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agreement_id` bigint NOT NULL,
+                `agreement_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `version_no` int NOT NULL DEFAULT 1,
+                `pricing_meth` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `sales_policy_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `vip_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `product_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `area_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CN',
+                `effective_date` date NOT NULL,
+                `expire_date` date NOT NULL,
+                `publish_time` datetime NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_pub_grp_agm` (`tenant_id`, `agreement_id`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='发布态3表读模型-协议组头快照';
+
+              CREATE TABLE `prc_rate_published` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `published_group_id` bigint NOT NULL,
+                `agreement_id` bigint NOT NULL,
+                `agreement_item_id` bigint NOT NULL,
+                `agreement_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `pricing_meth` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `sales_policy_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `origin` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `trans_airports` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `vip_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `product_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_no` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `cargo_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `spl_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `uld_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `is_all_in` tinyint NOT NULL DEFAULT 0,
+                `extra_flag` tinyint NOT NULL DEFAULT 1,
+                `allowed_extra_codes` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `optimal_flag` tinyint NOT NULL DEFAULT 0,
+                `pm_flag` tinyint NOT NULL DEFAULT 0,
+                `min_charge` decimal(19,4) NOT NULL DEFAULT 0.0000,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `area_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CN',
+                `effective_date` date NOT NULL,
+                `expire_date` date NOT NULL,
+                `publish_time` datetime NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_pub_match` (`tenant_id`, `origin`, `dest`, `di`, `status`, `effective_date`, `expire_date`),
+                KEY `idx_prc_pub_agm` (`tenant_id`, `agreement_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='发布态3表读模型-分组展开后的算价索引行';
+
+              CREATE TABLE `prc_rate_published_price` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `published_id` bigint NOT NULL,
+                `agreement_id` bigint NOT NULL,
+                `break_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `weight_break` decimal(19,3) DEFAULT NULL,
+                `density_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `uld_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `price_type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'UNIT',
+                `unit_price` decimal(19,4) NOT NULL,
+                `sort_order` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_pub_price_pid` (`tenant_id`, `published_id`, `weight_break`, `break_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='发布态3表读模型-有序价格明细';
+
+  - changeSet:
+      id: pricing-0004-template-seed
+      author: omni-stack
+      labels: database:pricing,pricing-enhancement
+      comment: WP-P03 默认一级/二级运价模板种子（覆盖 WEIGHTLEVEL/MDBL/DBSY/ZBLJ/BJMS 等核心计价方式）
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              INSERT IGNORE INTO prc_rate_template_l1 (tenant_id, template_code, template_name, business_line, di, status, remark, create_by) VALUES
+                (1, 'TPL-L1-INT-GEN', '国际普货与包量协议大类', 'CARGO', 'I', 'ACTIVE', '国际航线散货等级价、密度比、板箱基重超重与阶梯累计', 'system'),
+                (1, 'TPL-L1-DOM-GEN', '国内航线协议与通告大类', 'CARGO', 'D', 'ACTIVE', '国内标准散货与板箱协议运价', 'system');
+
+              INSERT IGNORE INTO prc_rate_template_l2 (tenant_id, l1_id, template_code, template_name, pricing_meth, package_type, pm_flag, optimal_flag, booking_flag, weight_level_code, density_level_code, default_sales_policy_code, status, remark, create_by)
+              SELECT 1, l1.id, t.code, t.name, t.meth, t.pkg, t.pm, t.opt, 1, t.wl, t.dl, t.pol, 'ACTIVE', t.rem, 'system'
+              FROM prc_rate_template_l1 l1
+              JOIN (
+                SELECT 'TPL-L1-INT-GEN' pcode, 'TPL-L2-WT-INT' code, '国际标准重量等级协议(WEIGHTLEVEL)' name, 'WEIGHTLEVEL' meth, 'BULK' pkg, 0 pm, 0 opt, 'WL-INT-STD' wl, NULL dl, 'CONTRACT' pol, 'M/N/Q45~Q1000阶梯重量单价' rem
+                UNION ALL SELECT 'TPL-L1-INT-GEN', 'TPL-L2-MDBL-INT', '国际泡重密度比矩阵协议(MDBL)', 'MDBL', 'BULK', 0, 1, 'WL-INT-STD', 'DS-INT-STD', 'CONTRACT', '重量等级×泡重比二维矩阵优选协议'
+                UNION ALL SELECT 'TPL-L1-INT-GEN', 'TPL-L2-DBSY-INT', '国际集装器基重超重协议(DBSY)', 'DBSY', 'ULD', 0, 0, NULL, NULL, 'CONTRACT', 'PMC/PAG/AKE板箱基重一口价+超重单价'
+                UNION ALL SELECT 'TPL-L1-INT-GEN', 'TPL-L2-ZBLJ-INT', '国际整板累计阶梯协议(ZBLJ)', 'ZBLJ', 'ULD', 0, 0, NULL, NULL, 'CONTRACT', '同航班多票累计整板触发阶梯单价'
+                UNION ALL SELECT 'TPL-L1-DOM-GEN', 'TPL-L2-WT-DOM', '国内标准重量等级通告(WEIGHTLEVEL)', 'WEIGHTLEVEL', 'BULK', 1, 0, 'WL-DOM-STD', NULL, 'STD_112', '国内散货标准通告运价'
+              ) t ON l1.tenant_id = 1 AND l1.template_code = t.pcode;

@@ -4,7 +4,9 @@
 
 ## 로그인을 구성하는 동작
 
-사용자는 `/login`에서 테넌트를 선택하고 사용자명, 비밀번호, CAPTCHA를 입력합니다. 프런트는 먼저 테넌트 목록과 CAPTCHA를 가져옵니다. 서버 순서는 계정 잠금 → CAPTCHA 일회 소비 → 테넌트 로그인 가능 여부 → 테넌트 내 사용자 조회 → BCrypt 비밀번호 검사 → 역할·권한 로드 → JWT 발급 → 온라인 기록 → 보안 감사입니다.
+사용자는 /login에서 테넌트를 선택하고 사용자명, 비밀번호, CAPTCHA를 입력합니다. 프런트는 먼저 테넌트 목록과 CAPTCHA를 가져옵니다. 서버 순서는 계정 잠금 → CAPTCHA 일회 소비 → 테넌트 로그인 가능 여부 → 테넌트 내 사용자 조회 → BCrypt 비밀번호 검사 → 역할·권한 로드 → JWT 발급 → 온라인 기록 → 보안 감사입니다.
+
+![기본 비밀번호 로그인 화면: 대상 테넌트를 선택하고 사용자명, 비밀번호 및 일회용 그래픽 캡차 입력](../images/ko-KR/auth-login.png)
 
 세 묶음으로 이해하세요. 첫째는 계속 시도해도 되는지 판단하는 잠금·CAPTCHA·회사 상태입니다. 둘째는 선택한 회사에서 계정을 찾아 비밀번호로 본인을 확인하는 단계입니다. 셋째는 이후 자격 증명을 발급하고 기록을 남기는 단계입니다.
 
@@ -51,13 +53,13 @@ R.fail은 프로젝트의 실패 응답입니다. 어떤 조건이 실패했는�
         tenantService.requireLoginAvailable(request.getTenantId());
 ```
 
-CaptchaServiceImpl은 Redis `GETDEL`로 CAPTCHA를 읽습니다. 없거나 이미 소비되면 실패합니다. **같은 CAPTCHA로 비밀번호를 다시 시도할 수 없습니다.** 계정 잠금 검사는 소비보다 먼저이므로 잠긴 요청은 CAPTCHA를 쓰지 않지만 비밀번호 검사에도 도달하지 않습니다.
+CaptchaServiceImpl은 Redis GETDEL로 CAPTCHA를 읽습니다. 없거나 이미 소비되면 실패합니다. 같은 CAPTCHA로 비밀번호를 다시 시도할 수 없습니다. 계정 잠금 검사는 소비보다 먼저이므로 잠긴 요청은 CAPTCHA를 쓰지 않지만 비밀번호 검사에도 도달하지 않습니다.
 
 GETDEL은 “읽은 뒤 바로 삭제”하는 뜻으로 기록을 한 번만 소비하게 합니다. 비밀번호가 틀려도 소비된 CAPTCHA를 복구하지 않습니다. 다음 시도에는 새 이미지와 그에 맞는 자료가 필요합니다.
 
 일반 로그인 후 검증한 내부 복귀 주소를 먼저 사용합니다. 없다면 신원별 기본 진입점을 선택합니다. 현재 내부 계정은 Wiki 홈으로, 포털 전용 신원은 포털로 돌아갑니다. 문서 읽기와 작업 공간 입장은 별개이며 업무에는 홈 계정 영역의 진입점을 사용합니다.
 
-성공 응답은 `accessToken`, `tokenType=Bearer`, `expiresIn`이며 refresh token은 없습니다. 현재 application.yml의 auth.token.access-token-ttl은 7200초, 코드 폴백은 900초입니다. 조사할 때 코드 기본값만 봐서는 안 됩니다.
+성공 응답은 accessToken, tokenType=Bearer, expiresIn이며 refresh token은 없습니다. 현재 application.yml의 auth.token.access-token-ttl은 7200초, 코드 폴백은 900초입니다. 조사할 때 코드 기본값만 봐서는 안 됩니다.
 
 ## 저장된 비밀번호 확인 방식
 
@@ -86,5 +88,7 @@ DB 기록을 원래 비밀번호로 복호화하지 않으며 단순 문자열 �
 
 ## 테넌트 로그인 실패 정책(D01) 및 로그인 기록 프로젝션(D02)
 
-- **D01 테넌트 로그인 실패 정책**: 각 테넌트는 `sys_auth_login_policy`에서 실패 윈도우와 잠금 임계값을 독립적으로 관리합니다(`SystemConfigController`로 관리하며 낙관적 잠금 버전 번호로 동시 덮어쓰기를 방지). 로그인 실패 횟수는 Redis Lua 스크립트로 슬라이딩 윈도우 동결을 수행하며, Redis 장애로 사용할 수 없을 때는 잠금 검증이 **503 fail-closed**로 로그인을 거부하여 캐시 장애 기간 중 무차별 대입 우회를 차단합니다.
-- **D02 로그인 기록 읽기 전용 프로젝션**: 인증 행위는 `sys_audit_log`에 일괄 저장되며(`omni-auth`는 `@OperLog`를 도입하지 않음), `LoginRecordController`가 읽기 전용 로그인 기록 조회 프로젝션을 제공합니다. 조회 범위는 90일로 제한되고 민감 정보는 마스킹되며, 허용 목록에 있는 실패 사유(`account_locked`, `invalid_captcha`, `bad_credentials`, `user_disabled`, `tenant_unavailable` 등)로만 필터링할 수 있습니다.
+- D01 테넌트 로그인 실패 정책: 각 테넌트는 sys_auth_login_policy에서 실패 윈도우와 잠금 임계값을 독립적으로 관리합니다(SystemConfigController로 관리하며 낙관적 잠금 버전 번호로 동시 덮어쓰기를 방지). 로그인 실패 횟수는 Redis Lua 스크립트로 슬라이딩 윈도우 동결을 수행하며, Redis 장애로 사용할 수 없을 때는 잠금 검증이 503 fail-closed로 로그인을 거부하여 캐시 장애 기간 중 무차별 대입 우회를 차단합니다.
+- D02 로그인 기록 읽기 전용 프로젝션: 인증 행위는 sys_audit_log에 일괄 저장되며(omni-auth는 @OperLog를 도입하지 않음), LoginRecordController가 읽기 전용 로그인 기록 조회 프로젝션을 제공합니다. 조회 범위는 90일로 제한되고 민감 정보는 마스킹되며, 허용 목록에 있는 실패 사유(account_locked, invalid_captcha, bad_credentials, user_disabled, tenant_unavailable 등)로만 필터링할 수 있습니다.
+
+![로그인 기록 읽기 전용 투영 화면: 조회 기간과 허용 목록 실패 사유별로 마스킹된 인증 이벤트 조회](../images/ko-KR/platform-login-record.png)

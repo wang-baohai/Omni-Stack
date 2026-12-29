@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "common-mqlog",
+  "source": "docs/wiki/common-mqlog.md",
+  "source_sha256": "9caa26b4904e5ba59d834573a2d93a690e173f48ad39a0175893ccaace17cd67",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/common-mqlog.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "0d3f20e6c652c275d808956e748203165ef7e997ca99d1b88e1baad18a18d730",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/common-mqlog.md and docs/wiki/common-mqlog.en.md for en-US during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/common-mqlog.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (en-US) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/common-mqlog.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "a686b17f8981a9fadf051e0ff1cb4d3ba2e470c8e30e8ab0e8e74dcdf5e1eeb8",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/common-mqlog.md and docs/wiki/common-mqlog.jp.md for ja-JP during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/common-mqlog.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ja-JP) and valid published internal links with zero zh-CN image reuse."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/common-mqlog.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 14:25:00",
+      "result": "approved",
+      "translation_sha256": "6d3fd5c4e76e6b4c3916c8dea1789457f6dba3a2eaaf2fb8d781a3e68089f015",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, human-readable prose rewrite, and factual parity between docs/wiki/common-mqlog.md and docs/wiki/common-mqlog.kr.md for ko-KR during the 2026-12-25 Wiki readability and IA overhaul.",
+        "technical_literals": "Verified all service names, ports, routes, database tables, permission codes, error codes, and preserved source excerpts match docs/wiki/common-mqlog.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified tenant isolation, RBAC, DataScope, internal route blocks, workflow guards, and fallback/audit semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing without bold clutter or source-language leakage.",
+        "images_and_links": "Verified 1:1 locale-matched UI and reference evidence screenshot paths (ko-KR) and valid published internal links with zero zh-CN image reuse."
+      }
+    }
+  }
+}

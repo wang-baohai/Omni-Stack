@@ -38,6 +38,7 @@ Architecture, patterns, API contracts, and core flows are documented in `docs/`.
 | `docs/design/srm-design.md` | SRM design decisions, reviewed implementation snapshot and history |
 | `docs/design/procurement-design.md` | Procurement: material catalog, requisition approval, RFQ/quotation, purchase order and goods receipt boundaries |
 | `docs/design/asset-design.md` | Asset MVP: asset ledger, procurement receipt ingestion, allocation/return, transfer/disposal approval and data scope |
+| `docs/cargo-booking.md` | Air Cargo Booking domain: `omni-flight` (8115, 41 `flt_*` tables), `omni-pricing` (8116, 52 `prc_*` tables), `omni-booking` (8117, 51 `bkg_*` tables + 5 MySQL 8 realtime availability views), 114 permissions, 30 admin pages, SSOT/SCR-SSIM/5-mode Gantt, 7-stage booking lifecycle, CBA `FBL/4`, pull-goods, oversize cargo and charter trucks |
 | `docs/mq-reliability.md` | Reliable message sending: Transactional Outbox pattern, status machine, retry strategy, tenant isolation, new service onboarding |
 | `docs/observability.md` | Metrics, W3C tracing, structured logs, local observability stack, dashboards, alerts and SLO template |
 
@@ -120,6 +121,9 @@ Start the optional Sentinel Dashboard separately only when interactive rule moni
 | Manufacturing    | 8112  |
 | Project          | 8113  |
 | HR               | 8114  |
+| Flight           | 8115  |
+| Pricing          | 8116  |
+| Booking          | 8117  |
 | MySQL            | 3306  |
 | Redis            | 6379  |
 | Nacos            | 8080, 8848  |

@@ -8,7 +8,9 @@
 
 device_code는 기기가 토큰 엔드포인트를 폴링할 때 사용하고, user_code는 사람이 확인하는 데 쓰는 짧은 코드입니다. 코드를 표시하거나 확인 페이지를 열었다고 접근 토큰을 받은 것은 아닙니다.
 
-`/device`는 브라우저 기기 시뮬레이터이고 `/device/verify`는 다른 브라우저의 확인 화면입니다. client_id=omni-device와 scope=profile로 device_code·user_code를 요청하고, 동일 출처 /device/verify?user_code=... 링크와 QR 코드를 구성하며 응답의 interval에 따라 폴링합니다.
+/device는 브라우저 기기 시뮬레이터이고 /device/verify는 다른 브라우저의 확인 화면입니다. client_id=omni-device와 scope=profile로 device_code·user_code를 요청하고, 동일 출처 /device/verify?user_code=... 링크와 QR 코드를 구성하며 응답의 interval에 따라 폴링합니다.
+
+![기기 인가 시뮬레이터 화면: user_code 단축 코드, 확인 링크, QR 코드 및 폴링 카운트다운 표시](../images/ko-KR/auth-device-code.png)
 
 ```mermaid
 sequenceDiagram
@@ -51,7 +53,7 @@ sequenceDiagram
 null은 “이번에는 아직 토큰 없음”입니다. 인가 대기와 과도한 폴링 모두 이 값입니다. 다른 실패는 오류를 던지고 성공만 토큰 응답을 반환합니다. slow_down 분기에서 다음 간격을 변경하지 않는 것이 아래 제한의 근거입니다.
 
 - 시뮬레이터는 scope=profile만 요청합니다. 등록 클라이언트에 openid도 있지만 이 요청은 쓰지 않습니다.
-- slow_down을 null로 취급하며 **폴링 간격을 늘리지 않습니다**. RFC 8628의 대기 연장을 구현했다고 주장할 수 없습니다.
+- slow_down을 null로 취급하며 폴링 간격을 늘리지 않습니다. RFC 8628의 대기 연장을 구현했다고 주장할 수 없습니다.
 - 확인 화면의 “거부”는 로컬 표시 상태만 바꾸며 SAS에 거부를 보내거나 기기 인가 기록을 취소하지 않습니다.
 - 프로젝트 DeviceClientAuthenticationFilter가 기기 클라이언트를 인증하고 finally에서 원래 인증을 복원합니다. SAS 내장 공개 클라이언트 처리기가 아닙니다.
 - 토큰을 얻고 실제 보호 리소스를 사용하는 것이 기기 경로의 성공 증거입니다. 화면의 “성공”만으로 판단하지 않습니다.
@@ -146,7 +148,7 @@ state는 tenantId|timestamp|hex(HMAC-SHA256(...))이며 시간은 밀리초입�
     }
 ```
 
-서명 무결성과 유효 시간 검사는 있지만 **일회 소비 표시, 무작위 nonce, 브라우저 세션 연결은 없습니다**. 재전송이나 CSRF를 완전히 방지한다고 주장할 수 없습니다. 제공자 인가 페이지·거부·콜백 오류는 실제 환경에서 검증해야 하며 로컬 단위 테스트가 대신하지 못합니다.
+서명 무결성과 유효 시간 검사는 있지만 일회 소비 표시, 무작위 nonce, 브라우저 세션 연결은 없습니다. 재전송이나 CSRF를 완전히 방지한다고 주장할 수 없습니다. 제공자 인가 페이지·거부·콜백 오류는 실제 환경에서 검증해야 하며 로컬 단위 테스트가 대신하지 못합니다.
 
 ### 실패와 복구
 
@@ -161,7 +163,11 @@ state는 tenantId|timestamp|hex(HMAC-SHA256(...))이며 시간은 밀리초입�
 
 공개 POST /api/auth/register는 테넌트·CAPTCHA·테넌트 내 고유 사용자명이 필요합니다. `R<Void>`를 반환하며 자동 로그인하지 않습니다. 관리자의 POST /api/auth/user는 system:user:create가 필요합니다. 새 사용자는 기본 USER 역할 할당도 시도하며 역할 누락은 경고만 기록하고 생성을 막지 않습니다. 첫 소셜 생성은 별도 createNewUser() 경로이며 이름 충돌은 위 규칙을 따릅니다.
 
-공급업체 /portal-login은 **동일한 LoginForm과 /api/auth/login을 재사용**하며 SRM 전용 자격 증명 엔드포인트는 없습니다. 포털의 프로필·평가·견적은 로그인 후에도 SUPPLIER 및 현재 테넌트·사용자의 ACTIVE srm_supplier_portal_user 연결이 필요합니다. 관리자나 SUPER_ADMIN만 가진 계정이 공급업체 대신 견적을 낼 수 없습니다.
+![셀프 가입 화면: 공개 진입점에서 대상 테넌트, 일회용 캡차 및 테넌트 내 사용자명 고유성 검증](../images/ko-KR/auth-register.png)
+
+공급업체 /portal-login은 동일한 LoginForm과 /api/auth/login을 재사용하며 SRM 전용 자격 증명 엔드포인트는 없습니다. 포털의 프로필·평가·견적은 로그인 후에도 SUPPLIER 및 현재 테넌트·사용자의 ACTIVE srm_supplier_portal_user 연결이 필요합니다. 관리자나 SUPER_ADMIN만 가진 계정이 공급업체 대신 견적을 낼 수 없습니다.
+
+![공급업체 포털 로그인 화면: 통합 비밀번호 인증을 재사용하고 로그인 후 SUPPLIER 역할 및 포털 연동을 검증](../images/ko-KR/platform-portal-login.png)
 
 | 경로 | 진입점 | 자료 | 성공 결과 | 흔한 실패 |
 |---|---|---|---|---|

@@ -18,6 +18,8 @@ The project pins XXL-JOB core and Admin to 3.3.1. Admin owns its scheduling reco
 
 The same handler name can exist in different executor groups. Several services have an MQ relay, for example, but each processes its own records. Always check both the group and the handler; the name alone can identify the wrong object.
 
+![Platform system scheduled jobs list: displays executor-registered handler names, default schedules, and runtime status](../images/en-US/platform-system-jobs.png)
+
 ## Two records do not make one transaction
 
 When a user creates a personal job, Base stores its owner and asks the scheduling center to register its timing. A local database transaction does not automatically include an HTTP write to another service.
@@ -31,6 +33,8 @@ This is more complicated than writing one timer method, but it makes recovery re
 Personal ownership depends on both tenant and creator. Business permissions, state machines, transactions and idempotency remain service responsibilities. Native Admin users are not the same authorization system as Omni-Stack roles.
 
 Workflow answers who approves and what happens next. Scheduling answers when to attempt an execution. MQ answers how to hand off asynchronous messages. Scheduling may wake a relay, but delivery still needs Outbox, broker and consumer evidence. These tools serve different purposes.
+
+![Job type catalog management page: platform-maintained shared personal job type codes, descriptions, and parameter definitions](../images/en-US/platform-job-types.png)
 
 ## The operational cost
 

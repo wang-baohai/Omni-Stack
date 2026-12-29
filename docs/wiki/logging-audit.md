@@ -1,10 +1,12 @@
 # 4. 操作日志：记录动作，也守住敏感信息
 
-运行日志解释技术过程；操作日志记录业务动作。项目用 @OperLog 注解声明采集点，由切面读取必要信息、计算差异并清洗内容，再由生产者发送。当前共有 **9 个业务服务（55 个文件）** 接入了 `@OperLog`（`base`、`crm`、`srm`、`procurement`、`asset`、`master`、`inventory`、`finance`、`sales`）；`omni-auth` 的认证行为单独进入 `sys_audit_log`，且 `manufacturing`、`project`、`hr` 当前未引入操作日志模块。
+运行日志解释技术过程；操作日志记录业务动作。项目用 @OperLog 注解声明采集点，由切面读取必要信息、计算差异并清洗内容，再由生产者发送。当前共有 9 个业务服务（55 个文件） 接入了 @OperLog（base、crm、srm、procurement、asset、master、inventory、finance、sales）；omni-auth 的认证行为单独进入 sys_audit_log，且 manufacturing、project、hr 当前未引入操作日志模块。
 
 ## 注解为什么能减少重复代码
 
 切面相当于业务方法外面的一层统一处理：在方法执行前后收集信息，业务本身仍由原方法完成。它需要实际经过 Spring 代理；同类内部直接互调不会自动触发这层代理。快照配置不足、实体无法读取或没有可读变化时，差异可能为空。
+
+![@OperLog 操作日志切面结构：在业务方法外层统一采集上下文、变更快照与脱敏内容](../images/zh-CN/evidence-common-operlog-aspect.png)
 
 ## 记录怎样送到查询页面
 
@@ -27,6 +29,8 @@
 ```
 
 存在可靠消息组件时优先写 Outbox；组件没有接入时才直发。注意 catch：发送异常被记录，业务返回不会因此自动失败；Outbox 写失败时也不会偷偷再走直发。不能据此宣称“每次业务成功都一定有日志”或“控制器后处理与已经结束的业务事务必定原子提交”。
+
+![平台操作日志页面：操作记录经可靠消息投递并由 Base 消费落库后的查询结果](../images/zh-CN/platform-operlog.png)
 
 ## 脱敏是写入前的责任
 

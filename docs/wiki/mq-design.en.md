@@ -8,6 +8,8 @@ Spring Cloud Stream provides a common sending interface. A binding is an applica
 
 Outbox covers the gap between local commit and later sending. RocketMQ accepts and transports messages. Consumers perform business work. Success at one stage does not prove the other stages succeeded.
 
+![MQ and Outbox monitoring dashboard: observe Outbox status counts, oldest pending message age, and relay delivery rate](../images/en-US/monitor-mq.png)
+
 ## Read one actual send
 
 This is the complete send method in the current RocketMQ strategy:
@@ -34,5 +36,7 @@ omniMessageId identifies an Outbox record, while omniProducerTraceId helps find 
 ## Why keep a relay and a sender strategy?
 
 The relay owns claiming, states, backoff, and dead letters. The sender strategy handles the transport framework. The current enqueue template fixes broker_type to rocketmq. Supporting another Broker needs not only MessageSender but also the enqueue contract, binding configuration, failure handling, and verification. One new class is not a completed switch.
+
+![common-mqlog Outbox and sender strategy layered structure: decouples the relay state machine from concrete broker adapters](../images/en-US/evidence-common-mqlog-outbox.png)
 
 Next, examine [Outbox and transactions](mq-outbox.en.md).

@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo-capacity-pricing",
+  "source": "docs/wiki/usage-cargo-capacity-pricing.md",
+  "source_sha256": "887ce195f4f3b53e18e7f6d604dc42b92c43d59f9b37aa91ccfd968d20d65239",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo-capacity-pricing.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "39fc04038ea3daa5e886a9078a7583e70f5021b22b55446c0a19aae8d1a0cc24",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified streamlined pricing-only tutorial covering all 8 pricing pages with clear previous/next links to capacity and booking tutorials matches docs/wiki/usage-cargo-capacity-pricing.md in en-US.",
+        "technical_literals": "Verified all pricing strategies (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), trace IDs, and surcharge codes match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified Mod-7 failure recovery, two-phase Excel import validation, and NO_FX_RATE self-healing semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with localized UI labels.",
+        "images_and_links": "Verified all localized en-US pricing screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo-capacity-pricing.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "c99d873851a5582e79be49b6f3541de77ae065ce7991661ad5fd480b48f50241",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified streamlined pricing-only tutorial covering all 8 pricing pages with clear previous/next links to capacity and booking tutorials matches docs/wiki/usage-cargo-capacity-pricing.md in ja-JP.",
+        "technical_literals": "Verified all pricing strategies (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), trace IDs, and surcharge codes match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified Mod-7 failure recovery, two-phase Excel import validation, and NO_FX_RATE self-healing semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with localized UI labels.",
+        "images_and_links": "Verified all localized ja-JP pricing screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo-capacity-pricing.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "7ebd793a1543365645143e9280f313d38d3db90a10316996f00e4f52c0bd55ee",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified streamlined pricing-only tutorial covering all 8 pricing pages with clear previous/next links to capacity and booking tutorials matches docs/wiki/usage-cargo-capacity-pricing.md in ko-KR.",
+        "technical_literals": "Verified all pricing strategies (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), trace IDs, and surcharge codes match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified Mod-7 failure recovery, two-phase Excel import validation, and NO_FX_RATE self-healing semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with localized UI labels.",
+        "images_and_links": "Verified all localized ko-KR pricing screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    }
+  }
+}

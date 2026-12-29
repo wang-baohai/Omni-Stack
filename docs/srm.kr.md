@@ -5,21 +5,21 @@
 
 [中文](srm.md) · [English](srm.en.md) · [日本語](srm.jp.md) · [한국어](srm.kr.md)
 
-SRM은 공급업체 입점 심사, 분류/등급, 성과, 리스크, 포털을 담당하는 독립 서비스 `omni-srm`입니다. 조달 실행과 자산 관리는 기존 `omni-procurement`, `omni-asset`에 속합니다. SRM은 내부 계약으로 견적에 참여하지만 발주나 자산 처분을 소유하지 않습니다.
+SRM은 공급업체 입점 심사, 분류/등급, 성과, 리스크, 포털을 담당하는 독립 서비스 omni-srm입니다. 조달 실행과 자산 관리는 기존 omni-procurement, omni-asset에 속합니다. SRM은 내부 계약으로 견적에 참여하지만 발주나 자산 처분을 소유하지 않습니다.
 
 ## 1. 서비스 경계
 
 | 항목 | 값 |
 |---|---|
-| Maven 모듈 | `omni-srm` |
-| 서비스 포트 | `8105` |
-| 관리 포트 | `19905` |
-| XXL-JOB 실행기 | `omni-srm / 9905` |
-| DB | `omni_srm` |
-| Gateway | `/api/srm/**` → `lb://omni-srm` |
+| Maven 모듈 | omni-srm |
+| 서비스 포트 | 8105 |
+| 관리 포트 | 19905 |
+| XXL-JOB 실행기 | omni-srm / 9905 |
+| DB | omni_srm |
+| Gateway | `/api/srm/**` → lb://omni-srm |
 | Redis | DB 0, Auth 공통 XSS 캐시 키 |
 
-의존성: `omni-common-service`, `omni-common-core`, `omni-common`, `omni-common-mybatis`, `omni-common-redis`, `omni-common-operlog`, `omni-common-job`, `omni-common-mqlog`. `omni-common-workflow`에 의존하거나 Flowable을 내장하지 않습니다. 승인 런타임과 테이블은 독립 Workflow 소유입니다. OpenFeign과 `X-Internal-Token`, `X-Tenant-Id`로 통신하며 Auth DB를 직접 읽지 않습니다. 표의 포트는 소스 기본값이며 현재 배포 정상 작동의 증거가 아닙니다.
+의존성: omni-common-service, omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-operlog, omni-common-job, omni-common-mqlog. omni-common-workflow에 의존하거나 Flowable을 내장하지 않습니다. 승인 런타임과 테이블은 독립 Workflow 소유입니다. OpenFeign과 X-Internal-Token, X-Tenant-Id로 통신하며 Auth DB를 직접 읽지 않습니다. 표의 포트는 소스 기본값이며 현재 배포 정상 작동의 증거가 아닙니다.
 
 ## 2. 도메인 모델
 
@@ -27,12 +27,12 @@ SRM은 공급업체 입점 심사, 분류/등급, 성과, 리스크, 포털을 �
 
 | 애그리거트 | 테이블 | 책임 |
 |---|---|---|
-| Supplier | `srm_supplier`, `srm_supplier_contact`, `srm_supplier_qualification`, `srm_supplier_bank_account` | 기본 데이터와 자식 리소스 |
-| Evaluation | `srm_evaluation_template`, `srm_evaluation_dimension`, `srm_evaluation`, `srm_evaluation_item` | 템플릿, 차원, 평가 및 항목 |
-| Risk | `srm_risk_indicator`, `srm_risk_assessment`, `srm_risk_indicator_type`, `srm_risk_criterion`, `srm_risk_score_threshold` | 지표, 종합 이력, 동적 설정 |
-| Portal | `srm_supplier_invite`, `srm_supplier_enrollment`, `srm_supplier_portal_user` | 초대, 역할 Saga, 계정 연결 |
-| Quotation | `srm_quotation`, `srm_quotation_line`, `srm_quotation_request` | 견적 스냅샷, 명세, 영구 요청 장부 |
-| Inbox | `srm_event_inbox` | 소비 멱등 기록 |
+| Supplier | srm_supplier, srm_supplier_contact, srm_supplier_qualification, srm_supplier_bank_account | 기본 데이터와 자식 리소스 |
+| Evaluation | srm_evaluation_template, srm_evaluation_dimension, srm_evaluation, srm_evaluation_item | 템플릿, 차원, 평가 및 항목 |
+| Risk | srm_risk_indicator, srm_risk_assessment, srm_risk_indicator_type, srm_risk_criterion, srm_risk_score_threshold | 지표, 종합 이력, 동적 설정 |
+| Portal | srm_supplier_invite, srm_supplier_enrollment, srm_supplier_portal_user | 초대, 역할 Saga, 계정 연결 |
+| Quotation | srm_quotation, srm_quotation_line, srm_quotation_request | 견적 스냅샷, 명세, 영구 요청 장부 |
+| Inbox | srm_event_inbox | 소비 멱등 기록 |
 
 그림은 주요 논리 관계이며 교차 DB 외래 키나 모든 테이블을 그려야 한다는 뜻이 아닙니다.
 
@@ -54,16 +54,20 @@ erDiagram
     SRM_RISK_INDICATOR_TYPE ||--o{ SRM_RISK_CRITERION : 기준
 ```
 
+아래 그림은 SRM 공급업체 마스터 데이터 목록 및 입점 심사 상태 관리 화면을 보여줍니다.
+
+![SRM 공급업체 마스터 데이터 및 입점 상태 목록 화면](images/ko-KR/srm-suppliers.png)
+
 ### 2.2 필드와 담당자
 
 - 모든 `srm_*` 테이블에 tenant_id가 있습니다. owner_user_id/owner_unit_id를 직접 쓰는 권한 루트는 Supplier와 Evaluation뿐입니다. 연락처, 자격, 은행 계좌, 리스크, 견적은 부모를 통해, 평가 항목은 Evaluation을 통해, 견적 행은 Quotation→Supplier를 통해 범위를 상속합니다. 없는 owner 열을 SQL에 추가하면 안 됩니다.
 - 권한 루트와 변경 가능한 업무 행은 version/deleted 및 감사 필드를 사용합니다. 설정과 멱등 장부는 별도 schema를 따르므로 모든 쓰기가 같은 클라이언트 version 명령은 아닙니다.
 - Auth가 userId/unitId를 관리하며 클라이언트 ownerUnitId는 신뢰하지 않습니다. supplier_no는 DB ID에서 만들고 MAX+1은 금지합니다. 정규화 credit_code는 테넌트 내 고유하며 포털 입점 시 필수입니다.
-- 포털 user_id는 `srm_supplier_portal_user`로 연결하고 내부 owner에 넣지 않습니다. 새 포털 공급업체는 처음에 내부 담당자가 없습니다.
+- 포털 user_id는 srm_supplier_portal_user로 연결하고 내부 owner에 넣지 않습니다. 새 포털 공급업체는 처음에 내부 담당자가 없습니다.
 - Supplier는 번호, 이름/normalized_name, 유형, 업종, 신용 코드, 웹, 전화, 이메일, 지역, 주소, 분류, 등급, 상태, 할당/평가 시각과 프로세스 인스턴스, 요청, 업무 키, 모델, 시도, 시작 상태를 보관합니다.
 - 활성 주요 연락처와 기본 은행 계좌는 각각 최대 하나이며 tenant + primary_supplier_guard 고유 제약으로 보장합니다. 자식 테이블에는 내부 owner 스냅샷이 없습니다. Evaluation owner는 생성 시 Supplier에서 가져오고 이관 시 같은 트랜잭션에서 동기화하는 변경 가능한 권한 스냅샷이며 과거 점수는 바꾸지 않습니다.
 - PortalUser는 tenant + user_id로 고유합니다. Enrollment는 tenant + request_id 멱등성과 active_user_guard로 활성 신청을 제한합니다. 원본 초대 토큰은 생성 시만 반환하고 DB에는 SHA-256을 저장하며 version 조건 SQL로 사용량을 원자적으로 올립니다.
-- 일시는 `yyyy-MM-dd HH:mm:ss`입니다. 견적의 십진 문자열 JSON과 정밀도는 9절을 따릅니다.
+- 일시는 yyyy-MM-dd HH:mm:ss입니다. 견적의 십진 문자열 JSON과 정밀도는 9절을 따릅니다.
 
 ## 3. 보안 구조
 
@@ -75,7 +79,7 @@ Gateway의 RS256 JWT 검증/신뢰 식별 헤더 덮어쓰기 → 공통 Gateway
 
 ### 3.2 영속성과 범위
 
-공통 `ServicePersistenceAutoConfiguration`이 인터셉터를 구성하고 SRM은 `SrmTenantTablePolicy`와 `SrmDataPermissionHandler`를 제공합니다.
+공통 ServicePersistenceAutoConfiguration이 인터셉터를 구성하고 SRM은 SrmTenantTablePolicy와 SrmDataPermissionHandler를 제공합니다.
 
 ```text
 TenantLineInnerInterceptor → DataPermissionInterceptor → OptimisticLockerInnerInterceptor → PaginationInnerInterceptor
@@ -85,10 +89,10 @@ TenantLine은 srm_*만 처리합니다. sys_mq_message는 두 도메인 권한 �
 
 | dataScope | 루트 조건 |
 |---|---|
-| `SELF` | `owner_user_id = currentUserId` |
-| `DEPT` | `owner_unit_id = primaryUnitId` |
-| `DEPT_AND_BELOW / CUSTOM` | `owner_unit_id IN accessibleUnitIds` |
-| `TENANT / ALL` | owner 조건 없음, TenantLine 유지 |
+| SELF | owner_user_id = currentUserId |
+| DEPT | owner_unit_id = primaryUnitId |
+| DEPT_AND_BELOW / CUSTOM | owner_unit_id IN accessibleUnitIds |
+| TENANT / ALL | owner 조건 없음, TenantLine 유지 |
 
 표는 권한 루트 조건이며 자식은 부모 EXISTS/JOIN으로 상속합니다. 템플릿, 차원, 리스크 설정은 테넌트 공유이며 내부 owner 필터가 아닙니다.
 
@@ -96,7 +100,7 @@ TenantLine은 srm_*만 처리합니다. sys_mq_message는 두 도메인 권한 �
 
 기존 업무 변경은 보이는 테넌트 행을 조회하고 상태/관계를 확인하며 실제 업데이트에 id/version/deleted 및 영향 행 검사를 씁니다. DataPermission이 AccessGuard를 대신하지 않고 전용 SQL은 owner 필터를 제외할 수 있습니다. 번호 보완, 연쇄 변경, 장부, 공유 설정은 별도 경로이며 모든 명령이 클라이언트 version을 받지는 않습니다.
 
-내부 owner 리소스는 동일한 전체 코드의 `@PreAuthorize`와 `@ServiceDataScope`를 씁니다. 포털은 역할·권한·현재 계정 연결, 리스크 설정은 테넌트 식별과 설정 권한으로 인가하므로 owner AOP를 기계적으로 적용하지 않습니다. 업무 변경은 `@OperLog`를 기록합니다.
+내부 owner 리소스는 동일한 전체 코드의 @PreAuthorize와 @ServiceDataScope를 씁니다. 포털은 역할·권한·현재 계정 연결, 리스크 설정은 테넌트 식별과 설정 권한으로 인가하므로 owner AOP를 기계적으로 적용하지 않습니다. 업무 변경은 @OperLog를 기록합니다.
 
 중첩 SrmPermissionScopeExecutor/SrmPortalScope는 finally에서 이전 범위를 복원하고 외부 AOP/식별 필터가 최종 정리합니다. ServiceIdentityContext와 ServiceDataScopeContext가 모두 있으므로 테넌트 관련 스레드 컨텍스트가 없다고 하면 안 됩니다.
 
@@ -104,28 +108,28 @@ TenantLine은 srm_*만 처리합니다. sys_mq_message는 두 도메인 권한 �
 
 | 리소스 | API 권한 |
 |---|---|
-| 개요 | `srm:overview:list` |
-| 공급업체 | `srm:supplier:list/create/update/delete/withdraw/cancel/suspend/resume/blacklist/restore/eliminate/transfer` |
-| 연락처 | `srm:contact:list/create/update/delete` |
-| 자격 | `srm:qualification:list/create/update/delete` |
-| 은행 계좌 | `srm:bank-account:list/create/update/delete` |
-| 평가 | `srm:evaluation:list/create/view` |
-| 리스크 | `srm:risk:list/update/assess` |
-| 리스크 설정 | `srm:risk:config:list/update` |
-| 초대 | `srm:invite:list/create/revoke · srm:portal:invite` |
-| 담당자 후보 | `srm:owner:list` |
-| PII | `srm:pii:view` |
-| 포털 | `srm:portal:enroll/profile/evaluation/quotation` |
+| 개요 | srm:overview:list |
+| 공급업체 | srm:supplier:list/create/update/delete/withdraw/cancel/suspend/resume/blacklist/restore/eliminate/transfer |
+| 연락처 | srm:contact:list/create/update/delete |
+| 자격 | srm:qualification:list/create/update/delete |
+| 은행 계좌 | srm:bank-account:list/create/update/delete |
+| 평가 | srm:evaluation:list/create/view |
+| 리스크 | srm:risk:list/update/assess |
+| 리스크 설정 | srm:risk:config:list/update |
+| 초대 | srm:invite:list/create/revoke · srm:portal:invite |
+| 담당자 후보 | srm:owner:list |
+| PII | srm:pii:view |
+| 포털 | srm:portal:enroll/profile/evaluation/quotation |
 
 슬래시는 여러 전체 코드의 축약이며 하나의 저장 권한이 아닙니다. submit은 srm:supplier:create를 사용합니다. 승인 작업은 Workflow가 처리하며 현재 SRM Controller에 approve/reject 엔드포인트는 없습니다.
 
 | 역할 | 시드 범위 | 기능 |
 |---|---|---|
-| `SRM_ADMIN` | `TENANT` | 테넌트 관리, 공급업체 셀프 견적 제외 |
-| `PROCUREMENT_MANAGER` | `DEPT_AND_BELOW` | 부서/하위, 성과 평가와 리스크 |
-| `PROCUREMENT_STAFF` | `SELF` | 자신의 업무와 일상 작업. 설정은 기능 권한에 따른 테넌트 공유 |
-| `SUPPLIER` | `SELF` | 포털 자료, 성과, 견적. ACTIVE 연결도 필요 |
-| `SUPER_ADMIN` | `ALL` | 전체 권한 트리, 현재 테넌트 데이터, 포털 사칭 불가 |
+| SRM_ADMIN | TENANT | 테넌트 관리, 공급업체 셀프 견적 제외 |
+| PROCUREMENT_MANAGER | DEPT_AND_BELOW | 부서/하위, 성과 평가와 리스크 |
+| PROCUREMENT_STAFF | SELF | 자신의 업무와 일상 작업. 설정은 기능 권한에 따른 테넌트 공유 |
+| SUPPLIER | SELF | 포털 자료, 성과, 견적. ACTIVE 연결도 필요 |
+| SUPER_ADMIN | ALL | 전체 권한 트리, 현재 테넌트 데이터, 포털 사칭 불가 |
 
 정식 auth.sql의 기본 테넌트 시드 예시이며 모든 새 테넌트가 이 역할을 갖는다는 증거는 아닙니다. USER에는 포털 enroll만 부여합니다. profile/evaluation/quotation은 SUPPLIER, 해당 권한, 현재 테넌트/사용자의 ACTIVE PortalUser도 필요합니다. 내부 관리자가 공급업체를 대신해 견적을 제출할 수 없고 SUPER_ADMIN만으로도 포털 주체를 사칭할 수 없습니다. 여러 역할의 계정은 실제 권한 집합으로 관리 접근을 판단합니다.
 
@@ -133,7 +137,7 @@ TenantLine은 srm_*만 처리합니다. sys_mq_message는 두 도메인 권한 �
 
 공급업체 전용 목록은 항상 마스킹 VO를 사용합니다. 공급업체 상세/360, 연락처·은행 계좌 목록/상세는 srm:pii:view로 전화·이메일·계좌를 처리하므로 모든 목록이 항상 마스킹되지는 않습니다. 주소 등 마스킹되지 않는 필드에 일반적인 비식별화 보장은 없습니다. 포털 profile은 역할/권한/ACTIVE 연결 검증 후 자신의 전화·이메일을 반환하며 과거 문서의 portal contacts/qualifications/bank-accounts API는 현재 없습니다.
 
-`omni.service.xss.enabled=true`는 공통 CachedServiceXssConfigProvider와 Redis DB 0의 xss:enabled:{tenantId}/xss:rules:{tenantId}를 사용합니다. 캐시 오류는 Auth에 조회하고 실패하면 보안 기본값을 사용하되 권위 있는 enabled 값은 존중합니다. SRM 전용 SPI나 확인된 srm: 업무 캐시 접두사는 없습니다. 비고는 일반 텍스트이며 v-html을 쓰지 않습니다.
+omni.service.xss.enabled=true는 공통 CachedServiceXssConfigProvider와 Redis DB 0의 xss:enabled:{tenantId}/xss:rules:{tenantId}를 사용합니다. 캐시 오류는 Auth에 조회하고 실패하면 보안 기본값을 사용하되 권위 있는 enabled 값은 존중합니다. SRM 전용 SPI나 확인된 srm: 업무 캐시 접두사는 없습니다. 비고는 일반 텍스트이며 v-html을 쓰지 않습니다.
 
 OperLog는 명시적 필드 규칙을 적용하고 임의의 모든 PII 인식을 보장하지 않습니다. 입점은 스냅샷을 끄고 inviteToken/creditCode/phone/email을 제외하며 초대 생성 토큰도 로그에 남기지 않습니다. 비동기 공통 로그가 도메인 상태, 평가, Inbox 사실을 대신하지 않습니다.
 
@@ -153,7 +157,7 @@ APPROVED / SUSPENDED → BLACKLISTED(pre_blacklist_status 및 blacklisted=1 기�
 APPROVED/SUSPENDED → ELIMINATED(최종)
 ```
 
-> **BP-MDM-2026 직교 블랙리스트(`0004`)**: `srm_supplier`에 `blacklisted`, `pre_blacklist_status`, `blacklist_reason`, `blacklisted_time`이 추가되었으며, `SrmStateMachine`은 `SUSPENDED ↔ BLACKLISTED` 전이를 지원하고 해제 시(일괄 `APPROVED` 복귀가 아니라) 블랙리스트 이전 상태를 정확히 복원합니다. 전용 상태 이벤트 없이 블랙리스트를 해제할 때 `srm.supplier.updated.v1`을 보완 발행하며, 입점 승인 시 `TMP-` 임시 번호를 자동 정식 전환하고 최초 종합 리스크 평가를 초기화합니다.
+> BP-MDM-2026 직교 블랙리스트(0004): srm_supplier에 blacklisted, pre_blacklist_status, blacklist_reason, blacklisted_time이 추가되었으며, SrmStateMachine은 SUSPENDED ↔ BLACKLISTED 전이를 지원하고 해제 시(일괄 APPROVED 복귀가 아니라) 블랙리스트 이전 상태를 정확히 복원합니다. 전용 상태 이벤트 없이 블랙리스트를 해제할 때 srm.supplier.updated.v1을 보완 발행하며, 입점 승인 시 TMP- 임시 번호를 자동 정식 전환하고 최초 종합 리스크 평가를 초기화합니다.
 
 관리자 create, 반려 후 submit, 포털 역할 성공 처리는 로컬 트랜잭션 안에서 SupplierWorkflowCoordinator를 동기 호출합니다. 모델 해석은 시작 오류 catch보다 앞서므로 누락/미발행/조회 실패가 로컬 생성이나 Saga 결과를 롤백할 수 있습니다. 시작 호출 실패는 FAILED 기록을 시도하며 PENDING_REVIEW/FAILED로 커밋될 수 있습니다. markStarted/markFailed는 REQUIRED이므로 커밋 후 시작이나 분산 원자성이 아닙니다.
 
@@ -167,7 +171,7 @@ submit/profile-submit은 REJECTED만 허용하고 새 시도를 만듭니다. PE
 
 보이는 APPROVED 공급업체와 완전한 내부 owner가 필요합니다. 요청은 supplierId/evaluationPeriod/items이며 클라이언트 supplier version을 받지 않고 잠근 행의 DB version을 씁니다.
 
-초기화는 기본 템플릿 하나와 품질/납기/가격/서비스 30/30/20/20을 유지합니다. 템플릿 읽기도 로컬 설정을 복구할 수 있어 쓰기 0이 아닙니다. 항목은 활성 차원을 중복 없이 완전히 포함하고 점수 1–5(저장 DECIMAL(3,1)), 양의 가중치 합계 100입니다. `SUM(score / 5 × weight)`를 HALF_UP 소수 2자리로 반올림해 범위 20–100, ≥90 STRATEGIC, ≥75 PREFERRED, ≥60 QUALIFIED, 나머지 ELIMINATED로 정합니다. 이 level_code는 Supplier 수명주기를 직접 종료시키지 않습니다.
+초기화는 기본 템플릿 하나와 품질/납기/가격/서비스 30/30/20/20을 유지합니다. 템플릿 읽기도 로컬 설정을 복구할 수 있어 쓰기 0이 아닙니다. 항목은 활성 차원을 중복 없이 완전히 포함하고 점수 1–5(저장 DECIMAL(3,1)), 양의 가중치 합계 100입니다. SUM(score / 5 × weight)를 HALF_UP 소수 2자리로 반올림해 범위 20–100, ≥90 STRATEGIC, ≥75 PREFERRED, ≥60 QUALIFIED, 나머지 ELIMINATED로 정합니다. 이 level_code는 Supplier 수명주기를 직접 종료시키지 않습니다.
 
 같은 트랜잭션에서 Evaluation/Items, 등급/최근 평가 시각, srm.evaluation.completed.v1 Outbox를 기록합니다. 항목은 추가 전용이며 기본 템플릿 동적 관리 UI는 없습니다. 별도 이력은 최대 100개, 360은 최근 5개입니다.
 
@@ -199,24 +203,24 @@ Auth는 SUPPLIER 역할, 요청 장부, 결과 Outbox를 원자 기록하며 완
 
 ### 5.2 현재 경로
 
-현재 별명을 포함한 78개 메서드/경로는 `/api/srm` 기준이며 앞 경로를 보충하지 않고 각각 완전히 표시합니다.
+현재 별명을 포함한 78개 메서드/경로는 /api/srm 기준이며 앞 경로를 보충하지 않고 각각 완전히 표시합니다.
 
 | Controller | 메서드와 경로 |
 |---|---|
-| 공급업체 분석 (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` · `GET /supplier/{supplierId}/performance`(`ProcurementInternalClient`를 통해 구매 이행 통계 집계) |
-| 공급업체 (SupplierController) | `GET /supplier/list` · `GET /supplier/{id}` · `GET /supplier/{id}/overview` · `POST /supplier` · `PUT /supplier/{id}` · `POST /supplier/{id}/transfer` · `DELETE /supplier/{id}` · `POST /supplier/{id}/submit` · `POST /supplier/{id}/withdraw` · `POST /supplier/{id}/cancel` · `POST /supplier/{id}/suspend` · `POST /supplier/{id}/resume` · `POST /supplier/{id}/restore-from-blacklist` · `POST /supplier/{id}/restore` · `POST /supplier/{id}/blacklist` · `POST /supplier/{id}/eliminate` |
-| 리스크 설정 (RiskIndicatorConfigController) | `GET /risk/config/types` · `POST /risk/config/types` · `PUT /risk/config/types/{id}` · `DELETE /risk/config/types/{id}` · `POST /risk/config/criteria` · `PUT /risk/config/criteria/{id}` · `DELETE /risk/config/criteria/{id}` · `GET /risk/config/thresholds` · `PUT /risk/config/thresholds` |
-| 리스크 (RiskController) | `GET /risk/list` · `GET /risk/indicators/{supplierId}` · `PUT /risk/indicator/{id}` · `POST /risk/assessment/{supplierId}` · `GET /risk/assessment/history/{supplierId}` |
-| 자격 (QualificationController) | `GET /supplier/{supplierId}/qualification` · `GET /supplier/{supplierId}/qualification/list` · `GET /supplier/{supplierId}/qualification/{id}` · `POST /supplier/{supplierId}/qualification` · `PUT /supplier/{supplierId}/qualification/{id}` · `DELETE /supplier/{supplierId}/qualification/{id}` |
-| 포털 견적 (PortalQuotationController) | `GET /portal/quotation/invitations` · `GET /portal/quotation/invitations/{rfqId}` · `POST /portal/quotation` |
-| 초대와 별명 (PortalInviteController) | `GET /portal/invite` · `GET /portal/invite/list` · `GET /invite` · `GET /invite/list` · `POST /portal/invite` · `POST /invite` · `POST /portal/invite/{inviteId}/revoke` · `POST /invite/{inviteId}/revoke` |
-| 포털 평가 (PortalEvaluationController) | `GET /portal/evaluations` · `GET /portal/evaluations/history` |
-| 포털 입점/자료 (PortalController) | `POST /portal/enroll` · `GET /portal/enrollment` · `POST /portal/enrollment/retry` · `GET /portal/profile` · `PUT /portal/profile` · `POST /portal/profile/submit` |
-| 개요 (OverviewController) | `GET /overview/summary` · `GET /overview/risk-dashboard` |
-| 담당자 후보 (OptionsController) | `GET /options/owners` |
-| 평가 (EvaluationController) | `GET /evaluation/list` · `GET /evaluation/{id}` · `GET /evaluation/supplier/{supplierId}` · `GET /evaluation/template/default/dimensions` · `POST /evaluation` |
-| 연락처 (ContactController) | `GET /supplier/{supplierId}/contact` · `GET /supplier/{supplierId}/contact/list` · `GET /supplier/{supplierId}/contact/{id}` · `POST /supplier/{supplierId}/contact` · `PUT /supplier/{supplierId}/contact/{id}` · `DELETE /supplier/{supplierId}/contact/{id}` |
-| 은행 계좌 (BankAccountController) | `GET /supplier/{supplierId}/bank-account` · `GET /supplier/{supplierId}/bank-account/list` · `GET /supplier/{supplierId}/bank-account/{id}` · `POST /supplier/{supplierId}/bank-account` · `PUT /supplier/{supplierId}/bank-account/{id}` · `DELETE /supplier/{supplierId}/bank-account/{id}` |
+| 공급업체 분석 (SupplierInsightController) | GET /supplier/{supplierId}/evaluation/history · GET /supplier/{supplierId}/risk · GET /supplier/{supplierId}/performance(ProcurementInternalClient를 통해 구매 이행 통계 집계) |
+| 공급업체 (SupplierController) | GET /supplier/list · GET /supplier/{id} · GET /supplier/{id}/overview · POST /supplier · PUT /supplier/{id} · POST /supplier/{id}/transfer · DELETE /supplier/{id} · POST /supplier/{id}/submit · POST /supplier/{id}/withdraw · POST /supplier/{id}/cancel · POST /supplier/{id}/suspend · POST /supplier/{id}/resume · POST /supplier/{id}/restore-from-blacklist · POST /supplier/{id}/restore · POST /supplier/{id}/blacklist · POST /supplier/{id}/eliminate |
+| 리스크 설정 (RiskIndicatorConfigController) | GET /risk/config/types · POST /risk/config/types · PUT /risk/config/types/{id} · DELETE /risk/config/types/{id} · POST /risk/config/criteria · PUT /risk/config/criteria/{id} · DELETE /risk/config/criteria/{id} · GET /risk/config/thresholds · PUT /risk/config/thresholds |
+| 리스크 (RiskController) | GET /risk/list · GET /risk/indicators/{supplierId} · PUT /risk/indicator/{id} · POST /risk/assessment/{supplierId} · GET /risk/assessment/history/{supplierId} |
+| 자격 (QualificationController) | GET /supplier/{supplierId}/qualification · GET /supplier/{supplierId}/qualification/list · GET /supplier/{supplierId}/qualification/{id} · POST /supplier/{supplierId}/qualification · PUT /supplier/{supplierId}/qualification/{id} · DELETE /supplier/{supplierId}/qualification/{id} |
+| 포털 견적 (PortalQuotationController) | GET /portal/quotation/invitations · GET /portal/quotation/invitations/{rfqId} · POST /portal/quotation |
+| 초대와 별명 (PortalInviteController) | GET /portal/invite · GET /portal/invite/list · GET /invite · GET /invite/list · POST /portal/invite · POST /invite · POST /portal/invite/{inviteId}/revoke · POST /invite/{inviteId}/revoke |
+| 포털 평가 (PortalEvaluationController) | GET /portal/evaluations · GET /portal/evaluations/history |
+| 포털 입점/자료 (PortalController) | POST /portal/enroll · GET /portal/enrollment · POST /portal/enrollment/retry · GET /portal/profile · PUT /portal/profile · POST /portal/profile/submit |
+| 개요 (OverviewController) | GET /overview/summary · GET /overview/risk-dashboard |
+| 담당자 후보 (OptionsController) | GET /options/owners |
+| 평가 (EvaluationController) | GET /evaluation/list · GET /evaluation/{id} · GET /evaluation/supplier/{supplierId} · GET /evaluation/template/default/dimensions · POST /evaluation |
+| 연락처 (ContactController) | GET /supplier/{supplierId}/contact · GET /supplier/{supplierId}/contact/list · GET /supplier/{supplierId}/contact/{id} · POST /supplier/{supplierId}/contact · PUT /supplier/{supplierId}/contact/{id} · DELETE /supplier/{supplierId}/contact/{id} |
+| 은행 계좌 (BankAccountController) | GET /supplier/{supplierId}/bank-account · GET /supplier/{supplierId}/bank-account/list · GET /supplier/{supplierId}/bank-account/{id} · POST /supplier/{supplierId}/bank-account · PUT /supplier/{supplierId}/bank-account/{id} · DELETE /supplier/{supplierId}/bank-account/{id} |
 
 ### 5.3 공급업체 360
 
@@ -228,13 +232,13 @@ DomainEventEnvelope 필드는 eventId/eventType/occurredAt/tenantId/producer, ag
 
 생성/이관의 OwnerResolver는 활성·동일 테넌트 Auth 사용자, 주 조직, 할당 범위를 검사하고 다른 사용자 지정에는 transfer 권한도 필요합니다. OwnerEnricher는 중복 제거 후 사용자/조직을 따로 일괄 조회합니다. 오류 시 ID/빈 이름을 유지할 수 있지만 권한을 확대하거나 모든 Feign이 DB 트랜잭션 외부라고 보장하지 않습니다.
 
-내부 담당자에게는 현재 테넌트의 `deleted=0` 포털 연결이 없어야 하며, `ACTIVE`와 `INACTIVE`를 모두 제외합니다. `OwnerOptionServiceImpl`은 후보 수를 제한하기 전에 포털 계정을 일괄 제외합니다. `SrmOwnerResolver`는 생성/이관 대상을 다시 검사하여 포털 연결이 있으면 403, 포털 신원 조회 건수가 null이면 503을 반환합니다. 정상적인 내부 이관은 정식 업무 트랜잭션에서 공급업체와 관련 평가의 담당자를 함께 갱신합니다.
+내부 담당자에게는 현재 테넌트의 deleted=0 포털 연결이 없어야 하며, ACTIVE와 INACTIVE를 모두 제외합니다. OwnerOptionServiceImpl은 후보 수를 제한하기 전에 포털 계정을 일괄 제외합니다. SrmOwnerResolver는 생성/이관 대상을 다시 검사하여 포털 연결이 있으면 403, 포털 신원 조회 건수가 null이면 503을 반환합니다. 정상적인 내부 이관은 정식 업무 트랜잭션에서 공급업체와 관련 평가의 담당자를 함께 갱신합니다.
 
-`ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId)`는 명시적 tenantId와 기본 REQUIRED로 로컬 Outbox를 쓰고 Relay가 나중에 Broker로 전송합니다. Relay 중지는 Outbox 중지가 아닙니다. eventId는 DomainEventEnvelope 최상위로 msgKey에 전달되고 Outbox msgId는 별도 생성됩니다. 소비자는 이벤트/의도를 원자 처리해야 합니다. payload에는 명시적 ID·버전·상태·점수·금액 스냅샷을 넣을 수 있지만 전체 계좌/연락 정보/초대 토큰은 넣지 않습니다.
+ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId)는 명시적 tenantId와 기본 REQUIRED로 로컬 Outbox를 쓰고 Relay가 나중에 Broker로 전송합니다. Relay 중지는 Outbox 중지가 아닙니다. eventId는 DomainEventEnvelope 최상위로 msgKey에 전달되고 Outbox msgId는 별도 생성됩니다. 소비자는 이벤트/의도를 원자 처리해야 합니다. payload에는 명시적 ID·버전·상태·점수·금액 스냅샷을 넣을 수 있지만 전체 계좌/연락 정보/초대 토큰은 넣지 않습니다.
 
-현재 총 **13종 Outbox 이벤트**를 발행합니다(`srm.supplier.updated.v1`은 `SupplierServiceImpl`의 관리자 측 수정 및 블랙리스트 해제 시 보완 발행되어 `omni-master`가 신용 코드/명칭 기준으로 병합하는 데 사용됩니다. 단, 포털 `PUT /portal/profile` 자료 수정 시에는 아직 `updated.v1`을 발행하지 않습니다):
+현재 총 13종 Outbox 이벤트를 발행합니다(srm.supplier.updated.v1은 SupplierServiceImpl의 관리자 측 수정 및 블랙리스트 해제 시 보완 발행되어 omni-master가 신용 코드/명칭 기준으로 병합하는 데 사용됩니다. 단, 포털 PUT /portal/profile 자료 수정 시에는 아직 updated.v1을 발행하지 않습니다):
 
-`srm.supplier.registered.v1` · `srm.supplier.updated.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
+srm.supplier.registered.v1 · srm.supplier.updated.v1 · srm.supplier.approved.v1 · srm.supplier.rejected.v1 · srm.supplier.suspended.v1 · srm.supplier.blacklisted.v1 · srm.supplier.eliminated.v1 · srm.portal-role.assign-requested.v1 · auth.portal-role.assigned.v1 · auth.portal-role.assign-failed.v1 · srm.evaluation.completed.v1 · srm.risk.level-changed.v1 · srm.quotation.submitted.v1
 
 위는 현재 이벤트 유형이며 Outbox 삽입이나 단계 완료가 Broker 전달을 증명하지 않습니다.
 
@@ -244,8 +248,8 @@ DomainEventEnvelope 필드는 eventId/eventType/occurredAt/tenantId/producer, ag
 
 | Controller | 메서드와 경로 |
 |---|---|
-| 내부 공급업체 (InternalSupplierController) | `GET /api/internal/supplier/{supplierId}` · `GET /api/internal/supplier/search` · `POST /api/internal/supplier/batch` |
-| 내부 견적 (InternalQuotationController) | `GET /api/internal/quotation/batch` |
+| 내부 공급업체 (InternalSupplierController) | GET /api/internal/supplier/{supplierId} · GET /api/internal/supplier/search · POST /api/internal/supplier/batch |
+| 내부 견적 (InternalQuotationController) | GET /api/internal/quotation/batch |
 
 Supplier get/batch는 테넌트 미삭제 요약을 반환하며 자동 APPROVED 필터는 없습니다. 호출자가 업무 상태를 검사합니다. search는 status/category/keyword와 1–100 제한 limit, batch는 중복 제거 최초 순서·최대 100개 고유 양수 ID·누락 생략입니다. 요약에는 ID/번호/이름/상태/등급/분류만 있고 연락처/계좌는 없습니다.
 

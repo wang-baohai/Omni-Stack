@@ -47,7 +47,7 @@ modelVersionId を指定すると、同じテナントで公開済み、かつ�
     }
 ```
 
-重複なら何でも成功と返すわけではありません。業務識別子、モデル版、起案者が同じかを比較して不一致を拒否し、統制専用フロー（支払、休暇、棚卸差異処分、取引先・与信管理）ではさらに凍結スナップショットから算出した **SHA-256 `intentHash`** も照合して、同一伝票番号で金額や主体を改ざんした再送を防ぎます。汎用フローではタイトル、表示名、通常変数全体のダイジェストは比較しません。
+重複なら何でも成功と返すわけではありません。業務識別子、モデル版、起案者が同じかを比較して不一致を拒否し、統制専用フロー（支払、休暇、棚卸差異処分、取引先・与信管理）ではさらに凍結スナップショットから算出した SHA-256 intentHash も照合して、同一伝票番号で金額や主体を改ざんした再送を防ぎます。汎用フローではタイトル、表示名、通常変数全体のダイジェストは比較しません。
 
 STARTED なら元のインスタンスと replayed=true を返し、処理中なら 409 です。同じ requestId の FAILED は再予約できます。別の requestId に変えて同じ失敗済み業務キーに当たっても、自動で再試行権を得られません。タイムアウト時は正式な検索で状態を確認し、同じ意図・同じ requestId で復旧します。
 
@@ -81,9 +81,13 @@ STARTED なら元のインスタンスと replayed=true を返し、処理中な
 
 SAME_UNIT は同組織、UNIT_AND_BELOW は当該組織と下位、CHILDREN_ONLY は直属の子です。未知の scopeMode は現在、同組織検索になります。候補者検索の組織範囲であり、データ権限の六種類の dataScope と同一ではありません。
 
+![ノード承認割り当て設定画面（ANY モード）：ロールコード、組織アンカー、適用範囲、フォールバック方針を設定する](../images/ja-JP/workflow-ui-assignment-any.png)
+
+![ノード候補者プレビュー画面（ALL モード）：現在テナントの組織・ロール規則から承認候補集合をリアルタイム解決する](../images/ja-JP/workflow-ui-assignment-all-preview.png)
+
 ## 人数の集合を読む前に選ぶ
 
-設計画面はノード start の実行リスナーを登録し、**マルチインスタンスが集合を読む前**に候補者を解決します。ScopedRoleAssignmentListener の原文です。
+設計画面はノード start の実行リスナーを登録し、マルチインスタンスが集合を読む前に候補者を解決します。ScopedRoleAssignmentListener の原文です。
 
 <!-- omni:source path="omni-backend/omni-workflow/src/main/java/com/omni/workflow/listener/ScopedRoleAssignmentListener.java" -->
 ```java
@@ -97,7 +101,7 @@ SAME_UNIT は同組織、UNIT_AND_BELOW は当該組織と下位、CHILDREN_ONLY
                     delegateExecution, approvalMode, candidateUserIds.size());
 ```
 
-集合は candidateUserIds、各人の変数は userId、担当者も userId を参照します。票数は現在のマルチインスタンス根で初期化し、根に保存した印で再初期化や前ノードの票数混入を防ぎます。ERP 支払、HR 休暇、棚卸処分、取引先・与信管理などの統制専用モデルについては、`ScopedRoleAssignmentListener` が専用の短絡割り当て分岐を追加提供し、`AuthInternalClient` と `PaymentApprovalMasterClient`（`omni-master` の法人権限をリアルタイム照会）によって候補者を解決し、申請者・棚卸担当者の回避を実施します。
+集合は candidateUserIds、各人の変数は userId、担当者も userId を参照します。票数は現在のマルチインスタンス根で初期化し、根に保存した印で再初期化や前ノードの票数混入を防ぎます。ERP 支払、HR 休暇、棚卸処分、取引先・与信管理などの統制専用モデルについては、ScopedRoleAssignmentListener が専用の短絡割り当て分岐を追加提供し、AuthInternalClient と PaymentApprovalMasterClient（omni-master の法人権限をリアルタイム照会）によって候補者を解決し、申請者・棚卸担当者の回避を実施します。
 
 旧 TaskListener はログのみで、この開始リスナーを置き換えられません。互換の集合式は解決サービスを共有しますが、旧代理処理の例外・代替処理は同じではありません。assignment や roleCode がないと処理を戻す場合もあり、すべての旧モデルが同じように失敗すると保証できません。
 

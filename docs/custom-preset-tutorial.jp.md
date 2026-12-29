@@ -14,7 +14,11 @@ description: コアプラットフォーム、ワークフロー、サプライ�
 modules: [srm, gateway, mysql, redis, nacos]
 ~~~
 
-`modules` には入口モジュールだけを書きます。`srm` は `workflow → base → auth → platform` を自動的に取り込みます；ジェネレーターは依存と無関係な Procurement や Asset を自動追加しません。
+modules には入口モジュールだけを書きます。srm は workflow → base → auth → platform を自動的に取り込みます；ジェネレーターは依存と無関係な Procurement や Asset を自動追加しません。
+
+カスタムプリセットはリポジトリ内蔵の 6 種類の正式プリセットと同一の YAML 構造および検証ルールを共有します。scaffold/presets/ 配下の正式定義を参照してください。
+
+![リポジトリの scaffold/presets 配下にある 6 種類の正式プリセット YAML 設定対照](images/ja-JP/evidence-omni-cli-presets.png)
 
 ## 2. 検証と説明
 
@@ -38,11 +42,11 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node dist/
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node dist/src/cli.js preset validate scaffold/presets/supplier-workspace.yaml --output generated/supplier-app
 ~~~
 
-生成プロジェクトは正規化された `scaffold/presets/supplier-workspace.yaml` と `scaffold.lock` を保存します。共有 Workflow サービス内の調達、資産のデフォルトプロセスは構成に従って除外され、仕入先の登録審査プロセスのみを残します。
+生成プロジェクトは正規化された scaffold/presets/supplier-workspace.yaml と scaffold.lock を保存します。共有 Workflow サービス内の調達、資産のデフォルトプロセスは構成に従って除外され、仕入先の登録審査プロセスのみを残します。
 
 ## 4. 生成プロジェクトの検証
 
-`docker compose config`/起動はプロジェクト直下の `.env` を読む；これが無いと "required variable is missing" で失敗する（exit 1）。まず生成プロジェクトに同梱の `.env.example` をコピーし、**自前で生成したランダムな秘密情報**を入力します（≥ 32 バイト、`JWK_ENCRYPT_KEY` は必ず 32 文字；リポジトリのプレースホルダ既定値や実際の共有秘密の再利用は禁止）。並行隔離時は独立した project/ポート/ボリューム/イメージ名前空間を設定する：
+docker compose config/起動はプロジェクト直下の .env を読む；これが無いと "required variable is missing" で失敗する（exit 1）。まず生成プロジェクトに同梱の .env.example をコピーし、自前で生成したランダムな秘密情報を入力します（≥ 32 バイト、JWK_ENCRYPT_KEY は必ず 32 文字；リポジトリのプレースホルダ既定値や実際の共有秘密の再利用は禁止）。並行隔離時は独立した project/ポート/ボリューム/イメージ名前空間を設定する：
 
 NACOS_AUTH_TOKEN は 32 バイト以上のランダム値を Base64 で符号化します。NACOS_USERNAME は nacos とし、NACOS_PASSWORD をサーバーと全クライアントで一致させます。
 
@@ -65,9 +69,9 @@ docker compose config --quiet
 
 ## よくある誤り
 
-- `omni-*` の artifact 名を `modules` に書く：ここでは catalog のモジュール ID を使わなければならない。
+- `omni-*` の artifact 名を modules に書く：ここでは catalog のモジュール ID を使わなければならない。
 - すべての推移的依存を明示的にコピーする：不要で、メンテナンスノイズを増やす。
 - 元のリポジトリ直下そのものや、空でないディレクトリを上書きする：ジェネレーターが拒否する。
-- 生成後にモジュールを手動削除する：`scaffold.lock`、シードダイジェスト、ルートを歪めるため、YAML を修正して再生成すべき。
+- 生成後にモジュールを手動削除する：scaffold.lock、シードダイジェスト、ルートを歪めるため、YAML を修正して再生成すべき。
 - 任意インフラを自動無効化と理解する：生成後に対応するランタイムスイッチの確認が必要。
-- RocketMQ を含めるが `srm` を省く：`auth` のポータルロールコンシューマーは `srm-domain-event` を購読するため、ジェネレーターはダングリングコンシューマーで書き込みを拒否する。MQ を有効にする組み合わせは必ず `srm` も含めること。RocketMQ を含まない場合はこの制約は適用されない（例：`auth`、`workflow`、`crm` のみの組み合わせは正常に生成される）。
+- RocketMQ を含めるが srm を省く：auth のポータルロールコンシューマーは srm-domain-event を購読するため、ジェネレーターはダングリングコンシューマーで書き込みを拒否する。MQ を有効にする組み合わせは必ず srm も含めること。RocketMQ を含まない場合はこの制約は適用されない（例：auth、workflow、crm のみの組み合わせは正常に生成される）。

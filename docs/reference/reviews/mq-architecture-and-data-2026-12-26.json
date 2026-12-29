@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "mq-architecture-and-data",
+  "source": "docs/wiki/mq-architecture-and-data.md",
+  "source_sha256": "6faf906127a5fa6f1a010020f517c13a8560ecd36556ca348afc8b84941b84c2",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/mq-architecture-and-data.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "2e1b33d82d3910e71c0dfbd13be5df5765eb5723839aeef618f7e08509035a0c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L2/L4-L7 Reliable MQ 4-layer architecture, 14-service Outbox catalog and 6-state CAS machine in WIKI-12. Matches docs/wiki/mq-architecture-and-data.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/mq-architecture-and-data.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "55864d74b308583bf903c215a1b6f43ff446543749289b34137b9746215023de",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L2/L4-L7 Reliable MQ 4-layer architecture, 14-service Outbox catalog and 6-state CAS machine in WIKI-12. Matches docs/wiki/mq-architecture-and-data.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/mq-architecture-and-data.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "21cde01abeea64dcf3c1b5ae0a1105232c1220e4d045a8d899c763dae517560d",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L2/L4-L7 Reliable MQ 4-layer architecture, 14-service Outbox catalog and 6-state CAS machine in WIKI-12. Matches docs/wiki/mq-architecture-and-data.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

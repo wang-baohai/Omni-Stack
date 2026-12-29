@@ -34,7 +34,7 @@ Cron 用几个位置描述秒、分钟、小时和日期。先用页面的时间
 
 ## 本项目有两条任务轨道
 
-系统任务随工程提供，当前全仓库共有 **5 个双注解系统任务**：操作日志归档（`operLogArchiveHandler`）、MQ 消息中继（`mqRelayHandler`，按各 Outbox 服务独立执行器注册）、财务信控对账（`creditReconciliationJobHandler`）、财务临时授信到期回收（`creditTempLimitExpiryJobHandler`）以及库存乱序质检入库重试（`warehouseReceiptRetryHandler`），由有权限的管理员维护。个人任务由用户在“我的工作台”里创建，例如提醒喝水，只能查看和操作自己当前租户下的任务。
+系统任务随工程提供，当前全仓库共有 5 个双注解系统任务：操作日志归档（operLogArchiveHandler）、MQ 消息中继（mqRelayHandler，按各 Outbox 服务独立执行器注册）、财务信控对账（creditReconciliationJobHandler）、财务临时授信到期回收（creditTempLimitExpiryJobHandler）以及库存乱序质检入库重试（warehouseReceiptRetryHandler），由有权限的管理员维护。个人任务由用户在“我的工作台”里创建，例如提醒喝水，只能查看和操作自己当前租户下的任务。
 
 两条轨道共用 XXL-JOB，但入口、归属和日志不同。不要在原生 Admin 中随意改个人任务来绕过工作台的归属校验。
 
@@ -45,6 +45,10 @@ flowchart TD
     SYS --> MGR["管理员在系统调度页维护<br/>@PreAuthorize 权限控制"]
     USER --> WS["工作台「个人任务」维护<br/>createBy 行级归属校验"]
 ```
+
+![系统调度任务管理界面：由具备系统权限的管理员统一维护平台级定时任务](../images/zh-CN/platform-system-jobs.png)
+
+![工作台个人任务管理界面：普通用户在当前租户下维护归属本人的定时提醒](../images/zh-CN/platform-jobs.png)
 
 ## 接下来怎样读
 

@@ -1,0 +1,141 @@
+package com.omni.flight.message;
+
+import com.omni.flight.entity.FltSeasonAirportScr;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * 标准 IATA SSIM / SCR 时刻报文生成器（支持 7 位周班期编码与 C+R 变更成对报文生成）。
+ *
+ * @author Omni-Stack Team
+ */
+@Component
+public class SsimScrGenerator {
+
+    private static final DateTimeFormatter DD_MMM = DateTimeFormatter.ofPattern("ddMMM", Locale.ENGLISH);
+    private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HHmm");
+
+    /**
+     * 将压缩周班期（如 "137"）转换为标准 7 位位置周班期（如 "1030007"）。
+     *
+     * @param compactWeek 压缩周班期
+     * @return 7 位位置周班期
+     */
+    public String formatFltWeek(String compactWeek) {
+        StringBuilder sb = new StringBuilder(7);
+        for (int i = 1; i <= 7; i++) {
+            char d = (char) ('0' + i);
+            sb.append(compactWeek != null && compactWeek.indexOf(d) >= 0 ? d : '0');
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 生成单条标准 SCR 航线行。
+     *
+     * @param scr        SCR 实体
+     * @param actionCode 覆盖动作码（为空则取实体自身动作码）
+     * @return 单行 SCR 报文
+     */
+    public String generateFlightLine(FltSeasonAirportScr scr, String actionCode) {
+        String act = StringUtils.hasText(actionCode) ? actionCode.trim().toUpperCase(Locale.ROOT)
+                : (StringUtils.hasText(scr.getScrActionType()) ? scr.getScrActionType() : "N");
+        StringBuilder line = new StringBuilder();
+        boolean hasFirst = StringUtils.hasText(scr.getFirstFltNo());
+        boolean hasSecond = StringUtils.hasText(scr.getSecondFltNo());
+        if (hasFirst) {
+            line.append(act).append(scr.getFirstFltNo());
+            if (hasSecond) {
+                line.append(' ').append(scr.getSecondFltNo());
+            }
+        } else {
+            line.append(act).append(' ').append(scr.getSecondFltNo());
+        }
+        line.append(' ')
+                .append(formatDate(scr.getStartDate()))
+                .append(formatDate(scr.getEndDate()))
+                .append(' ')
+                .append(formatFltWeek(scr.getFltWeekUtc()))
+                .append(' ')
+                .append(StringUtils.hasText(scr.getSeatNum()) ? scr.getSeatNum() : "000")
+                .append(scr.getFltAcType());
+
+        if (hasFirst) {
+            String pre = scr.getPreAirports() != null ? scr.getPreAirports().replace("-", "") : "";
+            line.append(' ').append(pre).append(formatTime(scr.getArrTimeUtc()));
+        }
+        if (hasSecond) {
+            String next = scr.getNextAirports() != null ? scr.getNextAirports().replace("-", "") : "";
+            line.append(' ').append(formatTime(scr.getDepTimeUtc()));
+            if (scr.getOverDay() != null && scr.getOverDay() > 0) {
+                line.append(scr.getOverDay());
+            }
+            line.append(next);
+        }
+        StringBuilder svc = new StringBuilder();
+        if (hasFirst) {
+            svc.append(StringUtils.hasText(scr.getFirstFltType()) ? scr.getFirstFltType() : "F");
+        }
+        if (hasSecond) {
+            svc.append(StringUtils.hasText(scr.getSecondFltType()) ? scr.getSecondFltType() : "F");
+        }
+        if (!svc.isEmpty()) {
+            line.append(' ').append(svc);
+        }
+        if (StringUtils.hasText(scr.getRemark())) {
+            line.append(" / ").append(scr.getRemark().trim()).append(" /");
+        }
+        return line.toString();
+    }
+
+    /**
+     * 为变更操作生成标准 C（旧记录）+ R（新记录）成对报文。
+     *
+     * @param oldRecord 变更前记录
+     * @param newRecord 变更后记录
+     * @return CRLF 拼接的 C+R 两行报文
+     */
+    public String generateChangePair(FltSeasonAirportScr oldRecord, FltSeasonAirportScr newRecord) {
+        return generateFlightLine(oldRecord, "C") + "\r\n" + generateFlightLine(newRecord, "R");
+    }
+
+    /**
+     * 生成带 4 行标准报头的完整 SCR/SSIM 报文。
+     *
+     * @param scrType 报文类型
+     * @param season  航季编码
+     * @param airport 协调机场三字码
+     * @param records 时刻记录列表
+     * @return 完整报文全文
+     */
+    public String generateMessage(String scrType, String season, String airport, List<FltSeasonAirportScr> records) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(scrType.toUpperCase(Locale.ROOT)).append("\r\n");
+        sb.append(season.toUpperCase(Locale.ROOT)).append("\r\n");
+        sb.append(formatDate(LocalDate.now())).append("\r\n");
+        sb.append(airport.toUpperCase(Locale.ROOT)).append("\r\n");
+        for (FltSeasonAirportScr r : records) {
+            if ("C".equalsIgnoreCase(r.getScrActionType()) && StringUtils.hasText(r.getLastSendInfo())) {
+                sb.append(r.getLastSendInfo()).append("\r\n");
+            } else {
+                sb.append(generateFlightLine(r, null)).append("\r\n");
+            }
+        }
+        sb.append("SI GENERATED BY OMNI-STACK FLIGHT CAPACITY").append("\r\n");
+        return sb.toString();
+    }
+
+    private String formatDate(LocalDate d) {
+        return d != null ? DD_MMM.format(d).toUpperCase(Locale.ENGLISH) : "01JAN";
+    }
+
+    private String formatTime(LocalTime t) {
+        return t != null ? HH_MM.format(t) : "0000";
+    }
+}

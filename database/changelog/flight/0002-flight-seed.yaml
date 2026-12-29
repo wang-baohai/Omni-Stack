@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: flight-0002-seed
+      author: omni-stack
+      context: flight
+      labels: adoption-upgrade
+      comment: omni_flight 机场、共享航站、RFS航线、中转衔接与业载模板仿真种子
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/flight.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

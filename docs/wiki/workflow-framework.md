@@ -52,6 +52,8 @@ TaskHelper 的第 178–184 行：
 
 完成条件要能计算成布尔值，也就是成立或不成立。框架不会自行猜出“我们公司要求几票通过”。ALL、ANY 和项目计数器如何配合，要继续看任务篇。
 
+![ALL 会签部分通过进度：未满足全部通过阈值时节点继续等待剩余审批人](../images/zh-CN/workflow-ui-all-partial-progress.png)
+
 ## 第四站：剩下的待办为什么会消失
 
 MultiInstanceActivityBehavior 第 266–269 行：
@@ -66,7 +68,9 @@ MultiInstanceActivityBehavior 第 266–269 行：
 
 这里清理多实例下的执行与关联数据，并传递 DELETE_REASON_END。这个类把该常量定义为 MI_END。达到提前结束条件后，尚未投票的任务可能因此结束。
 
-**这表示系统按规则结束了剩余等待，不表示这些人投了赞成票。** 项目旧展示标签 auto-approved 也不能改变这个事实。
+这表示系统按规则结束了剩余等待，不表示这些人投了赞成票。 项目旧展示标签 auto-approved 也不能改变这个事实。
+
+![ANY 或签提前结束进度：一票通过满足完成条件后其余待办由 MI_END 清理](../images/zh-CN/workflow-ui-any-auto-approved-progress.png)
 
 ## 发布模型也经过命令入口
 

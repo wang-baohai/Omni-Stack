@@ -41,6 +41,10 @@ flowchart TB
 | 待办与抄送 | wf_todo_task、wf_cc_record | 投影或抄送记录不等于实时任务或外部通知送达 |
 | 表单和委托规则结构 | wf_form_schema、wf_delegation_rule | 有表不代表已有表单 CRUD 或自动委托功能 |
 
+![流程定义管理界面：查看 Flowable 引擎 ACT_ 表中已部署的流程定义记录](../images/zh-CN/workflow-definitions.png)
+
+![流程实例列表界面：关联 wf_ 业务扩展信息与引擎实例运行状态](../images/zh-CN/workflow-instances.png)
+
 数据库结构由正式迁移管理，当前关闭 Flowable 运行时自动更新结构。历史级别配置为 audit；异步执行器也有配置。这些配置只说明应用怎样运行，不说明当前每一种定时、异步和嵌套模型都已经测试。
 
 ## 把信任边界也放进设计里
@@ -49,6 +53,6 @@ flowchart TB
 
 Workflow 有自己的安全配置和租户上下文，没有直接使用 common-service 的整套组合。wf_ 表插件缺少租户上下文时会回退到租户 1；原始 JDBC 和引擎查询还要检查各自显式条件。原始定义管理按 ID 的操作没有统一租户归属检查，这些是需要正视的现状，不能在教程里写成全面隔离已经成立。
 
-候选人、组织范围与用户昵称读取已彻底移除对 Auth 数据库的跨库直连 JDBC，全部收口为通过 `AuthInternalClient` 调用 `omni-auth` 的 `InternalWorkflowIdentityController`（13 个内部端点）与 `InternalUserController`；付款、盘点处置与客商/信控受控流程还通过 `PaymentApprovalMasterClient` 实时查询 `omni-master` 的法人启用与授权状态。默认通知实现只记日志，抄送也不等于发出了邮件或短信。部署、授权和功能选用都要以这些实际边界为前提。
+候选人、组织范围与用户昵称读取已彻底移除对 Auth 数据库的跨库直连 JDBC，全部收口为通过 AuthInternalClient 调用 omni-auth 的 InternalWorkflowIdentityController（13 个内部端点）与 InternalUserController；付款、盘点处置与客商/信控受控流程还通过 PaymentApprovalMasterClient 实时查询 omni-master 的法人启用与授权状态。默认通知实现只记日志，抄送也不等于发出了邮件或短信。部署、授权和功能选用都要以这些实际边界为前提。
 
 接下来读[框架源码](workflow-framework.md)，先理解一次引擎调用，再看项目怎样给它补上业务规则。

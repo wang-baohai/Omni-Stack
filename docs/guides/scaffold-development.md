@@ -4,7 +4,7 @@
 
 ## 1. 选择与生成预设
 
-预设是模块选择，catalog 计算依赖闭包。`preset list` 应列出六种正式预设：`core`、`workflow`、`crm`、`supply-chain`、`full`、`erp-full`；`explain crm` 展示 explicit 与 resolved。资源预算和模块差异只以 [依赖矩阵](../preset-dependency-matrix.md) 为准。
+预设是模块选择，catalog 计算依赖闭包。preset list 应列出六种正式预设：core、workflow、crm、supply-chain、full、erp-full；explain crm 展示 explicit 与 resolved。资源预算和模块差异只以 [依赖矩阵](../preset-dependency-matrix.md) 为准。
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset list
@@ -19,11 +19,15 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset validate crm --output generated/wiki-crm
 ```
 
-预期看到 `preset created: crm@...`，校验输出 `generated preset valid`。scaffold.lock 的 sourceDigest、scaffoldDigest 分别绑定源工程和生成工程的 scaffold/ 目录；catalog、预设、文档和 AI 输入也有对应摘要/资源校验。它不对全部应用源码作完整性签名，也不证明编译或业务验收。进入新目录后使用它自己的 compose.tools.yaml、compose.docs.yaml 和 ai/adapters/bootstrap.mjs，设置新项目仓库地址，按 quick-start 生成私有 .env；不依赖原仓库绝对路径。
+预期看到 preset created: crm@...，校验输出 generated preset valid。scaffold.lock 的 sourceDigest、scaffoldDigest 分别绑定源工程和生成工程的 scaffold/ 目录；catalog、预设、文档和 AI 输入也有对应摘要/资源校验。它不对全部应用源码作完整性签名，也不证明编译或业务验收。进入新目录后使用它自己的 compose.tools.yaml、compose.docs.yaml 和 ai/adapters/bootstrap.mjs，设置新项目仓库地址，按 quick-start 生成私有 .env；不依赖原仓库绝对路径。
+
+下图展示了源仓库 scaffold/presets/ 下的六种正式预设配置声明，便于在执行 preset create 前核对显式模块边界：
+
+![scaffold/presets 中六种正式预设的配置声明](../images/zh-CN/evidence-omni-cli-presets.png)
 
 ## 2. 启动子集与轻量模式
 
-`dev` 提供 up、down、status、doctor、logs；没有 dev plan。`dev up` 在 Docker 调用前打印 modules、services、mode 与降级说明。core/workflow/crm 默认 lite，关闭 Nacos 客户端、XXL-JOB、MQ relay 与自动探测，配置仍允许业务事务写 Outbox；这不是实际插入或投递证据。含 SRM/Procurement/Asset 的不安全消费者闭包在未指定模式时选择 full，显式 lite 则被拒绝；full 保持 .env 权威。
+dev 提供 up、down、status、doctor、logs；没有 dev plan。dev up 在 Docker 调用前打印 modules、services、mode 与降级说明。core/workflow/crm 默认 lite，关闭 Nacos 客户端、XXL-JOB、MQ relay 与自动探测，配置仍允许业务事务写 Outbox；这不是实际插入或投递证据。含 SRM/Procurement/Asset 的不安全消费者闭包在未指定模式时选择 full，显式 lite 则被拒绝；full 保持 .env 权威。
 
 以下命令针对标准 omni-stack 项目，使用固定端口，包括 MySQL 3306。已有栈时先核对端口、project、卷与归属。隔离验证使用独立拥有的卷和内部网络，不漂移业务端口；down 默认保留卷。CLI 工具镜像需要 Node.js、Docker CLI 与 JDK 25，Compose 同时提供 Docker socket 和工程目录映射。doctor 退出码 0 仍可能包含 SKIP；Linux 工具容器的宿主端口探测可跳过，应另查 Docker 已发布端口。其 Nacos 探针检查服务端 API/服务器列表，不证明每个业务服务已注册。
 
@@ -37,7 +41,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ## 3. 生成服务包并接入
 
-`create-service` 默认只预览。即使 --apply，也只是生成带 omni-service.lock.json 的服务包，不会接入 monorepo。必须再运行 service validate 和 service integrate；后者也默认只读，第二个 --apply 才写入 Maven、catalog、Gateway、Compose、权限、菜单与迁移入口。下面先生成独立 core 学习项目，再在该项目中操作，防止污染原仓库。
+create-service 默认只预览。即使 --apply，也只是生成带 omni-service.lock.json 的服务包，不会接入 monorepo。必须再运行 service validate 和 service integrate；后者也默认只读，第二个 --apply 才写入 Maven、catalog、Gateway、Compose、权限、菜单与迁移入口。下面先生成独立 core 学习项目，再在该项目中操作，防止污染原仓库。
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset create core --output generated/learning-core
@@ -98,6 +102,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 命名卷保留，教学数据按本次唯一业务键清理；先列出 generated 的确切目录、确认没有新增个人内容，再删除本次拥有的输出。未知目录不覆盖，不用 git clean/reset --hard 或 Docker 全局 prune。原始日志和令牌放在仓库外。运行态排查与可观测入口见 [可观测接入与排障](../wiki/observability-practice.md)。
 
+上述验证步骤依托 compose.tools.yaml 提供的统一容器化构建与质量门禁入口，确保本地校验口径一致：
+
+![compose.tools.yaml 中的容器化质量门禁与构建校验配置](../images/zh-CN/evidence-harness-quality-gates.png)
+
 ## 7. 对照实际终端结果
 
 2026-10-12 的 [验收记录](../reference/evidence/scaffold-2026-10-12.json) 保存输入源码摘要、工具与镜像身份、执行时间和验证边界。以下链接是本机 Docker 的真实终端文本，四语共用；私有输出路径使用占位符，不能直接把占位符复制到 shell。
@@ -125,10 +133,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ### 8.1 增加聚合、权限与事件
 
-1. 只追加 `database/changelog/crm/` 下的 forward-only changeSet 并接入现有 master，不改已执行迁移。`CrmTenantEntity` 在 BaseEntity 上增加 tenantId；owner、version、deleted 是否存在由具体聚合表和实体决定，不能要求每张新表都有这些列。按实际 owner 映射、乐观锁和删除策略设计 schema/实体，并保持基础审计约定。
-2. 增加独立请求/响应 DTO、Mapper、Service 接口与实现、Controller。在实际的 `CrmDataPermissionHandler` 注册 owner 映射；不要把 owner 条件加到不含这些列的表。
-3. 正式权限写入 `scripts/sql/seed/auth.sql` 的 API 类型权限，并按角色分配。若需模块种子则同步 `crm.sql`；刷新 `database/seed/manifest.yaml` 的 SHA-256 和对应断言。控制器同时声明完整同码 `@PreAuthorize`、`@ServiceDataScope`，写操作补 `@OperLog`，界面按钮补 `v-permission`。
-4. 事务内显式传入 tenantId 调用 `ReliableMessageRelay.send("crm-domain-out-0", envelope, tenantId, eventId)`；payload 不含完整 PII。消费者从信封顶层读取 `eventId`，结合消费者身份、租户和业务意图做原子去重与冲突检查，不能依赖 Broker msgKey 自动保证业务只执行一次。
+1. 只追加 database/changelog/crm/ 下的 forward-only changeSet 并接入现有 master，不改已执行迁移。CrmTenantEntity 在 BaseEntity 上增加 tenantId；owner、version、deleted 是否存在由具体聚合表和实体决定，不能要求每张新表都有这些列。按实际 owner 映射、乐观锁和删除策略设计 schema/实体，并保持基础审计约定。
+2. 增加独立请求/响应 DTO、Mapper、Service 接口与实现、Controller。在实际的 CrmDataPermissionHandler 注册 owner 映射；不要把 owner 条件加到不含这些列的表。
+3. 正式权限写入 scripts/sql/seed/auth.sql 的 API 类型权限，并按角色分配。若需模块种子则同步 crm.sql；刷新 database/seed/manifest.yaml 的 SHA-256 和对应断言。控制器同时声明完整同码 @PreAuthorize、@ServiceDataScope，写操作补 @OperLog，界面按钮补 v-permission。
+4. 事务内显式传入 tenantId 调用 ReliableMessageRelay.send("crm-domain-out-0", envelope, tenantId, eventId)；payload 不含完整 PII。消费者从信封顶层读取 eventId，结合消费者身份、租户和业务意图做原子去重与冲突检查，不能依赖 Broker msgKey 自动保证业务只执行一次。
 5. 验证不同租户/负责人越权、缺身份/范围、旧版本、无效状态、回滚、重复消息及 PII 分支。预期外部命令不可见返回 404、版本/状态冲突返回 409；按实际接口记录 HTTP 与 R.code。
 
 现有 Opportunity 管道不可通过管理 UI 编辑。新增阶段管理 API/UI 与既有引用迁移是后续设计事项；不能直接改阶段表后宣称扩展完成。
@@ -147,7 +155,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 ### 8.3 需要 MySQL 拦截器验证时
 
-`CrmMysqlInterceptorIntegrationTest` 会 DROP/CREATE `crm_lead`。只对本次新建、可销毁的空数据库执行；绝不能指向现有业务库。操作者在仓库外准备私有 mysql-it.env（MYSQL_DATABASE=crm_it 与强 MYSQL_ROOT_PASSWORD）和 crm-it.env（CRM_TEST_MYSQL_URL 指向 `jdbc:mysql://crm-it-mysql:3306/crm_it?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai`、CRM_TEST_MYSQL_USERNAME=root、同一 CRM_TEST_MYSQL_PASSWORD）。不把凭据放进 Git、截图或共享终端记录。
+CrmMysqlInterceptorIntegrationTest 会 DROP/CREATE crm_lead。只对本次新建、可销毁的空数据库执行；绝不能指向现有业务库。操作者在仓库外准备私有 mysql-it.env（MYSQL_DATABASE=crm_it 与强 MYSQL_ROOT_PASSWORD）和 crm-it.env（CRM_TEST_MYSQL_URL 指向 jdbc:mysql://crm-it-mysql:3306/crm_it?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai、CRM_TEST_MYSQL_USERNAME=root、同一 CRM_TEST_MYSQL_PASSWORD）。不把凭据放进 Git、截图或共享终端记录。
 
 以下 PowerShell 示例使用本次唯一名字，工作目录为学习项目根目录。私有目录和卷名由操作者设置；命名冲突时先核对归属，不覆盖已有资源。
 

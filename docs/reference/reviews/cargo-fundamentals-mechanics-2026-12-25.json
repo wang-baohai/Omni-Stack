@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "cargo-fundamentals-mechanics",
+  "source": "docs/wiki/cargo-fundamentals-mechanics.md",
+  "source_sha256": "586dc689d0e7e230faa68d40e3ba40414b5170e46e219e41b9538bbd75c82abb",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/cargo-fundamentals-mechanics.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "1c480e853ec0cd1074317b8a9f166d34086c2c73981b4e0c533738b35289b564",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete coverage of legacy cargo pain points, four arithmetic walkthroughs, six failure-driven Omni-Stack designs, and three-service workload isolation diagram in en-US.",
+        "technical_literals": "Verified all service names, ports (8104, 8115-8117), table counts (42/7/7/28), 112-10254462, BookingValidationEngine, blnUld, awb_type = A, AGREED, APPLYING, Propagation.REQUIRES_NEW, pullGoodsFee, and exact numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified Mod-7/stock-range checks, REX embargo, CRM blacklist, blnUld hard block, 120% split downgrade to NN, and REQUIRES_NEW failure-audit semantics in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing with zero Han/CJK leakage and zero non-mermaid code fences.",
+        "images_and_links": "Verified all 4 en-US screenshot paths and all localized .en.md cross-links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/cargo-fundamentals-mechanics.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "92f6ea8ce787df5c7940af7144ac317402eb666fc1e389e8a31dba455fe61226",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete coverage of legacy cargo pain points, four arithmetic walkthroughs, six failure-driven Omni-Stack designs, and three-service workload isolation diagram in ja-JP.",
+        "technical_literals": "Verified all service names, ports (8104, 8115-8117), table counts (42/7/7/28), 112-10254462, BookingValidationEngine, blnUld, awb_type = A, AGREED, APPLYING, Propagation.REQUIRES_NEW, pullGoodsFee, and exact numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified Mod-7/stock-range checks, REX embargo, CRM blacklist, blnUld hard block, 120% split downgrade to NN, and REQUIRES_NEW failure-audit semantics in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing aligned with ja-JP.json terminology and zero source-language leakage.",
+        "images_and_links": "Verified all 4 ja-JP screenshot paths and all localized .jp.md cross-links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/cargo-fundamentals-mechanics.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "2552faa2342ccd39c45831300708a281382edd9cb60e9b876639f8b2e65fd7f5",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete coverage of legacy cargo pain points, four arithmetic walkthroughs, six failure-driven Omni-Stack designs, and three-service workload isolation diagram in ko-KR.",
+        "technical_literals": "Verified all service names, ports (8104, 8115-8117), table counts (42/7/7/28), 112-10254462, BookingValidationEngine, blnUld, awb_type = A, AGREED, APPLYING, Propagation.REQUIRES_NEW, pullGoodsFee, and exact numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified Mod-7/stock-range checks, REX embargo, CRM blacklist, blnUld hard block, 120% split downgrade to NN, and REQUIRES_NEW failure-audit semantics in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing aligned with ko-KR.json terminology and zero Han character leakage.",
+        "images_and_links": "Verified all 4 ko-KR screenshot paths and all localized .kr.md cross-links resolve cleanly."
+      }
+    }
+  }
+}

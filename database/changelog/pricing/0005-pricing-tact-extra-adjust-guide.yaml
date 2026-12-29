@@ -1,0 +1,415 @@
+databaseChangeLog:
+  - changeSet:
+      id: pricing-0005-tact-extra-adjust-guide-schema
+      author: omni-stack
+      labels: database:pricing,pricing-enhancement
+      runInTransaction: false
+      comment: WP-P04 TACT公布运价（含期次）、特货倍率、杂费服务费、账前账后运单调整、指导价与4类算价规则（13张业务表）
+      preConditions:
+        - dbms:
+            type: mysql
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: prc_tact_rate
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `prc_tact_rate` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agm_id` bigint DEFAULT NULL COMMENT '手工维护协议ID（非空时优先级高于IATA导入）',
+                `source_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'IATA' COMMENT 'IATA导入/MANUAL手工',
+                `period` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'TACT发布期次，如202612/202701（国际同单仅取最新一期）',
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I' COMMENT 'D国内/I国际',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `carrier_code` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '航司二字码（空表示行业通用）',
+                `cargo_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'SCR品名代码（空表示GCR普通货物）',
+                `parent_cargo_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'SCR父品名代码（靠级回退）',
+                `rate_class` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'M最低收费/N普通/Q阶梯/C指定品名/S特货',
+                `weight_break` decimal(14,3) DEFAULT NULL COMMENT '重量分界点（M为空）',
+                `unit_price` decimal(18,4) NOT NULL,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `effective_date` date NOT NULL,
+                `expire_date` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_tact_od` (`tenant_id`, `di`, `origin`, `dest`, `status`, `effective_date`, `expire_date`),
+                KEY `idx_prc_tact_period` (`tenant_id`, `period`, `carrier_code`, `cargo_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='TACT公布运价主表（含国际期次与本/外航区分）';
+
+              CREATE TABLE `prc_special_cargo_rate` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `spl_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '特货代码如PER/AVI/VAL/DG',
+                `spl_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '空表示全航线适用',
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `carrier_code` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `n_multiplier` decimal(10,4) NOT NULL DEFAULT 1.5000 COMMENT 'N级单价倍率（如1.5000=150%）',
+                `m_multiplier` decimal(10,4) NOT NULL DEFAULT 1.5000 COMMENT 'M级最低收费倍率',
+                `agent_m_override` decimal(18,4) DEFAULT NULL COMMENT '代理/特定航线M级覆盖最低费',
+                `min_charge_floor` decimal(18,4) DEFAULT NULL COMMENT '特货最低运费底线',
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `effective_date` date NOT NULL,
+                `expire_date` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_spl_code` (`tenant_id`, `di`, `spl_code`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='特货N/M级倍率与最低运费表';
+
+              CREATE TABLE `prc_extra_charge_rate` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `extra_code` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '杂费代码：MY燃油/MS安检/AW制单/CG冷链/SC服务',
+                `extra_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `charge_category` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'EXTRA' COMMENT 'EXTRA杂费/SERVICE服务费/ADDITIONAL附加费',
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `carrier_code` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `spl_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `charge_unit` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'C计费重/J件数/T票(单)/K毛重/D体积重',
+                `unit_price` decimal(18,4) NOT NULL,
+                `min_weight` decimal(14,3) DEFAULT NULL,
+                `min_charge` decimal(18,4) DEFAULT NULL,
+                `max_charge` decimal(18,4) DEFAULT NULL,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `effective_date` date NOT NULL,
+                `expire_date` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_extra_lookup` (`tenant_id`, `di`, `extra_code`, `charge_category`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='杂费与服务费费率表（C/J/T/K/D五类计费单位）';
+
+              CREATE TABLE `prc_rule_tact_extra` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `rule_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `carrier_code` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `excluded_extra_codes` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'TACT命中的排除杂费代码（逗号分隔）',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_rule_tact_extra` (`tenant_id`, `rule_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='TACT杂费排除规则表';
+
+              CREATE TABLE `prc_awb_adjust_rate` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `adjust_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `adjust_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'ZQ账前/ZH账后/SPAZQ联运账前/SPAZH联运账后',
+                `awb_prefix` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `awb_no` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_date` date DEFAULT NULL,
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `is_all_in` tinyint NOT NULL DEFAULT 0,
+                `bulky_rate` decimal(10,4) DEFAULT NULL COMMENT '议泡比例覆盖',
+                `adjusted_unit_price` decimal(18,4) DEFAULT NULL,
+                `adjusted_charge` decimal(18,4) DEFAULT NULL,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT/APPROVED/PUBLISHED/REJECTED',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_awb_adj_no` (`tenant_id`, `adjust_no`),
+                KEY `idx_prc_awb_adj_awb` (`tenant_id`, `awb_prefix`, `awb_no`, `adjust_type`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运单级账前账后运价调整表';
+
+              CREATE TABLE `prc_awb_adjust_extra` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `adjust_id` bigint NOT NULL,
+                `extra_code` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `charge_unit` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'T',
+                `amount` decimal(18,4) NOT NULL,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `remark` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_prc_awb_adj_ext` (`tenant_id`, `adjust_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='运单调整关联杂费明细表';
+
+              CREATE TABLE `prc_awb_additional_fee` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `fee_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `awb_prefix` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `awb_no` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `extra_code` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `amount` decimal(18,4) NOT NULL,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_awb_add_fee` (`tenant_id`, `fee_no`),
+                KEY `idx_prc_awb_add_awb` (`tenant_id`, `awb_prefix`, `awb_no`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='单票额外费用调整表（ADDITIONAL）';
+
+              CREATE TABLE `prc_adjust_threshold` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `max_discount_pct` decimal(8,4) NOT NULL DEFAULT 0.2500 COMMENT '最大允许下调比例',
+                `min_unit_price` decimal(18,4) NOT NULL DEFAULT 0.0000 COMMENT '调整后单价红线',
+                `max_adjust_amount` decimal(18,4) DEFAULT NULL COMMENT '单票最大调减金额',
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_adj_thr` (`tenant_id`, `di`, `origin`, `dest`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航线运单调整阈值风控表';
+
+              CREATE TABLE `prc_guide_rate` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `guide_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `cargo_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'GEN',
+                `break_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `weight_break` decimal(14,3) DEFAULT NULL,
+                `guide_price` decimal(18,4) NOT NULL COMMENT '分位数指导单价',
+                `min_guide_price` decimal(18,4) NOT NULL COMMENT '最低指导价红线',
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `period_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `effective_date` date NOT NULL,
+                `expire_date` date NOT NULL,
+                `source_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'MANUAL' COMMENT 'MANUAL/AUTO_GEN',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_guide_no` (`tenant_id`, `guide_no`),
+                KEY `idx_prc_guide_od` (`tenant_id`, `di`, `origin`, `dest`, `break_code`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='销售指导价表（支持手工维护与分位数自动滚动生成）';
+
+              CREATE TABLE `prc_guide_gen_config` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `config_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `cargo_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'GEN',
+                `quantile_pct` decimal(6,4) NOT NULL DEFAULT 0.5000 COMMENT '分位点（0.5000=中位数P50）',
+                `floor_ratio` decimal(6,4) NOT NULL DEFAULT 0.8500 COMMENT '最低指导价系数（占指导价比例）',
+                `lookback_days` int NOT NULL DEFAULT 90,
+                `validity_days` int NOT NULL DEFAULT 30,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_guide_cfg` (`tenant_id`, `config_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='指导价分位数自动生成配置表';
+
+              CREATE TABLE `prc_rule_match_priority` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `rule_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `rule_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `policy_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'ZDHP/ZDTH/BJ/BC/ZDDC/CONTRACT/PUBLIC/TACT',
+                `priority_order` int NOT NULL COMMENT '1-20，越小优先级越高',
+                `agm_rule_mode` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'AA' COMMENT 'AA>AC>CA>CC',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_rule_prio` (`tenant_id`, `rule_code`),
+                KEY `idx_prc_rule_prio_ord` (`tenant_id`, `di`, `priority_order`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='算价匹配优先级配置表（1-20）';
+
+              CREATE TABLE `prc_rule_bottom_match` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `rule_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `rule_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `sales_policy_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `exclusion_agm_types` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '互斥协议类型列表（逗号分隔）',
+                `fallback_order` int NOT NULL DEFAULT 10,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_rule_bottom` (`tenant_id`, `rule_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='兜底匹配与互斥规则表';
+
+              CREATE TABLE `prc_rule_linkage` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `rule_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `rule_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `main_origin` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `main_dest` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `addon_origin` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `addon_dest` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `linkage_mode` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ADDON_BIND',
+                `discount_rate` decimal(8,4) NOT NULL DEFAULT 1.0000,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_rule_link` (`tenant_id`, `rule_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='多线联动与Add-on绑定规则表';
+
+  - changeSet:
+      id: pricing-0005-tact-extra-adjust-guide-seed
+      author: omni-stack
+      labels: database:pricing,pricing-enhancement
+      runInTransaction: false
+      comment: WP-P04 预置多期PVG-LAX TACT、特货PER/AVI倍率、MY/MS/AW/CG/SC杂费、TACT排除、指导价配置与4类算价规则种子
+      preConditions:
+        - dbms:
+            type: mysql
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: "SELECT COUNT(*) FROM prc_tact_rate WHERE tenant_id = 1 AND origin = 'PVG' AND dest = 'LAX'"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO prc_tact_rate (tenant_id, agm_id, source_type, period, di, origin, dest, carrier_code, cargo_code, parent_cargo_code, rate_class, weight_break, unit_price, currency_code, effective_date, expire_date, status, remark, create_by) VALUES
+              (1, NULL, 'IATA', '202612', 'I', 'PVG', 'LAX', 'MU', NULL, NULL, 'M', NULL, 420.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '旧期次TACT最低收费', 'system'),
+              (1, NULL, 'IATA', '202612', 'I', 'PVG', 'LAX', 'MU', NULL, NULL, 'N', 0.000, 38.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '旧期次TACT标准单价', 'system'),
+              (1, NULL, 'IATA', '202612', 'I', 'PVG', 'LAX', 'MU', NULL, NULL, 'Q', 45.000, 32.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '旧期次Q45', 'system'),
+              (1, NULL, 'IATA', '202701', 'I', 'PVG', 'LAX', 'MU', NULL, NULL, 'M', NULL, 460.0000, 'CNY', '2026-12-15', '2027-12-31', 'ACTIVE', '最新期次TACT最低收费', 'system'),
+              (1, NULL, 'IATA', '202701', 'I', 'PVG', 'LAX', 'MU', NULL, NULL, 'N', 0.000, 40.0000, 'CNY', '2026-12-15', '2027-12-31', 'ACTIVE', '最新期次TACT标准单价', 'system'),
+              (1, NULL, 'IATA', '202701', 'I', 'PVG', 'LAX', 'MU', NULL, NULL, 'Q', 45.000, 34.5000, 'CNY', '2026-12-15', '2027-12-31', 'ACTIVE', '最新期次Q45', 'system'),
+              (1, NULL, 'IATA', '202701', 'I', 'PVG', 'LAX', 'MU', NULL, NULL, 'Q', 100.000, 30.2000, 'CNY', '2026-12-15', '2027-12-31', 'ACTIVE', '最新期次Q100', 'system'),
+              (1, NULL, 'IATA', '202701', 'I', 'PVG', 'LAX', 'MU', NULL, NULL, 'Q', 300.000, 27.8000, 'CNY', '2026-12-15', '2027-12-31', 'ACTIVE', '最新期次Q300', 'system'),
+              (1, NULL, 'IATA', '202701', 'I', 'PVG', 'LAX', 'MU', '0300', '0008', 'C', 100.000, 26.5000, 'CNY', '2026-12-15', '2027-12-31', 'ACTIVE', '最新期次SCR鲜活水产0300', 'system'),
+              (1, NULL, 'IATA', '202701', 'I', 'PVG', 'LAX', 'SQ', NULL, NULL, 'Q', 100.000, 31.8000, 'CNY', '2026-12-15', '2027-12-31', 'ACTIVE', '外航TACT_O低档对比', 'system'),
+              (1, NULL, 'IATA', '202701', 'I', 'PVG', 'LAX', 'CX', NULL, NULL, 'Q', 100.000, 35.4000, 'CNY', '2026-12-15', '2027-12-31', 'ACTIVE', '外航TACT_O高价兜底', 'system'),
+              (1, NULL, 'MANUAL', '202701', 'D', 'PVG', 'PEK', 'MU', NULL, NULL, 'M', NULL, 80.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '国内公布价最低收费', 'system'),
+              (1, NULL, 'MANUAL', '202701', 'D', 'PVG', 'PEK', 'MU', NULL, NULL, 'N', 0.000, 8.5000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '国内公布价N', 'system'),
+              (1, NULL, 'MANUAL', '202701', 'D', 'PVG', 'PEK', 'MU', NULL, NULL, 'Q', 45.000, 6.8000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '国内公布价Q45', 'system');
+
+              INSERT INTO prc_special_cargo_rate (tenant_id, spl_code, spl_name, di, origin, dest, carrier_code, n_multiplier, m_multiplier, agent_m_override, min_charge_floor, currency_code, effective_date, expire_date, status, remark, create_by) VALUES
+              (1, 'PER', '生鲜冷链特货', 'I', NULL, NULL, 'MU', 1.5000, 1.5000, 620.0000, 500.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '国际冷链150%倍率', 'system'),
+              (1, 'AVI', '活体动物特货', 'I', NULL, NULL, 'MU', 2.0000, 2.0000, 880.0000, 750.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '国际活体200%倍率', 'system'),
+              (1, 'VAL', '贵重物品特货', 'I', NULL, NULL, 'MU', 2.0000, 2.0000, 950.0000, 800.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '国际贵重品200%倍率', 'system'),
+              (1, 'PER', '国内冷链特货', 'D', NULL, NULL, 'MU', 1.5000, 1.5000, NULL, 120.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '国内冷链150%倍率', 'system');
+
+              INSERT INTO prc_extra_charge_rate (tenant_id, extra_code, extra_name, charge_category, di, origin, dest, carrier_code, spl_code, charge_unit, unit_price, min_weight, min_charge, max_charge, currency_code, effective_date, expire_date, status, remark, create_by) VALUES
+              (1, 'MY', '航空燃油附加费', 'EXTRA', 'I', 'PVG', NULL, 'MU', NULL, 'C', 3.2000, 0.000, 50.0000, NULL, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '按计费重每公斤3.2元', 'system'),
+              (1, 'MS', '航空安全附加费', 'EXTRA', 'I', 'PVG', NULL, 'MU', NULL, 'C', 0.8000, 0.000, 60.0000, 1200.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '按计费重每公斤0.8元，封顶1200', 'system'),
+              (1, 'AW', '运单制单费', 'EXTRA', 'I', NULL, NULL, NULL, NULL, 'T', 50.0000, NULL, 50.0000, 50.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '每票固定50元，全局仅收一次', 'system'),
+              (1, 'CG', '冷链温控处理费', 'EXTRA', 'I', NULL, NULL, 'MU', 'PER', 'K', 1.5000, 20.000, 100.0000, NULL, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '按毛重每公斤1.5元', 'system'),
+              (1, 'SC', '特种件数操作服务费', 'SERVICE', 'I', 'PVG', 'LAX', 'MU', NULL, 'J', 25.0000, NULL, 50.0000, 500.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '按件数每件25元', 'system'),
+              (1, 'MY', '国内燃油附加费', 'EXTRA', 'D', NULL, NULL, 'MU', NULL, 'C', 1.2000, 0.000, 20.0000, NULL, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '国内按计费重1.2元', 'system'),
+              (1, 'AW', '国内制单费', 'EXTRA', 'D', NULL, NULL, NULL, NULL, 'T', 20.0000, NULL, 20.0000, 20.0000, 'CNY', '2026-12-01', '2027-12-31', 'ACTIVE', '国内每票20元', 'system');
+
+              INSERT INTO prc_rule_tact_extra (tenant_id, rule_code, di, origin, dest, carrier_code, excluded_extra_codes, status, remark, create_by) VALUES
+              (1, 'TACT-EXCL-PVG-LAX', 'I', 'PVG', 'LAX', 'MU', 'SC', 'ACTIVE', 'PVG-LAX 命中TACT时排除SC特种操作服务费', 'system');
+
+              INSERT INTO prc_adjust_threshold (tenant_id, di, origin, dest, max_discount_pct, min_unit_price, max_adjust_amount, currency_code, status, remark, create_by) VALUES
+              (1, 'I', 'PVG', 'LAX', 0.2500, 12.0000, 15000.0000, 'CNY', 'ACTIVE', '美西干线运单调整风控阈值', 'system'),
+              (1, 'D', 'PVG', 'PEK', 0.2000, 3.5000, 3000.0000, 'CNY', 'ACTIVE', '京沪国内调整风控阈值', 'system');
+
+              INSERT INTO prc_guide_gen_config (tenant_id, config_code, di, origin, dest, cargo_type, quantile_pct, floor_ratio, lookback_days, validity_days, currency_code, status, remark, create_by) VALUES
+              (1, 'GUIDE-CFG-PVG-LAX', 'I', 'PVG', 'LAX', 'GEN', 0.5000, 0.8500, 90, 30, 'CNY', 'ACTIVE', '美西普货P50指导价自动滚动生成规则', 'system');
+
+              INSERT INTO prc_guide_rate (tenant_id, guide_no, di, origin, dest, cargo_type, break_code, weight_break, guide_price, min_guide_price, currency_code, period_code, effective_date, expire_date, source_type, status, remark, create_by) VALUES
+              (1, 'GD-202612-PVGLAX-Q100', 'I', 'PVG', 'LAX', 'GEN', 'Q100', 100.000, 23.5000, 19.9800, 'CNY', '202612', '2026-12-01', '2026-12-31', 'MANUAL', 'ACTIVE', '初始手工指导价Q100', 'system'),
+              (1, 'GD-202612-PVGLAX-Q300', 'I', 'PVG', 'LAX', 'GEN', 'Q300', 300.000, 20.8000, 17.6800, 'CNY', '202612', '2026-12-01', '2026-12-31', 'MANUAL', 'ACTIVE', '初始手工指导价Q300', 'system');
+
+              INSERT INTO prc_rule_match_priority (tenant_id, rule_code, rule_name, di, policy_type, priority_order, agm_rule_mode, status, remark, create_by) VALUES
+              (1, 'PRIO-I-01-ZDHP', '指定品名协议优先', 'I', 'ZDHP', 1, 'AA', 'ACTIVE', '最高优先级指定品名', 'system'),
+              (1, 'PRIO-I-02-ZDTH', '指定特货就高优先', 'I', 'ZDTH', 2, 'AA', 'ACTIVE', '多特货取最高价分叉', 'system'),
+              (1, 'PRIO-I-03-BJBC', '包机包舱与整板优先', 'I', 'BJ', 3, 'AA', 'ACTIVE', '包机/包舱/整板协议', 'system'),
+              (1, 'PRIO-I-04-CONTRACT', '代理人签约协议', 'I', 'CONTRACT', 5, 'AC', 'ACTIVE', '常规代理协议 AA>AC>CA>CC', 'system'),
+              (1, 'PRIO-I-05-PUBLIC', '公布销售政策运价', 'I', 'PUBLIC', 10, 'CA', 'ACTIVE', '公共政策运价', 'system'),
+              (1, 'PRIO-I-06-TACT', 'TACT公布运价兜底', 'I', 'TACT', 20, 'CC', 'ACTIVE', '最终兜底TACT', 'system');
+
+              INSERT INTO prc_rule_bottom_match (tenant_id, rule_code, rule_name, di, sales_policy_code, exclusion_agm_types, fallback_order, status, remark, create_by) VALUES
+              (1, 'BTM-I-PUBLIC', '国际公共政策兜底', 'I', 'PUBLIC', 'BJMS,BCMS', 10, 'ACTIVE', '排除包机包舱后命中PUBLIC兜底', 'system'),
+              (1, 'BTM-D-PUBLIC', '国内公共政策兜底', 'D', 'PUBLIC', 'BJMS', 10, 'ACTIVE', '国内公共兜底', 'system');
+
+              INSERT INTO prc_rule_linkage (tenant_id, rule_code, rule_name, di, main_origin, main_dest, addon_origin, addon_dest, linkage_mode, discount_rate, status, remark, create_by) VALUES
+              (1, 'LINK-SHA-PVG-LAX', '虹桥-浦东-洛杉矶联运Add-on', 'I', 'PVG', 'LAX', 'SHA', 'PVG', 'ADDON_BIND', 0.9500, 'ACTIVE', '前段卡班/支线与主干线联运折扣', 'system');

@@ -23,6 +23,9 @@ public final class MigrationTargetCatalog {
             target("manufacturing", "omni_manufacturing", false),
             target("project", "omni_project", false),
             target("hr", "omni_hr", false),
+            target("flight", "omni_flight", false),
+            target("pricing", "omni_pricing", false),
+            target("booking", "omni_booking", false),
             target("nacos", "nacos_config", true),
             target("xxl-job", "xxl_job", true));
 

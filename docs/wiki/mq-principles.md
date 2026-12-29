@@ -14,6 +14,8 @@
 
 Outbox不是Broker里的队列，管理页面也不是消息真正流动的通道。它帮助查看发送记录、重试和死信，而业务是否完成还要看消费结果。
 
+![统一消息记录管理页面：按租户与状态查看 Outbox 发送记录、失败重试与死信入口](../images/zh-CN/platform-mq-messages.png)
+
 ## 为什么需要先记清单
 
 如果业务保存后直接发MQ，可能出现业务已经提交、发送却失败；反过来先发消息再存业务，也可能出现消息已发、业务回滚。Outbox让业务与“待发记录”在同一个有效本地事务中一起提交，然后后台发送。
@@ -31,8 +33,10 @@ flowchart LR
     RELAY -. "超过 max_retry" .-> DLQ["DEAD_LETTER<br/>管理界面手工重发/跳过"]
 ```
 
+![事务性发件箱（Outbox）组件结构：业务写入与 sys_mq_message 落库在同事务提交](../images/zh-CN/evidence-common-mqlog-outbox.png)
+
 ::: tip 全栈 ERP 实战案例
-除了操作日志外，Omni-Stack 的 [主数据跨服务异步同步](mdm-event-sync-inbox.md) 与 [采购收货→固定资产自动建卡](erp-architecture-panorama.md) 也全部建立在这套 `omni-common-mqlog` Outbox 底座之上。
+除了操作日志外，Omni-Stack 的 [主数据跨服务异步同步](mdm-event-sync-inbox.md) 与 [采购收货→固定资产自动建卡](erp-architecture-panorama.md) 也全部建立在这套 omni-common-mqlog Outbox 底座之上。
 :::
 
 ## 本章怎样读

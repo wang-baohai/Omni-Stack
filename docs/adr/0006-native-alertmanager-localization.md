@@ -11,11 +11,11 @@
 
 ## 决策
 
-1. 后端继续使用 `prom/alertmanager:v0.30.1`，内部服务名及端口保持 `alertmanager:9093`。
-2. 使用官方 `prometheus/alertmanager` 的 `v0.30.1` 源码归档，固定 SHA-256 `b3577c531d4c05e0f45f90b02224c81684be9f4083720a01cc05bfa07107fc93`。构建前验证摘要，不接受漂移源码。许可证与 NOTICE 随源记录并随产物发布。
-3. `observability/alertmanager-ui/messages.tsv` 是界面文案唯一来源。构建器在已核对的 Elm 文件中增加翻译调用和原生语言选择器，分别编译四个语言包。不使用 DOM 文字替换、截图覆盖或静态页面模拟真实告警。
-4. API 字段、路径、过滤键、标签值和状态枚举保持原协议。星期设置只翻译显示文字，`localStorage` 仍保存 `Monday`、`Sunday`、`Saturday`，切换语言后可继续读取。
-5. 新增可选 `alertmanager-ui` 静态服务，向同一后端代理 API 和官方样式资源。宿主入口仍为 `127.0.0.1:9093`，默认中文，支持 `/zh-CN/`、`/en-US/`、`/ja-JP/`、`/ko-KR/`。语言选择器保留当前 hash 路由及筛选条件。后端不再单独映射同一宿主端口。
+1. 后端继续使用 prom/alertmanager:v0.30.1，内部服务名及端口保持 alertmanager:9093。
+2. 使用官方 prometheus/alertmanager 的 v0.30.1 源码归档，固定 SHA-256 b3577c531d4c05e0f45f90b02224c81684be9f4083720a01cc05bfa07107fc93。构建前验证摘要，不接受漂移源码。许可证与 NOTICE 随源记录并随产物发布。
+3. observability/alertmanager-ui/messages.tsv 是界面文案唯一来源。构建器在已核对的 Elm 文件中增加翻译调用和原生语言选择器，分别编译四个语言包。不使用 DOM 文字替换、截图覆盖或静态页面模拟真实告警。
+4. API 字段、路径、过滤键、标签值和状态枚举保持原协议。星期设置只翻译显示文字，localStorage 仍保存 Monday、Sunday、Saturday，切换语言后可继续读取。
+5. 新增可选 alertmanager-ui 静态服务，向同一后端代理 API 和官方样式资源。宿主入口仍为 127.0.0.1:9093，默认中文，支持 /zh-CN/、/en-US/、/ja-JP/、/ko-KR/。语言选择器保留当前 hash 路由及筛选条件。后端不再单独映射同一宿主端口。
 6. Prometheus 的告警发送、后端存储、管理 API 和指标仍使用原内部地址。界面代理不提供新的账号或授权机制；本地管理入口不得公开到互联网。
 
 ## 维护与后果

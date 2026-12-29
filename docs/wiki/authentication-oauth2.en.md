@@ -4,7 +4,7 @@ This page follows the framework explanation. First the browser establishes an id
 
 ## Why an ordinary-login JWT is not enough
 
-`/oauth2/authorize` requires a server-side Auth session in this project. A frontend JWT does not replace HttpSession. Enterprise SSO first brings the user to `Login?oauth2=true`, submits the same password and CAPTCHA to `/api/auth/session-login`, creates and rotates HttpSession, then opens the saved authorization URL.
+/oauth2/authorize requires a server-side Auth session in this project. A frontend JWT does not replace HttpSession. Enterprise SSO first brings the user to Login?oauth2=true, submits the same password and CAPTCHA to /api/auth/session-login, creates and rotates HttpSession, then opens the saved authorization URL.
 
 Think of a session as the authorization desk's record of the person currently there. The desk must identify the person before considering the client's request and issuing a code. The access token belongs to the later business-access stage.
 
@@ -35,6 +35,8 @@ sequenceDiagram
 ```
 
 The default client is omni-frontend, authentication method NONE, PKCE required, scopes openid profile, and no additional consent required by default. pkce.ts generates a 64-character verifier and S256 challenge. callback/index.vue checks state/verifier before exchanging tokens. Exchange uses native fetch('/oauth2/token') with form encoding rather than Axios's project `R<T>` handling.
+
+![OAuth2 client management page: inspect authorization code and PKCE settings for the default browser client omni-frontend](../images/en-US/platform-oauth2.png)
 
 NONE means the browser client does not store a permanent client password, not that the user need not log in. openid and profile are requested protocol scopes, not all business menus and approval permissions.
 
@@ -84,6 +86,8 @@ The server's authorization filter chain uses this session configuration to load 
 After successful validation, sessionLogin creates a security context, rotates the session ID, and writes the context into the new session. The authorization endpoint can then recognize that browser's login. The ordinary JWT did not replace this step.
 
 On success, the authorization-code callback currently attempts to navigate to Dashboard, the console overview entry. Route and permission guards still decide whether the identity may enter. This differs from ordinary password login returning to the Wiki by default.
+
+![OAuth2 authorization records screen: trace authorization code issuance, token exchange, and client consent trails](../images/en-US/platform-auth-record.png)
 
 ## Why failure usually requires a fresh attempt
 

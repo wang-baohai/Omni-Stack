@@ -45,6 +45,9 @@
         <module>omni-manufacturing</module>
         <module>omni-project</module>
         <module>omni-hr</module>
+        <module>omni-flight</module>
+        <module>omni-pricing</module>
+        <module>omni-booking</module>
     </modules>
 
     <properties>

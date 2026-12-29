@@ -35,6 +35,10 @@ XXL-JOB의 mqRelayHandler는 기본 스케줄상 약 10초마다 실행됩니다
 
 기본 maxRetry=3이면 첫 실패 후 20초, 두 번째 후 40초를 기다리고 세 번째는 DEAD_LETTER가 되어 80초 대기를 잡지 않습니다. 시간이 되어도 다음 스케줄 선점을 기다려야 하므로 “10초 이내 전달” 보장은 없습니다. 알 수 없는 broker_type도 실패 상태 처리로 들어가며 거짓 PENDING에 머물지 않습니다.
 
+![FAILED 실패 메시지 상세 뷰: 마스킹된 오류 요약, 재시도 횟수 및 다음 지수 백오프 시각 확인](../images/ko-KR/mq-teaching-failed-detail.png)
+
+![DEAD_LETTER 데드레터 목록: 최대 재시도 횟수 초과 후 자동 백오프를 중지하고 운영자 조치를 대기](../images/ko-KR/mq-teaching-dead-letter.png)
+
 ## 전송 성공 후에도 소비자는 실패할 수 있다
 
 Base 작업 로그 소비자의 전체 진입점입니다.

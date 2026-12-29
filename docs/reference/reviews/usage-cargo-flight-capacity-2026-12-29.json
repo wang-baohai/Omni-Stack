@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo-flight-capacity",
+  "source": "docs/wiki/usage-cargo-flight-capacity.md",
+  "source_sha256": "44c81cd8a416f3ce5d1e9467951d8bba054994422d494e5d5ba1a3e974f03e2d",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo-flight-capacity.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "40dd0e3a3959565d58f71723f5bf881f33cd02713fc7ad640e9d8b3f5d8c6025",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified all 8 flight capacity pages (overview, airports/RFS/MCT, aircraft doors, season SCR-SSIM, 80% execution rate, loop routes/pools, 5-mode Gantt + ZIP, 14-day schedules) match docs/wiki/usage-cargo-flight-capacity.md in en-US.",
+        "technical_literals": "Verified all routes (/flight/actype, /flight/season-scr, /flight/execution-rate, /flight/pool-plan, /flight/capacity-plan, /flight/schedule), IATA codes (SAL/SRD/HDB/SHL/KPL), and 5 Gantt modes match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified zero-door rejection, virtual-aircraft draft guard, 3-hour turnaround/curfew checks, and manual-lock override protection remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US operational guide prose with zero source-language leakage and no prohibited code fences.",
+        "images_and_links": "Verified all localized en-US flight screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo-flight-capacity.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "0c51fb83ced6bcd34bd2d9b92be3c1a78db189f4deb1404c42545bd144daef24",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified all 8 flight capacity pages (overview, airports/RFS/MCT, aircraft doors, season SCR-SSIM, 80% execution rate, loop routes/pools, 5-mode Gantt + ZIP, 14-day schedules) match docs/wiki/usage-cargo-flight-capacity.md in ja-JP.",
+        "technical_literals": "Verified all routes (/flight/actype, /flight/season-scr, /flight/execution-rate, /flight/pool-plan, /flight/capacity-plan, /flight/schedule), IATA codes (SAL/SRD/HDB/SHL/KPL), and 5 Gantt modes match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified zero-door rejection, virtual-aircraft draft guard, 3-hour turnaround/curfew checks, and manual-lock override protection remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP operational guide prose with zero source-language leakage and no prohibited code fences.",
+        "images_and_links": "Verified all localized ja-JP flight screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo-flight-capacity.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "4eee04817304af9f347531279cc8af2fb94be8afbe8ac3693760fd30564855e0",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified all 8 flight capacity pages (overview, airports/RFS/MCT, aircraft doors, season SCR-SSIM, 80% execution rate, loop routes/pools, 5-mode Gantt + ZIP, 14-day schedules) match docs/wiki/usage-cargo-flight-capacity.md in ko-KR.",
+        "technical_literals": "Verified all routes (/flight/actype, /flight/season-scr, /flight/execution-rate, /flight/pool-plan, /flight/capacity-plan, /flight/schedule), IATA codes (SAL/SRD/HDB/SHL/KPL), and 5 Gantt modes match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified zero-door rejection, virtual-aircraft draft guard, 3-hour turnaround/curfew checks, and manual-lock override protection remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR operational guide prose with zero source-language leakage and no prohibited code fences.",
+        "images_and_links": "Verified all localized ko-KR flight screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    }
+  }
+}

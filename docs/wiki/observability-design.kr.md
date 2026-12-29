@@ -31,6 +31,10 @@ flowchart LR
 
 Node Exporter와 cAdvisor는 각각 호스트와 컨테이너 단서를 제공합니다. 한 번 실행 후 끝나는 마이그레이터는 종료 뒤 계속 수집할 수 없으므로 Pushgateway에 결과 메트릭을 남깁니다. 모든 업무 서비스도 푸시 방식으로 바꾸라는 뜻은 아닙니다.
 
+![Grafana 플랫폼 개요 대시보드: Prometheus가 수집한 애플리케이션 지표를 집계하는 통합 관측 진입점](../images/ko-KR/monitor-platform.png)
+
+![데이터베이스 마이그레이션 관측 대시보드: Pushgateway를 통해 일회성 마이그레이션 결과, 소요 시간 및 스키마 버전을 보존](../images/ko-KR/monitor-migrations.png)
+
 ## 기본 비활성화의 의미
 
 선택형 관측 서비스는 observability profile로 제어합니다. 트레이스 내보내기와 샘플링에는 앱 설정도 필요합니다. Compose의 연속된 원문입니다.
@@ -46,7 +50,7 @@ Node Exporter와 cAdvisor는 각각 호스트와 컨테이너 단서를 제공�
 
 내보내기는 기본 false, 샘플링은 0.0입니다. Collector만 시작해서 앱 트레이스가 생긴다고 기대하면 안 됩니다. 앱 메트릭은 주로 Prometheus가 가져오므로 OTLP metrics 내보내기는 명시적으로 꺼져 있습니다. 모든 앱 메트릭이 금지되었다는 뜻은 아닙니다.
 
-ECS는 구조화된 표준 출력 로그 형식입니다. Loki 없이도 앱은 로그를 남기며 Prometheus가 없다고 관리 엔드포인트가 사라지지는 않습니다. **정보 생성과 선택형 백엔드의 수집·표시는 별개입니다.**
+ECS는 구조화된 표준 출력 로그 형식입니다. Loki 없이도 앱은 로그를 남기며 Prometheus가 없다고 관리 엔드포인트가 사라지지는 않습니다. 정보 생성과 선택형 백엔드의 수집·표시는 별개입니다.
 
 ## 관리 포트와 업무 포트가 다른 이유
 

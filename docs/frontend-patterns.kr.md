@@ -42,18 +42,18 @@ Vue 3 Composition API, TypeScript, Pinia, Vue Router, Element Plus, vue-i18n과 
 | 디렉터리/진입점 | 현재 책임 |
 |---|---|
 | [main.ts](../omni-frontend/src/main.ts), [App.vue](../omni-frontend/src/App.vue) | Pinia/Router/UI/i18n/지시자/테마 시작, 루트 출력과 컴포넌트 언어 |
-| `src/api/` | 공유 request.ts와 user.ts, dict.ts, `crm-*`, `srm-*`, `procurement-*`, `asset-*` 하위 도메인 |
-| `src/stores/` | user.ts, app.ts, permission.ts, workspace.ts, workspaceSignals.ts |
+| src/api/ | 공유 request.ts와 user.ts, dict.ts, `crm-*`, `srm-*`, `procurement-*`, `asset-*` 하위 도메인 |
+| src/stores/ | user.ts, app.ts, permission.ts, workspace.ts, workspaceSignals.ts |
 | [router/index.ts](../omni-frontend/src/router/index.ts) | 정적·동적 경로, 뷰·아이콘 매핑, 세션 정리와 가드 |
-| `src/views/`, `src/components/`, `src/layout/` | 페이지, 공유 컴포넌트, 관리 레이아웃. OAuth 클라이언트는 system/oauth2가 아닌 views/oauth2-client |
-| `src/composables/` | 사전 상태와 BPMN 생명 주기. 확장 모듈은 일반 함수도 내보낼 수 있음 |
-| `src/utils/`, `src/constants/` | JWT 디코딩, 오류·복귀·접근 정책, PKCE와 메뉴 문구. PKCE는 인가 코드 흐름용 |
-| `src/i18n/`, `src/locales/` | 언어 인스턴스와 zh-CN.ts, en-US.ts, ja-JP.ts, ko-KR.ts |
-| [types/api.ts](../omni-frontend/src/types/api.ts), `src/styles/` | 유일한 공유 응답 타입과 전역 스타일 |
+| src/views/, src/components/, src/layout/ | 페이지, 공유 컴포넌트, 관리 레이아웃. OAuth 클라이언트는 system/oauth2가 아닌 views/oauth2-client |
+| src/composables/ | 사전 상태와 BPMN 생명 주기. 확장 모듈은 일반 함수도 내보낼 수 있음 |
+| src/utils/, src/constants/ | JWT 디코딩, 오류·복귀·접근 정책, PKCE와 메뉴 문구. PKCE는 인가 코드 흐름용 |
+| src/i18n/, src/locales/ | 언어 인스턴스와 zh-CN.ts, en-US.ts, ja-JP.ts, ko-KR.ts |
+| [types/api.ts](../omni-frontend/src/types/api.ts), src/styles/ | 유일한 공유 응답 타입과 전역 스타일 |
 
 ---
 
-## 3. API 계층 (`src/api/`)
+## 3. API 계층 (src/api/)
 
 [request.ts](../omni-frontend/src/api/request.ts)의 공유 Axios는 VITE_API_BASE_URL(기본 /api), timeout 15000 ms, withCredentials=true입니다. userStore.token에서 Bearer와 X-Tenant-Id를 얻습니다. 클라이언트 디코딩은 JWT 서명을 검증하지 않으며 신뢰된 신원은 Gateway가 결정합니다.
 
@@ -62,10 +62,10 @@ Vue 3 Composition API, TypeScript, Pinia, Vue Router, Element Plus, vue-i18n과 
 | 계층 | 현재 예 |
 |---|---|
 | HTTP 응답 | `AxiosResponse<ApiResponse<PageResult<SysUser>>>` |
-| `response.data` | `R<T>`에 대응하는 ApiResponse |
-| `response.data.data` | 업무 PageResult |
+| response.data | `R<T>`에 대응하는 ApiResponse |
+| response.data.data | 업무 PageResult |
 
-현재 [user.ts](../omni-frontend/src/api/user.ts)는 SysUser/listUsers/getUser를 사용하며 Axios 제네릭으로 반환 타입을 추론합니다. 공유 ApiResponse/PageResult는 `@/types/api`에서만 가져오며 DTO·null 의미는 API 계약을 따릅니다.
+현재 [user.ts](../omni-frontend/src/api/user.ts)는 SysUser/listUsers/getUser를 사용하며 Axios 제네릭으로 반환 타입을 추론합니다. 공유 ApiResponse/PageResult는 @/types/api에서만 가져오며 DTO·null 의미는 API 계약을 따릅니다.
 
 [error-display.ts](../omni-frontend/src/utils/error-display.ts)와 [errors.ts](../omni-frontend/src/utils/errors.ts)가 오류를 분류·번역합니다. 401이 항상 만료는 아닙니다. 자격 증명 엔드포인트는 세션·입력을 보존하고 해당 미로그인·만료 분기만 재인증하며 403은 세션을 지우지 않습니다. 재인증은 공유 상태를 먼저 정리한 뒤 대화상자 종료 시 이동합니다. 동시 대화상자와 명시적 로그아웃 응답은 플래그로 억제합니다.
 
@@ -73,7 +73,7 @@ Vue 3 Composition API, TypeScript, Pinia, Vue Router, Element Plus, vue-i18n과 
 
 ---
 
-## 4. 상태 관리 (`src/stores/`)
+## 4. 상태 관리 (src/stores/)
 
 다섯 setup store의 실제 책임은 다음과 같습니다.
 
@@ -87,32 +87,33 @@ Vue 3 Composition API, TypeScript, Pinia, Vue Router, Element Plus, vue-i18n과 
 
 nickname/avatar는 현재 userStore 필드가 아닙니다. omni-lang은 i18n이 관리하며 appStore 소속이 아닙니다. token만 지우는 예제는 전체 세션 정리가 아닙니다.
 
-Router의 `clearAuthenticatedSession(explicit)`는 user.logout, permission.reset, clearDynamicRoutes를 순서대로 호출합니다. user.logout 자체는 token/username만 지우며 사전 캐시는 별도로 신원 변경을 관찰합니다. appStore의 테마 helper가 HTML dark 클래스를 바꾸는 것은 명확하게 소유한 DOM 부수 효과입니다. 일반 업무 store가 페이지 DOM을 임의로 조작해서는 안 됩니다.
+Router의 clearAuthenticatedSession(explicit)는 user.logout, permission.reset, clearDynamicRoutes를 순서대로 호출합니다. user.logout 자체는 token/username만 지우며 사전 캐시는 별도로 신원 변경을 관찰합니다. appStore의 테마 helper가 HTML dark 클래스를 바꾸는 것은 명확하게 소유한 DOM 부수 효과입니다. 일반 업무 store가 페이지 DOM을 임의로 조작해서는 안 됩니다.
 
 현재 메뉴 비동기 요청은 permission store의 sessionEpoch를 사용해 초기화 전후의 응답을 검사하며 reset은 상태와 Promise 참조를 비웁니다. 세대 가드가 이미 보낸 HTTP 요청의 취소를 의미하지는 않으며 다른 store의 모든 비동기 상태도 동일한 격리를 갖춘다고 추정할 수 없습니다.
 
-앱 서랍과 워크스페이스의 도메인 그룹핑 출처는 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts)의 `WORKSPACE_DOMAIN_DEFS`이며 현재는 finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]입니다. `groupWorkspaceModulesByDomain`은 호출자가 전달한 인가된 가시 항목만 그룹핑하고 빈 도메인은 제거하며, 미등록 코드는 other로 분류하고 모듈을 임의로 생성하지 않습니다. 도메인 그룹핑은 UI 분류이지 인가나 서버 측 데이터 범위가 아닙니다.
+앱 서랍과 워크스페이스의 도메인 그룹핑 출처는 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts)의 WORKSPACE_DOMAIN_DEFS이며 현재는 finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / cargo-ops [booking, flight, pricing] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]입니다. groupWorkspaceModulesByDomain은 호출자가 전달한 인가된 가시 항목만 그룹핑하고 빈 도메인은 제거하며, 미등록 코드는 other로 분류하고 모듈을 임의로 생성하지 않습니다. 도메인 그룹핑은 UI 분류이지 인가나 서버 측 데이터 범위가 아닙니다.
 
 ---
 
-## 5. 라우팅 (`src/router/`)
+## 5. 라우팅 (src/router/)
 
-Router는 `createWebHistory(import.meta.env.BASE_URL)`를 사용합니다. 정적은 미리 선언됐다는 뜻이며 공개라는 뜻은 아닙니다. `requiresAuth === false`만 공개 분기로 가며 미설정도 보호 분기로 처리합니다.
+Router는 createWebHistory(import.meta.env.BASE_URL)를 사용합니다. 정적은 미리 선언됐다는 뜻이며 공개라는 뜻은 아닙니다. requiresAuth === false만 공개 분기로 가며 미설정도 보호 분기로 처리합니다.
 
 | 정적 경로 | 현재 접근 처리 |
 |---|---|
-| `/`, `/login`, `/register` | 공개, token이 있는 Login은 Home으로 |
-| `/portal-login`, `/portal-register` | 공개, token이 있는 PortalLogin은 supplier-portal로 |
-| `/callback`, `/device`, `/device/verify`, `/consent` | 공개 경로, 페이지·프로토콜 자체 검증 유지 |
-| `/supplier-portal` | token과 portalAccess 정책 필요 |
-| `/menu-load-error` | token 필요, 메뉴 재시도 |
-| `/admin`, `/admin/dashboard` | 관리 레이아웃과 플랫폼 기술 기준선 하위 페이지. `system:*` 또는 `monitor:*` 권한이 있는 계정에만 개방되며 나머지 관리 측 업무 계정은 자동으로 `/workspace`로 리다이렉트 |
-| `/workspace`, `/workspace/overview` | 보호 경로. 루트는 통합 조종석으로 이동하며 이전 승인·작업 경로는 5.1의 같은 화면 내 패널로 이동 |
+| /, /login, /register | 공개, token이 있는 Login은 Home으로 |
+| /portal-login, /portal-register | 공개, token이 있는 PortalLogin은 supplier-portal로 |
+| /callback, /device, /device/verify, /consent | 공개 경로, 페이지·프로토콜 자체 검증 유지 |
+| /supplier-portal | token과 portalAccess 정책 필요 |
+| /agent-portal | token 필요. 항공 화물 대리점 독립 셀프 부킹 포털(bkg_agent_portal_user로 대리점 연동) |
+| /menu-load-error | token 필요, 메뉴 재시도 |
+| /admin, /admin/dashboard | 관리 레이아웃과 플랫폼 기술 기준선 하위 페이지. `system:*` 또는 `monitor:*` 권한이 있는 계정에만 개방되며 나머지 관리 측 업무 계정은 자동으로 /workspace로 리다이렉트 |
+| /workspace, /workspace/overview | 보호 경로. 루트는 통합 조종석으로 이동하며 이전 승인·작업 경로는 5.1의 같은 화면 내 패널로 이동 |
 | `/admin/:pathMatch(.*)*`, `/:pathMatch(.*)*` | 각각403/404페이지, 전자는 보호·후자는 공개 |
 
 보호 경로에 token이 없으면 safeAppRedirect로 앱 내 복귀를 유지하고 Login/PortalLogin을 선택합니다. token이 있으면 매번 initFromToken을 실행합니다. 메뉴 미완료 시 loadMenus를 기다려 등록·replace 재이동하고 실패하면 MenuLoadError로 갑니다. 나머지 분기는 등록을 보완하고 관리·공급업체 포털·자산 본인 정책을 적용합니다. token 존재·디코딩으로 서명 유효성이나 만료를 증명할 수 없으며 서버 요청은 계속 인증해야 합니다.
 
-동적 등록은 뷰가 있는 MENU만 처리하고 srm:portal: 하위 항목을 제외하며 children을 재귀 처리합니다. 권한 코드 콜론은 admin 자식 경로에서 슬래시, 경로명에서 하이픈이 됩니다. `system:user → /admin/system/user`, `base:dict → /admin/base/dict`이며 /admin/user·/admin/dict가 아닙니다. MenuNode.path는 권한 트리 계층을 저장한 경로이며 프런트엔드 URL이 아닙니다.
+동적 등록은 뷰가 있는 MENU만 처리하고 srm:portal: 하위 항목을 제외하며 children을 재귀 처리합니다. 권한 코드 콜론은 admin 자식 경로에서 슬래시, 경로명에서 하이픈이 됩니다. system:user → /admin/system/user, base:dict → /admin/base/dict이며 /admin/user·/admin/dict가 아닙니다. MenuNode.path는 권한 트리 계층을 저장한 경로이며 프런트엔드 URL이 아닙니다.
 
 `import.meta.glob('../views/**/index.vue')`가 지연 뷰를 제공합니다. viewOverrides는 system:oauth2→views/oauth2-client/index.vue, base:operlog→views/monitor/oper-log/index.vue 두 개입니다. 동적 meta에는 title/icon/requiresAuth/permissionCode가 있지만 타입은 선택 필드이며 모든 정적 레코드가 전부 명시하지는 않습니다. 등록명으로 중복을 막고 종료 시 제거합니다.
 
@@ -122,17 +123,21 @@ Router는 `createWebHistory(import.meta.env.BASE_URL)`를 사용합니다. 정�
 
 ### 5.1 홈·워크스페이스·앱 탐색 경계
 
-공식 CLI는 catalog에서 해석한 모듈 의존성 집합을 `OMNI_FRONTEND_MODULES`로 프런트엔드 빌드 인수 `VITE_OMNI_MODULES`에 전달합니다. 소스를 작은 프리셋으로 빌드하면 뷰 해석과 클라이언트 표시 권한을 이 선택 범위와 교집합으로 제한합니다. workflow가 없으면 프로세스 통계를 요청하거나 승인 패널을 표시하지 않으며, SRM이 없으면 공급업체 진입점도 제공하지 않습니다. 이 인수가 없는 직접 빌드는 기존 전체 동작을 유지하고, 생성 프로젝트는 실제로 남은 파일의 제약도 받습니다. 이 필터는 JWT, DB 역할 또는 서버 인가를 바꾸지 않습니다. 구현은 [deployment-modules.ts](../omni-frontend/src/utils/deployment-modules.ts)에 있습니다.
+공식 CLI는 catalog에서 해석한 모듈 의존성 집합을 OMNI_FRONTEND_MODULES로 프런트엔드 빌드 인수 VITE_OMNI_MODULES에 전달합니다. 소스를 작은 프리셋으로 빌드하면 뷰 해석과 클라이언트 표시 권한을 이 선택 범위와 교집합으로 제한합니다. workflow가 없으면 프로세스 통계를 요청하거나 승인 패널을 표시하지 않으며, SRM이 없으면 공급업체 진입점도 제공하지 않습니다. 이 인수가 없는 직접 빌드는 기존 전체 동작을 유지하고, 생성 프로젝트는 실제로 남은 파일의 제약도 받습니다. 이 필터는 JWT, DB 역할 또는 서버 인가를 바꾸지 않습니다. 구현은 [deployment-modules.ts](../omni-frontend/src/utils/deployment-modules.ts)에 있습니다.
 
-홈의 워크스페이스는 동일 출처의 기본 링크로 `noopener noreferrer`를 사용해 새 탭을 엽니다. 기존 세션을 공유하고 URL에 token을 넣지 않습니다. 워크스페이스에는 홈/Wiki 복귀 진입점이 없습니다.
+홈의 워크스페이스는 동일 출처의 기본 링크로 noopener noreferrer를 사용해 새 탭을 엽니다. 기존 세션을 공유하고 URL에 token을 넣지 않습니다. 워크스페이스에는 홈/Wiki 복귀 진입점이 없습니다.
 
-개요, 앱 디렉터리, 내 승인 대기, 내 작업은 `/workspace/overview`에서 46px 상단 고정 2차 내비게이션([WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue))과 68%/32% 비대칭 Bento 조종석으로 같은 화면에 표시되며 기존 목록·양식·API를 재사용합니다. 앱 디렉터리는 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts)를 통해 5개 업무 도메인으로 집계합니다: 재무 및 세무(finance), 공급망 및 판매(crm, srm, procurement, sales, inventory), 제조 및 프로젝트(manufacturing, project, asset), 인사 및 조직(hr), 플랫폼 및 거버넌스(master, system, base, monitor, job, workflow). 알 수 없는 모듈은 other로 분류합니다. 그룹핑은 전달된 인가·가시 모듈만 처리하고 도메인 내 순서를 유지하며 위 정의 순서대로 출력하고 빈 도메인은 건너뛰며 모듈을 조작하거나 권한을 확장하지 않습니다. 이전 `/workspace/approvals`, `/workspace/jobs`는 query를 보존해 각각 `#approvals`, `#my-tasks`로 위치 이동하며 세 화면을 따로 유지하지 않습니다.
+개요, 앱 디렉터리, 내 승인 대기, 내 작업은 /workspace/overview에서 46px 상단 고정 2차 내비게이션([WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue))과 68%/32% 비대칭 Bento 조종석으로 같은 화면에 표시되며 기존 목록·양식·API를 재사용합니다. 앱 디렉터리는 [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts)를 통해 6개 업무 도메인으로 집계합니다: 재무 및 세무(finance), 공급망 및 판매(crm, srm, procurement, sales, inventory), 항공 화물(booking, flight, pricing), 제조 및 프로젝트(manufacturing, project, asset), 인사 및 조직(hr), 플랫폼 및 거버넌스(master, system, base, monitor, job, workflow). 알 수 없는 모듈은 other로 분류합니다. 그룹핑은 전달된 인가·가시 모듈만 처리하고 도메인 내 순서를 유지하며 위 정의 순서대로 출력하고 빈 도메인은 건너뛰며 모듈을 조작하거나 권한을 확장하지 않습니다. 이전 /workspace/approvals, /workspace/jobs는 query를 보존해 각각 #approvals, #my-tasks로 위치 이동하며 세 화면을 따로 유지하지 않습니다.
 
-워크스페이스 앱과 검색은 권한이 있고 실제 뷰가 있는 전체 메뉴가 대상이며 업무 진입점은 새 탭을 엽니다. 업무 레이아웃에는 전체 앱 버튼이나 패널이 없고 사이드바는 현재 모듈에 집중합니다. 검색은 안정적인 루트 ID `route.meta.appId`로 진입 가능한 페이지를 필터링하고 선택 시 대상 appId를 다시 확인해 현재 탭에서 이동합니다. 잘못된 ID는 빈 후보이며 URL 접두사로 추측하지 않습니다.
+워크스페이스 앱과 검색은 권한이 있고 실제 뷰가 있는 전체 메뉴가 대상이며 업무 진입점은 새 탭을 엽니다. 업무 레이아웃에는 전체 앱 버튼이나 패널이 없고 사이드바는 현재 모듈에 집중합니다. 검색은 안정적인 루트 ID route.meta.appId로 진입 가능한 페이지를 필터링하고 선택 시 대상 appId를 다시 확인해 현재 탭에서 이동합니다. 잘못된 ID는 빈 후보이며 URL 접두사로 추측하지 않습니다.
 
-비공개 오류 화면도 홈·뒤로 복구 버튼이 없습니다. 알 수 없는 모듈이나 권한 거부 화면에서 대시보드를 대체 메뉴로 쓰지 않습니다. 브라우저 뒤로, 탭 전환, 주소 입력은 막지 않으며 UI 경계가 서버 인가를 대신하지 않습니다. 최초 메뉴 로딩 후 `resolveMenuReloadTarget()`에 path, query, hash를 따로 전달하고 객체 path에 fullPath를 넣지 않아 복귀 인수와 앵커를 보존합니다.
+비공개 오류 화면도 홈·뒤로 복구 버튼이 없습니다. 알 수 없는 모듈이나 권한 거부 화면에서 대시보드를 대체 메뉴로 쓰지 않습니다. 브라우저 뒤로, 탭 전환, 주소 입력은 막지 않으며 UI 경계가 서버 인가를 대신하지 않습니다. 최초 메뉴 로딩 후 resolveMenuReloadTarget()에 path, query, hash를 따로 전달하고 객체 path에 fullPath를 넣지 않아 복귀 인수와 앵커를 보존합니다.
 
 구현은 [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue), [워크스페이스](../omni-frontend/src/views/workspace/index.vue), [탐색 도구](../omni-frontend/src/utils/navigation.ts)에 있습니다.
+
+아래 그림은 워크스페이스 통합 조종석, 상단 고정 2차 내비게이션, 6대 업무 도메인 앱 디렉터리의 실제 렌더링 화면을 보여줍니다.
+
+![워크스페이스 통합 조종석 및 6대 업무 도메인 앱 디렉터리 화면](images/ko-KR/platform-workspace.png)
 
 ---
 
@@ -171,7 +176,7 @@ myJob.ts/systemJob.ts 같은 기존 진입점은 그대로 있으며 일괄 이�
 
 ## 9. 코드 포맷 (TypeScript / Vue)
 
-[eslint.config.mjs](../omni-frontend/eslint.config.mjs)는 공백2칸, 세미콜론 없음, 작은따옴표, 여러 줄 후행 쉼표, SFC block-order를 검사합니다. lint는 `--max-warnings 0`이므로 warn도 명령 실패가 됩니다. Node 스크립트의 globals/no-console 예외는 src 규칙을 바꾸지 않습니다.
+[eslint.config.mjs](../omni-frontend/eslint.config.mjs)는 공백2칸, 세미콜론 없음, 작은따옴표, 여러 줄 후행 쉼표, SFC block-order를 검사합니다. lint는 --max-warnings 0이므로 warn도 명령 실패가 됩니다. Node 스크립트의 globals/no-console 예외는 src 규칙을 바꾸지 않습니다.
 
 [tsconfig.json](../omni-frontend/tsconfig.json)은 strict, noUnusedLocals/noUnusedParameters, noFallthroughCasesInSwitch, bundler resolution, noEmit, @/*→src/*를 설정합니다. 이것으로 백엔드 권한이나 모든 기존 이름·서식을 검증했다고 할 수는 없습니다.
 
@@ -181,13 +186,13 @@ myJob.ts/systemJob.ts 같은 기존 진입점은 그대로 있으며 일괄 이�
 
 main이 호출하는 [installElementPlus](../omni-frontend/src/plugins/element-plus.ts)는 나열된 컴포넌트·아이콘·loading 지시자만 등록하며 전체 아이콘 라이브러리를 등록하지 않습니다. Globe는 Connection 별칭입니다. iconMap과 실제 등록 집합을 함께 관리합니다.
 
-main은 기본·다크 변수 CSS를 읽고 initTheme/setTheme가 document.documentElement의 dark 클래스를 적용합니다. 기본값·영속화는 appStore 책임이며 CSS import만으로 테마가 바뀌지는 않습니다. 전역 스타일 [styles/index.scss](../omni-frontend/src/styles/index.scss)는 Omni Enterprise Cloud 4계층 표면 체계(L0 `--omni-bg-canvas`, L1 `--omni-bg-surface`, L2 `--omni-bg-subtle`, L3 `--omni-bg-tile`)와 공통 유틸리티 클래스(`.omni-page-header`, `.omni-bento-card`, `.omni-bento-group`, `.omni-bento-tile`, `.omni-num`)를 채택하고, 공유 상단 바 [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue)는 52px 3단 중앙 검색 레이아웃을 사용합니다. 검증 문구가 언어 변경을 따라야 하면 반응형 규칙과 t()를 사용하며 각 페이지 구현을 확인합니다.
+main은 기본·다크 변수 CSS를 읽고 initTheme/setTheme가 document.documentElement의 dark 클래스를 적용합니다. 기본값·영속화는 appStore 책임이며 CSS import만으로 테마가 바뀌지는 않습니다. 전역 스타일 [styles/index.scss](../omni-frontend/src/styles/index.scss)는 Omni Enterprise Cloud 4계층 표면 체계(L0 --omni-bg-canvas, L1 --omni-bg-surface, L2 --omni-bg-subtle, L3 --omni-bg-tile)와 공통 유틸리티 클래스(.omni-page-header, .omni-bento-card, .omni-bento-group, .omni-bento-tile, .omni-num)를 채택하고, 공유 상단 바 [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue)는 52px 3단 중앙 검색 레이아웃을 사용합니다. 검증 문구가 언어 변경을 따라야 하면 반응형 규칙과 t()를 사용하며 각 페이지 구현을 확인합니다.
 
 ---
 
 ## 11. 국제화(i18n)
 
-[i18n/index.ts](../omni-frontend/src/i18n/index.ts)는 legacy=false와 `zh-CN/en-US/ja-JP/ko-KR`, 저장 키 omni-lang을 사용합니다. 잘못되거나 없는 설정은 zh-CN, 누락된 키는 en-US로 폴백합니다. 컴포넌트 외부는 같은 인스턴스의 translate()를 사용합니다.
+[i18n/index.ts](../omni-frontend/src/i18n/index.ts)는 legacy=false와 zh-CN/en-US/ja-JP/ko-KR, 저장 키 omni-lang을 사용합니다. 잘못되거나 없는 설정은 zh-CN, 누락된 키는 en-US로 폴백합니다. 컴포넌트 외부는 같은 인스턴스의 translate()를 사용합니다.
 
 [LanguageSelector](../omni-frontend/src/components/LanguageSelector.vue)는 locale과 storeLang을 함께 갱신하며 후자는 저장하고 HTML lang을 설정합니다. [App.vue](../omni-frontend/src/App.vue)는 ElConfigProvider 언어를 매핑하고 알 수 없는 매핑은 enUS로 되돌립니다. localStorage만 쓰면 반응형 언어는 바뀌지 않습니다.
 
@@ -201,7 +206,7 @@ Router는 이동 시 메뉴 매핑 또는 docTitle로 document.title을 갱신�
 
 permissions는 JWT scope 배열을 전제로 하며 roles는 roles에서 따로 얻습니다. 로컬 디코딩은 서명이나 claims 구조를 검증하지 않습니다. 해당 배열 전제에서 hasPermission은 정확한 문자열 원소 포함 여부를 검사하며 SUPER_ADMIN이나 역할명에 자동으로 와일드카드 권한을 주지 않습니다.
 
-메뉴 트리는 `GET /api/auth/menus`에서 얻으며 DIRECTORY/MENU는 그룹·경로, path는 권한 트리 계층을 저장한 경로입니다. 클라이언트 표시로 백엔드 인가를 증명할 수 없습니다. v-permission은 mounted/updated에서 display:none 또는 빈 display를 설정하며 DOM을 제거하지 않습니다. 빈 바인딩은 안전한 접근 거부 수단이 아닙니다.
+메뉴 트리는 GET /api/auth/menus에서 얻으며 DIRECTORY/MENU는 그룹·경로, path는 권한 트리 계층을 저장한 경로입니다. 클라이언트 표시로 백엔드 인가를 증명할 수 없습니다. v-permission은 mounted/updated에서 display:none 또는 빈 display를 설정하며 DOM을 제거하지 않습니다. 빈 바인딩은 안전한 접근 거부 수단이 아닙니다.
 
 경로는 [access.ts](../omni-frontend/src/utils/access.ts)의 관리·공급업체·자산 본인 정책도 사용합니다. 실제 보안 경계는 백엔드 인증, 기능 권한·행 소유, 테넌트·데이터 범위이며 화면 경로·버튼으로 대신할 수 없습니다. 현재 구현 제한은 도메인 문서에서 확인합니다.
 
@@ -213,7 +218,7 @@ XSS 설정 API·오류·테넌트 규칙은 [API 계약](api-contract.kr.md)이 
 
 페이지, API, 선택 Store, 네 언어 locale을 도메인별로 구성하며 CRM, SRM, Procurement, Asset, Master, Inventory, Sales, Finance, Manufacturing, Project, HR 및 플랫폼 기능을 포괄합니다. 공유 응답 타입은 src/types/api.ts에서만 정의하며 모듈에서 복제할 수 없습니다.
 
-각 업무 모듈은 “1개의 실제 KPI 개요 페이지(`overview/index.vue`: 권한 기반 병렬 통계 집계 + 빠른 진입점, 다중 업무 `el-tabs` 적층 금지) + 핵심 도메인/전표별 독립 좌측 메뉴와 독립 라우트(`views/<module>/<feature>/index.vue`)” 정보 아키텍처 규범을 따릅니다. 재무 모듈은 `finance:overview`를 루트로 하며 3개의 2차 그룹 디렉터리(`finance:gl`, `finance:ap-ar`, `finance:treasury-tax`)와 16개의 독립 업무 페이지, 총 17개 메뉴 페이지를 포함합니다. `finance:ap-ar`에는 `finance:partner-finance`(재무 거래처 및 결제조건·환율)와 `finance:credit-pool`(거래처 신용통제 및 자금 풀)이 포함됩니다. 나머지 모듈의 평면 메뉴 권한 코드와 실제 페이지는 [menu.ts](../omni-frontend/src/constants/menu.ts)와 라우터를 기준으로 합니다.
+각 업무 모듈은 “1개의 실제 KPI 개요 페이지(overview/index.vue: 권한 기반 병렬 통계 집계 + 빠른 진입점, 다중 업무 el-tabs 적층 금지) + 핵심 도메인/전표별 독립 좌측 메뉴와 독립 라우트(`views/<module>/<feature>/index.vue`)” 정보 아키텍처 규범을 따릅니다. 재무 모듈은 finance:overview를 루트로 하며 3개의 2차 그룹 디렉터리(finance:gl, finance:ap-ar, finance:treasury-tax)와 16개의 독립 업무 페이지, 총 17개 메뉴 페이지를 포함합니다. finance:ap-ar에는 finance:partner-finance(재무 거래처 및 결제조건·환율)와 finance:credit-pool(거래처 신용통제 및 자금 풀)이 포함됩니다. 나머지 모듈의 평면 메뉴 권한 코드와 실제 페이지는 [menu.ts](../omni-frontend/src/constants/menu.ts)와 라우터를 기준으로 합니다.
 
 router iconMap, constants/menu.ts menuI18nMap, sys_permission/sys_role_permission, 지시자와 엔드포인트 권한을 일치시키고 시드 변경 시 manifest 해시·검증을 갱신합니다. 통합 절차는 [개발 가이드](guides/scaffold-development.kr.md), 현재 예제는 [사전 페이지](../omni-frontend/src/views/base/dict/index.vue)와 [API](../omni-frontend/src/api/dict.ts)에서 관리합니다.
 
@@ -240,13 +245,13 @@ import { useDictOptions } from '@/composables/useDictOptions'
 const { options, loading } = useDictOptions('workflow_category')
 ```
 
-`useDictOptions(typeCode)`는 `{ options, loading }`을 반환한다. options는 `ComputedRef<DictOption[]>`, loading은 `Ref<boolean>`이다. 인증된 `getDictOptions()`를 호출하며 공개 `reload`나 `listDictDataByType()` 호출은 없다.
+useDictOptions(typeCode)는 { options, loading }을 반환한다. options는 `ComputedRef<DictOption[]>`, loading은 `Ref<boolean>`이다. 인증된 getDictOptions()를 호출하며 공개 reload나 listDictDataByType() 호출은 없다.
 
 캐시 키는 테넌트 ID와 typeCode이다. 같은 테넌트·Token의 진행 요청을 공유한다. 테넌트 변경은 옵션 뷰를 전환하고 Token 변경은 이전 요청을 무효화한다. 같은 테넌트의 완료 캐시는 재사용할 수 있다. 이전 응답은 여전히 유효하고 Token이 같을 때만 반영하며, 종료 처리로 새 진행 요청을 삭제하지 않는다.
 
 모듈이 소비자와 독립적인 신원 observer scope를 소유한다. 마지막 소비자가 파괴되어도 로그아웃 시 캐시를 비우고 이전 응답을 차단한다. 디코딩된 테넌트 값이 falsy이면 옵션 요청을 보내지 않는다. 이 클라이언트 판단은 JWT 서명이나 claims 구조를 검증하지 않는다. 컴포넌트 unmount만으로 공유 캐시가 만료되지는 않으며 백엔드 Redis 갱신과 클라이언트 메모리 갱신은 별개다.
 
-템플릿은 loading Ref의 자동 해제 값을 직접 바인딩하고 스크립트는 `.value`를 사용한다. 소스 링크는 계약과 실제 Composable/Vue 회귀 8개를 포함한다. 단계별 사용 절차는 Wiki에 둔다.
+템플릿은 loading Ref의 자동 해제 값을 직접 바인딩하고 스크립트는 .value를 사용한다. 소스 링크는 계약과 실제 Composable/Vue 회귀 8개를 포함한다. 단계별 사용 절차는 Wiki에 둔다.
 
 [dict.ts](../omni-frontend/src/api/dict.ts) / [useDictOptions.ts](../omni-frontend/src/composables/useDictOptions.ts) / [dict-options.test.ts](../omni-frontend/tests/base/dict-options.test.ts)
 
@@ -266,7 +271,7 @@ const { options, loading } = useDictOptions('workflow_category')
 
 ## 15. 빌드와 정적 서비스 경계
 
-프런트엔드 이미지는 앱 빌드 후 같은 저장소의 Wiki를 순서대로 빌드하고, 동일한 3000 포트의 `/wiki/`에서 공개 정적 문서를 제공합니다. 공개 `/` 페이지는 로그인 없이 문서를 표시하며, 인증 상태는 계정 영역만 바꿉니다. 작업 공간과 업무 경로의 인증 가드는 유지합니다. Wiki 파일이 없으면 앱 홈으로 대체하지 않고 404를 반환합니다. 같은 출처의 삽입은 Wiki 문서에만 허용하고 시작 스크립트에는 응답 nonce를 사용합니다. 로그인 및 업무 경로의 기존 보안 정책은 유지합니다.
+프런트엔드 이미지는 앱 빌드 후 같은 저장소의 Wiki를 순서대로 빌드하고, 동일한 3000 포트의 /wiki/에서 공개 정적 문서를 제공합니다. 공개 / 페이지는 로그인 없이 문서를 표시하며, 인증 상태는 계정 영역만 바꿉니다. 작업 공간과 업무 경로의 인증 가드는 유지합니다. Wiki 파일이 없으면 앱 홈으로 대체하지 않고 404를 반환합니다. 같은 출처의 삽입은 Wiki 문서에만 허용하고 시작 스크립트에는 응답 nonce를 사용합니다. 로그인 및 업무 경로의 기존 보안 정책은 유지합니다.
 
 [프런트엔드 Dockerfile](../docker/frontend/Dockerfile)은 Node 22로 빌드하고 Nginx 1.28로 dist를 3000에서 제공합니다. 현재 [Nginx](../docker/frontend/nginx.conf)는 /api/, /oauth2/, /.well-known/을 Docker DNS로 omni-gateway:8080에 전달하고 index.html history 폴백을 제공합니다.
 
@@ -276,7 +281,7 @@ HTML은 no-cache/no-store, assets는 1년 immutable 캐시입니다. add_header�
 
 ## 16. 빌드 및 도구
 
-package.json은 build=`vue-tsc -b && vite build`, lint=`eslint . --max-warnings 0`, 단위/E2E/스크린샷/언어 감사 명령을 정의합니다. Vite는 es2020, dist, 750 KB 경고, bpmn-vendor/element-plus/vue-vendor 분할을 사용하며 개발 대상 `http://localhost:8102`는 Vite 프로세스 네트워크입니다.
+package.json은 build=vue-tsc -b && vite build, lint=eslint . --max-warnings 0, 단위/E2E/스크린샷/언어 감사 명령을 정의합니다. Vite는 es2020, dist, 750 KB 경고, bpmn-vendor/element-plus/vue-vendor 분할을 사용하며 개발 대상 `http://localhost:8102`는 Vite 프로세스 네트워크입니다.
 
 앱, 빌드, 테스트, 브라우저 검증은 로컬 Docker에서 실행하고 정확한 명령은 [AGENTS](../AGENTS.md)를 따릅니다. 잠금 파일과 npm ci를 사용하며 소스 변경은 영향받는 build/lint/tests, E2E는 TypeScript도 검사합니다. 문서만 수정한 경우 불변의 비용 큰 검증을 반복하지 않으며 재사용에는 해시·커밋 동등성 증거가 필요합니다. 생성 프리셋은 자체 검사를 실행합니다.
 

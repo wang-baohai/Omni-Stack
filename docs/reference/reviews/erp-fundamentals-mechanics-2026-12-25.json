@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "erp-fundamentals-mechanics",
+  "source": "docs/wiki/erp-fundamentals-mechanics.md",
+  "source_sha256": "87d80956ee5c215d78a0dbd78e12cda9dc0ef5547276fce41686c077ca20167e",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/erp-fundamentals-mechanics.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "d6e46724c1b4747f2fd049ec0c1a18f6c5f4313ebf625c30dc4378cb7344855b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete coverage of real-world pain points, six core ERP mechanism walkthroughs, arithmetic examples, failure scenarios, and XA vs dual-track consistency diagram in en-US.",
+        "technical_literals": "Verified all 7 ERP service names, ports (8108-8114), HTTP 423, SHA-256, HMAC, OpenFeign, Outbox, and exact numeric arithmetic examples match source verbatim in en-US.",
+        "security_and_failure_semantics": "Verified credit freeze rollback compensation, negative-inventory prohibition, 7 protected sub-ledger reversal guards, HTTP 423 cutover lock, and HR 3-stage privacy semantics in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing without Han/CJK leakage or non-mermaid code fences.",
+        "images_and_links": "Verified all 3 en-US screenshot paths and all localized .en.md cross-links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/erp-fundamentals-mechanics.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "704e0600c2faaabff8e5477cbb099ca9c245244cac51e7ce2e32a07332fc26ac",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete coverage of real-world pain points, six core ERP mechanism walkthroughs, arithmetic examples, failure scenarios, and XA vs dual-track consistency diagram in ja-JP.",
+        "technical_literals": "Verified all 7 ERP service names, ports (8108-8114), HTTP 423, SHA-256, HMAC, OpenFeign, Outbox, and exact numeric arithmetic examples match source verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified credit freeze rollback compensation, negative-inventory prohibition, 7 protected sub-ledger reversal guards, HTTP 423 cutover lock, and HR 3-stage privacy semantics in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing aligned with ja-JP.json terminology and zero source-language leakage.",
+        "images_and_links": "Verified all 3 ja-JP screenshot paths and all localized .jp.md cross-links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/erp-fundamentals-mechanics.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "085fb6ffd8ecf3c58f3915d30e19f7d040ec39720193dc55d009ddec86901971",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete coverage of real-world pain points, six core ERP mechanism walkthroughs, arithmetic examples, failure scenarios, and XA vs dual-track consistency diagram in ko-KR.",
+        "technical_literals": "Verified all 7 ERP service names, ports (8108-8114), HTTP 423, SHA-256, HMAC, OpenFeign, Outbox, and exact numeric arithmetic examples match source verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified credit freeze rollback compensation, negative-inventory prohibition, 7 protected sub-ledger reversal guards, HTTP 423 cutover lock, and HR 3-stage privacy semantics in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing aligned with ko-KR.json terminology and zero Han character leakage.",
+        "images_and_links": "Verified all 3 ko-KR screenshot paths and all localized .kr.md cross-links resolve cleanly."
+      }
+    }
+  }
+}

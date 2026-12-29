@@ -1,20 +1,20 @@
 # 6. Managing My Jobs in the unified Workspace
 
-A personal job is work you schedule for yourself in the current tenant. After login, select My Workspace on the home page; it opens in a new browser tab and leaves the Wiki home tab available. The workspace uses a **4-view cloud console architecture** (`Overview` / `App Catalog` / `Approvals` / `My Jobs`), where "My Jobs" is an independent full-width view mounted on demand and is no longer squeezed side-by-side with the approval table on the same screen.
+A personal job is work you schedule for yourself in the current tenant. After login, select My Workspace on the home page; it opens in a new browser tab and leaves the Wiki home tab available. The workspace uses a 4-view cloud console architecture (Overview / App Catalog / Approvals / My Jobs), where "My Jobs" is an independent full-width view mounted on demand and is no longer squeezed side-by-side with the approval table on the same screen.
 
 ## Step 1: switch to the "My Jobs" view
 
 After entering My Workspace, you can reach the personal jobs panel in any of three ways:
 
-- Click **"My Jobs"** (`jobs` view) in the top view switcher bar;
-- Click the shortcut entry on the personal jobs status card in the `overview` view;
-- Open the anchored link `/workspace/overview#my-tasks` directly (the workspace automatically switches to the `jobs` view and mounts the list on demand).
+- Click "My Jobs" (jobs view) in the top view switcher bar;
+- Click the shortcut entry on the personal jobs status card in the overview view;
+- Open the anchored link /workspace/overview#my-tasks directly (the workspace automatically switches to the jobs view and mounts the list on demand).
 
 Statistics, filters, records and controls represent the current account's actual jobs, not a platform-wide total. Switching to an application opens an independent business tab whose navigation and search focus only on that module.
 
 ![Workspace 4-view cloud console "My Jobs" (jobs) full-width view: job filters, status list, and quick actions](../images/en-US/platform-jobs.png)
 
-This original capture reads an existing job using a registered local test identity; it did not create or execute a job during capture. In the independent `jobs` full-width view, approvals and jobs are no longer squeezed side-by-side on the same screen; the task table supports horizontal scrolling inside its panel, so columns outside this viewport need scrolling rather than assumptions about their values. The job name is real business data.
+This original capture reads an existing job using a registered local test identity; it did not create or execute a job during capture. In the independent jobs full-width view, approvals and jobs are no longer squeezed side-by-side on the same screen; the task table supports horizontal scrolling inside its panel, so columns outside this viewport need scrolling rather than assumptions about their values. The job name is real business data.
 
 Job types are a shared system catalog, while personal jobs and their logs have ownership restrictions. If a type is missing, check whether it is enabled and its handler is deployed. Editing page data or scheduling arguments is not a way to access another user's work.
 
@@ -33,6 +33,8 @@ A successful submission should add a row. If registration fails, retain the mess
 ## Step 3: edit, pause and run once
 
 You can edit the name, schedule and arguments. If only the name changes, native Admin may retain the old description; identify the association by job ID.
+
+![Workspace personal job edit form: update job name, execution schedule, and dynamic parameter settings](../images/en-US/scheduling-ui-edit-form.png)
 
 Pause stops future scheduled dispatches but does not prohibit a manual run. Select Trigger Now to request one deliberate execution. After an accepted response, open the logs and verify a new time, result and reminder text.
 

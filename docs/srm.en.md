@@ -5,21 +5,21 @@
 
 [中文](srm.md) · [English](srm.en.md) · [日本語](srm.jp.md) · [한국어](srm.kr.md)
 
-SRM is the independent `omni-srm` service for supplier admission, classification/grading, performance, risk and portal self-service. The existing `omni-procurement` and `omni-asset` services own procurement execution and asset management. SRM participates in quotations through internal contracts; it does not own purchase orders or asset disposal.
+SRM is the independent omni-srm service for supplier admission, classification/grading, performance, risk and portal self-service. The existing omni-procurement and omni-asset services own procurement execution and asset management. SRM participates in quotations through internal contracts; it does not own purchase orders or asset disposal.
 
 ## 1. Service Boundaries
 
 | Item | Value |
 |---|---|
-| Maven module | `omni-srm` |
-| Service port | `8105` |
-| Management port | `19905` |
-| XXL-JOB executor | `omni-srm / 9905` |
-| Database | `omni_srm` |
-| Gateway | `/api/srm/**` → `lb://omni-srm` |
+| Maven module | omni-srm |
+| Service port | 8105 |
+| Management port | 19905 |
+| XXL-JOB executor | omni-srm / 9905 |
+| Database | omni_srm |
+| Gateway | `/api/srm/**` → lb://omni-srm |
 | Redis | DB 0; shared Auth XSS cache keys |
 
-Dependencies: `omni-common-service`, `omni-common-core`, `omni-common`, `omni-common-mybatis`, `omni-common-redis`, `omni-common-operlog`, `omni-common-job`, `omni-common-mqlog`. SRM does not depend on `omni-common-workflow` or embed Flowable; approval runtime and tables belong to the independent Workflow service. Cross-service calls use OpenFeign with `X-Internal-Token` and `X-Tenant-Id`; SRM never reads Auth across databases. Ports above are source defaults, not evidence that a deployment is healthy.
+Dependencies: omni-common-service, omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-operlog, omni-common-job, omni-common-mqlog. SRM does not depend on omni-common-workflow or embed Flowable; approval runtime and tables belong to the independent Workflow service. Cross-service calls use OpenFeign with X-Internal-Token and X-Tenant-Id; SRM never reads Auth across databases. Ports above are source defaults, not evidence that a deployment is healthy.
 
 ## 2. Domain Model
 
@@ -27,12 +27,12 @@ Dependencies: `omni-common-service`, `omni-common-core`, `omni-common`, `omni-co
 
 | Aggregate | Tables | Responsibility |
 |---|---|---|
-| Supplier | `srm_supplier`, `srm_supplier_contact`, `srm_supplier_qualification`, `srm_supplier_bank_account` | Supplier master and children |
-| Evaluation | `srm_evaluation_template`, `srm_evaluation_dimension`, `srm_evaluation`, `srm_evaluation_item` | Templates, dimensions, evaluations and items |
-| Risk | `srm_risk_indicator`, `srm_risk_assessment`, `srm_risk_indicator_type`, `srm_risk_criterion`, `srm_risk_score_threshold` | Indicators, assessment history and dynamic configuration |
-| Portal | `srm_supplier_invite`, `srm_supplier_enrollment`, `srm_supplier_portal_user` | Invitations, role Saga and account links |
-| Quotation | `srm_quotation`, `srm_quotation_line`, `srm_quotation_request` | Quotation snapshots, lines and permanent request ledger |
-| Inbox | `srm_event_inbox` | Consumer idempotency records |
+| Supplier | srm_supplier, srm_supplier_contact, srm_supplier_qualification, srm_supplier_bank_account | Supplier master and children |
+| Evaluation | srm_evaluation_template, srm_evaluation_dimension, srm_evaluation, srm_evaluation_item | Templates, dimensions, evaluations and items |
+| Risk | srm_risk_indicator, srm_risk_assessment, srm_risk_indicator_type, srm_risk_criterion, srm_risk_score_threshold | Indicators, assessment history and dynamic configuration |
+| Portal | srm_supplier_invite, srm_supplier_enrollment, srm_supplier_portal_user | Invitations, role Saga and account links |
+| Quotation | srm_quotation, srm_quotation_line, srm_quotation_request | Quotation snapshots, lines and permanent request ledger |
+| Inbox | srm_event_inbox | Consumer idempotency records |
 
 These are principal logical associations, not cross-database foreign keys or a requirement to draw every table.
 
@@ -54,16 +54,20 @@ erDiagram
     SRM_RISK_INDICATOR_TYPE ||--o{ SRM_RISK_CRITERION : criteria
 ```
 
+The screenshot below shows the SRM supplier master data list and onboarding status management interface:
+
+![SRM supplier master data and onboarding status list interface](images/en-US/srm-suppliers.png)
+
 ### 2.2 Fields and Ownership
 
 - Every `srm_*` table has tenant_id. Only Supplier and Evaluation roots directly use owner_user_id/owner_unit_id. Contacts, qualifications, bank accounts, risk and quotations inherit scope through their parents; evaluation items through Evaluation, quotation lines through Quotation and then Supplier. Never append owner predicates to tables without those columns.
 - Authorized roots and mutable business rows use version/deleted and audit fields. Configuration and idempotency ledgers follow their own schemas; not all writes are the same client-version command.
 - Auth owns userId/unitId; frontend ownerUnitId is untrusted. supplier_no is generated from database IDs, never MAX+1. Normalized credit_code is tenant-unique and required for portal enrollment.
-- Portal user_id is linked through `srm_supplier_portal_user`, never stored as an internal owner. A newly enrolled supplier initially has no internal owner.
+- Portal user_id is linked through srm_supplier_portal_user, never stored as an internal owner. A newly enrolled supplier initially has no internal owner.
 - Supplier master fields include number, name/normalized_name, type, industry, credit code, website, phone, email, region, address, category, level, status and assignment/evaluation times, plus process instance, request, business key, model, attempt and start status.
 - A supplier has at most one active primary contact and active default bank account, enforced by tenant + primary_supplier_guard uniqueness. Child tables have no internal owner snapshot. Evaluation owner is a mutable permission snapshot taken from Supplier on creation and synchronized transactionally during transfer; historical scores remain unchanged.
 - PortalUser is unique by tenant + user_id. Enrollment uses tenant + request_id idempotency and active_user_guard for active applications. Raw invitation tokens are returned only on creation; the database stores SHA-256 hashes and increments usage atomically with version conditions.
-- Date-times use `yyyy-MM-dd HH:mm:ss`. See section 9 for decimal-string quotation JSON and precision.
+- Date-times use yyyy-MM-dd HH:mm:ss. See section 9 for decimal-string quotation JSON and precision.
 
 ## 3. Security Architecture
 
@@ -75,7 +79,7 @@ Invalid identity returns 401; missing effective scope fails closed in SQL (id=-1
 
 ### 3.2 Persistence and Scope
 
-Shared `ServicePersistenceAutoConfiguration` assembles the interceptors; SRM supplies `SrmTenantTablePolicy` and `SrmDataPermissionHandler`:
+Shared ServicePersistenceAutoConfiguration assembles the interceptors; SRM supplies SrmTenantTablePolicy and SrmDataPermissionHandler:
 
 ```text
 TenantLineInnerInterceptor → DataPermissionInterceptor → OptimisticLockerInnerInterceptor → PaginationInnerInterceptor
@@ -85,10 +89,10 @@ TenantLine processes only srm_*. sys_mq_message is outside these domain permissi
 
 | dataScope | Root predicate |
 |---|---|
-| `SELF` | `owner_user_id = currentUserId` |
-| `DEPT` | `owner_unit_id = primaryUnitId` |
-| `DEPT_AND_BELOW / CUSTOM` | `owner_unit_id IN accessibleUnitIds` |
-| `TENANT / ALL` | No owner predicate; retain TenantLine |
+| SELF | owner_user_id = currentUserId |
+| DEPT | owner_unit_id = primaryUnitId |
+| DEPT_AND_BELOW / CUSTOM | owner_unit_id IN accessibleUnitIds |
+| TENANT / ALL | No owner predicate; retain TenantLine |
 
 These are root predicates. Child resources inherit with parent EXISTS/JOIN conditions. Templates, dimensions and risk configuration are tenant-shared rather than internally owner-filtered.
 
@@ -96,7 +100,7 @@ These are root predicates. Child resources inherit with parent EXISTS/JOIN condi
 
 Existing business mutations first query a visible tenant-local row and validate state/relations; actual updates use id/version/deleted and affected-row checks. DataPermission does not replace AccessGuard; dedicated SQL may bypass owner filtering. Number completion, cascades, ledgers and tenant-shared configuration have separate paths; not every command accepts a client version.
 
-Internal owner resources use the same full permission in `@PreAuthorize` and `@ServiceDataScope`. Portal authorization uses role, permission and current-account association; risk configuration uses tenant identity and configuration permission. Do not mechanically apply owner aspects to both. Business mutations use `@OperLog`.
+Internal owner resources use the same full permission in @PreAuthorize and @ServiceDataScope. Portal authorization uses role, permission and current-account association; risk configuration uses tenant identity and configuration permission. Do not mechanically apply owner aspects to both. Business mutations use @OperLog.
 
 Nested SrmPermissionScopeExecutor/SrmPortalScope restore the previous scope in finally; outer aspects/identity filters perform final cleanup. Both ServiceIdentityContext and ServiceDataScopeContext exist; there is tenant-related thread context.
 
@@ -104,28 +108,28 @@ Nested SrmPermissionScopeExecutor/SrmPortalScope restore the previous scope in f
 
 | Resource | API permissions |
 |---|---|
-| Overview | `srm:overview:list` |
-| Supplier | `srm:supplier:list/create/update/delete/withdraw/cancel/suspend/resume/blacklist/restore/eliminate/transfer` |
-| Contact | `srm:contact:list/create/update/delete` |
-| Qualification | `srm:qualification:list/create/update/delete` |
-| Bank account | `srm:bank-account:list/create/update/delete` |
-| Evaluation | `srm:evaluation:list/create/view` |
-| Risk | `srm:risk:list/update/assess` |
-| Risk configuration | `srm:risk:config:list/update` |
-| Invitation | `srm:invite:list/create/revoke · srm:portal:invite` |
-| Owner candidates | `srm:owner:list` |
-| PII | `srm:pii:view` |
-| Portal | `srm:portal:enroll/profile/evaluation/quotation` |
+| Overview | srm:overview:list |
+| Supplier | srm:supplier:list/create/update/delete/withdraw/cancel/suspend/resume/blacklist/restore/eliminate/transfer |
+| Contact | srm:contact:list/create/update/delete |
+| Qualification | srm:qualification:list/create/update/delete |
+| Bank account | srm:bank-account:list/create/update/delete |
+| Evaluation | srm:evaluation:list/create/view |
+| Risk | srm:risk:list/update/assess |
+| Risk configuration | srm:risk:config:list/update |
+| Invitation | srm:invite:list/create/revoke · srm:portal:invite |
+| Owner candidates | srm:owner:list |
+| PII | srm:pii:view |
+| Portal | srm:portal:enroll/profile/evaluation/quotation |
 
 Slashes abbreviate multiple full codes, not one stored permission. submit uses srm:supplier:create. Workflow handles approval tasks; the current SRM Controller has no approve/reject endpoints.
 
 | Role | Seed scope | Capabilities |
 |---|---|---|
-| `SRM_ADMIN` | `TENANT` | Tenant management; no supplier self-service quoting |
-| `PROCUREMENT_MANAGER` | `DEPT_AND_BELOW` | Department/subordinates, evaluation and risk |
-| `PROCUREMENT_STAFF` | `SELF` | Own business and routine work; configuration is tenant-shared by permission |
-| `SUPPLIER` | `SELF` | Portal profile, performance and quotes; ACTIVE association still required |
-| `SUPER_ADMIN` | `ALL` | Full permission tree; current-tenant data, no portal impersonation |
+| SRM_ADMIN | TENANT | Tenant management; no supplier self-service quoting |
+| PROCUREMENT_MANAGER | DEPT_AND_BELOW | Department/subordinates, evaluation and risk |
+| PROCUREMENT_STAFF | SELF | Own business and routine work; configuration is tenant-shared by permission |
+| SUPPLIER | SELF | Portal profile, performance and quotes; ACTIVE association still required |
+| SUPER_ADMIN | ALL | Full permission tree; current-tenant data, no portal impersonation |
 
 These are formal auth.sql default-tenant seed examples, not proof that every new tenant already has these roles. USER receives only portal enroll. profile/evaluation/quotation additionally require SUPPLIER, the specific permission and an ACTIVE PortalUser for the current tenant/user. Internal administrators cannot quote for suppliers; SUPER_ADMIN alone cannot impersonate a portal identity. Multi-role accounts use their actual combined permissions for management access.
 
@@ -133,7 +137,7 @@ These are formal auth.sql default-tenant seed examples, not proof that every new
 
 Dedicated supplier lists always use masked VOs. Supplier details/360 and contact/bank lists/details use srm:pii:view for phone, email and account fields. Not all lists are always masked. Unmasked fields such as address do not acquire a generic sanitization guarantee. Portal profile returns its own phone/email after role, permission and ACTIVE association checks; the old portal contacts/qualifications/bank-accounts APIs do not currently exist.
 
-`omni.service.xss.enabled=true` uses shared CachedServiceXssConfigProvider and Redis DB 0 xss:enabled:{tenantId}/xss:rules:{tenantId}. Cache errors resolve through Auth; resolution failures use a security baseline while authoritative enabled values remain respected. SRM has no separate SPI implementation or established srm: business-cache prefix. Notes are plain text; do not use v-html.
+omni.service.xss.enabled=true uses shared CachedServiceXssConfigProvider and Redis DB 0 xss:enabled:{tenantId}/xss:rules:{tenantId}. Cache errors resolve through Auth; resolution failures use a security baseline while authoritative enabled values remain respected. SRM has no separate SPI implementation or established srm: business-cache prefix. Notes are plain text; do not use v-html.
 
 OperLog sanitizes explicit field rules, not arbitrary PII. Enrollment disables snapshots and excludes inviteToken/creditCode/phone/email; invitation creation tokens must stay out of logs. Asynchronous generic logs cannot replace domain state, evaluation or Inbox facts.
 
@@ -153,7 +157,7 @@ APPROVED / SUSPENDED → BLACKLISTED (records pre_blacklist_status and blacklist
 APPROVED/SUSPENDED → ELIMINATED (terminal)
 ```
 
-> **BP-MDM-2026 Orthogonal Blacklist (`0004`)**: `srm_supplier` adds `blacklisted`, `pre_blacklist_status`, `blacklist_reason`, and `blacklisted_time`; `SrmStateMachine` supports `SUSPENDED ↔ BLACKLISTED` transitions, restoring the pre-blacklist state upon release (rather than always returning to `APPROVED`); emits `srm.supplier.updated.v1` when leaving the blacklist without a dedicated status event. Upon admission approval, automatically converts the temporary `TMP-` number to a formal number and initializes the first overall risk assessment.
+> BP-MDM-2026 Orthogonal Blacklist (0004): srm_supplier adds blacklisted, pre_blacklist_status, blacklist_reason, and blacklisted_time; SrmStateMachine supports SUSPENDED ↔ BLACKLISTED transitions, restoring the pre-blacklist state upon release (rather than always returning to APPROVED); emits srm.supplier.updated.v1 when leaving the blacklist without a dedicated status event. Upon admission approval, automatically converts the temporary TMP- number to a formal number and initializes the first overall risk assessment.
 
 Admin create, resubmission after rejection and portal role-success handling synchronously invoke SupplierWorkflowCoordinator within the local transaction. Model resolution precedes the start-error catch; missing/unpublished models or query failure can roll back local creation/Saga results. Start-call failures attempt FAILED marking and can commit PENDING_REVIEW/FAILED. markStarted/markFailed use REQUIRED; this is neither post-commit startup nor distributed atomicity.
 
@@ -167,7 +171,7 @@ Completion events use tenant/eventId Inbox and intent idempotency, matching busi
 
 Only visible APPROVED suppliers with complete internal owners are eligible. Creation accepts supplierId/evaluationPeriod/items, not a client supplier version; the service locks the row and uses its database version.
 
-Initialization maintains one default template and Quality/Delivery/Price/Service weights 30/30/20/20. Reading the template can repair local configuration and is not zero-write. Items must uniquely and completely cover enabled dimensions, scores are 1–5 (stored as DECIMAL(3,1)) and positive weights sum to 100. `SUM(score / 5 × weight)` rounds HALF_UP to two decimals, range 20–100: ≥90 STRATEGIC, ≥75 PREFERRED, ≥60 QUALIFIED, otherwise ELIMINATED. This level_code does not eliminate the supplier lifecycle.
+Initialization maintains one default template and Quality/Delivery/Price/Service weights 30/30/20/20. Reading the template can repair local configuration and is not zero-write. Items must uniquely and completely cover enabled dimensions, scores are 1–5 (stored as DECIMAL(3,1)) and positive weights sum to 100. SUM(score / 5 × weight) rounds HALF_UP to two decimals, range 20–100: ≥90 STRATEGIC, ≥75 PREFERRED, ≥60 QUALIFIED, otherwise ELIMINATED. This level_code does not eliminate the supplier lifecycle.
 
 The transaction writes Evaluation/Items, supplier level/latest-evaluation time and the srm.evaluation.completed.v1 Outbox. Items are append-only; the default evaluation template has no dynamic management UI. Standalone evaluation history returns at most 100 entries; 360 takes the latest five.
 
@@ -199,24 +203,24 @@ Responses use `R<T>`; paginated endpoints use `R<PageResult<T>>`, default page=1
 
 ### 5.2 Current Paths
 
-These 78 method/path combinations include current aliases, are relative to `/api/srm`, and do not inherit preceding path fragments.
+These 78 method/path combinations include current aliases, are relative to /api/srm, and do not inherit preceding path fragments.
 
 | Controller | Methods and paths |
 |---|---|
-| Supplier insights (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` · `GET /supplier/{supplierId}/performance` (aggregates procurement fulfillment statistics via `ProcurementInternalClient`) |
-| Suppliers (SupplierController) | `GET /supplier/list` · `GET /supplier/{id}` · `GET /supplier/{id}/overview` · `POST /supplier` · `PUT /supplier/{id}` · `POST /supplier/{id}/transfer` · `DELETE /supplier/{id}` · `POST /supplier/{id}/submit` · `POST /supplier/{id}/withdraw` · `POST /supplier/{id}/cancel` · `POST /supplier/{id}/suspend` · `POST /supplier/{id}/resume` · `POST /supplier/{id}/restore-from-blacklist` · `POST /supplier/{id}/restore` · `POST /supplier/{id}/blacklist` · `POST /supplier/{id}/eliminate` |
-| Risk configuration (RiskIndicatorConfigController) | `GET /risk/config/types` · `POST /risk/config/types` · `PUT /risk/config/types/{id}` · `DELETE /risk/config/types/{id}` · `POST /risk/config/criteria` · `PUT /risk/config/criteria/{id}` · `DELETE /risk/config/criteria/{id}` · `GET /risk/config/thresholds` · `PUT /risk/config/thresholds` |
-| Risk (RiskController) | `GET /risk/list` · `GET /risk/indicators/{supplierId}` · `PUT /risk/indicator/{id}` · `POST /risk/assessment/{supplierId}` · `GET /risk/assessment/history/{supplierId}` |
-| Qualifications (QualificationController) | `GET /supplier/{supplierId}/qualification` · `GET /supplier/{supplierId}/qualification/list` · `GET /supplier/{supplierId}/qualification/{id}` · `POST /supplier/{supplierId}/qualification` · `PUT /supplier/{supplierId}/qualification/{id}` · `DELETE /supplier/{supplierId}/qualification/{id}` |
-| Portal quotations (PortalQuotationController) | `GET /portal/quotation/invitations` · `GET /portal/quotation/invitations/{rfqId}` · `POST /portal/quotation` |
-| Invitations including aliases (PortalInviteController) | `GET /portal/invite` · `GET /portal/invite/list` · `GET /invite` · `GET /invite/list` · `POST /portal/invite` · `POST /invite` · `POST /portal/invite/{inviteId}/revoke` · `POST /invite/{inviteId}/revoke` |
-| Portal evaluation (PortalEvaluationController) | `GET /portal/evaluations` · `GET /portal/evaluations/history` |
-| Portal enrollment/profile (PortalController) | `POST /portal/enroll` · `GET /portal/enrollment` · `POST /portal/enrollment/retry` · `GET /portal/profile` · `PUT /portal/profile` · `POST /portal/profile/submit` |
-| Overview (OverviewController) | `GET /overview/summary` · `GET /overview/risk-dashboard` |
-| Owner candidates (OptionsController) | `GET /options/owners` |
-| Evaluation (EvaluationController) | `GET /evaluation/list` · `GET /evaluation/{id}` · `GET /evaluation/supplier/{supplierId}` · `GET /evaluation/template/default/dimensions` · `POST /evaluation` |
-| Contacts (ContactController) | `GET /supplier/{supplierId}/contact` · `GET /supplier/{supplierId}/contact/list` · `GET /supplier/{supplierId}/contact/{id}` · `POST /supplier/{supplierId}/contact` · `PUT /supplier/{supplierId}/contact/{id}` · `DELETE /supplier/{supplierId}/contact/{id}` |
-| Bank accounts (BankAccountController) | `GET /supplier/{supplierId}/bank-account` · `GET /supplier/{supplierId}/bank-account/list` · `GET /supplier/{supplierId}/bank-account/{id}` · `POST /supplier/{supplierId}/bank-account` · `PUT /supplier/{supplierId}/bank-account/{id}` · `DELETE /supplier/{supplierId}/bank-account/{id}` |
+| Supplier insights (SupplierInsightController) | GET /supplier/{supplierId}/evaluation/history · GET /supplier/{supplierId}/risk · GET /supplier/{supplierId}/performance (aggregates procurement fulfillment statistics via ProcurementInternalClient) |
+| Suppliers (SupplierController) | GET /supplier/list · GET /supplier/{id} · GET /supplier/{id}/overview · POST /supplier · PUT /supplier/{id} · POST /supplier/{id}/transfer · DELETE /supplier/{id} · POST /supplier/{id}/submit · POST /supplier/{id}/withdraw · POST /supplier/{id}/cancel · POST /supplier/{id}/suspend · POST /supplier/{id}/resume · POST /supplier/{id}/restore-from-blacklist · POST /supplier/{id}/restore · POST /supplier/{id}/blacklist · POST /supplier/{id}/eliminate |
+| Risk configuration (RiskIndicatorConfigController) | GET /risk/config/types · POST /risk/config/types · PUT /risk/config/types/{id} · DELETE /risk/config/types/{id} · POST /risk/config/criteria · PUT /risk/config/criteria/{id} · DELETE /risk/config/criteria/{id} · GET /risk/config/thresholds · PUT /risk/config/thresholds |
+| Risk (RiskController) | GET /risk/list · GET /risk/indicators/{supplierId} · PUT /risk/indicator/{id} · POST /risk/assessment/{supplierId} · GET /risk/assessment/history/{supplierId} |
+| Qualifications (QualificationController) | GET /supplier/{supplierId}/qualification · GET /supplier/{supplierId}/qualification/list · GET /supplier/{supplierId}/qualification/{id} · POST /supplier/{supplierId}/qualification · PUT /supplier/{supplierId}/qualification/{id} · DELETE /supplier/{supplierId}/qualification/{id} |
+| Portal quotations (PortalQuotationController) | GET /portal/quotation/invitations · GET /portal/quotation/invitations/{rfqId} · POST /portal/quotation |
+| Invitations including aliases (PortalInviteController) | GET /portal/invite · GET /portal/invite/list · GET /invite · GET /invite/list · POST /portal/invite · POST /invite · POST /portal/invite/{inviteId}/revoke · POST /invite/{inviteId}/revoke |
+| Portal evaluation (PortalEvaluationController) | GET /portal/evaluations · GET /portal/evaluations/history |
+| Portal enrollment/profile (PortalController) | POST /portal/enroll · GET /portal/enrollment · POST /portal/enrollment/retry · GET /portal/profile · PUT /portal/profile · POST /portal/profile/submit |
+| Overview (OverviewController) | GET /overview/summary · GET /overview/risk-dashboard |
+| Owner candidates (OptionsController) | GET /options/owners |
+| Evaluation (EvaluationController) | GET /evaluation/list · GET /evaluation/{id} · GET /evaluation/supplier/{supplierId} · GET /evaluation/template/default/dimensions · POST /evaluation |
+| Contacts (ContactController) | GET /supplier/{supplierId}/contact · GET /supplier/{supplierId}/contact/list · GET /supplier/{supplierId}/contact/{id} · POST /supplier/{supplierId}/contact · PUT /supplier/{supplierId}/contact/{id} · DELETE /supplier/{supplierId}/contact/{id} |
+| Bank accounts (BankAccountController) | GET /supplier/{supplierId}/bank-account · GET /supplier/{supplierId}/bank-account/list · GET /supplier/{supplierId}/bank-account/{id} · POST /supplier/{supplierId}/bank-account · PUT /supplier/{supplierId}/bank-account/{id} · DELETE /supplier/{supplierId}/bank-account/{id} |
 
 ### 5.3 Supplier 360
 
@@ -228,13 +232,13 @@ DomainEventEnvelope fields include eventId/eventType/occurredAt/tenantId/produce
 
 On creation/transfer, OwnerResolver validates enabled tenant-local Auth users, primary units and assignable scope; selecting others additionally requires transfer permission. OwnerEnricher deduplicates and separately batches users and organizations. Errors can leave IDs/empty names without widening access; not every Feign call is outside a database transaction.
 
-An internal owner must not have any portal association with `deleted=0` in the current tenant, including `ACTIVE` and `INACTIVE` associations. `OwnerOptionServiceImpl` removes portal accounts in a batch before limiting the candidate count. `SrmOwnerResolver` checks creation/transfer targets again: a portal association returns 403, and a null portal-identity count returns 503. A valid internal transfer still updates the supplier and its evaluations' owners in the formal business transaction.
+An internal owner must not have any portal association with deleted=0 in the current tenant, including ACTIVE and INACTIVE associations. OwnerOptionServiceImpl removes portal accounts in a batch before limiting the candidate count. SrmOwnerResolver checks creation/transfer targets again: a portal association returns 403, and a null portal-identity count returns 503. A valid internal transfer still updates the supplier and its evaluations' owners in the formal business transaction.
 
-Transactions explicitly call `ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId)` for local Outbox insertion with default REQUIRED propagation. Relay later sends to the Broker; stopping Relay does not stop Outbox writes. eventId is top-level in DomainEventEnvelope and passed as msgKey; Outbox msgId is separate. Consumers still need atomic event/intent processing. Payloads may contain explicit ID, version, state, score or amount snapshots, never full account/contact details or invitation tokens.
+Transactions explicitly call ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId) for local Outbox insertion with default REQUIRED propagation. Relay later sends to the Broker; stopping Relay does not stop Outbox writes. eventId is top-level in DomainEventEnvelope and passed as msgKey; Outbox msgId is separate. Consumers still need atomic event/intent processing. Payloads may contain explicit ID, version, state, score or amount snapshots, never full account/contact details or invitation tokens.
 
-Currently publishes **13 Outbox event types** (`srm.supplier.updated.v1` is emitted by `SupplierServiceImpl` on admin-side edits and blacklist restoration for `omni-master` reconciliation by credit code/name; note that portal `PUT /portal/profile` edits do not currently emit `updated.v1`):
+Currently publishes 13 Outbox event types (srm.supplier.updated.v1 is emitted by SupplierServiceImpl on admin-side edits and blacklist restoration for omni-master reconciliation by credit code/name; note that portal PUT /portal/profile edits do not currently emit updated.v1):
 
-`srm.supplier.registered.v1` · `srm.supplier.updated.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
+srm.supplier.registered.v1 · srm.supplier.updated.v1 · srm.supplier.approved.v1 · srm.supplier.rejected.v1 · srm.supplier.suspended.v1 · srm.supplier.blacklisted.v1 · srm.supplier.eliminated.v1 · srm.portal-role.assign-requested.v1 · auth.portal-role.assigned.v1 · auth.portal-role.assign-failed.v1 · srm.evaluation.completed.v1 · srm.risk.level-changed.v1 · srm.quotation.submitted.v1
 
 These are current event types; Outbox insertion and stage completion do not prove Broker delivery.
 
@@ -244,8 +248,8 @@ These four paths require X-Internal-Token and X-Tenant-Id, matching query/body t
 
 | Controller | Methods and paths |
 |---|---|
-| Internal suppliers (InternalSupplierController) | `GET /api/internal/supplier/{supplierId}` · `GET /api/internal/supplier/search` · `POST /api/internal/supplier/batch` |
-| Internal quotations (InternalQuotationController) | `GET /api/internal/quotation/batch` |
+| Internal suppliers (InternalSupplierController) | GET /api/internal/supplier/{supplierId} · GET /api/internal/supplier/search · POST /api/internal/supplier/batch |
+| Internal quotations (InternalQuotationController) | GET /api/internal/quotation/batch |
 
 Supplier get/batch return nondeleted tenant-local summaries without an automatic APPROVED filter; consumers must validate business status. search supports status/category/keyword and a clamped limit of 1–100. batch preserves first occurrence order after deduplication, accepts at most 100 unique positive IDs and omits missing rows. Summaries contain only ID/number/name/status/level/category, no contacts or bank accounts.
 

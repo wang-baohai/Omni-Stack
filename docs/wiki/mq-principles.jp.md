@@ -14,6 +14,8 @@
 
 OutboxはBroker内のキューではなく、管理画面も配送経路そのものではありません。送信記録、再試行、デッドレターを確認できますが、業務完了は消費側の結果を調べる必要があります。
 
+![統合メッセージ記録管理画面：テナントと状態別に Outbox 送信記録、失敗再試行、デッドレター入口を確認する](../images/ja-JP/platform-mq-messages.png)
+
 ## 最初に意図を保存する理由
 
 業務保存後に直接MQへ送ると、業務はコミットしたのに送信だけ失敗する場合があります。先に送れば、送信済みでも業務がロールバックする場合があります。Outboxでは、同じ有効なローカルトランザクションで業務と送信予定を一緒に保存し、後で発送します。
@@ -31,8 +33,10 @@ flowchart LR
     RELAY -. "max_retry 超過" .-> DLQ["DEAD_LETTER<br/>画面で手動再送/スキップ"]
 ```
 
+![トランザクショナル Outbox コンポーネント構造：業務データ書き込みと sys_mq_message 保存を同一トランザクションでコミットする](../images/ja-JP/evidence-common-mqlog-outbox.png)
+
 ::: tip フルスタック ERP 実戦ケース
-操作ログに加えて、Omni-Stack の [マスターデータサービス間非同期同期](mdm-event-sync-inbox.jp.md) や [購買入荷→固定資産カード自動作成](erp-architecture-panorama.jp.md) もすべてこの `omni-common-mqlog` Outbox 基盤の上に構築されています。
+操作ログに加えて、Omni-Stack の [マスターデータサービス間非同期同期](mdm-event-sync-inbox.jp.md) や [購買入荷→固定資産カード自動作成](erp-architecture-panorama.jp.md) もすべてこの omni-common-mqlog Outbox 基盤の上に構築されています。
 :::
 
 ## 読む順序

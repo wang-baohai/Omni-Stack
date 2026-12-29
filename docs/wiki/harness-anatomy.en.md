@@ -7,18 +7,18 @@ A harness is not a single component. Take one task — add a "budget account" to
 Context is not the whole repository; it is the current facts relevant to the task:
 
 - Schema: purchase requisitions live in `proc_*` tables, and the tenant field is handled by an interceptor.
-- Module boundaries: approval runs in `omni-workflow`; the procurement service does not add Flowable.
+- Module boundaries: approval runs in omni-workflow; the procurement service does not add Flowable.
 - Existing APIs: requests and responses follow `R<T>`, and pagination uses `R<PageResult<T>>`.
 - Error semantics: which status corresponds to missing permission, invalid input and data-scope denial.
 
-In Omni-Stack these facts live in `AGENTS.md`, `docs/architecture.md`, `docs/api-contract.md` and the module documents. Context quality depends on being current, not on being large. Stale facts are more dangerous than missing ones.
+In Omni-Stack these facts live in AGENTS.md, docs/architecture.md, docs/api-contract.md and the module documents. Context quality depends on being current, not on being large. Stale facts are more dangerous than missing ones.
 
 ## 2. Tools: make actions actually happen
 
 The model needs to perform engineering actions, not just emit text:
 
-- Build and tests: Maven Wrapper, frontend `npm run build` / `npm run lint`.
-- Generators: `tools/omni-cli` creates services, CRUD and trimmed preset projects.
+- Build and tests: Maven Wrapper, frontend npm run build / npm run lint.
+- Generators: tools/omni-cli creates services, CRUD and trimmed preset projects.
 - Database: Liquibase migrations and controlled seeds.
 - Runtime: services, browser and logs in local Docker.
 
@@ -28,8 +28,8 @@ Tools turn "I think it runs" into "it ran." Without them, verification is readin
 
 Constraints are rules written in the repository that both people and models can read:
 
-- Write operations declare `resource:action` permission codes, synchronized with seeds and frontend `v-permission`.
-- Tenant interception applies only to the module's tables; `sys_mq_message` remains globally scannable.
+- Write operations declare resource:action permission codes, synchronized with seeds and frontend v-permission.
+- Tenant interception applies only to the module's tables; sys_mq_message remains globally scannable.
 - Monetary fields use decimal strings, never JSON numbers.
 - The data-permission interceptor is registered before the pagination interceptor.
 
@@ -48,6 +48,10 @@ Verification covers different layers:
 | Delivery | Generated project build and trimming | Hidden dependencies on this repository |
 
 Verification is not "run the most convenient command." A change should be checked at the highest affected layer; passing only a lower layer does not prove the higher one.
+
+The screenshot below shows the layered verification and quality gate entry points implemented in compose.tools.yaml and the CLI in Omni-Stack:
+
+![Omni-Stack containerized quality gates and layered verification pipeline](../images/en-US/evidence-harness-quality-gates.png)
 
 ## 5. Feedback and checkpoints: make the next run possible
 

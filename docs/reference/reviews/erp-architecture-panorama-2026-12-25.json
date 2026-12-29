@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "erp-architecture-panorama",
+  "source": "docs/wiki/erp-architecture-panorama.md",
+  "source_sha256": "4665121a9cffedf6c62ca4dae45f4c96ff03239544a265aae626f2a64e0c5789",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/erp-architecture-panorama.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 10:50:00",
+      "result": "approved",
+      "translation_sha256": "335d852aa77184f42a296c6f8cf703fc7cdea3cdf6dcebb50cffe9bde7da6924",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified expanded beginner-friendly Section 0 (four unified flows, O2C/P2P/M2I/R2R plain-language table, guardrail rationale, and deep-dive links) matches docs/wiki/erp-architecture-panorama.md in en-US.",
+        "technical_literals": "Verified all ERP service names, ports, protocols (OpenFeign, Transactional Outbox, Hub-and-Spoke, HTTP 423), and acronyms match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified negative-inventory prohibition, 7 protected sub-ledger reversal guards, HTTP 423 cutover lock, and 3-stage payroll semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing with zero Han character leakage and full usage-article compliance.",
+        "images_and_links": "Verified all en-US screenshot paths and localized links to erp-fundamentals-{basics,mechanics,evolution}.en.md resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/erp-architecture-panorama.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 10:50:00",
+      "result": "approved",
+      "translation_sha256": "6e9cebc377773618e86e1624f4b83596421493806a81de6487271915293a372c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified expanded beginner-friendly Section 0 (four unified flows, O2C/P2P/M2I/R2R plain-language table, guardrail rationale, and deep-dive links) matches docs/wiki/erp-architecture-panorama.md in ja-JP.",
+        "technical_literals": "Verified all ERP service names, ports, protocols (OpenFeign, Transactional Outbox, Hub-and-Spoke, HTTP 423), and acronyms match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified negative-inventory prohibition, 7 protected sub-ledger reversal guards, HTTP 423 cutover lock, and 3-stage payroll semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing aligned with ja-JP.json terminology and full usage-article compliance.",
+        "images_and_links": "Verified all ja-JP screenshot paths and localized links to erp-fundamentals-{basics,mechanics,evolution}.jp.md resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/erp-architecture-panorama.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 10:50:00",
+      "result": "approved",
+      "translation_sha256": "3f330e57ddacd17da1d4319e1439d6597d9c8f2a73fe4a0f29cf3728e6ff7163",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified expanded beginner-friendly Section 0 (four unified flows, O2C/P2P/M2I/R2R plain-language table, guardrail rationale, and deep-dive links) matches docs/wiki/erp-architecture-panorama.md in ko-KR.",
+        "technical_literals": "Verified all ERP service names, ports, protocols (OpenFeign, Transactional Outbox, Hub-and-Spoke, HTTP 423), and acronyms match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified negative-inventory prohibition, 7 protected sub-ledger reversal guards, HTTP 423 cutover lock, and 3-stage payroll semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing with zero Han character leakage and full usage-article compliance.",
+        "images_and_links": "Verified all ko-KR screenshot paths and localized links to erp-fundamentals-{basics,mechanics,evolution}.kr.md resolve cleanly."
+      }
+    }
+  }
+}

@@ -13,6 +13,8 @@ An application can send logs directly to a remote endpoint, or write to standard
 
 Loki uses labels to narrow log streams before filtering their content. Avoid usernames, order numbers, or a unique request ID as labels: more distinct values increase management cost. Necessary correlation IDs can remain in log fields and be found by content queries.
 
+![Grafana Explore Loki log query page: narrow log streams by service labels first, then filter structured field contents](../images/en-US/monitor-logs.png)
+
 ## How structured output is configured
 
 This line comes from the formal application Compose environment:

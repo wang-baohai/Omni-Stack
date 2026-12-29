@@ -4,12 +4,16 @@
 
 ## 1. 構成
 
-`ReliableMessageRelay` は common-core で定義され、common-mqlog がローカル Outbox、XXL-JOB 中継、送信戦略を提供します。Base の管理集約は現在 Base と CRM のみを対象としており、これをもって他サービスの Outbox が統合画面に表示されていると断定できません。`omni-common-mqlog` への直接依存は 11 サービスに存在しますが、各サービスが Stream binding を宣言しているか、中継を有効化しているか、および具体的な業務コンシューマーの有無は catalog と実行設定で確認すべきであり、依存数は実際のプロデューサー数と同じではありません。
+ReliableMessageRelay は common-core で定義され、common-mqlog がローカル Outbox、XXL-JOB 中継、送信戦略を提供します。Base の管理集約は現在 Base と CRM のみを対象としており、これをもって他サービスの Outbox が統合画面に表示されていると断定できません。omni-common-mqlog への直接依存は 11 サービスに存在しますが、各サービスが Stream binding を宣言しているか、中継を有効化しているか、および具体的な業務コンシューマーの有無は catalog と実行設定で確認すべきであり、依存数は実際のプロデューサー数と同じではありません。
 
 - キュー登録は一意な msgId を生成し、payload を直列化して正の tenantId を検証し、サービス内の sys_mq_message に保存します。broker_type は現在 rocketmq 固定です。
 - 4引数 send は REQUIRED を使用します。業務と Outbox の原子的コミットには、同じデータソースと有効なローカルトランザクションが必要です。Controller の @OperLog 後処理は、終了済みの業務トランザクションとの原子性を保証しません。
 - 現在のテンプレートは topic に bindingName を保存します。実際の RocketMQ destination は Stream binding が選択し、Base の operlog-out-0 は operlog-topic に接続します。
 - 配信は少なくとも1回を目標とします。送信後、SENT 更新前の停止では重複し得るため、受信側に冪等性が必要です。バックオフ、滞留、停止、デッドレター処理が遅延に影響し、一律の「最大10秒」は保証しません。
+
+下図は、ReliableMessageRelay 送信インターフェースと database/changelog/common/0001-mq-schema.yaml における sys_mq_message の唯一のテーブル定義を検証したものです。
+
+![ReliableMessageRelay と 0001-mq-schema.yaml Outbox テーブル構造の証拠](images/ja-JP/evidence-common-mqlog-outbox.png)
 
 ## 2. ライフサイクル
 
@@ -26,10 +30,14 @@
 
 失敗回数はデータベースで原子的に増加します。既定 max_retry=3 は3回目の失敗でデッドレター化する意味です。1回目は20秒、2回目は40秒、3回目は next_retry_time を消去し、80秒待ちません。不明な broker_type も同じ状態機械を通り、実際の再実行にはスケジューラの巡回も必要です。
 
-- `POST /api/base/mq-message/{msgId}/resend`：FAILED/DEAD_LETTER のみ。CAS で PENDING、retry_count=0 に戻し、バックオフとエラーを消去します。base:mqmessage:resend と非同期配信有効が必要です。
-- `POST /api/base/mq-message/{msgId}/skip`：DEAD_LETTER → SKIPPED のみ。base:mqmessage:skip が必要です。
+- POST /api/base/mq-message/{msgId}/resend：FAILED/DEAD_LETTER のみ。CAS で PENDING、retry_count=0 に戻し、バックオフとエラーを消去します。base:mqmessage:resend と非同期配信有効が必要です。
+- POST /api/base/mq-message/{msgId}/skip：DEAD_LETTER → SKIPPED のみ。base:mqmessage:skip が必要です。
 - 状態変更済み・終端操作の繰り返しは HTTP200/業務400、権限不足は HTTP403/業務403。確認画面や送信受付通知は配信完了を意味しません。
 - mqRelayHandler は @XxlJob + @SystemJobMeta が必要です。起動準備後に既定 cron `0/10 * * * * ?` で登録・開始し、登録失敗時は10秒ごとに最大12回再試行します。サービスごとに executor AppName を分離します。
+
+管理者はプラットフォームの統合 MQ メッセージ管理画面でテナント別に配信状態とエラー詳細を検索し、デッドレターを手動再送またはスキップできます。
+
+![プラットフォーム統合 MQ メッセージ監視とデッドレター処理画面](images/ja-JP/platform-mq-messages.png)
 
 ## 3. テナント分離
 

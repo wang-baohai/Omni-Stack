@@ -8,6 +8,8 @@ Spring Cloud Stream提供统一发送接口。binding是应用侧的通道名称
 
 Outbox处理本地提交与后续发送之间的间隙，RocketMQ负责接受和传递消息，消费者负责真正执行业务。一个工具不能包办其他几段的成功。
 
+![MQ 与 Outbox 监控看板：分别观察发件箱状态分布、最旧消息等待时长与中继投递速率](../images/zh-CN/monitor-mq.png)
+
 ## 从工程源码看一次发送
 
 这是当前RocketMQ发送策略的完整方法：
@@ -34,5 +36,7 @@ omniMessageId用于找同一条Outbox记录，omniProducerTraceId用于追查生
 ## 为什么保留中继和发送策略
 
 中继统一处理领取、状态、退避和死信；发送策略集中处理具体发送框架。当前入队模板把broker_type固定为rocketmq。以后接其他Broker时，除了实现MessageSender，还要扩展入队契约、绑定配置、错误处理和验证，不能只加一个类就宣称切换完成。
+
+![common-mqlog 发件箱与发送策略分层结构：解耦中继状态机与具体 Broker 适配器](../images/zh-CN/evidence-common-mqlog-outbox.png)
 
 下一篇把“先记下来”的部分拆开看：[Outbox与事务](mq-outbox.md)。

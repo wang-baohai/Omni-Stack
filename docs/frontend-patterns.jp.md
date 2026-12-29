@@ -42,18 +42,18 @@ Vue 3 Composition API、TypeScript、Pinia、Vue Router、Element Plus、vue-i18
 | ディレクトリ・入口 | 現在の責務 |
 |---|---|
 | [main.ts](../omni-frontend/src/main.ts)、[App.vue](../omni-frontend/src/App.vue) | Pinia/Router/UI/i18n/ディレクティブ/テーマの起動、ルート出口、コンポーネント言語 |
-| `src/api/` | 共有 request.ts と user.ts、dict.ts、`crm-*`、`srm-*`、`procurement-*`、`asset-*` などのサブドメイン |
-| `src/stores/` | user.ts、app.ts、permission.ts、workspace.ts、workspaceSignals.ts |
+| src/api/ | 共有 request.ts と user.ts、dict.ts、`crm-*`、`srm-*`、`procurement-*`、`asset-*` などのサブドメイン |
+| src/stores/ | user.ts、app.ts、permission.ts、workspace.ts、workspaceSignals.ts |
 | [router/index.ts](../omni-frontend/src/router/index.ts) | 静的・動的ルート、ビュー・アイコン対応、セッション回収、ガード |
-| `src/views/`、`src/components/`、`src/layout/` | 画面、共有コンポーネント、管理レイアウト。OAuth クライアントは system/oauth2 ではなく views/oauth2-client |
-| `src/composables/` | 辞書状態と BPMN ライフサイクル。拡張モジュールは通常の関数も公開可能 |
-| `src/utils/`、`src/constants/` | JWT デコード、エラー・遷移先・アクセス方針、PKCE、メニュー文言。PKCE は認可コードフロー用 |
-| `src/i18n/`、`src/locales/` | 言語インスタンスと zh-CN.ts、en-US.ts、ja-JP.ts、ko-KR.ts |
-| [types/api.ts](../omni-frontend/src/types/api.ts)、`src/styles/` | 唯一の共有レスポンス型とグローバルスタイル |
+| src/views/、src/components/、src/layout/ | 画面、共有コンポーネント、管理レイアウト。OAuth クライアントは system/oauth2 ではなく views/oauth2-client |
+| src/composables/ | 辞書状態と BPMN ライフサイクル。拡張モジュールは通常の関数も公開可能 |
+| src/utils/、src/constants/ | JWT デコード、エラー・遷移先・アクセス方針、PKCE、メニュー文言。PKCE は認可コードフロー用 |
+| src/i18n/、src/locales/ | 言語インスタンスと zh-CN.ts、en-US.ts、ja-JP.ts、ko-KR.ts |
+| [types/api.ts](../omni-frontend/src/types/api.ts)、src/styles/ | 唯一の共有レスポンス型とグローバルスタイル |
 
 ---
 
-## 3. API レイヤー (`src/api/`)
+## 3. API レイヤー (src/api/)
 
 [request.ts](../omni-frontend/src/api/request.ts) の共有 Axios は VITE_API_BASE_URL（既定 /api）、timeout 15000ms、withCredentials=true を使用します。userStore.token から Bearer と X-Tenant-Id を取得します。クライアントのデコードは JWT 署名を検証せず、信頼済み ID は Gateway が決定します。
 
@@ -62,10 +62,10 @@ Vue 3 Composition API、TypeScript、Pinia、Vue Router、Element Plus、vue-i18
 | 階層 | 現在の例 |
 |---|---|
 | HTTP レスポンス | `AxiosResponse<ApiResponse<PageResult<SysUser>>>` |
-| `response.data` | `R<T>` に対応する ApiResponse |
-| `response.data.data` | 業務 PageResult |
+| response.data | `R<T>` に対応する ApiResponse |
+| response.data.data | 業務 PageResult |
 
-現在の [user.ts](../omni-frontend/src/api/user.ts) は SysUser/listUsers/getUser を使用し、戻り型は Axios の型引数から推論します。共有 ApiResponse/PageResult は `@/types/api` からだけ取得し、DTO・null の意味は API 契約に従います。
+現在の [user.ts](../omni-frontend/src/api/user.ts) は SysUser/listUsers/getUser を使用し、戻り型は Axios の型引数から推論します。共有 ApiResponse/PageResult は @/types/api からだけ取得し、DTO・null の意味は API 契約に従います。
 
 [error-display.ts](../omni-frontend/src/utils/error-display.ts) と [errors.ts](../omni-frontend/src/utils/errors.ts) がエラーを分類・翻訳します。401 は必ずしも期限切れではなく、認証情報用のエンドポイントはセッションと入力を保持します。再認証は未ログイン・期限切れの該当分岐だけで行い、403 ではセッションを消しません。再認証は先に共有状態を回収し、ダイアログ終了後に遷移します。同時ダイアログと明示的ログアウトの応答はフラグで抑制します。
 
@@ -73,7 +73,7 @@ Vue 3 Composition API、TypeScript、Pinia、Vue Router、Element Plus、vue-i18
 
 ---
 
-## 4. 状態管理 (`src/stores/`)
+## 4. 状態管理 (src/stores/)
 
 五つの setup store の実際の責務は次の通りです。
 
@@ -87,32 +87,33 @@ Vue 3 Composition API、TypeScript、Pinia、Vue Router、Element Plus、vue-i18
 
 nickname/avatar は現在の userStore の項目ではありません。omni-lang は i18n が管理し、appStore に属しません。token だけを消すログアウト例は完全なセッション回収ではありません。
 
-Router の `clearAuthenticatedSession(explicit)` は user.logout、permission.reset、clearDynamicRoutes を順に呼びます。user.logout 自体は token/username のみを消去し、辞書キャッシュは別途 ID 変更を監視します。テーマ helper による HTML dark クラス操作は appStore が明示的に所有する DOM 副作用です。通常の業務 store が自由にページ DOM を操作する方式ではありません。
+Router の clearAuthenticatedSession(explicit) は user.logout、permission.reset、clearDynamicRoutes を順に呼びます。user.logout 自体は token/username のみを消去し、辞書キャッシュは別途 ID 変更を監視します。テーマ helper による HTML dark クラス操作は appStore が明示的に所有する DOM 副作用です。通常の業務 store が自由にページ DOM を操作する方式ではありません。
 
 現在のメニュー非同期要求は permission store の sessionEpoch を使ってリセット前後の応答を確認し、reset は状態と Promise 参照を消去します。世代ガードは送信済み HTTP 要求のキャンセルではなく、他 store のすべての非同期状態が同等の隔離を持つと推定することもできません。
 
-アプリドロワーとワークスペースのドメイン分類は [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) の `WORKSPACE_DOMAIN_DEFS` を情報源とし、現在は finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow] です。`groupWorkspaceModulesByDomain` は呼び出し元が渡した認可済みかつ可視の項目のみを分類し、空のドメインを除外します。未登録コードは other に分類し、モジュールを捏造しません。ドメイン分類は UI 上の整理であり、認可やサーバー側のデータ範囲ではありません。
+アプリドロワーとワークスペースのドメイン分類は [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) の WORKSPACE_DOMAIN_DEFS を情報源とし、現在は finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / cargo-ops [booking, flight, pricing] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow] です。groupWorkspaceModulesByDomain は呼び出し元が渡した認可済みかつ可視の項目のみを分類し、空のドメインを除外します。未登録コードは other に分類し、モジュールを捏造しません。ドメイン分類は UI 上の整理であり、認可やサーバー側のデータ範囲ではありません。
 
 ---
 
-## 5. ルーティング (`src/router/`)
+## 5. ルーティング (src/router/)
 
-Router は `createWebHistory(import.meta.env.BASE_URL)` を使用します。静的とは事前定義であり、公開ではありません。`requiresAuth === false` だけが公開分岐で、未設定も保護分岐です。
+Router は createWebHistory(import.meta.env.BASE_URL) を使用します。静的とは事前定義であり、公開ではありません。requiresAuth === false だけが公開分岐で、未設定も保護分岐です。
 
 | 静的パス | 現在の処理 |
 |---|---|
-| `/`、`/login`、`/register` | 公開。token がある Login は Home へ |
-| `/portal-login`、`/portal-register` | 公開。token がある PortalLogin は supplier-portal へ |
-| `/callback`、`/device`、`/device/verify`、`/consent` | 公開ルート。画面・プロトコル固有の検証は残る |
-| `/supplier-portal` | token と portalAccess 方針が必要 |
-| `/menu-load-error` | token が必要。メニュー再試行 |
-| `/admin`、`/admin/dashboard` | 管理レイアウトとプラットフォーム技術ベースライン子画面。`system:*` または `monitor:*` 権限を持つアカウントにのみ開放され、その他の管理側業務アカウントは自動的に `/workspace` へリダイレクト |
-| `/workspace`、`/workspace/overview` | 保護対象。ルートは統合コックピットへ移り、旧承認・ジョブルートは5.1の同一画面内パネルへ移る |
+| /、/login、/register | 公開。token がある Login は Home へ |
+| /portal-login、/portal-register | 公開。token がある PortalLogin は supplier-portal へ |
+| /callback、/device、/device/verify、/consent | 公開ルート。画面・プロトコル固有の検証は残る |
+| /supplier-portal | token と portalAccess 方針が必要 |
+| /agent-portal | token が必要。航空貨物代理店向け独立セルフブッキングポータル（bkg_agent_portal_user で代理店紐付け） |
+| /menu-load-error | token が必要。メニュー再試行 |
+| /admin、/admin/dashboard | 管理レイアウトとプラットフォーム技術ベースライン子画面。`system:*` または `monitor:*` 権限を持つアカウントにのみ開放され、その他の管理側業務アカウントは自動的に /workspace へリダイレクト |
+| /workspace、/workspace/overview | 保護対象。ルートは統合コックピットへ移り、旧承認・ジョブルートは5.1の同一画面内パネルへ移る |
 | `/admin/:pathMatch(.*)*`、`/:pathMatch(.*)*` | それぞれ403/404画面。前者は保護、後者は公開 |
 
 保護ルートで token がなければ safeAppRedirect でアプリ内復帰先を保持し、Login/PortalLogin を選びます。token があれば毎回 initFromToken を行います。メニュー未完了時は loadMenus を待って登録・replace 再遷移し、失敗は MenuLoadError に進みます。残りの分岐は登録を補い、管理・サプライヤーポータル・資産本人の方針を適用します。token の存在やデコードは署名の有効性・期限を証明せず、サーバー要求には引き続き認証が必要です。
 
-動的登録はビューが見つかる MENU だけを扱い、srm:portal: 子項目を除外して children を再帰処理します。権限コードのコロンを斜線にして admin 子パス、ハイフンにしてルート名を作ります。`system:user → /admin/system/user`、`base:dict → /admin/base/dict` であり、/admin/user・/admin/dict ではありません。MenuNode.path は権限ツリーの階層を表す保存パスで、フロントエンド URL ではありません。
+動的登録はビューが見つかる MENU だけを扱い、srm:portal: 子項目を除外して children を再帰処理します。権限コードのコロンを斜線にして admin 子パス、ハイフンにしてルート名を作ります。system:user → /admin/system/user、base:dict → /admin/base/dict であり、/admin/user・/admin/dict ではありません。MenuNode.path は権限ツリーの階層を表す保存パスで、フロントエンド URL ではありません。
 
 `import.meta.glob('../views/**/index.vue')` で遅延ビューを取得します。viewOverrides は system:oauth2→views/oauth2-client/index.vue、base:operlog→views/monitor/oper-log/index.vue の二件です。動的 meta は title/icon/requiresAuth/permissionCode を持ちますが型は任意項目で、全静的記録が全部を指定しているわけではありません。登録名で重複を防ぎ、終了時に削除します。
 
@@ -122,17 +123,21 @@ Router は `createWebHistory(import.meta.env.BASE_URL)` を使用します。静
 
 ### 5.1 ホーム、ワークスペース、アプリの移動境界
 
-公式 CLI は catalog が解決したモジュールの依存閉包を `OMNI_FRONTEND_MODULES` でフロントエンドのビルド引数 `VITE_OMNI_MODULES` に渡します。ソースを小さいプリセットでビルドすると、ビュー解決とクライアント側の表示権限をその選択範囲に限定します。workflow がなければプロセス統計を要求せず承認パネルも表示しません。SRM がなければサプライヤーの入口も提供しません。この引数を指定しない直接ビルドは従来の全体動作を保ち、生成プロジェクトは実際に残るファイルにも制約されます。この絞り込みは JWT、DB のロール、サーバー認可を変更しません。実装は [deployment-modules.ts](../omni-frontend/src/utils/deployment-modules.ts)です。
+公式 CLI は catalog が解決したモジュールの依存閉包を OMNI_FRONTEND_MODULES でフロントエンドのビルド引数 VITE_OMNI_MODULES に渡します。ソースを小さいプリセットでビルドすると、ビュー解決とクライアント側の表示権限をその選択範囲に限定します。workflow がなければプロセス統計を要求せず承認パネルも表示しません。SRM がなければサプライヤーの入口も提供しません。この引数を指定しない直接ビルドは従来の全体動作を保ち、生成プロジェクトは実際に残るファイルにも制約されます。この絞り込みは JWT、DB のロール、サーバー認可を変更しません。実装は [deployment-modules.ts](../omni-frontend/src/utils/deployment-modules.ts)です。
 
-ホームのワークスペース入口は同一オリジンの通常リンクで、新しいタブを `noopener noreferrer` 付きで開きます。既存セッションを共有し、URL に token を入れません。ワークスペースにホーム/Wiki への戻り口はありません。
+ホームのワークスペース入口は同一オリジンの通常リンクで、新しいタブを noopener noreferrer 付きで開きます。既存セッションを共有し、URL に token を入れません。ワークスペースにホーム/Wiki への戻り口はありません。
 
-概要、アプリカタログ、自分の承認待ち、マイタスクは `/workspace/overview` において 46px 固定追従の二次ナビゲーション（[WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue)）と 68%/32% 非対称 Bento コックピットで同一画面に表示され、既存一覧・フォーム・API を再利用します。アプリカタログは [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) により五つの業務ドメインへ集約されます：財務・税務（finance）、サプライチェーン・販売（crm、srm、procurement、sales、inventory）、製造・プロジェクト（manufacturing、project、asset）、人事・組織（hr）、プラットフォーム・ガバナンス（master、system、base、monitor、job、workflow）。未知モジュールは other に分類されます。分類は渡された認可済みかつ可視のモジュールのみを対象とし、ドメイン内順序を保って上記定義順に出力し、空ドメインを省略し、モジュール捏造や権限拡大を行いません。旧 `/workspace/approvals`、`/workspace/jobs` は query を保ち、それぞれ `#approvals`、`#my-tasks` へ位置合わせします。三画面を別々には維持しません。
+概要、アプリカタログ、自分の承認待ち、マイタスクは /workspace/overview において 46px 固定追従の二次ナビゲーション（[WorkspaceSubNav](../omni-frontend/src/components/workspace/WorkspaceSubNav.vue)）と 68%/32% 非対称 Bento コックピットで同一画面に表示され、既存一覧・フォーム・API を再利用します。アプリカタログは [workspace-domains.ts](../omni-frontend/src/utils/workspace-domains.ts) により六つの業務ドメインへ集約されます：財務・税務（finance）、サプライチェーン・販売（crm、srm、procurement、sales、inventory）、航空貨物（booking、flight、pricing）、製造・プロジェクト（manufacturing、project、asset）、人事・組織（hr）、プラットフォーム・ガバナンス（master、system、base、monitor、job、workflow）。未知モジュールは other に分類されます。分類は渡された認可済みかつ可視のモジュールのみを対象とし、ドメイン内順序を保って上記定義順に出力し、空ドメインを省略し、モジュール捏造や権限拡大を行いません。旧 /workspace/approvals、/workspace/jobs は query を保ち、それぞれ #approvals、#my-tasks へ位置合わせします。三画面を別々には維持しません。
 
-ワークスペースのアプリと検索は権限があり実ビューを持つ全メニューが対象で、業務入口は新しいタブを開きます。業務レイアウトに全体アプリボタンやパネルはなく、サイドバーは現在のモジュールに集中します。検索は安定した根 ID `route.meta.appId` で入れるページを絞り、選択時も対象 appId を再確認して同じタブで移動します。無効 ID は候補なしで、URL 接頭辞から推測しません。
+ワークスペースのアプリと検索は権限があり実ビューを持つ全メニューが対象で、業務入口は新しいタブを開きます。業務レイアウトに全体アプリボタンやパネルはなく、サイドバーは現在のモジュールに集中します。検索は安定した根 ID route.meta.appId で入れるページを絞り、選択時も対象 appId を再確認して同じタブで移動します。無効 ID は候補なしで、URL 接頭辞から推測しません。
 
-非公開エラーページもホーム・前の画面への回復ボタンを持ちません。不明なモジュールや権限エラーでダッシュボードを代替メニューにしません。ブラウザの戻る、タブ切替、アドレス入力は制限せず、画面の境界でサーバー認可を代用しません。初回メニュー読込後は `resolveMenuReloadTarget()` で path、query、hash を個別に渡し、path に fullPath を入れず戻り先引数とアンカーを保ちます。
+非公開エラーページもホーム・前の画面への回復ボタンを持ちません。不明なモジュールや権限エラーでダッシュボードを代替メニューにしません。ブラウザの戻る、タブ切替、アドレス入力は制限せず、画面の境界でサーバー認可を代用しません。初回メニュー読込後は resolveMenuReloadTarget() で path、query、hash を個別に渡し、path に fullPath を入れず戻り先引数とアンカーを保ちます。
 
 実装は [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue)、[ワークスペース](../omni-frontend/src/views/workspace/index.vue)、[移動用ツール](../omni-frontend/src/utils/navigation.ts)です。
+
+下図は、ワークスペース統合コックピット・固定二次ナビゲーション・6 大業務ドメインアプリカタログの実際の表示画面です。
+
+![ワークスペース統合コックピットと 6 大業務ドメインアプリカタログ画面](images/ja-JP/platform-workspace.png)
 
 ---
 
@@ -171,7 +176,7 @@ myJob.ts/systemJob.ts などの既存入口は残っており、一括改名済�
 
 ## 9. コードフォーマット (TypeScript / Vue)
 
-[eslint.config.mjs](../omni-frontend/eslint.config.mjs) は二空白、セミコロンなし、単引用符、複数行末尾コンマ、SFC block-order を検査します。lint は `--max-warnings 0` のため warn もコマンド失敗になります。Node スクリプトの globals/no-console 例外は src 規則を変えません。
+[eslint.config.mjs](../omni-frontend/eslint.config.mjs) は二空白、セミコロンなし、単引用符、複数行末尾コンマ、SFC block-order を検査します。lint は --max-warnings 0 のため warn もコマンド失敗になります。Node スクリプトの globals/no-console 例外は src 規則を変えません。
 
 [tsconfig.json](../omni-frontend/tsconfig.json) は strict、noUnusedLocals/noUnusedParameters、noFallthroughCasesInSwitch、bundler resolution、noEmit と @/*→src/* を設定します。これらはバックエンド権限や全既存命名・書式の監査を証明しません。
 
@@ -181,13 +186,13 @@ myJob.ts/systemJob.ts などの既存入口は残っており、一括改名済�
 
 main が呼ぶ [installElementPlus](../omni-frontend/src/plugins/element-plus.ts) は列挙したコンポーネント、アイコン、loading 指令だけを登録し、全アイコンライブラリは登録しません。Globe は Connection の別名です。iconMap と実際の登録集合を同時に管理します。
 
-main は基本・暗色変数 CSS を読み込み、initTheme/setTheme が document.documentElement の dark クラスを適用します。既定値・永続化は appStore の責務であり、CSS の読込だけでテーマは切り替わりません。グローバルスタイル [styles/index.scss](../omni-frontend/src/styles/index.scss) は Omni Enterprise Cloud の 4 層サーフェス体系（L0 `--omni-bg-canvas`、L1 `--omni-bg-surface`、L2 `--omni-bg-subtle`、L3 `--omni-bg-tile`）と共通ユーティリティクラス（`.omni-page-header`、`.omni-bento-card`、`.omni-bento-group`、`.omni-bento-tile`、`.omni-num`）を採用し、共有ヘッダー [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue) は 52px の 3 分割中央検索レイアウトを採用します。検証文言を言語変更に追随させる場合はリアクティブな規則と t() を使い、各画面の実装を参照します。
+main は基本・暗色変数 CSS を読み込み、initTheme/setTheme が document.documentElement の dark クラスを適用します。既定値・永続化は appStore の責務であり、CSS の読込だけでテーマは切り替わりません。グローバルスタイル [styles/index.scss](../omni-frontend/src/styles/index.scss) は Omni Enterprise Cloud の 4 層サーフェス体系（L0 --omni-bg-canvas、L1 --omni-bg-surface、L2 --omni-bg-subtle、L3 --omni-bg-tile）と共通ユーティリティクラス（.omni-page-header、.omni-bento-card、.omni-bento-group、.omni-bento-tile、.omni-num）を採用し、共有ヘッダー [ConsoleHeader](../omni-frontend/src/components/ConsoleHeader.vue) は 52px の 3 分割中央検索レイアウトを採用します。検証文言を言語変更に追随させる場合はリアクティブな規則と t() を使い、各画面の実装を参照します。
 
 ---
 
 ## 11. 国際化（i18n）
 
-[i18n/index.ts](../omni-frontend/src/i18n/index.ts) は legacy=false と `zh-CN/en-US/ja-JP/ko-KR`、保存キー omni-lang を使います。無効・未設定値は zh-CN、欠落キーは en-US にフォールバックします。コンポーネント外では同じインスタンスの translate() を使います。
+[i18n/index.ts](../omni-frontend/src/i18n/index.ts) は legacy=false と zh-CN/en-US/ja-JP/ko-KR、保存キー omni-lang を使います。無効・未設定値は zh-CN、欠落キーは en-US にフォールバックします。コンポーネント外では同じインスタンスの translate() を使います。
 
 [LanguageSelector](../omni-frontend/src/components/LanguageSelector.vue) は locale と storeLang の両方を更新し、後者は保存と HTML lang の設定を行います。[App.vue](../omni-frontend/src/App.vue) は ElConfigProvider の言語を対応付け、未知の対応は enUS に戻します。localStorage だけの書き換えではリアクティブ言語は変わりません。
 
@@ -201,7 +206,7 @@ Router は遷移時にメニュー対応または docTitle で document.title �
 
 permissions は JWT scope の配列を前提とし、roles は roles から取得します。ローカルのデコードは署名も claims の構造も検証しません。この配列の前提で hasPermission は文字列の完全一致による所属判定を行い、SUPER_ADMIN やロール名に自動でワイルドカード権限を与えません。
 
-メニューツリーは `GET /api/auth/menus` から取得し、DIRECTORY/MENU はグループ・ルート、path は権限ツリーの階層を表す保存パスです。クライアント表示はバックエンド認可の証明ではありません。v-permission は mounted/updated で display:none または空 display を設定し、DOM を削除しません。空のバインドは安全な拒否手段ではありません。
+メニューツリーは GET /api/auth/menus から取得し、DIRECTORY/MENU はグループ・ルート、path は権限ツリーの階層を表す保存パスです。クライアント表示はバックエンド認可の証明ではありません。v-permission は mounted/updated で display:none または空 display を設定し、DOM を削除しません。空のバインドは安全な拒否手段ではありません。
 
 ルートには [access.ts](../omni-frontend/src/utils/access.ts) の管理・サプライヤー・資産本人方針も適用します。安全境界はバックエンドの認証、機能権限・行の所有、テナント・データ範囲であり、画面パスやボタンでは代用できません。現実装の制約は各ドメイン文書で確認します。
 
@@ -213,7 +218,7 @@ XSS 設定 API、エラー、テナントの契約は [API 契約](api-contract.
 
 画面、API、任意 Store、四言語 locale をドメインごとに整理し、CRM、SRM、Procurement、Asset、Master、Inventory、Sales、Finance、Manufacturing、Project、HR およびプラットフォーム機能を網羅します。共有応答型は src/types/api.ts だけで定義し、各モジュールで複製しません。
 
-各業務モジュールは「1 つの実 KPI 概要ページ（`overview/index.vue`：権限に応じた並列統計集約 + クイック入口とし、複数業務の `el-tabs` を積み重ねない）+ 各中核ドメイン/伝票ごとの独立した左サイドバーメニューと独立ルート（`views/<module>/<feature>/index.vue`）」の情報アーキテクチャ規約に従います。財務モジュールは `finance:overview` をルートとし、3 つの二次グループディレクトリ（`finance:gl`、`finance:ap-ar`、`finance:treasury-tax`）と 16 の独立業務ページ、計 17 のメニューページで構成されます。`finance:ap-ar` には `finance:partner-finance`（財務取引先と支払条件・為替レート）および `finance:credit-pool`（取引先与信管理と資金プール）を含みます。その他モジュールのフラットなメニュー権限コードと実画面は [menu.ts](../omni-frontend/src/constants/menu.ts) とルーターを正とします。
+各業務モジュールは「1 つの実 KPI 概要ページ（overview/index.vue：権限に応じた並列統計集約 + クイック入口とし、複数業務の el-tabs を積み重ねない）+ 各中核ドメイン/伝票ごとの独立した左サイドバーメニューと独立ルート（`views/<module>/<feature>/index.vue`）」の情報アーキテクチャ規約に従います。財務モジュールは finance:overview をルートとし、3 つの二次グループディレクトリ（finance:gl、finance:ap-ar、finance:treasury-tax）と 16 の独立業務ページ、計 17 のメニューページで構成されます。finance:ap-ar には finance:partner-finance（財務取引先と支払条件・為替レート）および finance:credit-pool（取引先与信管理と資金プール）を含みます。その他モジュールのフラットなメニュー権限コードと実画面は [menu.ts](../omni-frontend/src/constants/menu.ts) とルーターを正とします。
 
 router の iconMap、constants/menu.ts の menuI18nMap、sys_permission/sys_role_permission、指令、エンドポイント権限を一致させ、シード変更時は manifest 摘要と検証を更新します。接続手順は[開発ガイド](guides/scaffold-development.jp.md)、現在の例は[辞書画面](../omni-frontend/src/views/base/dict/index.vue)と [API](../omni-frontend/src/api/dict.ts)に一本化します。
 
@@ -240,13 +245,13 @@ import { useDictOptions } from '@/composables/useDictOptions'
 const { options, loading } = useDictOptions('workflow_category')
 ```
 
-`useDictOptions(typeCode)` の戻り値は `{ options, loading }`。options は `ComputedRef<DictOption[]>`、loading は `Ref<boolean>`。認証済みの `getDictOptions()` を呼び、公開 `reload` メソッドや `listDictDataByType()` 呼び出しはない。
+useDictOptions(typeCode) の戻り値は { options, loading }。options は `ComputedRef<DictOption[]>`、loading は `Ref<boolean>`。認証済みの getDictOptions() を呼び、公開 reload メソッドや listDictDataByType() 呼び出しはない。
 
 キャッシュキーはテナント ID と typeCode。同一テナント・同一 Token の処理中要求を共有する。テナント変更で選択肢の参照先が切り替わり、Token 変更で旧要求は無効になる。同一テナントの取得済みキャッシュは再利用できる。旧応答は要求が有効かつ Token 不変の場合のみ反映し、その終了処理は新しい処理中要求を削除しない。
 
 モジュールは利用側から独立した認証監視スコープを所有する。最後の利用側が破棄されても、ログアウト時にはキャッシュを消去し旧応答を拒否する。デコードしたテナント値が falsy の場合は選択肢要求を送らない。このクライアント判定は JWT の署名や claims の構造を検証しない。アンマウントだけでは共有キャッシュは失効せず、バックエンド Redis の更新もクライアントメモリの更新とは別である。
 
-テンプレートでは loading の Ref 自動展開値を直接バインドし、スクリプトでは `.value` を使用する。ソース入口は契約と実 Composable/Vue の 8 回帰ケースを含む。操作手順は Wiki に記載する。
+テンプレートでは loading の Ref 自動展開値を直接バインドし、スクリプトでは .value を使用する。ソース入口は契約と実 Composable/Vue の 8 回帰ケースを含む。操作手順は Wiki に記載する。
 
 [dict.ts](../omni-frontend/src/api/dict.ts) / [useDictOptions.ts](../omni-frontend/src/composables/useDictOptions.ts) / [dict-options.test.ts](../omni-frontend/tests/base/dict-options.test.ts)
 
@@ -266,7 +271,7 @@ const { options, loading } = useDictOptions('workflow_category')
 
 ## 15. ビルドと静的配信の境界
 
-フロントエンドイメージはアプリの構築後、同じリポジトリの Wiki を順番に構築し、同じ3000ポートの `/wiki/` で公開静的ページを配信します。公開の `/` はログインなしで本文を表示し、認証状態はアカウント領域だけを変えます。ワークスペースと業務ルートの認証ガードは維持します。Wiki ファイルがなければアプリのホームへ戻さず404を返します。同一オリジンでの埋め込みを許可するのは Wiki 文書だけで、起動スクリプトにはレスポンスの nonce を使用します。ログインと業務パスの既存の安全方針は維持します。
+フロントエンドイメージはアプリの構築後、同じリポジトリの Wiki を順番に構築し、同じ3000ポートの /wiki/ で公開静的ページを配信します。公開の / はログインなしで本文を表示し、認証状態はアカウント領域だけを変えます。ワークスペースと業務ルートの認証ガードは維持します。Wiki ファイルがなければアプリのホームへ戻さず404を返します。同一オリジンでの埋め込みを許可するのは Wiki 文書だけで、起動スクリプトにはレスポンスの nonce を使用します。ログインと業務パスの既存の安全方針は維持します。
 
 [フロントエンド Dockerfile](../docker/frontend/Dockerfile) は Node 22 で構築し、Nginx 1.28 で dist を3000から配信します。現在の [Nginx](../docker/frontend/nginx.conf) は /api/、/oauth2/、/.well-known/ を Docker DNS で omni-gateway:8080 に転送し、index.html の history フォールバックを提供します。
 
@@ -276,7 +281,7 @@ HTML は no-cache/no-store、assets は一年の immutable キャッシュです
 
 ## 16. ビルドとツール
 
-package.json は build=`vue-tsc -b && vite build`、lint=`eslint . --max-warnings 0`、単体/E2E/スクリーンショット/言語監査を定義します。Vite は es2020、dist、750KB警告、bpmn-vendor/element-plus/vue-vendor 分割を使用し、開発転送先 `http://localhost:8102` は Vite プロセスのネットワークを意味します。
+package.json は build=vue-tsc -b && vite build、lint=eslint . --max-warnings 0、単体/E2E/スクリーンショット/言語監査を定義します。Vite は es2020、dist、750KB警告、bpmn-vendor/element-plus/vue-vendor 分割を使用し、開発転送先 `http://localhost:8102` は Vite プロセスのネットワークを意味します。
 
 アプリ、ビルド、テスト、ブラウザー検証はローカル Docker で行い、正確なコマンドは [AGENTS](../AGENTS.md)に従います。ロックファイルと npm ci を使用し、ソース変更は影響する build/lint/tests、E2E は TypeScript も検証します。文書変更だけで不変の高価な検証を反復せず、再利用には摘要・コミット等価性が必要です。生成プリセットは独自の検査を行います。
 

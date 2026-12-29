@@ -13,3 +13,5 @@ databaseChangeLog:
       file: database/changelog/crm/0005-crm-customer-orthogonal-blacklist.yaml
   - include:
       file: database/changelog/crm/0006-crm-credit-guard-whitespace.yaml
+  - include:
+      file: database/changelog/crm/0007-crm-customer-rating.yaml

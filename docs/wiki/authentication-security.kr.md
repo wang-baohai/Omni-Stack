@@ -14,6 +14,8 @@
 
 게이트웨이가 신원을 확인했어도 다른 사람의 신청 승인은 거부될 수 있습니다. 관리자에게 작업 권한이 있어도 기록 범위 검사는 필요합니다. 메뉴와 버튼은 UI이며 서버 검사를 대신하지 않습니다.
 
+![역할 권한 할당 대화 상자: 지정된 역할에 백엔드 리소스 작업 권한 코드를 정확하게 선택](../images/ko-KR/system-role-permission-dialog.png)
+
 클라이언트가 신원 헤더를 넣어 테넌트나 관리자 신원을 정할 수는 없습니다. 게이트웨이가 외부 헤더를 처리하고 하위 서비스가 assertion을 검증합니다. 외부 문자열을 내부 신원으로 신뢰하지 않습니다.
 
 ## 조사할 때 알아둘 토큰 필드
@@ -50,9 +52,9 @@
     }
 ```
 
-유효한 캐시는 바로 반환하고, 없거나 만료되면 키 집합을 요청합니다. 캐시 기간은 설정으로 정합니다. 매 요청의 서명 검사가 매번 네트워크에서 키를 받는다는 뜻은 아닙니다. `omni-auth` 측에서는 RSA 키 쌍을 `RedisKeyStoreLoader`와 `JWK_ENCRYPT_KEY`(32자 AES-256-GCM 키)로 암호화해 Redis에 영속화하여 다중 인스턴스 및 재시작 후에도 키 일관성을 보장합니다. OAuth2 토큰 발급·취소 이벤트는 `OAuth2TokenEventListener`가 보안 감사에 일괄 기록하며, 직렬화되는 보안 컨텍스트는 Jackson 3 PTV 허용 목록 제약을 따릅니다.
+유효한 캐시는 바로 반환하고, 없거나 만료되면 키 집합을 요청합니다. 캐시 기간은 설정으로 정합니다. 매 요청의 서명 검사가 매번 네트워크에서 키를 받는다는 뜻은 아닙니다. omni-auth 측에서는 RSA 키 쌍을 RedisKeyStoreLoader와 JWK_ENCRYPT_KEY(32자 AES-256-GCM 키)로 암호화해 Redis에 영속화하여 다중 인스턴스 및 재시작 후에도 키 일관성을 보장합니다. OAuth2 토큰 발급·취소 이벤트는 OAuth2TokenEventListener가 보안 감사에 일괄 기록하며, 직렬화되는 보안 컨텍스트는 Jackson 3 PTV 허용 목록 제약을 따릅니다.
 
-또한 `omni-auth`는 내부 서비스에 `X-Internal-Token`으로 보호되는 4개 그룹의 내부 컨트롤러를 제공합니다: `InternalUserController`, `InternalWorkflowIdentityController`(13개 워크플로 신원·후보 엔드포인트), `InternalSecuritySettingsController`(XSS 및 보안 설정 원본 조회), `InternalDataScopeController`(데이터 범위 권위 해석). 역할 체계는 마이그레이션 `0052`를 통해 플랫폼 관리, CRM/SRM/구매/자산, 풀스택 7대 ERP 및 BP-MDM-2026 거래처·여신 통제 전용 승인 역할까지 포괄합니다.
+또한 omni-auth는 내부 서비스에 X-Internal-Token으로 보호되는 4개 그룹의 내부 컨트롤러를 제공합니다: InternalUserController, InternalWorkflowIdentityController(13개 워크플로 신원·후보 엔드포인트), InternalSecuritySettingsController(XSS 및 보안 설정 원본 조회), InternalDataScopeController(데이터 범위 권위 해석). 역할 체계는 마이그레이션 0052를 통해 플랫폼 관리, CRM/SRM/구매/자산, 풀스택 7대 ERP 및 BP-MDM-2026 거래처·여신 통제 전용 승인 역할까지 포괄합니다.
 
 모든 키 교체가 끊김 없이 처리된다는 증거도 아닙니다. 주소·캐시·서명키·기존 토큰 호환성을 설정과 테스트로 확인해야 합니다.
 
@@ -60,11 +62,15 @@
 
 토큰 전체, 비밀번호, Cookie를 이슈·공개 스크린샷·외부 디코더에 붙이지 마세요. 시각·진입점·오류·민감 정보를 가린 요청 연관 정보부터 기록할 수 있습니다.
 
+![보안 감사 로그 화면: 로그인, 강제 종료, 토큰 이벤트 및 보안 설정 변경을 중앙에서 추적](../images/ko-KR/platform-audit.png)
+
 ## 로컬 로그아웃·관리자 강제 종료·프로토콜 취소 구분
 
 메뉴 로그아웃은 프런트 token·권한 상태·동적 라우트를 정리합니다. 자체 /api/auth/logout으로 이미 발급한 모든 일반 JWT를 즉시 무효화하지 않습니다. “브라우저가 로그인으로 돌아옴”과 “서버가 이전 자격 증명을 취소함”은 별개입니다.
 
 관리자 강제 종료는 권한 검사 후 온라인 기록을 삭제하고 해당 세션 jti를 24시간 차단 목록에 넣습니다. 이후 보호 요청에서 검사합니다. 같은 사용자의 모든 기기·모든 시스템의 자격 증명을 취소하는 것은 아닙니다.
+
+![온라인 사용자 관리 화면: 관리자가 활성 세션을 조회하고 강제 종료하여 해당 jti를 무효화](../images/ko-KR/platform-online.png)
 
 Spring 인가 서버도 OAuth2/OIDC 취소·로그아웃을 제공하지만 별도 인가 기록과 세션 경계가 있습니다. 엔드포인트가 있다는 이유로 일반 비밀번호 JWT의 전역 로그아웃이라고 설명하면 안 됩니다.
 

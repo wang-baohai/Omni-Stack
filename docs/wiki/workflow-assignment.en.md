@@ -47,7 +47,7 @@ Idempotency here means replaying the same business intent without starting anoth
     }
 ```
 
-A repeat does not silently succeed in every case. The project compares business identifiers, model version, and initiator, rejecting mismatches; for controlled dedicated flows (payment, leave, stocktake variance disposal, business-partner/credit-control), it also compares a **SHA-256 `intentHash`** computed from the frozen snapshot to prevent replaying the same document number with a tampered amount or entity; general flows do not compare title, display name, or a digest of all ordinary variables.
+A repeat does not silently succeed in every case. The project compares business identifiers, model version, and initiator, rejecting mismatches; for controlled dedicated flows (payment, leave, stocktake variance disposal, business-partner/credit-control), it also compares a SHA-256 intentHash computed from the frozen snapshot to prevent replaying the same document number with a tampered amount or entity; general flows do not compare title, display name, or a digest of all ordinary variables.
 
 A STARTED record returns its original instance with replayed=true; an in-progress request returns 409. A FAILED record can be reserved again with the same requestId. Changing requestId while hitting the same failed business key does not automatically grant retry rights. After a timeout, use formal queries to establish state and retry the same intent with the same requestId rather than inventing new IDs.
 
@@ -81,9 +81,13 @@ This illustrates the configuration shape. It does not recommend administrators f
 
 SAME_UNIT searches the same organization; UNIT_AND_BELOW includes descendants; CHILDREN_ONLY uses immediate children. Unknown scopeMode currently falls back to the same organization. These are candidate search scopes, not the six dataScope permission modes.
 
+![Node approval assignment configuration screen (ANY mode): configure role code, organization anchor, scope mode, and fallback strategy](../images/en-US/workflow-ui-assignment-any.png)
+
+![Node candidate preview screen (ALL mode): resolves the approver candidate set in real time from current tenant organization and role rules](../images/en-US/workflow-ui-assignment-all-preview.png)
+
 ## Resolve people before the collection is consumed
 
-The designer installs a node start execution listener. It resolves candidates **before multi-instance creation reads the collection**. From ScopedRoleAssignmentListener:
+The designer installs a node start execution listener. It resolves candidates before multi-instance creation reads the collection. From ScopedRoleAssignmentListener:
 
 <!-- omni:source path="omni-backend/omni-workflow/src/main/java/com/omni/workflow/listener/ScopedRoleAssignmentListener.java" -->
 ```java
@@ -97,7 +101,7 @@ The designer installs a node start execution listener. It resolves candidates **
                     delegateExecution, approvalMode, candidateUserIds.size());
 ```
 
-candidateUserIds is the collection, userId is the per-person element, and the assignee refers to userId. Counters are initialized on this activity's multi-instance root. A root-local marker prevents reinitialization or reusing a previous node's votes. For controlled dedicated models such as ERP payment, HR leave, stocktake disposal, and business-partner/credit-control, `ScopedRoleAssignmentListener` additionally provides dedicated short-circuit dispatch branches that resolve candidates via `AuthInternalClient` and `PaymentApprovalMasterClient` (querying `omni-master` legal-entity authorization in real time) and enforce requester/counter recusal.
+candidateUserIds is the collection, userId is the per-person element, and the assignee refers to userId. Counters are initialized on this activity's multi-instance root. A root-local marker prevents reinitialization or reusing a previous node's votes. For controlled dedicated models such as ERP payment, HR leave, stocktake disposal, and business-partner/credit-control, ScopedRoleAssignmentListener additionally provides dedicated short-circuit dispatch branches that resolve candidates via AuthInternalClient and PaymentApprovalMasterClient (querying omni-master legal-entity authorization in real time) and enforce requester/counter recusal.
 
 The legacy TaskListener entry only logs and cannot replace this start listener. A compatible collection expression shares the resolution service, but legacy delegates differ in error and fallback handling. Missing assignment or roleCode can also cause an early return. Do not promise identical failure behavior for all old models.
 

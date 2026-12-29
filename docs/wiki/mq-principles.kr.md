@@ -14,6 +14,8 @@
 
 Outbox는 Broker 내부의 큐가 아니며 관리 화면도 실제 전송 통로가 아닙니다. 전송 기록, 재시도, 데드레터를 볼 수 있지만 업무 완료 여부는 소비 결과를 확인해야 합니다.
 
+![통합 메시지 기록 관리 화면: 테넌트 및 상태별로 Outbox 전송 기록, 실패 재시도 및 데드레터 항목을 조회](../images/ko-KR/platform-mq-messages.png)
+
 ## 의도를 먼저 기록하는 이유
 
 업무 저장 후 바로 MQ를 호출하면 업무는 커밋됐는데 전송이 실패할 수 있습니다. 먼저 전송하면 메시지가 전달된 뒤 업무가 롤백될 수 있습니다. Outbox는 하나의 유효한 로컬 트랜잭션에서 업무와 발송 의도를 함께 저장하고 나중에 전송합니다.
@@ -31,8 +33,10 @@ flowchart LR
     RELAY -. "max_retry 초과" .-> DLQ["DEAD_LETTER<br/>화면에서 수동 재발송/건너뛰기"]
 ```
 
+![트랜잭셔널 Outbox 컴포넌트 구조: 업무 쓰기와 sys_mq_message 저장을 동일 트랜잭션에서 커밋](../images/ko-KR/evidence-common-mqlog-outbox.png)
+
 ::: tip 풀스택 ERP 실전 사례
-작업 로그 외에도 Omni-Stack의 [마스터 데이터 서비스 간 비동기 동기화](mdm-event-sync-inbox.kr.md)와 [구매 입고→고정자산 카드 자동 생성](erp-architecture-panorama.kr.md) 역시 모두 이 `omni-common-mqlog` Outbox 기반 위에 구축되어 있습니다.
+작업 로그 외에도 Omni-Stack의 [마스터 데이터 서비스 간 비동기 동기화](mdm-event-sync-inbox.kr.md)와 [구매 입고→고정자산 카드 자동 생성](erp-architecture-panorama.kr.md) 역시 모두 이 omni-common-mqlog Outbox 기반 위에 구축되어 있습니다.
 :::
 
 ## 읽는 순서

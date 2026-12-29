@@ -31,6 +31,10 @@ flowchart LR
 
 Node Exporter and cAdvisor provide host and container clues respectively. A one-shot migrator cannot remain available for scraping after it exits, so Pushgateway retains its result metrics. This does not mean every business service should switch to pushing metrics.
 
+![Grafana platform overview dashboard: aggregates Prometheus-scraped application metrics as the unified observability entry point](../images/en-US/monitor-platform.png)
+
+![Database migrations observability dashboard: retains one-shot migration status, duration, and schema version via Pushgateway](../images/en-US/monitor-migrations.png)
+
 ## What disabled by default means
 
 The observability profile controls optional services. Trace export and sampling also need application-side settings. This is a continuous excerpt from the application Compose configuration:
@@ -46,7 +50,7 @@ The observability profile controls optional services. Trace export and sampling 
 
 Export defaults to false and sampling to 0.0. Starting Collector alone therefore does not establish application traces. OTLP metrics export is explicitly off because application metrics primarily use Prometheus scraping. It does not mean every application metric is disabled.
 
-ECS configures structured standard-output logging. Applications can still log without Loki; management endpoints do not vanish merely because Prometheus is stopped. **Producing data and collecting it into optional backends are separate stages.**
+ECS configures structured standard-output logging. Applications can still log without Loki; management endpoints do not vanish merely because Prometheus is stopped. Producing data and collecting it into optional backends are separate stages.
 
 ## Why management and business ports differ
 

@@ -17,13 +17,15 @@ XXL-JOB には呼び出す方法を、プロジェクトには名称、既定周
 
 実行用アノテーションだけではプロジェクトのシステム一覧への掲載を保証せず、説明用だけでは実行可能になりません。自動登録は不足分のみを追加し、既存の Cron と引数を保持するため、再起動で管理者の変更を上書きしません。実行器が無効なら、一覧にあっても実行中とは限りません。
 
-現在のプロジェクトには **5 つの二重アノテーション付きシステム保守ジョブ**と **11 個の実行器 AppName**（実行器ポートは `9900–9911`、ゲートウェイの `9902` を除く）があります：
-- `operLogArchiveHandler`（`omni-base`）：操作ログのアーカイブ；
-- `mqRelayHandler`（`omni-common-mqlog`）：MQ Outbox 非同期中継（Outbox を導入した各サービス実行器ごとに独立登録）；
-- `creditReconciliationJobHandler` / `creditTempLimitExpiryJobHandler`（`omni-finance`）：取引先与信資金プールの照合と一時与信枠の期限回収；
-- `warehouseReceiptRetryHandler`（`omni-inventory`）：順序逆転した品質検査入庫のリトライ。
+現在のプロジェクトには 5 つの二重アノテーション付きシステム保守ジョブと 11 個の実行器 AppName（実行器ポートは 9900–9911、ゲートウェイの 9902 を除く）があります：
+- operLogArchiveHandler（omni-base）：操作ログのアーカイブ；
+- mqRelayHandler（omni-common-mqlog）：MQ Outbox 非同期中継（Outbox を導入した各サービス実行器ごとに独立登録）；
+- creditReconciliationJobHandler / creditTempLimitExpiryJobHandler（omni-finance）：取引先与信資金プールの照合と一時与信枠の期限回収；
+- warehouseReceiptRetryHandler（omni-inventory）：順序逆転した品質検査入庫のリトライ。
 
-注意点：プラットフォーム管理側の `/api/job/system-job/*` API は `omni-base` にローカル登録されたシステムジョブの一覧とトリガーのみをプロキシします。他の 10 マイクロサービスの実行器とシステムジョブ状態を確認するにはネイティブ XXL-JOB Admin を使用してください。個人ジョブの共通実行入口 `userJobExecuteHandler` は `@XxlJob` アノテーションのみを持ち、システム一覧へ表示するために `@SystemJobMeta` を追加してはいけません。
+注意点：プラットフォーム管理側の `/api/job/system-job/*` API は omni-base にローカル登録されたシステムジョブの一覧とトリガーのみをプロキシします。他の 10 マイクロサービスの実行器とシステムジョブ状態を確認するにはネイティブ XXL-JOB Admin を使用してください。個人ジョブの共通実行入口 userJobExecuteHandler は @XxlJob アノテーションのみを持ち、システム一覧へ表示するために @SystemJobMeta を追加してはいけません。
+
+![プラットフォームシステムジョブ管理画面：omni-base にローカル登録された二重アノテーション保守ジョブと即時実行操作を表示する](../images/ja-JP/platform-system-jobs.png)
 
 ## 個人ジョブ：時間割は個別、入口は共通
 
@@ -39,6 +41,8 @@ XXL-JOB には呼び出す方法を、プロジェクトには名称、既定周
 ```
 
 Spring が注入する Map のキーは Bean 名です。Task-00001 なら完全に同名の Bean が必要で、「水分補給」の表示名ではルーティングしません。種別の行を追加するだけでは処理器は配置されません。
+
+![個人ジョブ種別カタログ画面：ハンドラ Bean 名と厳密一致する type_code コードを管理する](../images/ja-JP/scheduling-ui-job-types.png)
 
 ## 「マイジョブ」へ結果が届くまで
 
@@ -60,6 +64,8 @@ Spring が注入する Map のキーは Bean 名です。Task-00001 なら完全
 ```
 
 この断片だけで全体成功は保証できません。引数の解析失敗はログ保存より前に終了し、DB 書き込みも失敗し得ます。個人ログと最終時刻更新は一つの宣言的トランザクションではありません。ログがない場合はネイティブ実行ログも調べ、成功時刻を作りません。
+
+![個人ジョブ手動実行成功ログ：sys_user_job_log へ書き戻された実行時刻、所要時間、結果メッセージを表示する](../images/ja-JP/scheduling-ui-manual-success.png)
 
 ## 他人の番号を知っても操作できない理由
 

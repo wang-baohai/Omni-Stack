@@ -46,7 +46,7 @@ try {
   while (queue.length) {
     const url = queue.shift()
     if (seen.has(url)) continue
-    assert.ok(seen.size < 600, 'Unexpected unbounded documentation navigation')
+    assert.ok(seen.size < 1000, 'Unexpected unbounded documentation navigation')
     const response = await page.goto(url, { waitUntil: 'networkidle' })
     assert.equal(response?.status(), 200, `Missing documentation page: ${url}`)
     await page.locator('.vp-doc h1').first().waitFor()

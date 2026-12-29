@@ -149,7 +149,7 @@ imports는 java, jakarta, 서드파티, com.omni로 묶습니다. Controller 어
 
 ## 주석
 
-새 public 클래스·메서드에 Javadoc을 쓰고 핵심 필드와 직관적이지 않은 로직은 필요에 따라 설명합니다. 코드 주석은 중국어로 작성하며 이름만 반복하지 않습니다. TODO는 `// TODO: [module] description`, FIXME는 문제와 경계를 명시합니다. 규칙을 기존 코드 전체 준수의 증거로 삼지 않습니다.
+새 public 클래스·메서드에 Javadoc을 쓰고 핵심 필드와 직관적이지 않은 로직은 필요에 따라 설명합니다. 코드 주석은 중국어로 작성하며 이름만 반복하지 않습니다. TODO는 // TODO: [module] description, FIXME는 문제와 경계를 명시합니다. 규칙을 기존 코드 전체 준수의 증거로 삼지 않습니다.
 
 ## 보안 및 권한
 
@@ -188,6 +188,10 @@ common-service 영속화가 켜진 CRM/SRM/Procurement/Asset은 TenantLine → D
 
 새 테이블은 소유 서비스의 DataScopeTablePolicy / handler를 갱신하고 owner, 현재 사용자, 테넌트 공유와 하위 관계를 구분합니다. owner 열이 없는 테이블에 조건을 추가하거나 조직 ID를 사용자 외래키로 취급하지 않습니다. DataPermission은 Pagination보다 앞에 둡니다.
 
+아래 그림은 MyBatisPlusConfig에서 데이터 권한 인터셉터가 페이징 인터셉터보다 먼저 등록된 소스 증거를 보여줍니다.
+
+![MyBatisPlusConfig에서 데이터 권한이 페이징 인터셉터보다 먼저 등록된 체인 증거](images/ko-KR/evidence-common-mybatis-chain.png)
+
 OnlineUserServiceImpl은 Redis 온라인 사용자를 명시적으로 검사합니다. ALL은 테넌트 전체 의미를 유지하고 나머지는 소속 확인 후 SELF나 조직 범위를 적용합니다. 강제 로그아웃은 Redis 변경과 성공 감사 전에 대상을 확인하며 신원·테넌트·유효 범위가 없으면 업무 코드 403입니다. 이 특정 동작을 모든 SQL에 일반화하지 않습니다.
 
 ### ThreadLocal 사용 규범
@@ -218,6 +222,10 @@ XssFilter는 테넌트 Header로 설정을 가져옵니다. 테넌트 누락·�
 규칙 필터링은 출력 인코딩이나 리치 텍스트 신뢰 정책을 대체하지 않습니다. Gateway의 X-Content-Type-Options: nosniff, X-Frame-Options: DENY와 Referrer-Policy는 응답 방어이며 입력 정제를 수행하지 않습니다.
 
 Auth XssConfigProviderImpl은 xss:enabled:{tenantId} / xss:rules:{tenantId}를 TTL 30분으로 사용합니다. 스위치·규칙 변경 후 XssConfigServiceImpl이 두 키를 능동 삭제하며 TTL만 기다리지 않습니다. 삭제가 로컬 트랜잭션 안에 있으므로 commit과 동시 캐시 재적재 간 경쟁이 없다고 증명하지 않습니다. Auth Provider가 모든 Redis 장애를 잡아 DB로 폴백하는 것도 아닙니다.
+
+테넌트별 XSS 스위치와 필터 규칙은 시스템 관리 화면에서 통합 유지보수하며 변경 시 캐시 무효화를 트리거합니다.
+
+![시스템 관리 화면의 테넌트별 XSS 방어 설정 화면](images/ko-KR/system-xss-config.png)
 
 common-service CachedServiceXssConfigProvider는 캐시 실패 후 Auth를 시도하고 실패나 결과 부재 시 DefaultXssSettingsFallback의 활성 기준 규칙을 사용합니다. 권위 있는 비활성 설정은 유지합니다. Provider 순서, 실제 Jackson 모듈과 Filter Bean을 함께 검증합니다. [개발 가이드](guides/scaffold-development.kr.md)를 참조하세요.
 
@@ -283,7 +291,7 @@ public R<SysDictType> update(@PathVariable Long id,
 
 ### 개발 제약사항
 
-- 운영 로그가 필요한 새 쓰기는 민감도에 맞게 설정합니다. **omni-auth는 omni-common-operlog 의존성과 @OperLog를 금지합니다**. 인증 이벤트는 sys_audit_log에 저장하며 로그인 기록은 읽기 전용 투영입니다. 별도 sys_login_log를 만들지 않습니다.
+- 운영 로그가 필요한 새 쓰기는 민감도에 맞게 설정합니다. omni-auth는 omni-common-operlog 의존성과 @OperLog를 금지합니다. 인증 이벤트는 sys_audit_log에 저장하며 로그인 기록은 읽기 전용 투영입니다. 별도 sys_login_log를 만들지 않습니다.
 - Mapper와 SpEL이 실제로 해석돼야 합니다. tenantId 속성이 있는 스냅샷은 현재의 양의 tenantId와 일치해야 남고 속성이 없는 전역 엔티티는 기존 동작을 유지합니다. 이는 쓰기 권한 검사와 별개입니다.
 - OperLogSanitizer는 일치 필드, 전화, 이메일과 자격 증명 조각을 규칙으로 마스킹하며 임의의 모든 텍스트를 보호하지 않습니다. 긴 문자열은 앞 4000자에 ...[TRUNCATED]를 붙여 총길이가 4000을 넘을 수 있습니다. JSON이 무효가 될 수 있고 DB 스냅샷 열은 JSON이므로 긴 스냅샷 저장 성공을 보장하지 않습니다.
 - 대상 메서드 예외는 전파합니다. 후처리는 Exception을 잡고 SpEL/Mapper 검색은 일부 폴백을 갖지만 실행 전 스냅샷 조회와 ID cast가 모두 보호 구간에 있지는 않습니다. 모든 수집 오류가 업무에 영향 없다고 단정하지 않습니다.
@@ -342,13 +350,13 @@ WebFlux Gateway는 omni-common-redis-reactive만, Servlet은 블로킹 모듈을
 
 | 항목 | 현재 규칙 또는 공식 Docker 값 |
 |---|---|
-| `server.port` / `SERVER_PORT` | 기본 호스트 업무 진입점 8100–8114(auth 8100, base 8101, gateway 8102, workflow 8103, crm 8104, srm 8105, procurement 8106, asset 8107, master 8108, inventory 8109, finance 8110, sales 8111, manufacturing 8112, project 8113, hr 8114), 앱 컨테이너 HTTP 8080, Frontend 3000 |
-| `spring.application.name` | omni-auth, omni-base, omni-gateway, omni-workflow, omni-crm, omni-srm, omni-procurement, omni-asset, omni-master, omni-inventory, omni-finance, omni-sales, omni-manufacturing, omni-project, omni-hr(서비스별 구성) |
+| server.port / SERVER_PORT | 기본 호스트 업무 진입점 8100–8114(auth 8100, base 8101, gateway 8102, workflow 8103, crm 8104, srm 8105, procurement 8106, asset 8107, master 8108, inventory 8109, finance 8110, sales 8111, manufacturing 8112, project 8113, hr 8114), 앱 컨테이너 HTTP 8080, Frontend 3000 |
+| spring.application.name | omni-auth, omni-base, omni-gateway, omni-workflow, omni-crm, omni-srm, omni-procurement, omni-asset, omni-master, omni-inventory, omni-finance, omni-sales, omni-manufacturing, omni-project, omni-hr(서비스별 구성) |
 | spring.datasource.* | 공식 mysql:3306, 서비스별 `omni_<service>_app`(자체 Schema 전용), 비밀번호 OMNI_DB_PASSWORD, Gateway 업무 데이터소스 없음 |
 | spring.data.redis.* | 공식 redis:6379, DB와 직렬화는 서비스별 |
 | spring.cloud.nacos.discovery.server-addr | 공식 nacos:8848, Auth/Base/Workflow와 도메인 변수 매핑은 각 구성 참조 |
 | spring.cloud.nacos.discovery.ip | Compose는 컨테이너 발견용 빈 값, 호스트 loopback으로 고정하지 않음 |
-| auth.jwks.uri / AUTH_JWKS_URI | Gateway YAML `http://localhost:8100/oauth2/jwks`, Compose `http://omni-auth:8080/oauth2/jwks` |
+| auth.jwks.uri / AUTH_JWKS_URI | Gateway YAML `http://localhost:8100/oauth2/jwks`, Compose http://omni-auth:8080/oauth2/jwks |
 | auth.jwks.cache-ttl | Gateway 기본 5m |
 | spring.profiles.active | Spring Profile, Compose profile, CLI preset 구분 |
 
@@ -362,7 +370,7 @@ common-mybatis YAML은 map-underscore-to-camel-case=true, 논리 삭제 열 dele
 
 | 항목 | 현재 Base 또는 공식 Docker 값 |
 |---|---|
-| xxl.job.admin.addresses | YAML http://127.0.0.1:18080/xxl-job-admin, Compose http://xxl-job-admin:8080/xxl-job-admin |
+| xxl.job.admin.addresses | YAML `http://127.0.0.1:18080/xxl-job-admin`, Compose http://xxl-job-admin:8080/xxl-job-admin |
 | xxl.job.executor.appname | omni-base |
 | xxl.job.executor.port | Base YAML 9901, 속성 클래스 일반 fallback 9999, 다른 서비스는 개별 설정 |
 | xxl.job.executor.address / ip | Compose http://omni-base:9901/ / omni-base |

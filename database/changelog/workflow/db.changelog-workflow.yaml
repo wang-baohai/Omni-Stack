@@ -25,3 +25,7 @@ databaseChangeLog:
       file: database/changelog/workflow/0009-credit-temp-limit-approval.yaml
   - include:
       file: database/changelog/workflow/0010-partner-credit-approval-v2.yaml
+  - include:
+      file: database/changelog/workflow/0011-cargo-booking-change.yaml
+  - include:
+      file: database/changelog/workflow/0012-cargo-pricing-agreement.yaml

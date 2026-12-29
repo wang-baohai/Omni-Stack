@@ -44,7 +44,9 @@ Gateway 对受保护请求核验 JWT 签名、期限、用户/租户声明和令
 
 网关断言是下游检查身份来源的一份签名材料。当前签名覆盖 userId、tenantId、username 和签发时间；它不覆盖角色/权限头、请求方法、地址或正文，也没有用于防重复的随机编号 nonce。角色和权限头仍依赖网关清理及可信服务网络，不能把断言说成覆盖整个请求。
 
-在 `AuthFilter`（`order = -100`）之后，网关还执行 `TenantHeaderValidationFilter`（`order = 100`），作为 `/api/**` 路径的租户头兜底守卫：它跳过认证公开白名单与全部 `/api/auth/**` 路径，对其他受保护业务请求若发现 `X-Tenant-Id` 缺失或空白直接返回 HTTP 400 JSON（`code=400, data=null`），防止空租户请求穿透到下游服务。
+在 AuthFilter（order = -100）之后，网关还执行 TenantHeaderValidationFilter（order = 100），作为 `/api/**` 路径的租户头兜底守卫：它跳过认证公开白名单与全部 `/api/auth/**` 路径，对其他受保护业务请求若发现 X-Tenant-Id 缺失或空白直接返回 HTTP 400 JSON（code=400, data=null），防止空租户请求穿透到下游服务。
+
+![网关认证与租户头传递链路：清理客户端外来头并向业务服务注入核验后的可信身份](../images/zh-CN/evidence-gateway-routes-security.png)
 
 ## 第三步：先验证来源，再建立请求身份
 
@@ -92,7 +94,7 @@ common-service 在开启租户能力时注册下面的处理器。企业来自�
 
 requireTenantId 在缺少合法服务身份时失败，不是随便找一个默认企业继续执行。appliesTo 则回答“这是不是本服务负责的租户业务表”。
 
-完整仓库里，11 个接入 `common-service` 的业务服务均开启了 `TenantLine` 租户拦截：CRM（`crm_`）、SRM（`srm_`）、采购（`proc_`）、资产（`ast_`），以及全部 7 大 ERP 服务——主数据（`md_`）、库存（`inv_`）、财务（`fin_`）、销售（`sales_`）、制造（`manufacturing_`）、项目（`prj_`）、人力（`hr_`）。这些策略均不拦 `sys_mq_message`（含 Outbox 的服务），否则跨租户后台中继会漏扫其他企业的待发消息。不要给所有表统一套一个有 `tenant_id` 的假设。
+完整仓库里，11 个接入 common-service 的业务服务均开启了 TenantLine 租户拦截：CRM（crm_）、SRM（srm_）、采购（proc_）、资产（ast_），以及全部 7 大 ERP 服务——主数据（md_）、库存（inv_）、财务（fin_）、销售（sales_）、制造（manufacturing_）、项目（prj_）、人力（hr_）。这些策略均不拦 sys_mq_message（含 Outbox 的服务），否则跨租户后台中继会漏扫其他企业的待发消息。不要给所有表统一套一个有 tenant_id 的假设。
 
 ## 同一工程里，还有哪些不同路径
 
@@ -128,5 +130,7 @@ Workflow 的 MybatisPlusConfig 读取 TenantInfoHolder，当前有下面的默�
 ## 查询之后，写操作还有自己的条件
 
 即使已经限定企业，修改申请还需要操作权限、行级归属、当前状态、版本和影响行数等检查。读列表时“看不到”与修改时“不能改”是两层责任，不能互相替代。
+
+![服务端 403 权限拒绝反馈：合法租户请求缺少对应功能权限或归属时仍被后端拦截](../images/zh-CN/core-config-forbidden-403.png)
 
 下一篇继续解释[角色、组织与数据范围](tenancy-permissions.md)，看看企业内部怎样进一步分工。

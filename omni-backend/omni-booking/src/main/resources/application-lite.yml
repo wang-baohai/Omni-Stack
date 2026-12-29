@@ -1,0 +1,28 @@
+# 轻量模式关闭 Nacos，使用静态服务发现。
+spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+    discovery:
+      client:
+        simple:
+          instances:
+            omni-auth:
+              - uri: ${OMNI_AUTH_URL:http://omni-auth:8080}
+            omni-base:
+              - uri: ${OMNI_BASE_URL:http://omni-base:8080}
+            omni-workflow:
+              - uri: ${OMNI_WORKFLOW_URL:http://omni-workflow:8080}
+            omni-master:
+              - uri: ${OMNI_MASTER_URL:http://omni-master:8080}
+            omni-crm:
+              - uri: ${OMNI_CRM_URL:http://omni-crm:8080}
+            omni-flight:
+              - uri: ${OMNI_FLIGHT_URL:http://omni-flight:8080}
+            omni-pricing:
+              - uri: ${OMNI_PRICING_URL:http://omni-pricing:8080}
+            omni-booking:
+              - uri: ${OMNI_BOOKING_URL:http://omni-booking:8080}

@@ -1,0 +1,191 @@
+databaseChangeLog:
+  - changeSet:
+      id: pricing-0007-quota-assessment-schema
+      author: omni-stack
+      labels: database:pricing,pricing-enhancement
+      runInTransaction: false
+      comment: WP-P06 考核量多周期三口径、运单明细、动态调整、延期减免错账三调整池与空舱违约金（6张业务表）
+      preConditions:
+        - dbms:
+            type: mysql
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: prc_quota_period_item
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `prc_quota_period_item` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `quota_id` bigint NOT NULL,
+                `period_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `period_start` date NOT NULL,
+                `period_end` date NOT NULL,
+                `planned_weight` decimal(14,3) NOT NULL DEFAULT 0.000,
+                `planned_uld_count` int NOT NULL DEFAULT 0,
+                `market_completed_weight` decimal(14,3) NOT NULL DEFAULT 0.000 COMMENT '市场口径完成量',
+                `finance_completed_weight` decimal(14,3) NOT NULL DEFAULT 0.000 COMMENT '财务口径完成量',
+                `booking_completed_weight` decimal(14,3) NOT NULL DEFAULT 0.000 COMMENT '订舱口径完成量',
+                `completed_uld_count` int NOT NULL DEFAULT 0,
+                `achievement_rate` decimal(8,4) NOT NULL DEFAULT 0.0000,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_quota_period` (`tenant_id`, `quota_id`, `period_code`),
+                KEY `idx_prc_quota_p_date` (`tenant_id`, `period_start`, `period_end`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核量多周期三口径完成追踪表';
+
+              CREATE TABLE `prc_quota_awb_detail` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `quota_id` bigint NOT NULL,
+                `period_item_id` bigint DEFAULT NULL,
+                `flt_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '航班唯一标识（EQ按fltId合并）',
+                `flight_no` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_date` date NOT NULL,
+                `policy_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'BLBK闭口/BLKK开口/OPTIMAL优选',
+                `awb_prefix` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `awb_no` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `bln_uld` int NOT NULL DEFAULT 0 COMMENT '结算板箱数',
+                `bln_pivot_weight` decimal(14,3) NOT NULL DEFAULT 0.000 COMMENT '结算基重',
+                `bln_weight_diff` decimal(14,3) NOT NULL DEFAULT 0.000 COMMENT '结算超重差额',
+                `actual_weight` decimal(14,3) NOT NULL DEFAULT 0.000,
+                `is_iata` tinyint NOT NULL DEFAULT 0 COMMENT '是否IATA运单（1时不参与EQ Pivot计算）',
+                `segment_status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SS' COMMENT '仅SS计入考核',
+                `source_event_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_q_awb` (`tenant_id`, `quota_id`, `flt_id`, `awb_prefix`, `awb_no`),
+                KEY `idx_prc_q_flt` (`tenant_id`, `flt_id`, `policy_type`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核量运单明细与EQ清单元数据表';
+
+              CREATE TABLE `prc_quota_adjust` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `adjust_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quota_id` bigint NOT NULL,
+                `adjust_scope` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'TOTAL总量调整/FLIGHT_DYNAMIC航班动态调整',
+                `flt_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_date` date DEFAULT NULL,
+                `delta_weight` decimal(14,3) NOT NULL DEFAULT 0.000,
+                `delta_uld_count` int NOT NULL DEFAULT 0,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'APPLIED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_q_adj_no` (`tenant_id`, `adjust_no`),
+                KEY `idx_prc_q_adj_qid` (`tenant_id`, `quota_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核量总量与航班动态调整表';
+
+              CREATE TABLE `prc_quota_relief` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `relief_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `batch_no` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `quota_id` bigint NOT NULL,
+                `relief_type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'DELAY延期/REDUCTION减免/WRONG_ACCOUNT错账',
+                `awb_no` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `relief_weight` decimal(14,3) NOT NULL DEFAULT 0.000,
+                `extend_days` int NOT NULL DEFAULT 0,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT/APPROVING/APPROVED/REJECTED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_q_rel_no` (`tenant_id`, `relief_no`),
+                KEY `idx_prc_q_rel_type` (`tenant_id`, `relief_type`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考核量延期/减免/错账三类调整池表';
+
+              CREATE TABLE `prc_penalty_rule` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `rule_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `rule_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `sales_policy_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `calc_mode` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'FIXED_UNIT固定单价/REF_PRICE_PCT参考价百分比',
+                `fixed_unit_price` decimal(18,4) DEFAULT NULL,
+                `ref_price_pct` decimal(8,4) DEFAULT NULL,
+                `grace_threshold_pct` decimal(8,4) NOT NULL DEFAULT 0.9000 COMMENT '达标豁免线（默认90%免罚）',
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_pen_rule` (`tenant_id`, `rule_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='空舱违约金规则表';
+
+              CREATE TABLE `prc_penalty_record` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `bill_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `batch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `quota_id` bigint NOT NULL,
+                `agreement_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `rule_id` bigint DEFAULT NULL,
+                `period_start` date NOT NULL,
+                `period_end` date NOT NULL,
+                `shortfall_weight` decimal(14,3) NOT NULL DEFAULT 0.000,
+                `unit_penalty` decimal(18,4) NOT NULL DEFAULT 0.0000,
+                `penalty_amount` decimal(18,4) NOT NULL DEFAULT 0.0000,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'GENERATED' COMMENT 'GENERATED/CONFIRMED/WAIVED',
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_pen_bill` (`tenant_id`, `bill_no`),
+                KEY `idx_prc_pen_batch` (`tenant_id`, `batch_no`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='空舱违约金账单表';
+
+  - changeSet:
+      id: pricing-0007-quota-assessment-seed
+      author: omni-stack
+      labels: database:pricing,pricing-enhancement
+      runInTransaction: false
+      comment: WP-P06 预置空舱违约金规则种子
+      preConditions:
+        - dbms:
+            type: mysql
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: "SELECT COUNT(*) FROM prc_penalty_rule WHERE tenant_id = 1 AND rule_code = 'PEN-INTL-FIXED'"
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              INSERT INTO prc_penalty_rule (tenant_id, rule_code, rule_name, di, origin, dest, sales_policy_code, calc_mode, fixed_unit_price, ref_price_pct, grace_threshold_pct, currency_code, status, remark, create_by) VALUES
+              (1, 'PEN-INTL-FIXED', '国际包量固定单价空舱罚则', 'I', 'PVG', 'LAX', 'CONTRACT', 'FIXED_UNIT', 8.5000, NULL, 0.9000, 'CNY', 'ACTIVE', '达成率低于90%按未完成重量8.5元/kg计罚', 'system'),
+              (1, 'PEN-INTL-PCT', '国际闭口参考价百分比罚则', 'I', NULL, NULL, 'BLBK', 'REF_PRICE_PCT', NULL, 0.3000, 0.9500, 'CNY', 'ACTIVE', '达成率低于95%按参考价30%计罚', 'system');

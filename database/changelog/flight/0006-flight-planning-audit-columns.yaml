@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: flight-0006-planning-audit-columns
+      author: omni-stack
+      context: flight
+      comment: 补齐 WP-03 运力池统计与编排发布 6 张表的 BaseEntity 审计字段（create_by/update_by/update_time）
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE flt_season_pool_statis
+                ADD COLUMN create_by VARCHAR(64) DEFAULT 'system' COMMENT '创建人',
+                ADD COLUMN update_by VARCHAR(64) DEFAULT 'system' COMMENT '更新人';
+              ALTER TABLE flt_capacity_plan_flight
+                ADD COLUMN create_by VARCHAR(64) DEFAULT 'system' COMMENT '创建人',
+                ADD COLUMN update_by VARCHAR(64) DEFAULT 'system' COMMENT '更新人';
+              ALTER TABLE flt_capacity_plan_maintenance
+                ADD COLUMN update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                ADD COLUMN create_by VARCHAR(64) DEFAULT 'system' COMMENT '创建人',
+                ADD COLUMN update_by VARCHAR(64) DEFAULT 'system' COMMENT '更新人';
+              ALTER TABLE flt_capacity_publish_flight_id
+                ADD COLUMN update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                ADD COLUMN create_by VARCHAR(64) DEFAULT 'system' COMMENT '创建人',
+                ADD COLUMN update_by VARCHAR(64) DEFAULT 'system' COMMENT '更新人';
+              ALTER TABLE flt_capacity_publish_flight
+                ADD COLUMN create_by VARCHAR(64) DEFAULT 'system' COMMENT '创建人',
+                ADD COLUMN update_by VARCHAR(64) DEFAULT 'system' COMMENT '更新人';
+              ALTER TABLE flt_capacity_income_version
+                ADD COLUMN update_by VARCHAR(64) DEFAULT 'system' COMMENT '更新人';
+      rollback:
+        - sql:
+            sql: SELECT 1;

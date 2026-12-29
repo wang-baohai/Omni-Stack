@@ -1,12 +1,14 @@
-/* 阅读版式：紧凑导航，优先给正文、表格和图表留出宽度；不改变站点信息架构。 */
+/* 阅读版式：紧凑导航，统一人工技术手册阅读观感，消除正文异色代码块与杂乱加粗。 */
 :root {
   --vp-layout-max-width: 100%;
-  --vp-sidebar-width: 240px;
+  --vp-sidebar-width: 248px;
 }
 
 .vp-doc {
   max-width: none;
   margin-inline: auto;
+  color: var(--vp-c-text-1);
+  font-family: var(--vp-font-family-base);
 }
 
 /* 覆盖默认主题带页内目录时的 688px 限宽。 */
@@ -25,6 +27,42 @@
   .VPDoc.has-sidebar .aside-container,
   .VPDoc.has-sidebar .aside-curtain { width: 168px; }
   .VPDoc.has-sidebar .aside .outline-link { white-space: normal; line-height: 1.5; padding-block: 4px; }
+}
+
+/* 正文行内 code 统一继承正文字色、字体与字号，取消异色背景胶囊，仅保留独立代码块区分。 */
+.vp-doc :not(pre) > code,
+.vp-doc a > code,
+.vp-doc li > code,
+.vp-doc td > code,
+.vp-doc th > code,
+.vp-doc blockquote code {
+  color: inherit;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+
+/* 正文段落、列表、表格单元格与引用块统一不加粗，仅标题（h1-h6）与表头（th）保留结构层级。 */
+.vp-doc p strong,
+.vp-doc li strong,
+.vp-doc td strong,
+.vp-doc blockquote strong,
+.vp-doc p b,
+.vp-doc li b,
+.vp-doc td b,
+.vp-doc blockquote b {
+  font-weight: 400;
+  color: inherit;
+}
+
+/* 保持链接克制清晰，不与正文产生刺眼跳色。 */
+.vp-doc a {
+  font-weight: 400;
+  text-underline-offset: 3px;
 }
 
 .vp-doc div[class*='language-'] {
@@ -56,6 +94,9 @@
 .vp-doc img {
   max-width: 100%;
   height: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  margin: 12px 0;
 }
 
 .vp-doc table {

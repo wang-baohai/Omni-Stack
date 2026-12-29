@@ -1,12 +1,12 @@
 # common-service：Servlet サービスの身元・テナント・データ権限の基盤
 
-`omni-common-service` は 10 個の common モジュールの中で最も業務寄りです。Servlet の身元チェーン、テナントとデータ権限のインターセプタ、データ範囲アスペクト、内部 API 認証、XSS 設定キャッシュ、起動時検証を組み合わせます。
+omni-common-service は 10 個の common モジュールの中で最も業務寄りです。Servlet の身元チェーン、テナントとデータ権限のインターセプタ、データ範囲アスペクト、内部 API 認証、XSS 設定キャッシュ、起動時検証を組み合わせます。
 
-**Servlet 専用**です。Gateway は WebFlux であり、ここのフィルタやアスペクトを組み込みしません。
+Servlet 専用です。Gateway は WebFlux であり、ここのフィルタやアスペクトを組み込みしません。
 
 ## 0. 1 リクエストの流れ
 
-外部リクエストがゲートウェイ経由で Servlet 業務サービスに入ると、ゲートウェイ断言の事前検証、身元ヘッダ解析、データ範囲アスペクト、MyBatis インターセプタチェーンを順に通過し、すべての DB アクセスに信頼できる身元・テナント分離・データ権限条件が付与されます。リクエスト終了時にはフィルタが `finally` でスレッドコンテキストを一括クリアし、スレッド再利用による身元の混線を防ぎます。
+外部リクエストがゲートウェイ経由で Servlet 業務サービスに入ると、ゲートウェイ断言の事前検証、身元ヘッダ解析、データ範囲アスペクト、MyBatis インターセプタチェーンを順に通過し、すべての DB アクセスに信頼できる身元・テナント分離・データ権限条件が付与されます。リクエスト終了時にはフィルタが finally でスレッドコンテキストを一括クリアし、スレッド再利用による身元の混線を防ぎます。
 
 ```mermaid
 sequenceDiagram
@@ -29,11 +29,11 @@ sequenceDiagram
 
 ### 問題
 
-サービスはクライアント自己申告の `X-User-Id` を信頼できません。身元はゲートウェイが検証・署名し、サービス側でも再検証します。
+サービスはクライアント自己申告の X-User-Id を信頼できません。身元はゲートウェイが検証・署名し、サービス側でも再検証します。
 
 ### 使い方
 
-業務コードは `ServiceIdentityContext.require()` / `requireTenantId()` で現在の身元を読みます。フィルタは自動設定されます。
+業務コードは ServiceIdentityContext.require() / requireTenantId() で現在の身元を読みます。フィルタは自動設定されます。
 
 ### 実装原文
 
@@ -64,9 +64,9 @@ sequenceDiagram
 
 | 層 | 仕組み | 失敗時 |
 | --- | --- | --- |
-| ゲートウェイ断言（任意） | `X-Gateway-Assertion`、HmacSHA256、TTL 300 秒、`GATEWAY_ASSERTION_SECRET` ≥ 32 バイト | 403 |
-| 身元ヘッダ解析 | `X-User-Id` / `X-Tenant-Id` は正の整数 | 401 |
-| コンテキスト読み取り | `ServiceIdentityContext.require()` が userId/tenantId を検証 | BusinessException(403) |
+| ゲートウェイ断言（任意） | X-Gateway-Assertion、HmacSHA256、TTL 300 秒、GATEWAY_ASSERTION_SECRET ≥ 32 バイト | 403 |
+| 身元ヘッダ解析 | X-User-Id / X-Tenant-Id は正の整数 | 401 |
+| コンテキスト読み取り | ServiceIdentityContext.require() が userId/tenantId を検証 | BusinessException(403) |
 
 ```java
         if (!pathPolicy.isPublicOrManagement(uri)
@@ -82,15 +82,19 @@ sequenceDiagram
 
 ### 境界と失敗復旧
 
-- `X-Gateway-Forwarded: true` は**暗号学的証明ではありません**。ゲートウェイ断言が有効な場合のみ HMAC 検証を行います。本番の業務ポートはネットワーク境界が必要です。
+- X-Gateway-Forwarded: true は暗号学的証明ではありません。ゲートウェイ断言が有効な場合のみ HMAC 検証を行います。本番の業務ポートはネットワーク境界が必要です。
 - Servlet 専用で、Gateway は独自の WebFlux フィルタを持ちます。
-- コンテキストは `finally` でクリアします。スレッドプールで身元が混線する場合は、フィルタを迂回する入口や非同期スレッドを確認します。
+- コンテキストは finally でクリアします。スレッドプールで身元が混線する場合は、フィルタを迂回する入口や非同期スレッドを確認します。
+
+上流ゲートウェイの AuthFilter ホワイトリストと内部ルート遮断（no://op）がここの事前認証フィルターと連携し、エンドツーエンドの認証信頼チェーンを構成します。
+
+![ゲートウェイ AuthFilter ホワイトリストと内部ルート遮断ポリシーの証拠](../images/ja-JP/evidence-gateway-routes-security.png)
 
 ## 2. 永続化ポリシーとインターセプタ順序
 
 ### 問題
 
-テナント分離とデータ権限は全 SQL に一貫して適用され、順序も正しくなければなりません。テナント条件 → データ範囲 → 楽観ロック → ページングであり、現行順序は **TenantLine → DataPermission → OptimisticLocker → Pagination** に固定されています。
+テナント分離とデータ権限は全 SQL に一貫して適用され、順序も正しくなければなりません。テナント条件 → データ範囲 → 楽観ロック → ページングであり、現行順序は TenantLine → DataPermission → OptimisticLocker → Pagination に固定されています。
 
 ### 実装原文
 
@@ -126,9 +130,9 @@ sequenceDiagram
 
 ### 組み込み条件
 
-- `@ConditionalOnClass(MybatisPlusInterceptor.class)`。
-- `omni.service.tenant.enabled=true` または `omni.service.data-scope.enabled=true`。
-- テナント機能を有効にする場合は `TenantTablePolicy` が、データ権限を有効にする場合は `DataScopeTablePolicy` が**それぞれ 1 つだけ**必要です。満たさないと起動に失敗します。無効な機能のポリシーは不要です。
+- @ConditionalOnClass(MybatisPlusInterceptor.class)。
+- omni.service.tenant.enabled=true または omni.service.data-scope.enabled=true。
+- テナント機能を有効にする場合は TenantTablePolicy が、データ権限を有効にする場合は DataScopeTablePolicy がそれぞれ 1 つだけ必要です。満たさないと起動に失敗します。無効な機能のポリシーは不要です。
 
 ```java
         T bean = provider.getIfUnique();
@@ -139,9 +143,13 @@ sequenceDiagram
 
 ### 境界と失敗復旧
 
-- `TenantLine` はポリシーがテナント表と宣言した表だけを処理します。`sys_mq_message` のような横断表はポリシーで除外しないと、リレーが走査できなくなります。
-- この Bean は `omni-common-mybatis` の既定チェーンを**丸ごと置き換え**、重なりません。
-- データ範囲ポリシーが `null` を返すと条件を追加しません。許容可否はポリシーと書き込み認可で決まり、インターセプタだけでは判断できません。
+- TenantLine はポリシーがテナント表と宣言した表だけを処理します。sys_mq_message のような横断表はポリシーで除外しないと、リレーが走査できなくなります。
+- この Bean は omni-common-mybatis の既定チェーンを丸ごと置き換え、重なりません。
+- データ範囲ポリシーが null を返すと条件を追加しません。許容可否はポリシーと書き込み認可で決まり、インターセプタだけでは判断できません。
+
+下図は、インターセプターチェーンにおいてデータ権限がページネーションプラグインより先に登録される重要ソース順序を検証したものです。
+
+![MyBatisPlusConfig でデータ権限がページネーションより先に登録される順序証拠](../images/ja-JP/evidence-common-mybatis-chain.png)
 
 ## 3. データ範囲アスペクト
 
@@ -168,10 +176,10 @@ sequenceDiagram
 
 ### 境界と失敗復旧
 
-- `@Order(300)` はこのアスペクトの順序値です。トランザクションやセキュリティとの前後関係は相手の順序値と設定にも依存するため、必ずトランザクションの後に実行されるとは言えません。
-- `validate` は返却された userId/tenantId/permissionCode が現在の身元と一致するか検証し、不一致は 403 です。権限サービスが誤った範囲を返すのを防ぐ要です。
-- `finally` でコンテキストをクリアし、非同期スレッドは継承しません。
-- アスペクトは**可視範囲**をバインドするだけで、書き込みの行単位認可を代替しません。
+- @Order(300) はこのアスペクトの順序値です。トランザクションやセキュリティとの前後関係は相手の順序値と設定にも依存するため、必ずトランザクションの後に実行されるとは言えません。
+- validate は返却された userId/tenantId/permissionCode が現在の身元と一致するか検証し、不一致は 403 です。権限サービスが誤った範囲を返すのを防ぐ要です。
+- finally でコンテキストをクリアし、非同期スレッドは継承しません。
+- アスペクトは可視範囲をバインドするだけで、書き込みの行単位認可を代替しません。
 
 ## 4. 内部 API 認証
 
@@ -205,9 +213,9 @@ sequenceDiagram
 
 ### 境界
 
-- `pathPolicy.isInternal(uri)` に一致するパスだけをフィルタします。
-- トークンは `omni.service.internal-api.token` で、32 文字以上かつ既定値でない必要があります（第 7 節）。
-- 内部エンドポイントはユーザー権限コードを持たず、**認可は呼び出し側の業務サービス**が担います。
+- pathPolicy.isInternal(uri) に一致するパスだけをフィルタします。
+- トークンは omni.service.internal-api.token で、32 文字以上かつ既定値でない必要があります（第 7 節）。
+- 内部エンドポイントはユーザー権限コードを持たず、認可は呼び出し側の業務サービスが担います。
 - ゲートウェイのユーザー認証とは別チェーンで、互いに代替できません。
 
 ## 5. XSS キャッシュと Auth からの再取得
@@ -274,7 +282,7 @@ sequenceDiagram
 public class ServiceAuthClientAutoConfiguration {
 ```
 
-`InternalFeignHeadersFactory`、`DataScopeResolver`、`XssSettingsResolver` を提供し、いずれもサービス定義 Bean で上書きできます。
+InternalFeignHeadersFactory、DataScopeResolver、XssSettingsResolver を提供し、いずれもサービス定義 Bean で上書きできます。
 
 ### 境界と失敗復旧
 
@@ -305,7 +313,7 @@ public class ServiceAuthClientAutoConfiguration {
 
 ### 境界
 
-- いずれかの機能が有効なら、サービス名/表示名の非空、管理/公開/内部パスが `/` で始まることを検証します。
+- いずれかの機能が有効なら、サービス名/表示名の非空、管理/公開/内部パスが / で始まることを検証します。
 - 全機能が無効なら即座に戻ります。
 - 起動検証の通過は実行時の身元が有効という意味ではなく、設定の形が正しいことだけを意味します。
 
@@ -325,7 +333,7 @@ public class ServiceAuthClientAutoConfiguration {
     }
 ```
 
-Consumer は処理後に `InboxMetrics.record(destination, result)` を呼びます。メトリクス名は `omni.inbox.operations`、destination と result でタグ付けします。
+Consumer は処理後に InboxMetrics.record(destination, result) を呼びます。メトリクス名は omni.inbox.operations、destination と result でタグ付けします。
 
 ### 境界
 
@@ -334,11 +342,11 @@ Consumer は処理後に `InboxMetrics.record(destination, result)` を呼びま
 
 ## 9. ERP サービス横断の共通協業コンポーネント
 
-7 大 ERP サービスの組み込みに伴い、`omni-common-service` には業務サービス間で再利用する協業コンポーネントが追加されました（計 11 の業務サービスが本モジュールを導入：`crm`、`srm`、`procurement`、`asset`、`master`、`inventory`、`finance`、`sales`、`manufacturing`、`project`、`hr`）：
+7 大 ERP サービスの組み込みに伴い、omni-common-service には業務サービス間で再利用する協業コンポーネントが追加されました（計 11 の業務サービスが本モジュールを導入：crm、srm、procurement、asset、master、inventory、finance、sales、manufacturing、project、hr）：
 
-- **期首残高設定の共通ストレージと DTO**（`OrderOpeningDtos` / `OrderOpeningStore`）：購買・販売などの注文系期首取込に対する統一構造と冪等永続化ラッパーを提供；
-- **税務設定プロジェクション**（`ApprovedTaxProjection`）：購買・販売・財務が承認済み税務設定を共有するための読み取り専用プロジェクション構造；
-- **プロジェクト帰属と収益委任**（`ProjectOrderAccess` / `ProjectOrderClient` / `ProjectProfitDelegation`）：サービス横断のプロジェクト検証および HMAC 署名付きプロジェクト収益照会委任メカニズムを提供。
+- 期首残高設定の共通ストレージと DTO（OrderOpeningDtos / OrderOpeningStore）：購買・販売などの注文系期首取込に対する統一構造と冪等永続化ラッパーを提供；
+- 税務設定プロジェクション（ApprovedTaxProjection）：購買・販売・財務が承認済み税務設定を共有するための読み取り専用プロジェクション構造；
+- プロジェクト帰属と収益委任（ProjectOrderAccess / ProjectOrderClient / ProjectProfitDelegation）：サービス横断のプロジェクト検証および HMAC 署名付きプロジェクト収益照会委任メカニズムを提供。
 
 ## 付録：機能族と検証
 
@@ -346,7 +354,7 @@ Consumer は処理後に `InboxMetrics.record(destination, result)` を呼びま
 | --- | --- |
 | 身元チェーン | フィルタテストとゲートウェイ断言定数 |
 | 永続化ポリシー | ServicePersistenceAutoConfigurationTest、asset MybatisPlusConfigTest |
-| データ範囲アスペクト | `@ServiceDataScope` を使う Controller テスト |
+| データ範囲アスペクト | @ServiceDataScope を使う Controller テスト |
 | 内部 API 認証 | InternalApiAuthenticationFilterTest（common/asset/procurement/srm） |
 | XSS キャッシュ | CachedServiceXssConfigProvider の挙動 |
 | Auth クライアント | ServiceAuthClientAutoConfiguration の条件 |
@@ -358,6 +366,6 @@ Consumer は処理後に `InboxMetrics.record(destination, result)` を呼びま
 <details>
 <summary>事実境界とソース範囲に関する注記</summary>
 
-事実境界：本モジュールは 35 個の Java ファイルで構成され、11 の業務サービス（`crm`/`srm`/`procurement`/`asset`/`master`/`inventory`/`finance`/`sales`/`manufacturing`/`project`/`hr`）をカバーします。今回はアプリを起動しておらず、組み込み結論はソース条件に基づきます。
+事実境界：本モジュールは 35 個の Java ファイルで構成され、11 の業務サービス（crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr）をカバーします。今回はアプリを起動しておらず、組み込み結論はソース条件に基づきます。
 
 </details>

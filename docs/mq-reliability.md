@@ -4,12 +4,16 @@
 
 ## 1. 架构概览
 
-`ReliableMessageRelay` 定义在 common-core；common-mqlog 提供本地 Outbox、XXL-JOB 中继和发送策略。Base 的管理聚合目前只覆盖 Base 与 CRM，不能据此断言其他服务的 Outbox 已显示在统一页面。`omni-common-mqlog` 直接依赖出现在 11 个服务，但各服务是否声明 Stream binding、是否启用中继与具体业务消费者应查 catalog 与运行配置；依赖数不等于实际生产方数量。
+ReliableMessageRelay 定义在 common-core；common-mqlog 提供本地 Outbox、XXL-JOB 中继和发送策略。Base 的管理聚合目前只覆盖 Base 与 CRM，不能据此断言其他服务的 Outbox 已显示在统一页面。omni-common-mqlog 直接依赖出现在 11 个服务，但各服务是否声明 Stream binding、是否启用中继与具体业务消费者应查 catalog 与运行配置；依赖数不等于实际生产方数量。
 
 - 入队生成唯一 msgId、序列化 payload、校验正 tenantId，并写入本服务的 sys_mq_message。当前 broker_type 固定为 rocketmq。
 - 四参数 send 使用 REQUIRED。业务与 Outbox 的原子性要求调用发生在同一数据源、同一有效本地事务内；Controller 的 @OperLog 后处理不能自动证明已结束的业务事务与日志入队原子提交。
 - 当前模板把 topic 字段写为 bindingName；真正的 RocketMQ destination 由 Stream binding 配置决定。Base 的 operlog-out-0 绑定 operlog-topic。
 - 可靠性以至少一次投递为目标。发送成功后、SENT 更新前崩溃仍可能重投；消费端必须幂等。退避、积压、停机和死信处理影响完成时间，不存在统一“最多10秒”的承诺。
+
+下图核验了 ReliableMessageRelay 发送接口与 database/changelog/common/0001-mq-schema.yaml 中 sys_mq_message 的唯一建表定义：
+
+![ReliableMessageRelay 与 0001-mq-schema.yaml Outbox 表结构证据](images/zh-CN/evidence-common-mqlog-outbox.png)
 
 ## 2. 消息生命周期
 
@@ -26,10 +30,14 @@
 
 失败次数在数据库原子递增。默认 max_retry=3 表示第3次失败进入死信：第1次失败设置20秒退避，第2次40秒，第3次清空 next_retry_time，不再等待80秒。未知 broker_type 同样进入此失败状态机。实际再次执行还需等调度轮询。
 
-- `POST /api/base/mq-message/{msgId}/resend`：仅 FAILED/DEAD_LETTER；CAS 重置为 PENDING、retry_count=0 并清除退避/错误。要求 base:mqmessage:resend 且异步投递已启用。
-- `POST /api/base/mq-message/{msgId}/skip`：仅 DEAD_LETTER → SKIPPED，要求 base:mqmessage:skip。
+- POST /api/base/mq-message/{msgId}/resend：仅 FAILED/DEAD_LETTER；CAS 重置为 PENDING、retry_count=0 并清除退避/错误。要求 base:mqmessage:resend 且异步投递已启用。
+- POST /api/base/mq-message/{msgId}/skip：仅 DEAD_LETTER → SKIPPED，要求 base:mqmessage:skip。
 - 状态已变更、终态重复操作返回 HTTP 200 / 业务码400；没有功能权限返回 HTTP403 / 业务码403。界面确认框与“指令已提交”提示都不代表投递已完成。
-- mqRelayHandler 使用 @XxlJob + @SystemJobMeta；注册器默认 cron 为 `0/10 * * * * ?`，就绪后注册并启动，注册失败每10秒重试，最多12次。各服务执行器 AppName 分离。
+- mqRelayHandler 使用 @XxlJob + @SystemJobMeta；注册器默认 cron 为 0/10 * * * * ?，就绪后注册并启动，注册失败每10秒重试，最多12次。各服务执行器 AppName 分离。
+
+管理员可在平台的统一 MQ 消息管理界面按租户检索投递状态、错误详情，并对死信执行人工重发或跳过：
+
+![平台统一 MQ 消息监控与死信处理界面](images/zh-CN/platform-mq-messages.png)
 
 ## 3. 租户隔离
 

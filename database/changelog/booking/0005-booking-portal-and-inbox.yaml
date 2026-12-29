@@ -1,0 +1,65 @@
+databaseChangeLog:
+  - changeSet:
+      id: booking-0005-portal-and-inbox
+      author: omni-stack
+      labels: database:booking,adoption-baseline
+      runInTransaction: false
+      comment: omni_booking 代理人门户绑定、站内信通知与事件幂等收件箱
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `bkg_agent_portal_user` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `user_id` bigint NOT NULL COMMENT 'omni_auth.sys_user.id',
+                `agent_partner_id` bigint DEFAULT NULL COMMENT 'omni_master.md_partner.id',
+                `agent_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '代理人代码',
+                `acc_agent_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '结算六字码',
+                `vip_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '大客户代码(非空表示大客户账号)',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_portal_user` (`tenant_id`, `user_id`),
+                KEY `idx_bkg_portal_agent` (`tenant_id`, `agent_code`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='代理人门户账号映射';
+
+              CREATE TABLE `bkg_portal_notification` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agent_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `vip_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `res_id` bigint NOT NULL,
+                `action` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `title` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `content` varchar(2000) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `read_flag` tinyint NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_notif_agent` (`tenant_id`, `agent_code`, `read_flag`, `create_time`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='代理人门户订舱站内通知';
+
+              CREATE TABLE `bkg_event_inbox` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `event_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `event_type` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `payload_sha256` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `processed_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_event_inbox` (`tenant_id`, `event_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订舱服务事件消费幂等收件箱';

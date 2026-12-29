@@ -8,6 +8,8 @@ Spring Cloud Streamは共通の送信インターフェースを提供します�
 
 Outboxはローカルコミットと後続の送信の間を補い、RocketMQが受け取りと配送を、消費側が業務処理を担当します。一つの段階の成功だけでは他の段階の成功を証明できません。
 
+![MQ・Outbox 監視ダッシュボード：Outbox 状態分布、最古メッセージ待機時間、中継配送レートを個別に確認する](../images/ja-JP/monitor-mq.png)
+
 ## 実際の送信メソッドを読む
 
 現在のRocketMQ送信戦略のメソッド全体です。
@@ -34,5 +36,7 @@ omniMessageIdはOutbox記録を、omniProducerTraceIdは生成時のログを探
 ## 中継と送信戦略を残す理由
 
 中継は取得、状態、待機、デッドレターをまとめて扱い、送信戦略は実際の送信機構を扱います。現在の保存テンプレートはbroker_typeをrocketmqに固定します。他のBrokerにはMessageSenderだけでなく、保存契約、binding設定、失敗処理、検証も必要です。クラスを一つ追加しただけでは切り替え完了ではありません。
+
+![common-mqlog の Outbox と送信戦略の階層構造：中継状態機械と具体的な Broker アダプタを分離する](../images/ja-JP/evidence-common-mqlog-outbox.png)
 
 次は[Outboxとトランザクション](mq-outbox.jp.md)を見ます。

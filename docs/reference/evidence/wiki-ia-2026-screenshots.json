@@ -1,0 +1,58 @@
+{
+  "suite": "wiki-ia-2026-screenshots",
+  "runtime_mode": "external",
+  "captured_at": "2026-12-26T14:16:49.729Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "total_images": 4,
+  "page_errors": 0,
+  "failed_api_calls": 0,
+  "images": [
+    {
+      "id": "platform-admin-dashboard-zh-CN",
+      "module": "platform",
+      "flow": "admin-dashboard",
+      "step": "dashboard",
+      "locale": "zh-CN",
+      "route": "/admin/dashboard",
+      "image": "docs/images/zh-CN/platform-admin-dashboard.png",
+      "image_sha256": "84e0ae57921fd98dca0511b2331a398494a726e5056a5f52f08252e417be8741",
+      "purpose": "管理端运行概览仪表盘（集中查看平台用户、系统健康与核心运维统计指标）"
+    },
+    {
+      "id": "platform-admin-dashboard-en-US",
+      "module": "platform",
+      "flow": "admin-dashboard",
+      "step": "dashboard",
+      "locale": "en-US",
+      "route": "/admin/dashboard",
+      "image": "docs/images/en-US/platform-admin-dashboard.png",
+      "image_sha256": "cdc2ede04b57dc9c9e9147dd858128ece74566fbb316b95e729725f4b7f23abc",
+      "purpose": "管理端运行概览仪表盘（集中查看平台用户、系统健康与核心运维统计指标）"
+    },
+    {
+      "id": "platform-admin-dashboard-ja-JP",
+      "module": "platform",
+      "flow": "admin-dashboard",
+      "step": "dashboard",
+      "locale": "ja-JP",
+      "route": "/admin/dashboard",
+      "image": "docs/images/ja-JP/platform-admin-dashboard.png",
+      "image_sha256": "ddcbce805b3868f62e76b5b2bf16ac19d7dcf7c3a905e7f28c04bfd8bdc235dd",
+      "purpose": "管理端运行概览仪表盘（集中查看平台用户、系统健康与核心运维统计指标）"
+    },
+    {
+      "id": "platform-admin-dashboard-ko-KR",
+      "module": "platform",
+      "flow": "admin-dashboard",
+      "step": "dashboard",
+      "locale": "ko-KR",
+      "route": "/admin/dashboard",
+      "image": "docs/images/ko-KR/platform-admin-dashboard.png",
+      "image_sha256": "2d4dd0be39a2736bee5da763bea3e9f4236fe35250ee5b69dd236434db7ff83f",
+      "purpose": "管理端运行概览仪表盘（集中查看平台用户、系统健康与核心运维统计指标）"
+    }
+  ]
+}

@@ -16,6 +16,8 @@
 
 Record time and time zone, tenant, local job ID, executor group, remote job ID and log ID. Keep passwords, cookies and complete sensitive arguments out of public reports.
 
+![Handler execution failure log view: retains masked error messages in personal job logs to support layered troubleshooting](../images/en-US/scheduling-ui-handler-failure.png)
+
 ## Why registration errors sometimes retain a local row
 
 This is the actual branch when lookup or cleanup also fails. The remote outcome is unknown; deleting the local row would discard the recovery association.
@@ -49,6 +51,8 @@ The message carries tenantId explicitly; handlers must not depend on an HTTP thr
 
 Update the type seed, parameter template and assertions together; use forward migrations for structural changes. Changing a dropdown alone is insufficient. These are extension instructions, not a new implemented type or scheduling feature.
 
+![Personal job type catalog configuration page: keeps newly added type codes, enabled flags, and dynamic form templates in sync](../images/en-US/scheduling-job-type.png)
+
 ## Add a system maintenance job
 
 Use both annotations and provide a readable name, default schedule, arguments and routing policy. Assess volume, batching, concurrency, idempotency and post-failure state before scheduling periodic work. Services retain their distinct executor AppNames.
@@ -56,5 +60,7 @@ Use both annotations and provide a readable name, default schedule, arguments an
 ## Verify that an extension works
 
 In the same local Docker environment, use dedicated test identities to verify creation, editing, pausing, manual execution, resuming, genuine scheduled execution, success/failure logs, other-user and cross-tenant rejection, and deletion without remote residue. Preserve real reconciliation failures and recovery evidence.
+
+![Personal job deletion closed-loop verification view: confirms the job is removed from the workspace list and remote scheduler records are cleaned up](../images/en-US/scheduling-ui-deleted.png)
 
 Source matching, unit tests, real Cron execution and image review are separate evidence. Registration and cleanup tests must include lost responses and unknown outcomes, not just the happy path. See the [scheduling facts](../scheduling.en.md) for engineering constraints, or restart at the [chapter introduction](distributed-jobs-principles.en.md).

@@ -54,6 +54,10 @@ deliveryEnabled는 중계와 실행기 두 스위치에 따라 결정됩니다. 
 
 FAILED/DEAD_LETTER만 재전송할 수 있고 resend 권한과 비동기 전달 활성화가 필요합니다. PENDING으로 되돌리고 횟수·백오프를 지우지만 즉시 도착은 아닙니다. 무시는 DEAD_LETTER만 가능하며 skip 권한이 필요합니다. 전달하지 않기로 받아들이는 작업이므로 업무 영향을 먼저 확인합니다.
 
+![데드레터 수동 재전송 확인 대화 상자: 상태, 재전송 권한 및 전달 스위치를 검증한 뒤 PENDING으로 초기화](../images/ko-KR/mq-teaching-resend-confirm.png)
+
+![데드레터 수동 무시 확인 대화 상자: 업무 영향을 확인한 뒤 메시지를 되돌릴 수 없는 SKIPPED 종료 상태로 전환](../images/ko-KR/mq-teaching-skip-confirm.png)
+
 msgId, 출처, 오류, 현재 상태를 확인하고 근거 있는 작업을 한 번 수행합니다. 다른 실행기가 상태를 바꿨다면 CAS가 덮어쓰기를 거부하므로 새로 고칩니다. 녹색이 될 때까지 연속 클릭하거나 DB를 SENT로 바꾸지 마세요. 이번 튜토리얼 촬영에서는 쓰기를 하지 않았습니다.
 
 다음은 [새 업무 연결과 검증](mq-extension.kr.md)입니다.

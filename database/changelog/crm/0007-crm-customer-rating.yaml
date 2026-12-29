@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: crm-0007-customer-rating
+      author: omni-stack
+      context: crm
+      labels: adoption-upgrade
+      comment: 新增市场部客户评级表，支撑航空货运订舱客户评级回写
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE IF NOT EXISTS `crm_customer_rating` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '代理人结算六字码',
+                `station_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '航站三字码',
+                `di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I' COMMENT '国际I/国内D',
+                `rating_result` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '评级结果 S/A/B/C',
+                `rating_score` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '评级分数',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_crm_customer_rating` (`tenant_id`, `agent_six_code`, `station_code`, `di`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='市场部客户评级';

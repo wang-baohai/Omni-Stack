@@ -14,6 +14,8 @@
 
 例如，网关已经认出小李，审批接口仍可拒绝他审批别人的单据。经理有审批权限，业务服务也仍需限制他能处理哪些记录。页面有菜单、按钮能显示，只是用户界面的一部分，不能替代这些服务端检查。
 
+![角色权限分配弹窗：为指定角色精确勾选后端资源操作权限码](../images/zh-CN/system-role-permission-dialog.png)
+
 客户端自己填写一个身份请求头，也不能因此指定自己的租户或管理员身份。网关会处理外来身份头；下游还需要验证网关断言，不能把任意外部文本当作内部可信身份。
 
 ## 需要排查时，再认识令牌中的字段
@@ -50,9 +52,9 @@
     }
 ```
 
-缓存可用就直接返回；没有缓存或缓存已过期，再请求公钥集合。缓存时间由配置控制。网关会检查业务请求的签名，并不等于每次请求都要重新从网络下载公钥。在 `omni-auth` 侧，RSA 密钥对通过 `RedisKeyStoreLoader` 结合 `JWK_ENCRYPT_KEY`（32 字符 AES-256-GCM 密钥）加密持久化到 Redis，确保多实例重启后密钥一致；OAuth2 令牌签发与吊销事件由 `OAuth2TokenEventListener` 统一写入安全审计；且序列化的安全上下文遵循 Jackson 3 PTV 白名单约束。
+缓存可用就直接返回；没有缓存或缓存已过期，再请求公钥集合。缓存时间由配置控制。网关会检查业务请求的签名，并不等于每次请求都要重新从网络下载公钥。在 omni-auth 侧，RSA 密钥对通过 RedisKeyStoreLoader 结合 JWK_ENCRYPT_KEY（32 字符 AES-256-GCM 密钥）加密持久化到 Redis，确保多实例重启后密钥一致；OAuth2 令牌签发与吊销事件由 OAuth2TokenEventListener 统一写入安全审计；且序列化的安全上下文遵循 Jackson 3 PTV 白名单约束。
 
-此外，`omni-auth` 向内部服务开放 4 组受 `X-Internal-Token` 保护的内部控制器：`InternalUserController`、`InternalWorkflowIdentityController`（13 个工作流身份/候选端点）、`InternalSecuritySettingsController`（XSS 与安全配置回源）与 `InternalDataScopeController`（数据范围权威解析）。角色体系经迁移 `0052` 已覆盖平台管理、CRM/SRM/采购/资产及全栈 7 大 ERP 与 BP-MDM-2026 客商/信控专用审批角色。
+此外，omni-auth 向内部服务开放 4 组受 X-Internal-Token 保护的内部控制器：InternalUserController、InternalWorkflowIdentityController（13 个工作流身份/候选端点）、InternalSecuritySettingsController（XSS 与安全配置回源）与 InternalDataScopeController（数据范围权威解析）。角色体系经迁移 0052 已覆盖平台管理、CRM/SRM/采购/资产及全栈 7 大 ERP 与 BP-MDM-2026 客商/信控专用审批角色。
 
 这段代码也不是“所有密钥轮换场景都已经无缝处理”的证明。连接地址、缓存、签名密钥和旧令牌的兼容，需要结合实际配置与测试核对。
 
@@ -60,11 +62,15 @@
 
 不要把完整令牌、密码或 Cookie 贴到问题单、教程截图或公开解码网站。排查通常可以先记录时间、入口、错误提示和经过脱敏的请求关联信息。
 
+![安全审计日志界面：集中追踪登录、踢出、令牌事件与安全配置变更](../images/zh-CN/platform-audit.png)
+
 ## 本地退出、管理员踢出、协议撤销不是同一个动作
 
 点击本项目菜单里的退出，前端会清理 token、权限状态和动态路由。它没有通过一个项目自有的 /api/auth/logout 接口，让此前签发的所有普通 JWT 立刻失效。因此，“我的浏览器回到了登录页”和“那份旧凭据在服务器上被撤销”需要分开看。
 
 管理员踢出在线用户时，项目在授权检查后删除相应在线记录，并把该会话的 jti 放入 24 小时黑名单。该凭据之后访问受保护资源，会经过相应黑名单检查。这也不等于撤销同一用户在所有系统、所有设备上的任意凭据。
+
+![在线用户管理界面：管理员查看活跃会话并强制踢出失效对应 jti](../images/zh-CN/platform-online.png)
 
 Spring 授权服务器还提供 OAuth2/OIDC 协议层的撤销和退出处理。这些机制有自己的授权记录与会话边界，不能因为框架有相应端点，就把它们写成普通密码 JWT 的全局退出实现。
 

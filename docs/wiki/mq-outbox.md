@@ -41,8 +41,12 @@ REQUIRED表示加入已有事务；没有事务时开启自己的事务。业务
 
 msgId是这次消息记录的标识。msgKey是排查用业务键，不应把它当成系统自动提供的唯一幂等约束。业务重复调用send可能创建新的记录，业务入口仍需要自己的请求幂等设计。
 
+![Outbox 发件箱落库与表结构关系：显式 tenantId 校验、PENDING 初始态与 Liquibase 迁移托管](../images/zh-CN/evidence-common-mqlog-outbox.png)
+
 ## 第三步：把提交与发送分开验
 
 在合法业务事务中验证：业务回滚时Outbox也不留下待发记录；业务提交后清单存在。然后另验中继发送、消费者处理与重复消费。只向表里插一条演示消息，不能证明前面的业务事务原子性。
+
+![消息记录查询界面：分阶段核对业务提交后的 Outbox 记录、msgId 与投递状态](../images/zh-CN/platform-mq-messages.png)
 
 下一篇继续看[领取、重试和消费](mq-relay.md)。

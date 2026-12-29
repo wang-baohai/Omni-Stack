@@ -20,7 +20,7 @@ export default defineConfig({
     label: text.label, lang: locale, link: `/${locale}/`,
     themeConfig: {
       nav: buildWikiNav(navigation[locale], text, locale),
-      sidebar: buildWikiSidebar(navigation[locale], text),
+      sidebar: buildWikiSidebar(navigation[locale], text, locale),
       outline: { label: text.outline }, sidebarMenuLabel: text.menu, returnToTopLabel: text.back,
       langMenuLabel: interfaceText[locale].language, darkModeSwitchLabel: interfaceText[locale].appearance,
       lightModeSwitchTitle: interfaceText[locale].light, darkModeSwitchTitle: interfaceText[locale].dark,

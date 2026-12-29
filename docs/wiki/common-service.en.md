@@ -1,12 +1,12 @@
 # common-service: identity, tenant and data-permission foundation for Servlet services
 
-`omni-common-service` is the most business-flavored of the ten common modules: it combines the Servlet identity chain, tenant and data-permission interceptors, the data-scope aspect, internal API authentication, XSS configuration caching and startup validation.
+omni-common-service is the most business-flavored of the ten common modules: it combines the Servlet identity chain, tenant and data-permission interceptors, the data-scope aspect, internal API authentication, XSS configuration caching and startup validation.
 
-It targets **Servlet only**. The Gateway is WebFlux and assembles none of these filters or aspects.
+It targets Servlet only. The Gateway is WebFlux and assembles none of these filters or aspects.
 
 ## 0. What one request goes through
 
-When an external request enters a Servlet business service through the gateway, it passes sequentially through gateway assertion pre-checks, identity header parsing, the data-scope aspect, and the MyBatis interceptor chain, ensuring every database access carries a trusted identity, tenant isolation, and data-permission constraints. When the request completes, the filters clear thread contexts uniformly in `finally` to prevent identity leakage across reused threads.
+When an external request enters a Servlet business service through the gateway, it passes sequentially through gateway assertion pre-checks, identity header parsing, the data-scope aspect, and the MyBatis interceptor chain, ensuring every database access carries a trusted identity, tenant isolation, and data-permission constraints. When the request completes, the filters clear thread contexts uniformly in finally to prevent identity leakage across reused threads.
 
 ```mermaid
 sequenceDiagram
@@ -29,11 +29,11 @@ sequenceDiagram
 
 ### Problem
 
-A service must not trust a client-supplied `X-User-Id`. Identity must be verified and signed by the gateway, then verified again by the service.
+A service must not trust a client-supplied X-User-Id. Identity must be verified and signed by the gateway, then verified again by the service.
 
 ### Usage
 
-Business code reads identity via `ServiceIdentityContext.require()` / `requireTenantId()`; the filter assembles automatically.
+Business code reads identity via ServiceIdentityContext.require() / requireTenantId(); the filter assembles automatically.
 
 ### Source
 
@@ -64,9 +64,9 @@ Business code reads identity via `ServiceIdentityContext.require()` / `requireTe
 
 | Layer | Mechanism | Failure result |
 | --- | --- | --- |
-| Gateway assertion (optional) | `X-Gateway-Assertion`, HmacSHA256, 300s TTL, `GATEWAY_ASSERTION_SECRET` ≥ 32 bytes | 403 |
-| Identity header parsing | `X-User-Id` / `X-Tenant-Id` must be positive integers | 401 |
-| Context read | `ServiceIdentityContext.require()` checks userId/tenantId | BusinessException(403) |
+| Gateway assertion (optional) | X-Gateway-Assertion, HmacSHA256, 300s TTL, GATEWAY_ASSERTION_SECRET ≥ 32 bytes | 403 |
+| Identity header parsing | X-User-Id / X-Tenant-Id must be positive integers | 401 |
+| Context read | ServiceIdentityContext.require() checks userId/tenantId | BusinessException(403) |
 
 ```java
         if (!pathPolicy.isPublicOrManagement(uri)
@@ -82,15 +82,19 @@ Business code reads identity via `ServiceIdentityContext.require()` / `requireTe
 
 ### Boundaries and recovery
 
-- `X-Gateway-Forwarded: true` is **not cryptographic proof**; HMAC verification only happens when gateway assertions are enabled. Production business ports still need network boundaries.
+- X-Gateway-Forwarded: true is not cryptographic proof; HMAC verification only happens when gateway assertions are enabled. Production business ports still need network boundaries.
 - Servlet only; the Gateway has its own WebFlux filters.
-- The context is cleared in `finally`; if identities leak across pooled threads, look for bypassed filters or async threads that do not propagate context.
+- The context is cleared in finally; if identities leak across pooled threads, look for bypassed filters or async threads that do not propagate context.
+
+The upstream gateway AuthFilter allowlist and internal route blocking (no://op) work together with this pre-authentication filter to form the end-to-end identity trust chain:
+
+![Evidence of gateway AuthFilter allowlist and internal route blocking policy](../images/en-US/evidence-gateway-routes-security.png)
 
 ## 2. Persistence policy and interceptor order
 
 ### Problem
 
-Tenant isolation and data permission must apply consistently to every SQL statement, in the right order: tenant condition first, then data scope, then optimistic locking and pagination. The current order is fixed as **TenantLine → DataPermission → OptimisticLocker → Pagination**.
+Tenant isolation and data permission must apply consistently to every SQL statement, in the right order: tenant condition first, then data scope, then optimistic locking and pagination. The current order is fixed as TenantLine → DataPermission → OptimisticLocker → Pagination.
 
 ### Source
 
@@ -126,9 +130,9 @@ Tenant isolation and data permission must apply consistently to every SQL statem
 
 ### Assembly conditions
 
-- `@ConditionalOnClass(MybatisPlusInterceptor.class)`;
-- `omni.service.tenant.enabled=true` or `omni.service.data-scope.enabled=true`;
-- exactly one `TenantTablePolicy` when tenancy is enabled, and exactly one `DataScopeTablePolicy` when data permission is enabled; otherwise startup fails. A disabled feature does not require its corresponding policy:
+- @ConditionalOnClass(MybatisPlusInterceptor.class);
+- omni.service.tenant.enabled=true or omni.service.data-scope.enabled=true;
+- exactly one TenantTablePolicy when tenancy is enabled, and exactly one DataScopeTablePolicy when data permission is enabled; otherwise startup fails. A disabled feature does not require its corresponding policy:
 
 ```java
         T bean = provider.getIfUnique();
@@ -139,9 +143,13 @@ Tenant isolation and data permission must apply consistently to every SQL statem
 
 ### Boundaries and recovery
 
-- `TenantLine` only handles tables the policy declares as tenant tables; cross-tenant tables such as `sys_mq_message` must be excluded by the policy, or the relay can no longer scan them.
-- This bean **replaces** the default chain from `omni-common-mybatis`; it does not stack.
-- A `null` from the data-scope policy means "no extra condition"; whether that is acceptable is decided by the policy and write authorization, not by the interceptor alone.
+- TenantLine only handles tables the policy declares as tenant tables; cross-tenant tables such as sys_mq_message must be excluded by the policy, or the relay can no longer scan them.
+- This bean replaces the default chain from omni-common-mybatis; it does not stack.
+- A null from the data-scope policy means "no extra condition"; whether that is acceptable is decided by the policy and write authorization, not by the interceptor alone.
+
+The screenshot below verifies the critical source ordering in the interceptor chain where data permission is registered before the pagination plugin:
+
+![Ordering evidence of DataPermissionInterceptor before PaginationInnerInterceptor in MyBatisPlusConfig](../images/en-US/evidence-common-mybatis-chain.png)
 
 ## 3. Data-scope aspect
 
@@ -168,10 +176,10 @@ The same endpoint must show different organizational data under different permis
 
 ### Boundaries and recovery
 
-- `@Order(300)` only sets this aspect's order. Its position relative to transaction and security aspects also depends on their ordering and configuration; it does not mean this aspect always runs after the transaction aspect.
-- `validate` checks that the returned userId/tenantId/permissionCode match the current identity and throws 403 otherwise. This is the key defense against a mismatched scope.
-- The context is cleared in `finally`; async threads do not inherit it.
-- The aspect only binds the **visibility scope** and does not replace per-row write authorization.
+- @Order(300) only sets this aspect's order. Its position relative to transaction and security aspects also depends on their ordering and configuration; it does not mean this aspect always runs after the transaction aspect.
+- validate checks that the returned userId/tenantId/permissionCode match the current identity and throws 403 otherwise. This is the key defense against a mismatched scope.
+- The context is cleared in finally; async threads do not inherit it.
+- The aspect only binds the visibility scope and does not replace per-row write authorization.
 
 ## 4. Internal API authentication
 
@@ -205,9 +213,9 @@ The same endpoint must show different organizational data under different permis
 
 ### Boundaries
 
-- Filters only paths matched by `pathPolicy.isInternal(uri)`.
-- The token comes from `omni.service.internal-api.token`, at least 32 characters and not a default value (see section 7).
-- Internal endpoints carry no user-level permission codes; **authorization belongs to the calling business service**.
+- Filters only paths matched by pathPolicy.isInternal(uri).
+- The token comes from omni.service.internal-api.token, at least 32 characters and not a default value (see section 7).
+- Internal endpoints carry no user-level permission codes; authorization belongs to the calling business service.
 - It is a different chain from gateway user authentication; neither replaces the other.
 
 ## 5. XSS cache and fallback
@@ -274,7 +282,7 @@ Querying Auth for XSS configuration on every request amplifies the dependency; a
 public class ServiceAuthClientAutoConfiguration {
 ```
 
-It provides `InternalFeignHeadersFactory`, `DataScopeResolver` and `XssSettingsResolver`, each overridable by a service-defined bean.
+It provides InternalFeignHeadersFactory, DataScopeResolver and XssSettingsResolver, each overridable by a service-defined bean.
 
 ### Boundaries and recovery
 
@@ -305,7 +313,7 @@ With missing identity configuration, a service may start but silently allow or r
 
 ### Boundaries
 
-- When any feature is enabled, it validates non-empty service name/display name and that management/public/internal paths start with `/`.
+- When any feature is enabled, it validates non-empty service name/display name and that management/public/internal paths start with /.
 - With no feature enabled it returns immediately.
 - Passing startup validation does not guarantee runtime identity validity; it only ensures the configuration shape is correct.
 
@@ -325,7 +333,7 @@ With missing identity configuration, a service may start but silently allow or r
     }
 ```
 
-Consumers call `InboxMetrics.record(destination, result)` after processing; the metric is `omni.inbox.operations`, tagged by destination and result.
+Consumers call InboxMetrics.record(destination, result) after processing; the metric is omni.inbox.operations, tagged by destination and result.
 
 ### Boundaries
 
@@ -334,11 +342,11 @@ Consumers call `InboxMetrics.record(destination, result)` after processing; the 
 
 ## 9. ERP cross-service shared collaboration components
 
-With the 7 ERP services onboarded, `omni-common-service` adds shared collaboration components for business services (11 business services now use this module: `crm`, `srm`, `procurement`, `asset`, `master`, `inventory`, `finance`, `sales`, `manufacturing`, `project`, `hr`):
+With the 7 ERP services onboarded, omni-common-service adds shared collaboration components for business services (11 business services now use this module: crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, hr):
 
-- **Shared opening-balance storage and DTOs** (`OrderOpeningDtos` / `OrderOpeningStore`): unified structures and idempotent persistence wrappers for order-type opening imports such as procurement and sales;
-- **Tax configuration projection** (`ApprovedTaxProjection`): read-only projection of approved tax configuration shared by procurement, sales, and finance;
-- **Project ownership and profit delegation** (`ProjectOrderAccess` / `ProjectOrderClient` / `ProjectProfitDelegation`): cross-service project validation and HMAC-signed project profit query delegation.
+- Shared opening-balance storage and DTOs (OrderOpeningDtos / OrderOpeningStore): unified structures and idempotent persistence wrappers for order-type opening imports such as procurement and sales;
+- Tax configuration projection (ApprovedTaxProjection): read-only projection of approved tax configuration shared by procurement, sales, and finance;
+- Project ownership and profit delegation (ProjectOrderAccess / ProjectOrderClient / ProjectProfitDelegation): cross-service project validation and HMAC-signed project profit query delegation.
 
 ## Appendix: function families and verification
 
@@ -346,7 +354,7 @@ With the 7 ERP services onboarded, `omni-common-service` adds shared collaborati
 | --- | --- |
 | Service identity chain | filter tests plus gateway assertion constants |
 | Persistence policy | ServicePersistenceAutoConfigurationTest, asset MybatisPlusConfigTest |
-| Data-scope aspect | controller tests using `@ServiceDataScope` |
+| Data-scope aspect | controller tests using @ServiceDataScope |
 | Internal API auth | InternalApiAuthenticationFilterTest (common/asset/procurement/srm) |
 | XSS cache | CachedServiceXssConfigProvider behavior (cache/fallback/baseline) |
 | Auth client | ServiceAuthClientAutoConfiguration conditions |
@@ -356,8 +364,8 @@ With the 7 ERP services onboarded, `omni-common-service` adds shared collaborati
 Other chapters for the four modules: [common-mybatis](common-mybatis.en.md), [common-redis](common-redis.en.md), [common-redis-reactive](common-redis-reactive.en.md).
 
 <details>
-<summary>Fact Boundary & Source Scope Notes</summary>
+<summary>Fact Boundary & Source Scope `Notes</summary>`
 
-Evidence boundary: the module has 35 Java files covering 11 business services (`crm`/`srm`/`procurement`/`asset`/`master`/`inventory`/`finance`/`sales`/`manufacturing`/`project`/`hr`). No application was started this round; assembly conclusions follow source conditions.
+Evidence boundary: the module has 35 Java files covering 11 business services (crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr). No application was started this round; assembly conclusions follow source conditions.
 
 </details>

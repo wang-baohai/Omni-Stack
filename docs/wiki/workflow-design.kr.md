@@ -41,6 +41,10 @@ omni-common-workflow는 엔진 동작을 감싼 Java 라이브러리이며 또 �
 | 작업 투영과 참조 수신 | wf_todo_task, wf_cc_record | 실제 엔진 작업이나 외부 알림 전달 증거가 아님 |
 | 폼과 위임 규칙 구조 | wf_form_schema, wf_delegation_rule | 테이블 존재가 CRUD나 자동 위임 구현을 뜻하지 않음 |
 
+![프로세스 정의 관리 화면: Flowable 엔진 ACT_ 테이블에 배포된 프로세스 정의 기록 확인](../images/ko-KR/workflow-definitions.png)
+
+![프로세스 인스턴스 목록 화면: wf_ 업무 확장 정보와 엔진 인스턴스 실행 상태를 연계 표시](../images/ko-KR/workflow-instances.png)
+
 정식 마이그레이션이 구조를 관리하며 Flowable의 실행 중 자동 구조 변경은 꺼져 있습니다. 이력 수준은 audit이고 비동기 실행기도 설정됩니다. 설정의 존재가 모든 타이머·비동기·중첩 모델의 테스트 완료를 뜻하지는 않습니다.
 
 ## 신뢰 경계도 설계의 일부
@@ -49,6 +53,6 @@ omni-common-workflow는 엔진 동작을 감싼 Java 라이브러리이며 또 �
 
 Workflow는 common-service 구성 전체 대신 자체 보안 설정과 테넌트 문맥을 사용합니다. wf_ 테이블 인터셉터는 문맥이 없으면 테넌트 1로 돌아갑니다. 직접 JDBC와 엔진 조회는 각각 명시 조건이 필요합니다. 원시 정의 관리의 ID 지정 동작에는 통합된 테넌트 소유 검사가 없습니다. 완전한 격리가 구현되었다고 설명하면 안 됩니다.
 
-후보자·조직 범위·사용자 닉네임 조회는 Auth 데이터베이스에 대한 크로스 DB 직접 JDBC 연결을 완전히 제거하고, 모두 `AuthInternalClient`를 통해 `omni-auth`의 `InternalWorkflowIdentityController`(13개 내부 엔드포인트)와 `InternalUserController`를 호출하도록 통합되었습니다. 지급·재고실사 처분 및 거래처·여신 통제 흐름은 추가로 `PaymentApprovalMasterClient`를 통해 `omni-master`의 법인 활성 및 인가 상태를 실시간 조회합니다. 기본 알림 구현은 로그만 남기고, 참조 수신 기록도 이메일·SMS 전달을 증명하지 않습니다. 실제 경계에 맞춰 배포·권한·기능 사용을 판단해야 합니다.
+후보자·조직 범위·사용자 닉네임 조회는 Auth 데이터베이스에 대한 크로스 DB 직접 JDBC 연결을 완전히 제거하고, 모두 AuthInternalClient를 통해 omni-auth의 InternalWorkflowIdentityController(13개 내부 엔드포인트)와 InternalUserController를 호출하도록 통합되었습니다. 지급·재고실사 처분 및 거래처·여신 통제 흐름은 추가로 PaymentApprovalMasterClient를 통해 omni-master의 법인 활성 및 인가 상태를 실시간 조회합니다. 기본 알림 구현은 로그만 남기고, 참조 수신 기록도 이메일·SMS 전달을 증명하지 않습니다. 실제 경계에 맞춰 배포·권한·기능 사용을 판단해야 합니다.
 
 다음 [프레임워크 소스](workflow-framework.kr.md)에서 엔진 호출을 이해하고, 프로젝트가 어떻게 업무 규칙을 더하는지 살펴봅니다.

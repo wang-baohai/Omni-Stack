@@ -8,7 +8,7 @@ Li and this requisition are teaching examples, not seeded accounts or evidence o
 
 A few states such as pending, approved and rejected can be enough for one reviewer. Two approval levels, several reviewers and amount-based branches also require the application to remember the current node, each person's task and the rule version. The engine executes those rules. The business application still checks amounts, suppliers and whether the document is valid.
 
-**An engine finishing a process does not mean the business document has already changed.** The project returns results through completion events on applicable paths, which may need retries.
+An engine finishing a process does not mean the business document has already changed. The project returns results through completion events on applicable paths, which may need retries.
 
 ## Four terms in the same story
 
@@ -20,6 +20,8 @@ A few states such as pending, approved and rejected can be enough for one review
 | Task | One person's work within that request | The approval currently assigned to Manager Wang |
 
 Editing a draft does not switch running instances to the new diagram. The project exposes no running-instance migration endpoint. Investigate the engine definition used at the start, not just the latest diagram in the editor.
+
+![Workflow model management list: distinguish model drafts, published versions, and current statuses in one entry view](../images/en-US/workflow-models.png)
 
 ```mermaid
 flowchart LR
@@ -34,7 +36,9 @@ flowchart LR
 
 Start and end events mark a path's boundaries. A user task means a person must do something. A gateway selects a path, for example based on an amount threshold. BPMN is the standard notation, usually stored as XML. The editor's boxes and lines must become this engine-readable text to execute.
 
-Process variables travel with a request: its amount, initiator or the latest approval decision, for example. **Variables can affect routing; they are not unrestricted notes.** Additional approval variables currently lack reserved-field filtering in this project. The task page explains that limit.
+![BPMN process designer canvas: compose approval rules with start events, user tasks, gateways, and sequence flows](../images/en-US/workflow-ui-model-initial-canvas.png)
+
+Process variables travel with a request: its amount, initiator or the latest approval decision, for example. Variables can affect routing; they are not unrestricted notes. Additional approval variables currently lack reserved-field filtering in this project. The task page explains that limit.
 
 ## Which version are we discussing?
 

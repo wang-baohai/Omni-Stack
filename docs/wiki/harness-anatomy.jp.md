@@ -7,18 +7,18 @@ Harness は単一の部品ではありません。購買依頼に「予算科目
 文脈はリポジトリ全体ではなく、タスクに関係する現在の事実です。
 
 - スキーマ：購買依頼は `proc_*` テーブルにあり、テナント項目はインターセプタが処理する。
-- モジュール境界：承認は `omni-workflow` で動作し、購買サービスは Flowable を追加しない。
+- モジュール境界：承認は omni-workflow で動作し、購買サービスは Flowable を追加しない。
 - 既存 API：要求と応答は `R<T>`、ページングは `R<PageResult<T>>` に従う。
 - エラー意味論：権限不足、入力不正、データ範囲拒否がそれぞれどの状態に対応するか。
 
-Omni-Stack では、これらの事実は `AGENTS.md`、`docs/architecture.md`、`docs/api-contract.md`、各モジュール文書にあります。文脈の質は量ではなく「現在であること」で決まります。古い事実は、事実がないより危険です。
+Omni-Stack では、これらの事実は AGENTS.md、docs/architecture.md、docs/api-contract.md、各モジュール文書にあります。文脈の質は量ではなく「現在であること」で決まります。古い事実は、事実がないより危険です。
 
 ## 2. ツール：行為を実際に起こす
 
 モデルにはテキスト出力だけでなく、エンジニアリング行為の実行が必要です。
 
-- ビルドとテスト：Maven Wrapper、フロントエンドの `npm run build` / `npm run lint`。
-- 生成器：`tools/omni-cli` がサービス、CRUD、絞り込んだプリセットプロジェクトを生成。
+- ビルドとテスト：Maven Wrapper、フロントエンドの npm run build / npm run lint。
+- 生成器：tools/omni-cli がサービス、CRUD、絞り込んだプリセットプロジェクトを生成。
 - データベース：Liquibase マイグレーションと統制されたシード。
 - 実行環境：ローカル Docker のサービス、ブラウザ、ログ。
 
@@ -28,8 +28,8 @@ Omni-Stack では、これらの事実は `AGENTS.md`、`docs/architecture.md`�
 
 制約はリポジトリに書かれ、人とモデルの両方が読める規則です。
 
-- 書き込み操作は `resource:action` 権限コードを宣言し、シードとフロントエンドの `v-permission` を同期する。
-- テナント遮断はモジュールのテーブルだけに適用し、`sys_mq_message` は全体走査のままにする。
+- 書き込み操作は resource:action 権限コードを宣言し、シードとフロントエンドの v-permission を同期する。
+- テナント遮断はモジュールのテーブルだけに適用し、sys_mq_message は全体走査のままにする。
 - 金額項目は十進文字列を使い、JSON 数値で送らない。
 - データ権限インターセプタはページングより先に登録する。
 
@@ -48,6 +48,10 @@ Omni-Stack では、これらの事実は `AGENTS.md`、`docs/architecture.md`�
 | 納品 | 生成物のビルドと絞り込み | 本リポジトリへの暗黙依存 |
 
 検証は「一番楽なコマンドを一つ実行する」ことではありません。変更は影響する最も高い層で確認する必要があり、低い層の通過だけでは高い層の正しさを証明できません。
+
+下図は、Omni-Stack が compose.tools.yaml と CLI に実装している階層別検証および品質ゲートの入口を示しています。
+
+![Omni-Stack のコンテナ化品質ゲートと階層別検証パイプライン](../images/ja-JP/evidence-harness-quality-gates.png)
 
 ## 5. フィードバックと断点：次回を可能にする
 

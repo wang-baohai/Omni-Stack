@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - include:
+      file: database/changelog/booking/0001-booking-space-schema.yaml
+  - include:
+      file: database/changelog/booking/0002-booking-core-schema.yaml
+  - include:
+      file: database/changelog/booking/0003-booking-change-and-rules.yaml
+  - include:
+      file: database/changelog/booking/0004-booking-cba-and-stock.yaml
+  - include:
+      file: database/changelog/booking/0005-booking-portal-and-inbox.yaml
+  - include:
+      file: database/changelog/booking/0006-booking-seed.yaml
+  - include:
+      file: database/changelog/booking/0007-booking-space-rules-and-views.yaml
+  - include:
+      file: database/changelog/booking/0008-booking-change-and-log-enhance.yaml
+  - include:
+      file: database/changelog/booking/0009-booking-cba-exceed-truck.yaml
+  - include:
+      file: database/changelog/booking/0010-fix-availability-views-parent-guard.yaml
+  - include:
+      file: database/changelog/common/db.changelog-common-mq.yaml

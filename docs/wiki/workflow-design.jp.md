@@ -41,6 +41,10 @@ omni-common-workflow はエンジン操作を包む Java ライブラリであ�
 | タスク投影と回覧 | wf_todo_task、wf_cc_record | 実行中タスクや外部通知到達の証明ではない |
 | フォームと委任規則の構造 | wf_form_schema、wf_delegation_rule | 表の存在は CRUD や自動委任の実装を意味しない |
 
+![プロセス定義管理画面：Flowable エンジンの ACT_ テーブルにデプロイ済みのプロセス定義を確認する](../images/ja-JP/workflow-definitions.png)
+
+![プロセスインスタンス一覧画面：wf_ 業務拡張情報とエンジン実行インスタンスの状態を紐付けて表示する](../images/ja-JP/workflow-instances.png)
+
 正式なマイグレーションで構造を管理し、実行時の自動更新は無効です。履歴は audit、非同期実行器も設定済みです。これは設定の説明であり、すべてのタイマー、非同期経路、入れ子モデルを試験した証拠ではありません。
 
 ## 信頼の境界も設計に含める
@@ -49,6 +53,6 @@ omni-common-workflow はエンジン操作を包む Java ライブラリであ�
 
 Workflow は独自のセキュリティ設定とテナント文脈を持ち、common-service の構成を一式使ってはいません。wf_ 表のプラグインは文脈がないとテナント 1 に戻ります。直接 JDBC とエンジン検索は個別の明示条件が必要です。生の定義管理では ID 指定操作の統一的なテナント確認がありません。完全分離済みと書かず、これらの制限を理解します。
 
-候補者、組織範囲、ユーザー表示名の読み取りは Auth データベースへのクロス DB 直接 JDBC 接続を完全に撤廃し、`AuthInternalClient` 経由で `omni-auth` の `InternalWorkflowIdentityController`（13 個の内部エンドポイント）と `InternalUserController` を呼び出す方式へ一本化されました。支払、棚卸処分、および取引先・与信管理の統制フローではさらに `PaymentApprovalMasterClient` 経由で `omni-master` の法人有効状態と権限状態をリアルタイム照会します。標準通知はログのみで、回覧記録もメールや SMS 到達の証明ではありません。この現状に合わせて配備、権限、機能利用を判断します。
+候補者、組織範囲、ユーザー表示名の読み取りは Auth データベースへのクロス DB 直接 JDBC 接続を完全に撤廃し、AuthInternalClient 経由で omni-auth の InternalWorkflowIdentityController（13 個の内部エンドポイント）と InternalUserController を呼び出す方式へ一本化されました。支払、棚卸処分、および取引先・与信管理の統制フローではさらに PaymentApprovalMasterClient 経由で omni-master の法人有効状態と権限状態をリアルタイム照会します。標準通知はログのみで、回覧記録もメールや SMS 到達の証明ではありません。この現状に合わせて配備、権限、機能利用を判断します。
 
 続いて[フレームワークのソース](workflow-framework.jp.md)を読み、エンジン呼び出しに業務規則を重ねる考え方を学びます。

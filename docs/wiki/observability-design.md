@@ -31,6 +31,10 @@ flowchart LR
 
 Node Exporter 和 cAdvisor 分别提供主机、容器层面的线索。一次性迁移器结束后不能像常驻服务那样持续被抓取，所以通过 Pushgateway 留下迁移结果指标。它不是业务服务都应该改用推送的理由。
 
+![Grafana 平台总览看板：汇聚 Prometheus 抓取的应用指标并作为统一观测展示入口](../images/zh-CN/monitor-platform.png)
+
+![数据库迁移观测看板：通过 Pushgateway 保留一次性迁移结果、耗时与结构版本](../images/zh-CN/monitor-migrations.png)
+
 ## “默认关闭”具体关了什么
 
 可选的观测服务由 observability profile 控制，Trace 导出和采样还需要应用侧配置。Compose 的应用配置中有下面一段连续原文：
@@ -46,7 +50,7 @@ Node Exporter 和 cAdvisor 分别提供主机、容器层面的线索。一次�
 
 导出默认 false、采样默认 0.0，因此不能仅凭 Collector 启动就期待应用链路出现。OTLP metrics 导出明确关闭，因为当前应用指标主要由 Prometheus 抓取；不要把它误读成所有应用指标都被禁止。
 
-ECS 结构化标准输出则是日志格式设置。即使没有启用 Loki，应用仍可输出日志；即使没有启动 Prometheus，应用管理端点也不因此等同于消失。**应用产生数据和可选后端采集展示，是两件事。**
+ECS 结构化标准输出则是日志格式设置。即使没有启用 Loki，应用仍可输出日志；即使没有启动 Prometheus，应用管理端点也不因此等同于消失。应用产生数据和可选后端采集展示，是两件事。
 
 ## 为什么指标端口和业务端口不同
 

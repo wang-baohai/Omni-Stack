@@ -4,7 +4,9 @@ Follow Li's ordinary login from start to finish. You now know the roles of authe
 
 ## The actions in a login
 
-At `/login`, the user selects a tenant and enters a username, password, and CAPTCHA. The frontend first obtains tenants and a CAPTCHA. The server then checks: account lock → one-time CAPTCHA consumption → tenant availability → user within that tenant → BCrypt password → roles/permissions → JWT issuance → online record → security audit.
+At /login, the user selects a tenant and enters a username, password, and CAPTCHA. The frontend first obtains tenants and a CAPTCHA. The server then checks: account lock → one-time CAPTCHA consumption → tenant availability → user within that tenant → BCrypt password → roles/permissions → JWT issuance → online record → security audit.
+
+![Standard password login page: select the target tenant and enter username, password, and a one-time graphic captcha](../images/en-US/auth-login.png)
 
 Read these as three groups. First, may the attempt continue: lock, CAPTCHA, tenant state. Second, is this the person: find the account in that company and check the password. Third, issue credentials and record the login.
 
@@ -51,13 +53,13 @@ R.fail is the project's failure result. Focus on the failed condition; this bran
         tenantService.requireLoginAvailable(request.getTenantId());
 ```
 
-CaptchaServiceImpl reads the CAPTCHA with Redis `GETDEL`. Missing or consumed records fail. **Do not retry a password with the same CAPTCHA.** The lock check runs before consumption: a locked request consumes no CAPTCHA but does not reach password verification either.
+CaptchaServiceImpl reads the CAPTCHA with Redis GETDEL. Missing or consumed records fail. Do not retry a password with the same CAPTCHA. The lock check runs before consumption: a locked request consumes no CAPTCHA but does not reach password verification either.
 
 GETDEL means “read and delete”, allowing that record to be consumed once. A wrong password cannot restore the consumed CAPTCHA. Obtain a new image and its corresponding material for another attempt.
 
 After ordinary login, the page first uses a validated internal return address. Otherwise it chooses an entry by identity: internal accounts currently return to the Wiki home, while portal-only identities return to the portal. Reading documentation and entering the workspace are separate; use the home account area when you need business functions.
 
-Success returns `accessToken`, `tokenType=Bearer`, and `expiresIn`, without a refresh token. Current repository application.yml sets auth.token.access-token-ttl to 7200 seconds; the code fallback is 900 seconds. Troubleshooting must consider configuration rather than only the fallback.
+Success returns accessToken, tokenType=Bearer, and expiresIn, without a refresh token. Current repository application.yml sets auth.token.access-token-ttl to 7200 seconds; the code fallback is 900 seconds. Troubleshooting must consider configuration rather than only the fallback.
 
 ## How the stored password is checked
 
@@ -86,5 +88,7 @@ The application does not decrypt the database record back into the original pass
 
 ## Tenant Login Failure Policy (D01) and Login Record Projection (D02)
 
-- **D01 Tenant Login Failure Policy**: Each tenant independently maintains its failure window and lockout threshold in `sys_auth_login_policy` (managed via `SystemConfigController` with an optimistic-locking version number to prevent concurrent overwrites). Failed login counts use a Redis Lua script for sliding-window freezing; when Redis is unavailable due to an error, the lock check fails closed with **503 fail-closed** to reject logins and prevent brute-force bypass during cache outages.
-- **D02 Read-Only Login Record Projection**: Authentication events are persisted uniformly to `sys_audit_log` (`omni-auth` does not include `@OperLog`). `LoginRecordController` exposes a read-only login record query projection—bounded to a 90-day query window, masking sensitive fields, and allowing filtering only by whitelisted failure reasons (such as `account_locked`, `invalid_captcha`, `bad_credentials`, `user_disabled`, `tenant_unavailable`, etc.).
+- D01 Tenant Login Failure Policy: Each tenant independently maintains its failure window and lockout threshold in sys_auth_login_policy (managed via SystemConfigController with an optimistic-locking version number to prevent concurrent overwrites). Failed login counts use a Redis Lua script for sliding-window freezing; when Redis is unavailable due to an error, the lock check fails closed with 503 fail-closed to reject logins and prevent brute-force bypass during cache outages.
+- D02 Read-Only Login Record Projection: Authentication events are persisted uniformly to sys_audit_log (omni-auth does not include @OperLog). LoginRecordController exposes a read-only login record query projection—bounded to a 90-day query window, masking sensitive fields, and allowing filtering only by whitelisted failure reasons (such as account_locked, invalid_captcha, bad_credentials, user_disabled, tenant_unavailable, etc.).
+
+![Read-only login record projection screen: query masked authentication events by time window and allowlisted failure reasons](../images/en-US/platform-login-record.png)

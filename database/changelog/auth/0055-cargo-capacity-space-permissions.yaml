@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0055-cargo-capacity-space-permissions
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade,cargo-capacity-space
+      comment: 新增航空货运运力与舱控全量升级 9 个二级菜单与 14 个细粒度 API 权限
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/cargo-capacity-space-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

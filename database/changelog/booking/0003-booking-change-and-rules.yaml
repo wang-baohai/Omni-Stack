@@ -1,0 +1,186 @@
+databaseChangeLog:
+  - changeSet:
+      id: booking-0003-change-and-rules
+      author: omni-stack
+      labels: database:booking,adoption-baseline
+      runInTransaction: false
+      comment: omni_booking 自动批复规则、禁运、包舱、业务开关与订舱变更审批表
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `bkg_approve_rule` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `rule_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'AGREEMENT/AIRPORT',
+                `priority` int NOT NULL DEFAULT 5,
+                `dep_airport_code` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `arr_airport_code` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_no` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_category` varchar(1) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'C货机/P客机',
+                `sales_policy_code` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `sph_rule` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'AND/OR/NOT',
+                `sph` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `day_limit` varchar(1) COLLATE utf8mb4_unicode_ci DEFAULT 'N',
+                `period_limit` varchar(1) COLLATE utf8mb4_unicode_ci DEFAULT 'N',
+                `day_limit_weight_rate` int DEFAULT 0,
+                `period_limit_weight_rate` int DEFAULT 0,
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `di` varchar(1) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `remarks` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_approve_rule_status` (`tenant_id`, `status`, `priority`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='舱位自动批复规则';
+
+              CREATE TABLE `bkg_auto_confirm_rule` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `arr_airport_code` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `apply_flight_no` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `exclude_flight_no` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `apply_spl_code` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `apply_commodity_code` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `sales_policy_code` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `participant_agent_code` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `product_code` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `priority` int NOT NULL DEFAULT 5,
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_auto_rule` (`tenant_id`, `dep_airport_code`, `status`, `priority`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航站自动批舱细则';
+
+              CREATE TABLE `bkg_embargo_rule` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `rule_name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `airport_codes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_no` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `actype` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `aircraft_no` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `commodity_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `sphcd` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_embargo_status` (`tenant_id`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='禁运规则配置';
+
+              CREATE TABLE `bkg_charter_cabin` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `charter_company` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_charter_flight` (`tenant_id`, `carrier_code`, `flight_no`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='包舱航班配置';
+
+              CREATE TABLE `bkg_config_flag` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `flag_key` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flag_name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `enabled` tinyint NOT NULL DEFAULT 0,
+                `description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_config_flag` (`tenant_id`, `flag_key`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订舱业务运行控制开关';
+
+              CREATE TABLE `bkg_change_request` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `change_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `res_id` bigint NOT NULL,
+                `segment_id` bigint DEFAULT NULL,
+                `own_participant_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `change_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'FLIGHT_UU/FLIGHT_EDIT/FLIGHT_TRANSFER/SALES_POLICY',
+                `change_source` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'WEB',
+                `change_reason` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `change_reply` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'APPLYING' COMMENT 'APPLYING/APPROVING/AGREED/REJECTED',
+                `approval_attempt` int NOT NULL DEFAULT 1,
+                `workflow_model_version_id` bigint DEFAULT NULL,
+                `workflow_request_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_business_key` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_start_status` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'PENDING/STARTED/FAILED',
+                `process_instance_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `request_snapshot_json` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+                `execute_success` tinyint DEFAULT NULL,
+                `execute_remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_change_no` (`tenant_id`, `change_no`),
+                KEY `idx_bkg_change_res_status` (`tenant_id`, `res_id`, `status`),
+                KEY `idx_bkg_change_seg_status` (`tenant_id`, `segment_id`, `status`),
+                CONSTRAINT `chk_bkg_change_type` CHECK (`change_type` IN ('FLIGHT_UU','FLIGHT_EDIT','FLIGHT_TRANSFER','SALES_POLICY')),
+                CONSTRAINT `chk_bkg_change_status` CHECK (`status` IN ('APPLYING','APPROVING','AGREED','REJECTED'))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订舱变更审批申请单';
+
+              CREATE TABLE `bkg_change_detail` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `change_id` bigint NOT NULL,
+                `res_id` bigint NOT NULL,
+                `segment_id` bigint DEFAULT NULL COMMENT 'NULL表示订舱级字段变更',
+                `field_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `old_value` varchar(2000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `new_value` varchar(2000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_change_detail_cid` (`tenant_id`, `change_id`),
+                KEY `idx_bkg_change_detail_seg` (`tenant_id`, `segment_id`),
+                KEY `idx_bkg_change_detail_res_field` (`tenant_id`, `res_id`, `field_name`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订舱变更字段差异明细';

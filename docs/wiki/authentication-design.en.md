@@ -23,6 +23,8 @@ OAuth2 defines how an application receives limited access. It does not prescribe
 
 A client is an application, not an employee account. Registering an OAuth2 client neither creates a user nor automatically grants administrator privileges.
 
+![OAuth2 client management page: register client IDs, grant types, and redirect URI constraints](../images/en-US/platform-oauth2.png)
+
 ```mermaid
 sequenceDiagram
     participant U as Li
@@ -40,6 +42,8 @@ sequenceDiagram
 ```
 
 This is a conceptual authorization-code diagram. Client settings decide whether an additional consent page appears; an “Agree” button is not required on every attempt. The project practice page explains the default client.
+
+![OAuth2 authorization consent page: the resource owner reviews requested client scopes before approving access](../images/en-US/platform-consent.png)
 
 ## Why use an intermediate authorization code?
 

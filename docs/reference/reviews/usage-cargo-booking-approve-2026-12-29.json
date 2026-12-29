@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo-booking-approve",
+  "source": "docs/wiki/usage-cargo-booking-approve.md",
+  "source_sha256": "03d386139e2354932b87aa615fc7ed3546dfa455d599971730659d40419eedf5",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo-booking-approve.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "cfc4bb8580acc2ecc03a1e16c799f09435f3e97f784d8e5c3903c4b83edc7819",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified added Realtime Routing Availability (/booking/availability), upgraded 5-panel 4-dim ratios/10k-CNY margin/ULD diff CSV, and live-SQL 120% split match docs/wiki/usage-cargo-booking-approve.md in en-US.",
+        "technical_literals": "Verified all routes (/booking/availability), status codes (SS/NN/UU), GREATEST/NULLIF view rules, and sample record IDs match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified Mod-7 blocking, blnUld mandatory guard, bidirectional transfer atomicity, and 120% NN downgrade remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero source-language leakage.",
+        "images_and_links": "Verified all 9 localized en-US booking screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo-booking-approve.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "763c5c842aec50df67b13e7ec6ae255f0854f8e735bd1c57a60aaa3f64285337",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified added Realtime Routing Availability (/booking/availability), upgraded 5-panel 4-dim ratios/10k-CNY margin/ULD diff CSV, and live-SQL 120% split match docs/wiki/usage-cargo-booking-approve.md in ja-JP.",
+        "technical_literals": "Verified all routes (/booking/availability), status codes (SS/NN/UU), GREATEST/NULLIF view rules, and sample record IDs match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified Mod-7 blocking, blnUld mandatory guard, bidirectional transfer atomicity, and 120% NN downgrade remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero source-language leakage.",
+        "images_and_links": "Verified all 9 localized ja-JP booking screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo-booking-approve.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "1a71f0abe0c11bacbc35598c784c6ac44f3754c417d9eb8fe0e2bcf9821a73fb",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified added Realtime Routing Availability (/booking/availability), upgraded 5-panel 4-dim ratios/10k-CNY margin/ULD diff CSV, and live-SQL 120% split match docs/wiki/usage-cargo-booking-approve.md in ko-KR.",
+        "technical_literals": "Verified all routes (/booking/availability), status codes (SS/NN/UU), GREATEST/NULLIF view rules, and sample record IDs match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified Mod-7 blocking, blnUld mandatory guard, bidirectional transfer atomicity, and 120% NN downgrade remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero source-language leakage.",
+        "images_and_links": "Verified all 9 localized ko-KR booking screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    }
+  }
+}

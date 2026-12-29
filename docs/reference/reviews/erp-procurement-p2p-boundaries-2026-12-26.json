@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "erp-procurement-p2p-boundaries",
+  "source": "docs/wiki/erp-procurement-p2p-boundaries.md",
+  "source_sha256": "61dbf0152af9f4abdf7083913a276636300469dd06e6c8e6c3424a6f044bd0a7",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/erp-procurement-p2p-boundaries.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "e49db4576c5f9fefb5d6d3d63529798ed672d782010b34dd4d210d8201087292",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L1-L7 Procurement P2P boundaries, aggregate DataScope and SoD inspection architecture in WIKI-14. Matches docs/wiki/erp-procurement-p2p-boundaries.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/erp-procurement-p2p-boundaries.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "204b5e5c9abb4e67903a5e12df7b255e0b94a8f12a59d1a2724bb0a3a157d147",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L1-L7 Procurement P2P boundaries, aggregate DataScope and SoD inspection architecture in WIKI-14. Matches docs/wiki/erp-procurement-p2p-boundaries.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/erp-procurement-p2p-boundaries.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "5f18ee3a48c5aafa5bb9f1566d003225a07de170229a1a4f06e36e94aeac9d57",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L1-L7 Procurement P2P boundaries, aggregate DataScope and SoD inspection architecture in WIKI-14. Matches docs/wiki/erp-procurement-p2p-boundaries.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

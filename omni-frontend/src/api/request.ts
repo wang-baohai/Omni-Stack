@@ -42,6 +42,7 @@ import {
   translateExisting,
   withApiErrorView,
 } from '@/utils/errors'
+import { tryParseBlobJsonError } from '@/utils/blob-download'
 
 // 创建 Axios 实例，配置基础 URL 和超时时间
 const service: AxiosInstance = axios.create({
@@ -147,26 +148,53 @@ function classifyBusinessError(response: AxiosResponse<ApiResponse>): ErrorDispl
  * 响应拦截器。
  * 统一按码值（HTTP status + `R.code`）分类错误、展示四语安全文案并附带 trace；
  * 后端原始 message 只作为诊断字段挂在错误对象上，不上屏。
+ * 当 `responseType: 'blob'` 返回 JSON 错误体时自动解包并走统一错误流，正常二进制流原样透传。
  */
 service.interceptors.response.use(
-  (response: AxiosResponse<ApiResponse>) => {
+  async (response: AxiosResponse<ApiResponse | Blob>) => {
     const res = response.data
+    if (res instanceof Blob) {
+      const parsedJson = await tryParseBlobJsonError(res, response.headers?.['content-type'])
+      if (parsedJson && readBusinessCode(parsedJson) !== 200) {
+        const display = classifyError({
+          httpStatus: response.status,
+          businessCode: readBusinessCode(parsedJson),
+          axiosErrorCode: null,
+          hasBody: true,
+          traceId: readTraceId(response.headers),
+          context: readRequestContext(response.config.url, response.config.headers),
+          fieldNames: extractFieldNames(readServerMessage(parsedJson)),
+        })
+        presentError(display)
+        return Promise.reject(new ApiError(display, readServerMessage(parsedJson)))
+      }
+      return response
+    }
     // 业务状态码非 200，视为业务错误
-    if (res.code !== 200) {
-      const display = classifyBusinessError(response)
+    if (res && typeof res === 'object' && 'code' in res && res.code !== 200) {
+      const display = classifyBusinessError(response as AxiosResponse<ApiResponse>)
       presentError(display)
       // 附加式增强：携带 businessCode/httpStatus/traceId/i18nKey 供调用方分类处理。
       return Promise.reject(new ApiError(display, readServerMessage(res)))
     }
     return response
   },
-  (error: unknown) => {
+  async (error: unknown) => {
     const userStore = useUserStore()
     if (userStore.isLoggingOut) return Promise.reject(error)
     if (!axios.isAxiosError(error)) {
       // 非 HTTP 层异常（如请求拦截器自身失败）：保持原样抛出，不做本地化猜测。
       ElMessage.error(translate('request.networkError'))
       return Promise.reject(error)
+    }
+    if (error.response?.data instanceof Blob) {
+      const parsedJson = await tryParseBlobJsonError(
+        error.response.data,
+        error.response.headers?.['content-type'],
+      )
+      if (parsedJson) {
+        error.response.data = parsedJson
+      }
     }
     const display = classifyError(buildSignalFromAxiosError(error))
     presentError(display)

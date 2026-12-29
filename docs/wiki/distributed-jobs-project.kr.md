@@ -17,13 +17,15 @@ XXL-JOB에는 호출 방법을, 프로젝트에는 이름, 기본 주기, 인수
 
 실행 애너테이션만 있으면 프로젝트 시스템 목록에 포함된다고 보장할 수 없고, 설명 애너테이션만으로는 실행할 수 없습니다. 자동 등록은 없는 작업만 추가하고 기존 Cron과 인수를 보존하므로 재시작해도 관리자의 설정을 덮어쓰지 않습니다. 실행기를 껐다면 목록에 있다고 백그라운드에서 실행되는 것은 아닙니다.
 
-현재 프로젝트에는 **5개의 이중 애너테이션 시스템 유지보수 작업**과 **11개의 실행기 AppName**(실행기 포트 `9900–9911`, 게이트웨이 `9902` 제외)이 있습니다:
-- `operLogArchiveHandler`(`omni-base`): 작업 로그 보관;
-- `mqRelayHandler`(`omni-common-mqlog`): MQ Outbox 비동기 중계(Outbox에 연동된 각 서비스 실행기에서 독립 등록);
-- `creditReconciliationJobHandler` / `creditTempLimitExpiryJobHandler`(`omni-finance`): 거래처 여신 자금 풀 대사 및 임시 한도 만료 회수;
-- `warehouseReceiptRetryHandler`(`omni-inventory`): 비순차 품질검사 입고 재시도.
+현재 프로젝트에는 5개의 이중 애너테이션 시스템 유지보수 작업과 11개의 실행기 AppName(실행기 포트 9900–9911, 게이트웨이 9902 제외)이 있습니다:
+- operLogArchiveHandler(omni-base): 작업 로그 보관;
+- mqRelayHandler(omni-common-mqlog): MQ Outbox 비동기 중계(Outbox에 연동된 각 서비스 실행기에서 독립 등록);
+- creditReconciliationJobHandler / creditTempLimitExpiryJobHandler(omni-finance): 거래처 여신 자금 풀 대사 및 임시 한도 만료 회수;
+- warehouseReceiptRetryHandler(omni-inventory): 비순차 품질검사 입고 재시도.
 
-주의할 점: 플랫폼 관리 측 `/api/job/system-job/*` 인터페이스는 `omni-base`에 로컬 등록된 시스템 작업의 목록과 트리거만 프록시하므로, 나머지 10개 마이크로서비스의 실행기와 시스템 작업 상태는 기본 XXL-JOB Admin에서 확인해야 합니다. 개인 작업의 공통 실행 진입점 `userJobExecuteHandler`에는 `@XxlJob` 애너테이션만 있으며, 시스템 목록에 표시하려고 `@SystemJobMeta`를 추가해서는 안 됩니다.
+주의할 점: 플랫폼 관리 측 `/api/job/system-job/*` 인터페이스는 omni-base에 로컬 등록된 시스템 작업의 목록과 트리거만 프록시하므로, 나머지 10개 마이크로서비스의 실행기와 시스템 작업 상태는 기본 XXL-JOB Admin에서 확인해야 합니다. 개인 작업의 공통 실행 진입점 userJobExecuteHandler에는 @XxlJob 애너테이션만 있으며, 시스템 목록에 표시하려고 @SystemJobMeta를 추가해서는 안 됩니다.
+
+![플랫폼 시스템 작업 관리 화면: omni-base에 로컬 등록된 이중 애너테이션 유지보수 작업과 즉시 실행 제어 표시](../images/ko-KR/platform-system-jobs.png)
 
 ## 개인 작업: 개별 시간표와 공통 진입점
 
@@ -39,6 +41,8 @@ XXL-JOB에는 호출 방법을, 프로젝트에는 이름, 기본 주기, 인수
 ```
 
 Spring이 주입하는 Map의 키는 Bean 이름입니다. Task-00001은 정확히 같은 이름의 Bean을 찾아야 하며, 표시 이름인 물 마시기 알림이 라우팅 코드는 아닙니다. 종류 목록에 행을 추가한다고 처리기가 배포되지는 않습니다.
+
+![개인 작업 유형 카탈로그 화면: 처리기 Bean 이름과 정확히 일치하는 type_code 코드를 관리](../images/ko-KR/scheduling-ui-job-types.png)
 
 ## 결과가 내 작업에 나타나는 과정
 
@@ -60,6 +64,8 @@ Spring이 주입하는 Map의 키는 Bean 이름입니다. Task-00001은 정확�
 ```
 
 이 부분만으로 전체 성공을 보장하지는 않습니다. 인수 해석 실패는 로그 저장 전에 반환하고 DB 쓰기도 실패할 수 있습니다. 개인 로그와 최종 시간 갱신은 하나의 선언적 트랜잭션이 아닙니다. 로그가 없으면 기본 실행 로그도 확인하고 성공 시간을 만들어 넣지 않습니다.
+
+![개인 작업 수동 실행 성공 로그: sys_user_job_log에 기록된 실행 시각, 소요 시간 및 결과 메시지 표시](../images/ko-KR/scheduling-ui-manual-success.png)
 
 ## 다른 작업 번호를 알아도 접근할 수 없는 이유
 

@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "observability-architecture-and-data",
+  "source": "docs/wiki/observability-architecture-and-data.md",
+  "source_sha256": "4586302365585bee7c3e26b0d9b710a9dd7ad3b3b928f4ec8ff46d12cbaea16c",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/observability-architecture-and-data.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "bab852260a059aefae64a79e01e6ce670730b0fbcb24ecf253ae18b5407be57c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L2/L4-L7 Observability 4-layer architecture, port isolation and 3-pillar data model in WIKI-10. Matches docs/wiki/observability-architecture-and-data.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/observability-architecture-and-data.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "a4663224429f0f7a0fa755356d1e40768b1d6cd69a0cf2f09ff59ca7d66b32c0",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L2/L4-L7 Observability 4-layer architecture, port isolation and 3-pillar data model in WIKI-10. Matches docs/wiki/observability-architecture-and-data.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/observability-architecture-and-data.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "da933165249361d922739115c9c5bc6e2c895890c9437120e649d70ccdb96b83",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L2/L4-L7 Observability 4-layer architecture, port isolation and 3-pillar data model in WIKI-10. Matches docs/wiki/observability-architecture-and-data.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

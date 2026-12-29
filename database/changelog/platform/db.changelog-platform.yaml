@@ -159,3 +159,60 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-flight-create-database
+      author: omni-stack
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 航空运力与航班服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_flight CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-pricing-create-database
+      author: omni-stack
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 航空产品与运价服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_pricing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;
+
+  - changeSet:
+      id: platform-generated-booking-create-database
+      author: omni-stack
+      labels: adoption-upgrade
+      context: platform
+      runInTransaction: false
+      comment: 为 航空舱位与订舱服务 创建独立数据库
+      preConditions:
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: false
+            stripComments: true
+            sql: CREATE DATABASE IF NOT EXISTS omni_booking CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+      rollback:
+        - sql:
+            sql: SELECT 1;

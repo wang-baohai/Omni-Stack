@@ -17,13 +17,15 @@ XXL-JOB needs a callable handler; the project also needs its name, default sched
 
 An execution annotation alone does not put a handler in the project's system-job catalog. Metadata alone does not make it executable. Auto-registration adds missing jobs and preserves existing Cron and parameters, so restarting a service does not overwrite an operator's changes. A catalog entry does not prove execution when the executor is disabled.
 
-The project currently has **5 dual-annotated system maintenance jobs** and **11 executor AppNames** (executor ports span `9900–9911`, excluding `9902` for the gateway):
-- `operLogArchiveHandler` (`omni-base`): operation-log archiving;
-- `mqRelayHandler` (`omni-common-mqlog`): MQ Outbox asynchronous relay (registered independently in each Outbox-enabled service's executor);
-- `creditReconciliationJobHandler` / `creditTempLimitExpiryJobHandler` (`omni-finance`): business-partner credit-pool reconciliation and temporary credit-limit expiry reclamation;
-- `warehouseReceiptRetryHandler` (`omni-inventory`): out-of-order quality-inspection warehouse receipt retry.
+The project currently has 5 dual-annotated system maintenance jobs and 11 executor AppNames (executor ports span 9900–9911, excluding 9902 for the gateway):
+- operLogArchiveHandler (omni-base): operation-log archiving;
+- mqRelayHandler (omni-common-mqlog): MQ Outbox asynchronous relay (registered independently in each Outbox-enabled service's executor);
+- creditReconciliationJobHandler / creditTempLimitExpiryJobHandler (omni-finance): business-partner credit-pool reconciliation and temporary credit-limit expiry reclamation;
+- warehouseReceiptRetryHandler (omni-inventory): out-of-order quality-inspection warehouse receipt retry.
 
-Note: the platform admin `/api/job/system-job/*` API only proxies the list and trigger of system jobs registered locally in `omni-base`; to inspect executor and system-job status for the other 10 microservices, use native XXL-JOB Admin. The shared personal-job execution entry `userJobExecuteHandler` carries only the `@XxlJob` annotation and must not be given `@SystemJobMeta` merely to display it in the system catalog.
+Note: the platform admin `/api/job/system-job/*` API only proxies the list and trigger of system jobs registered locally in omni-base; to inspect executor and system-job status for the other 10 microservices, use native XXL-JOB Admin. The shared personal-job execution entry userJobExecuteHandler carries only the @XxlJob annotation and must not be given @SystemJobMeta merely to display it in the system catalog.
+
+![Platform system jobs management screen: lists dual-annotated maintenance jobs registered locally in omni-base with quick-trigger controls](../images/en-US/platform-system-jobs.png)
 
 ## Personal jobs: separate schedules, one shared entry
 
@@ -39,6 +41,8 @@ The routing lookup is this small:
 ```
 
 Spring keys the injected Map by Bean name. Task-00001 therefore needs that exact Bean name; the display name “water reminder” is not the routing code. Adding a type record does not deploy a handler.
+
+![Personal job type catalog screen: maintains type_code values that exactly match Spring handler Bean names](../images/en-US/scheduling-ui-job-types.png)
 
 ## How results reach My Jobs
 
@@ -60,6 +64,8 @@ After the handler, the shared entry writes a personal execution log using the me
 ```
 
 This does not guarantee completion of the whole chain. Argument parsing can fail before logging, and a database write can fail. The personal log and last-time update do not share one declarative transaction. If a log is missing, inspect the native execution log; do not invent a successful timestamp.
+
+![Personal job manual execution success log: shows trigger time, duration, and result message written back to sys_user_job_log](../images/en-US/scheduling-ui-manual-success.png)
 
 ## Why guessing another job's ID does not grant access
 

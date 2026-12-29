@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: booking-0008-change-and-log-enhance
+      author: omni-stack
+      labels: database:booking,capacity-space-wp05
+      runInTransaction: false
+      comment: WP-05 订舱变更差异表逻辑删除与并发互斥复合索引、历史流水查询索引
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE `bkg_change_detail`
+                ADD COLUMN `deleted` tinyint NOT NULL DEFAULT 0 COMMENT '逻辑删除标志' AFTER `new_value`,
+                ADD KEY `idx_bkg_cd_seg_del_cid` (`tenant_id`, `segment_id`, `deleted`, `change_id`),
+                ADD KEY `idx_bkg_cd_cid_del_seg` (`tenant_id`, `change_id`, `deleted`, `segment_id`);
+
+              ALTER TABLE `bkg_history`
+                ADD KEY `idx_bkg_history_seg_time` (`tenant_id`, `operate_segment_id`, `operate_time`);

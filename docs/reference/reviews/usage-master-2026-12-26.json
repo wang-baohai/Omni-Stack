@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-master",
+  "source": "docs/wiki/usage-master.md",
+  "source_sha256": "50fe88b162f498f2265b350aaf492d1fe0986095e9beb9a5828f6dbb3b42e819",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-master.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "76e224e5c8fc19b9bb7dd3cb273e926d024a9c498ef448f925eb367f3eb2c73b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized Master Data tutorial (component/handler/table identifiers) into plain business language. Matches docs/wiki/usage-master.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-master.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "3cc6398755bc9ee071abf8ff8cb2ba2fe3c2790089d9a3d05ff309a911615dad",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized Master Data tutorial (component/handler/table identifiers) into plain business language. Matches docs/wiki/usage-master.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-master.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "c33d288efe02f9c9d2b248b4c77dceb31b96e8e2a0a151c734c8c484dd46cc74",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized Master Data tutorial (component/handler/table identifiers) into plain business language. Matches docs/wiki/usage-master.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

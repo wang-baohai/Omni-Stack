@@ -12,6 +12,7 @@ import { useWorkspaceStore } from '@/stores/workspace'
 import type { MenuNode } from '@/api/menu'
 import { menuI18nMap } from '@/constants/menu'
 import {
+  hasAgentPortalAccess,
   hasManagementAccess,
   hasPlatformDashboardAccess,
   hasSupplierPortalAccess,
@@ -40,6 +41,7 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     permissionCode?: string
     portalAccess?: boolean
+    agentPortalAccess?: boolean
     /** 所属应用（顶层菜单根）稳定 ID，供侧栏/面包屑定位模块 */
     appId?: number
     /** 所属应用权限编码（顶层根），如 base:operlog 归属 monitor */
@@ -199,6 +201,39 @@ export const iconMap: Record<string, string> = {
   'hr:attendance': 'Clock',
   'hr:leave': 'Calendar',
   'hr:payroll': 'Money',
+  'flight': 'Promotion',
+  'flight:overview': 'DataAnalysis',
+  'flight:schedule': 'Calendar',
+  'flight:airport-route': 'Guide',
+  'flight:actype': 'Box',
+  'flight:season-scr': 'Document',
+  'flight:pool-plan': 'Connection',
+  'flight:capacity-plan': 'Histogram',
+  'flight:execution-rate': 'TrendCharts',
+  'pricing': 'Money',
+  'pricing:overview': 'DataAnalysis',
+  'pricing:tariff': 'Tickets',
+  'pricing:agreement-quota': 'Checked',
+  'pricing:awb-stock': 'Collection',
+  'pricing:master-data': 'Setting',
+  'pricing:agreement': 'Document',
+  'pricing:special-tariff': 'List',
+  'pricing:calc-monitor': 'Monitor',
+  'booking': 'TakeawayBox',
+  'booking:overview': 'DataAnalysis',
+  'booking:reservation': 'DocumentAdd',
+  'booking:approve': 'Stamp',
+  'booking:allocate': 'Switch',
+  'booking:change': 'EditPen',
+  'booking:space-preset': 'SetUp',
+  'booking:approve-rule': 'Setting',
+  'booking:cba': 'List',
+  'booking:pull-goods': 'Box',
+  'booking:uld-transfer': 'ShoppingBag',
+  'booking:availability': 'Monitor',
+  'booking:exceed-goods': 'Warning',
+  'booking:truck': 'Guide',
+  'booking:marketing-auth': 'Lock',
 }
 
 /**
@@ -265,6 +300,12 @@ const staticRoutes: RouteRecordRaw[] = [
     name: 'SupplierPortal',
     component: () => import('@/views/supplier-portal/index.vue'),
     meta: { title: 'Supplier Portal', requiresAuth: true, portalAccess: true },
+  },
+  {
+    path: '/agent-portal',
+    name: 'AgentPortal',
+    component: () => import('@/views/agent-portal/index.vue'),
+    meta: { title: 'Agent Portal', requiresAuth: true, agentPortalAccess: true },
   },
   {
     path: '/menu-load-error',
@@ -470,6 +511,7 @@ const STATIC_DOC_TITLE_KEYS: Record<string, string> = {
   DeviceVerify: 'deviceVerify',
   Consent: 'consent',
   SupplierPortal: 'supplierPortal',
+  AgentPortal: 'agentPortal',
 }
 
 router.beforeEach(async (to) => {
@@ -538,18 +580,27 @@ router.beforeEach(async (to) => {
       // 因此从 Home 导航到管理后台时，需要在此处补注册。
       registerDynamicRoutes(permissionStore.menuTree)
       const isSupplier = roles.includes('SUPPLIER')
+      const isCargoAgent = roles.includes('CARGO_AGENT')
       const hasManagementPermission = hasManagementAccess(permissionStore.permissions, roles)
       const canAccessPortal = hasSupplierPortalAccess(permissionStore.permissions, roles)
+      const canAccessAgentPortal = hasAgentPortalAccess(permissionStore.permissions, roles)
 
       if (to.meta.portalAccess && !canAccessPortal) {
         return APP_LANDINGS.site
       }
+      if (to.meta.agentPortalAccess && !canAccessAgentPortal) {
+        return APP_LANDINGS.site
+      }
 
-      // 只有门户权限的 USER/SUPPLIER 账号不得进入管理后台。
+      // 只有门户权限的 USER/SUPPLIER/CARGO_AGENT 账号不得进入管理后台。
+      if (to.path.startsWith('/admin') && isCargoAgent && !hasManagementPermission) {
+        return '/agent-portal'
+      }
       if (to.path.startsWith('/admin') && isSupplier && !hasManagementPermission) {
         return APP_LANDINGS.portal
       }
       if (to.path.startsWith('/admin') && !hasManagementPermission) {
+        if (canAccessAgentPortal) return '/agent-portal'
         return canAccessPortal ? APP_LANDINGS.portal : APP_LANDINGS.site
       }
       if (to.path === '/admin/dashboard' && assetSelfServiceOnly) {

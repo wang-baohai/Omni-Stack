@@ -218,3 +218,5 @@ volumes:
     name: ${OMNI_REDIS_VOLUME_NAME:-${COMPOSE_PROJECT_NAME:-omni-stack}_omni-redis-data}
   omni-rocketmq-data:
     name: ${OMNI_ROCKETMQ_VOLUME_NAME:-${COMPOSE_PROJECT_NAME:-omni-stack}_omni-rocketmq-data}
+  omni-booking-files:
+    name: ${OMNI_BOOKING_FILES_VOLUME_NAME:-${COMPOSE_PROJECT_NAME:-omni-stack}_omni-booking-files}

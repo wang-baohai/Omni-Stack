@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "harness-ai-architecture-and-facts",
+  "source": "docs/wiki/harness-ai-architecture-and-facts.md",
+  "source_sha256": "93f347bb3563bf1707ca9f20dfe4f49da7c65b10017b04cb3711799769b643d4",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/harness-ai-architecture-and-facts.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "2715d72d6ec406d0eca2b84918ccc1e871ba2da30260f92597026306cb7f9852",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L4-L7 Harness + AI shared assets and 37 engineering facts architecture guide in WIKI-02. Matches docs/wiki/harness-ai-architecture-and-facts.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/harness-ai-architecture-and-facts.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "3e75a816d1fabb9ac4fa5ef74996154c4d6fec8ec262f86af5c94c6c86ba184a",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L4-L7 Harness + AI shared assets and 37 engineering facts architecture guide in WIKI-02. Matches docs/wiki/harness-ai-architecture-and-facts.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/harness-ai-architecture-and-facts.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "76fbf2346f98a92455351e6c1d1c7f9f76a99e2063bd4cbaf33c0200e48f8ded",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L4-L7 Harness + AI shared assets and 37 engineering facts architecture guide in WIKI-02. Matches docs/wiki/harness-ai-architecture-and-facts.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

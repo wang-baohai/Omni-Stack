@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "mdm-fundamentals-and-flows",
+  "source": "docs/wiki/mdm-fundamentals-and-flows.md",
+  "source_sha256": "f5937315c17da1801e89e852796a0ae643a1c6cd0b74a664a967c9c1b16c4ff6",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/mdm-fundamentals-and-flows.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 15:30:00",
+      "result": "approved",
+      "translation_sha256": "bb70adae7b39d8b133472c2d76884717ca0c75fc087799e690aa0a948279b054",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L1-L2 Master Data fundamentals and end-to-end business flows guide in WIKI-15. Matches docs/wiki/mdm-fundamentals-and-flows.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/mdm-fundamentals-and-flows.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 15:30:00",
+      "result": "approved",
+      "translation_sha256": "277aa188259c3e463dd26c64d0113f4152ec22f182fc189d8b1721a13e478bca",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L1-L2 Master Data fundamentals and end-to-end business flows guide in WIKI-15. Matches docs/wiki/mdm-fundamentals-and-flows.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/mdm-fundamentals-and-flows.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 15:30:00",
+      "result": "approved",
+      "translation_sha256": "c6d3aa52f2aa897749649eb445a72658caccc683023bcbc0f233490c1d14fcf0",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L1-L2 Master Data fundamentals and end-to-end business flows guide in WIKI-15. Matches docs/wiki/mdm-fundamentals-and-flows.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "wiki-site-interface-copy",
+  "source": "docs/.vitepress/locales/zh-CN.json",
+  "source_sha256": "a6b2438d65a8cc12cb338e1ee7edc8a2c86b5b9c825ba099bfd65364ec9cd2b9",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/.vitepress/locales/en-US.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "74a60e14a73f44c9d4bdd56e2de19ce344d5e87faaf3d02be1ddfac850249933",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified updated cargoOps subgroup title, 6 sequential usage-cargo* navTitles (0..5 covering Capacity, Pricing, Space Control), and 144-table / chapter-10 WIKI-17 navTitles match zh-CN.json in en-US.",
+        "technical_literals": "Verified all JSON keys (cargoOps, usage-cargo-flight-capacity, cargo-capacity-season-scr-and-gantt), numbering prefixes (0..5 and 4..10), and domain labels match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified all interface/notice keys remain intact with valid JSON structure in en-US.",
+        "language_and_terminology": "Verified natural concise en-US sidebar titles aligned with localized tutorial headings.",
+        "images_and_links": "Verified JSON contains no broken relative paths and aligns with prepare-site.mjs subgroup IDs."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/.vitepress/locales/ja-JP.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "c3e66bda105ff12619b9ec470ae2c0bd3a2b8f53130d03fea48b26684a6a565f",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified updated cargoOps subgroup title, 6 sequential usage-cargo* navTitles (0..5 covering Capacity, Pricing, Space Control), and 144-table / chapter-10 WIKI-17 navTitles match zh-CN.json in ja-JP.",
+        "technical_literals": "Verified all JSON keys (cargoOps, usage-cargo-flight-capacity, cargo-capacity-season-scr-and-gantt), numbering prefixes (0..5 and 4..10), and domain labels match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified all interface/notice keys remain intact with valid JSON structure in ja-JP.",
+        "language_and_terminology": "Verified natural concise ja-JP sidebar titles aligned with localized tutorial headings.",
+        "images_and_links": "Verified JSON contains no broken relative paths and aligns with prepare-site.mjs subgroup IDs."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/.vitepress/locales/ko-KR.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "706332b466148fdb207f38e78b2aa63db64eb37933886b05cdc73945db621d7b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified updated cargoOps subgroup title, 6 sequential usage-cargo* navTitles (0..5 covering Capacity, Pricing, Space Control), and 144-table / chapter-10 WIKI-17 navTitles match zh-CN.json in ko-KR.",
+        "technical_literals": "Verified all JSON keys (cargoOps, usage-cargo-flight-capacity, cargo-capacity-season-scr-and-gantt), numbering prefixes (0..5 and 4..10), and domain labels match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified all interface/notice keys remain intact with valid JSON structure in ko-KR.",
+        "language_and_terminology": "Verified natural concise ko-KR sidebar titles aligned with localized tutorial headings.",
+        "images_and_links": "Verified JSON contains no broken relative paths and aligns with prepare-site.mjs subgroup IDs."
+      }
+    }
+  }
+}

@@ -19,6 +19,10 @@ SELF's actual column depends on the business: owner, requester, or a fixed curre
 
 Some handlers add no further conditions for either ALL or TENANT, but the values are not identical across every interface.
 
+![Role data scope configuration form: define row-level boundaries using SELF, DEPT, DEPT_AND_BELOW, CUSTOM, TENANT, and ALL](../images/en-US/system-role-scope-form.png)
+
+![Saved role data scope result: confirm the active data scope setting and authorization status of the role](../images/en-US/system-role-scope-saved.png)
+
 ## Combine permission and scope
 
 A common-service method annotated with @ServiceDataScope asks Auth to resolve scope for the current user, tenant, and specific permissionCode. It validates the returned identity and binds the result during the method.
@@ -81,16 +85,16 @@ Domains in the full repository have different mappings:
 | Object | Scope basis and data-permission status |
 |---|---|
 | Auth / Base | Auth uses explicit tenancy + its own data-permission handler; Base isolates dictionaries/logs/jobs by tenant, with ownership checks for personal jobs |
-| Registered CRM customer and related tables | Their respective owner and organization columns (`owner_user_id` / `owner_unit_id`) |
+| Registered CRM customer and related tables | Their respective owner and organization columns (owner_user_id / owner_unit_id) |
 | SRM supplier and evaluation child resources | Inherit through supplier/evaluation relationships; never append owner columns to tables that lack them |
-| Purchase requisition | Requester and requesting organization (`requester_user_id` / `requester_unit_id`) |
+| Purchase requisition | Requester and requesting organization (requester_user_id / requester_unit_id) |
 | RFQ, purchase order, goods receipt, and details | Owner/organization, with details inheriting from their parent; materials/categories/approval routes/configs are tenant-shared |
-| Asset management, my assets, and acceptance/return | Management views use owner; personal actions use fixed `current_user_id`; transfer/disposal/stocktake (`ast_stocktake`) child rows inherit through `ast_asset` |
-| Master Data (`omni-master`) | `data-scope` enabled; `MasterDataPermissionHandler` filters `md_partner_legal_entity` and `md_partner_change_request` by authorized legal entities and row-level scope |
-| Finance (`omni-finance`) | `data-scope` enabled; `FinanceDataPermissionHandler` intercepts 6 business-partner credit-control and settlement parameter tables (`fin_credit_pool`, `fin_credit_ledger`, `fin_credit_limit_request`, `fin_credit_reconciliation_log`, `fin_partner_settlement_rule`, `fin_partner_fx_rate`), filtering by authorized legal entity (plus shared pool `*` / tenant-level default payment-term rules) |
-| Project (`omni-project`) | `data-scope` enabled; `ProjectDataPermissionHandler` combines project membership tables to filter visible projects and tasks; cross-service profitability queries propagate authorization via HMAC-signed `ProjectProfitDelegation` |
-| HR (`omni-hr`) | `data-scope` enabled; `@HrAnyDataScope` supports multi-permission union resolution, and the 3 payroll tables are restricted to `ALL`/`TENANT`; `HrServiceImpl` narrows non-HR roles at the service layer to self and direct reports (`manager_user_id`) |
-| Inventory / Sales / Manufacturing (`omni-inventory`, `omni-sales`, `omni-manufacturing`) | **Only `TenantLine` tenant isolation is enabled (`omni.service.data-scope.enabled=false`)**; no row-level `DataPermissionInterceptor` is attached (access control is enforced via functional permissions, legal-entity boundaries, and business-state guards) |
+| Asset management, my assets, and acceptance/return | Management views use owner; personal actions use fixed current_user_id; transfer/disposal/stocktake (ast_stocktake) child rows inherit through ast_asset |
+| Master Data (omni-master) | data-scope enabled; MasterDataPermissionHandler filters md_partner_legal_entity and md_partner_change_request by authorized legal entities and row-level scope |
+| Finance (omni-finance) | data-scope enabled; FinanceDataPermissionHandler intercepts 6 business-partner credit-control and settlement parameter tables (fin_credit_pool, fin_credit_ledger, fin_credit_limit_request, fin_credit_reconciliation_log, fin_partner_settlement_rule, fin_partner_fx_rate), filtering by authorized legal entity (plus shared pool `*` / tenant-level default payment-term rules) |
+| Project (omni-project) | data-scope enabled; ProjectDataPermissionHandler combines project membership tables to filter visible projects and tasks; cross-service profitability queries propagate authorization via HMAC-signed ProjectProfitDelegation |
+| HR (omni-hr) | data-scope enabled; @HrAnyDataScope supports multi-permission union resolution, and the 3 payroll tables are restricted to ALL/TENANT; HrServiceImpl narrows non-HR roles at the service layer to self and direct reports (manager_user_id) |
+| Inventory / Sales / Manufacturing (omni-inventory, omni-sales, omni-manufacturing) | Only TenantLine tenant isolation is enabled (omni.service.data-scope.enabled=false); no row-level DataPermissionInterceptor is attached (access control is enforced via functional permissions, legal-entity boundaries, and business-state guards) |
 
 This describes full-repository responsibilities. Generated projects contain only the selected preset's capabilities; an absent module has no corresponding menus or data.
 
@@ -99,6 +103,8 @@ This describes full-repository responsibilities. Generated projects contain only
 Child organizations are not simply every department with a larger ID. The project expands relationships and paths inside the current tenant.
 
 DEPT uses the enabled primary organization; DEPT_AND_BELOW expands eligible descendants; CUSTOM expands configured role roots. Auth does not apply identical enabled-state checks to CUSTOM roots and descendants. A descendant query with status=1 does not prove the same root check.
+
+![In-tenant organization tree screen: expands the primary department and descendant units within the current tenant hierarchy](../images/en-US/system-organizations.png)
 
 SAME_UNIT and UNIT_AND_BELOW describe whether a role assignment applies at the same organization or also descendants, and participate in finding approval handlers. They are configured separately from self/department/tenant query scope.
 

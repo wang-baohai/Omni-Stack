@@ -4,12 +4,16 @@
 
 ## 1. 구성
 
-`ReliableMessageRelay`는 common-core에 정의되어 있으며 common-mqlog는 로컬 Outbox, XXL-JOB 중계와 전송 전략을 제공합니다. Base 관리 집계는 현재 Base와 CRM만 포함하므로 이를 근거로 다른 서비스의 Outbox가 통합 화면에 표시된다고 단정할 수 없습니다. `omni-common-mqlog` 직접 의존성은 11개 서비스에 나타나지만 각 서비스의 Stream binding 선언 여부, 중계 활성화 여부 및 구체적 업무 소비자는 catalog와 실행 설정에서 확인해야 하며, 의존성 수가 실제 생산자 수와 같지는 않습니다.
+ReliableMessageRelay는 common-core에 정의되어 있으며 common-mqlog는 로컬 Outbox, XXL-JOB 중계와 전송 전략을 제공합니다. Base 관리 집계는 현재 Base와 CRM만 포함하므로 이를 근거로 다른 서비스의 Outbox가 통합 화면에 표시된다고 단정할 수 없습니다. omni-common-mqlog 직접 의존성은 11개 서비스에 나타나지만 각 서비스의 Stream binding 선언 여부, 중계 활성화 여부 및 구체적 업무 소비자는 catalog와 실행 설정에서 확인해야 하며, 의존성 수가 실제 생산자 수와 같지는 않습니다.
 
 - 등록 시 고유 msgId 생성, payload 직렬화, 양수 tenantId 검증 후 해당 서비스의 sys_mq_message에 저장합니다. 현재 broker_type은 rocketmq로 고정됩니다.
 - 인자 4개 send는 REQUIRED를 사용합니다. 업무와 Outbox 원자 커밋에는 같은 데이터소스와 유효한 로컬 트랜잭션이 필요합니다. Controller @OperLog 후처리가 이미 종료된 업무 트랜잭션과의 원자성을 보장하지는 않습니다.
 - 현재 템플릿은 topic에 bindingName을 저장합니다. 실제 RocketMQ destination은 Stream binding이 선택하며 Base의 operlog-out-0는 operlog-topic에 연결됩니다.
 - 최소 1회 전달을 목표로 합니다. 전송 후 SENT 갱신 전 중단되면 중복될 수 있으므로 소비자 멱등성이 필요합니다. 백오프, 적체, 중단, 데드레터 처리가 지연에 영향을 주며 일률적인 최대10초는 보장하지 않습니다.
+
+아래 그림은 ReliableMessageRelay 전송 인터페이스와 database/changelog/common/0001-mq-schema.yaml의 유일한 sys_mq_message 테이블 정의를 검증한 증거입니다.
+
+![ReliableMessageRelay 및 0001-mq-schema.yaml Outbox 테이블 구조 증거](images/ko-KR/evidence-common-mqlog-outbox.png)
 
 ## 2. 수명주기
 
@@ -26,10 +30,14 @@
 
 실패 횟수는 데이터베이스에서 원자적으로 증가합니다. 기본 max_retry=3은 세 번째 실패에서 데드레터로 전환한다는 뜻입니다. 첫 번째 실패는 20초, 두 번째는 40초, 세 번째는 next_retry_time을 비우며 80초를 기다리지 않습니다. 알 수 없는 broker_type도 같은 상태 머신을 따르고 실제 실행은 스케줄러 순회도 기다립니다.
 
-- `POST /api/base/mq-message/{msgId}/resend`: FAILED/DEAD_LETTER만 허용. CAS로 PENDING, retry_count=0을 설정하고 백오프와 오류를 제거합니다. base:mqmessage:resend와 비동기 전달 활성화가 필요합니다.
-- `POST /api/base/mq-message/{msgId}/skip`: DEAD_LETTER → SKIPPED만 허용. base:mqmessage:skip이 필요합니다.
+- POST /api/base/mq-message/{msgId}/resend: FAILED/DEAD_LETTER만 허용. CAS로 PENDING, retry_count=0을 설정하고 백오프와 오류를 제거합니다. base:mqmessage:resend와 비동기 전달 활성화가 필요합니다.
+- POST /api/base/mq-message/{msgId}/skip: DEAD_LETTER → SKIPPED만 허용. base:mqmessage:skip이 필요합니다.
 - 상태 변경 또는 종결 동작 반복은 HTTP200/업무400, 권한 부족은 HTTP403/업무403입니다. 확인창이나 요청 접수 알림은 전달 완료를 뜻하지 않습니다.
 - mqRelayHandler에는 @XxlJob + @SystemJobMeta가 필요합니다. 준비 완료 후 기본 cron `0/10 * * * * ?`로 등록·시작하며 등록 실패 시 10초마다 최대 12회 재시도합니다. 서비스마다 executor AppName이 다릅니다.
+
+관리자는 플랫폼의 통합 MQ 메시지 관리 화면에서 테넌트별로 전달 상태와 오류 상세를 조회하고 데드레터를 수동 재전송하거나 건너뛸 수 있습니다.
+
+![플랫폼 통합 MQ 메시지 모니터링 및 데드레터 처리 화면](images/ko-KR/platform-mq-messages.png)
 
 ## 3. 테넌트 격리
 

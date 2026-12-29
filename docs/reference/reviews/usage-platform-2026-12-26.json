@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-platform",
+  "source": "docs/wiki/usage-platform.md",
+  "source_sha256": "30e65833f1cfdb9cbcf6a9f8b6be7ed373f6c4cd17cbe5dac16626f5af4792f3",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-platform.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "9e81cf84ba9c682bdd6503a5ba235fca89a9dd704927db283f3adf44158eaf8f",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated sidebar count to 14 menus and linked to new usage-workflow and usage-ops-monitor tutorials. Matches docs/wiki/usage-platform.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-platform.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "c87993f88ab568de5781fefada84352ea36e50133c76765ef51a2475219b4437",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated sidebar count to 14 menus and linked to new usage-workflow and usage-ops-monitor tutorials. Matches docs/wiki/usage-platform.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-platform.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "0e209d2e44c217d445e000ea0597a326cbb250136aff57f2407c022b71e2d309",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated sidebar count to 14 menus and linked to new usage-workflow and usage-ops-monitor tutorials. Matches docs/wiki/usage-platform.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

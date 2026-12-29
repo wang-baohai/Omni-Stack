@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-finance",
+  "source": "docs/wiki/usage-finance.md",
+  "source_sha256": "7207978ee6c50a1e551d118864fbbeff85ff363ccd3bccbea332caff3af148ed",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-finance.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "b6a126e4e2ea000bbe60b7546560a97372a8d8d13a4f5702e190597c2e966e10",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized Finance tutorial (permission codes, HTTP 423, Flowable, handler names) into plain business language. Matches docs/wiki/usage-finance.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-finance.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "a998880ff2c22387c1e6f03200633c953c28a643f8bf50f23faa6c06346084fa",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized Finance tutorial (permission codes, HTTP 423, Flowable, handler names) into plain business language. Matches docs/wiki/usage-finance.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-finance.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "e015251b2ac195bcbd25249f4a3d0b107cd9fb1832f7824ca5ca8c2e5b16c40a",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized Finance tutorial (permission codes, HTTP 423, Flowable, handler names) into plain business language. Matches docs/wiki/usage-finance.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

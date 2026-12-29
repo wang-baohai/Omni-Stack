@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo",
+  "source": "docs/wiki/usage-cargo.md",
+  "source_sha256": "b12c1de80bacf37824dca1be96719f9101199cf0d645fbc0d11e51ab641e1f3a",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 10:50:00",
+      "result": "approved",
+      "translation_sha256": "2445894f5f6b67c52df3141b376fe23cb92fa40bbdb68d8740e2d7379753c517",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified expanded beginner-friendly Section 0 (three air cargo physical traits, legacy pain points, 7-row plain-language glossary, and deep-dive links) matches docs/wiki/usage-cargo.md in en-US.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, REX, 112, 2(PMC), NN/SS/UU, FBL/4), routes (/agent-portal), and field names (pullGoodsFee, cargo-ops) match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified embargo safety, Mod-7 stock ownership, 120% split downgrade, and immutable CBA semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing with zero Han character leakage and full usage-article compliance.",
+        "images_and_links": "Verified en-US screenshot path and all localized links to cargo-fundamentals-{basics,mechanics,evolution}.en.md resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 10:50:00",
+      "result": "approved",
+      "translation_sha256": "f49bc2e1d930ef74830940af7833f4b22e05cc66cdf65dc848407e02a73aac01",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified expanded beginner-friendly Section 0 (three air cargo physical traits, legacy pain points, 7-row plain-language glossary, and deep-dive links) matches docs/wiki/usage-cargo.md in ja-JP.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, REX, 112, 2(PMC), NN/SS/UU, FBL/4), routes (/agent-portal), and field names (pullGoodsFee, cargo-ops) match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified embargo safety, Mod-7 stock ownership, 120% split downgrade, and immutable CBA semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing aligned with ja-JP.json terminology and full usage-article compliance.",
+        "images_and_links": "Verified ja-JP screenshot path and all localized links to cargo-fundamentals-{basics,mechanics,evolution}.jp.md resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 10:50:00",
+      "result": "approved",
+      "translation_sha256": "3815324bdcb343b035fbe5d45004e670f0782f440c0ffd30d6d6ff546b4e5fbb",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified expanded beginner-friendly Section 0 (three air cargo physical traits, legacy pain points, 7-row plain-language glossary, and deep-dive links) matches docs/wiki/usage-cargo.md in ko-KR.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, REX, 112, 2(PMC), NN/SS/UU, FBL/4), routes (/agent-portal), and field names (pullGoodsFee, cargo-ops) match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified embargo safety, Mod-7 stock ownership, 120% split downgrade, and immutable CBA semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing with zero Han character leakage and full usage-article compliance.",
+        "images_and_links": "Verified ko-KR screenshot path and all localized links to cargo-fundamentals-{basics,mechanics,evolution}.kr.md resolve cleanly."
+      }
+    }
+  }
+}

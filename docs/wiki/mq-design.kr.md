@@ -8,6 +8,8 @@ Spring Cloud Stream은 공통 전송 인터페이스를 제공합니다. binding
 
 Outbox는 로컬 커밋과 나중 전송 사이의 간격을 다루고, RocketMQ는 수락·전달을, 소비자는 업무 처리를 담당합니다. 한 단계 성공만으로 다른 단계까지 성공했다고 볼 수 없습니다.
 
+![MQ 및 Outbox 모니터링 대시보드: Outbox 상태 분포, 가장 오래된 대기 시간 및 중계 전달 속도를 관찰](../images/ko-KR/monitor-mq.png)
+
 ## 실제 전송 읽기
 
 현재 RocketMQ 전송 전략의 전체 메서드입니다.
@@ -34,5 +36,7 @@ omniMessageId는 Outbox 기록을, omniProducerTraceId는 생산 시점의 로�
 ## 중계와 전송 전략을 유지하는 이유
 
 중계는 선점, 상태, 백오프, 데드레터를 담당하고 전송 전략은 구체적인 프레임워크를 담당합니다. 현재 저장 템플릿은 broker_type을 rocketmq로 고정합니다. 다른 Broker를 지원하려면 MessageSender 구현뿐 아니라 저장 계약, binding 설정, 오류 처리, 검증도 확장해야 합니다. 클래스 하나 추가만으로 전환 완료는 아닙니다.
+
+![common-mqlog Outbox 및 전송 전략 계층 구조: 중계 상태 머신과 구체 Broker 어댑터를 분리](../images/ko-KR/evidence-common-mqlog-outbox.png)
 
 다음은 [Outbox와 트랜잭션](mq-outbox.kr.md)입니다.

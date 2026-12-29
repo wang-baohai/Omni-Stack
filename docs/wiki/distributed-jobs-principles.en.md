@@ -34,7 +34,7 @@ Idempotency means handling the same work again without repeating an effect that 
 
 ## Two tracks in this project
 
-System jobs ship with the application; the repository currently has **5 dual-annotated system jobs**: operation-log archiving (`operLogArchiveHandler`), MQ message relay (`mqRelayHandler`, registered independently in each Outbox-enabled service's executor), finance credit-control reconciliation (`creditReconciliationJobHandler`), finance temporary credit-limit expiry reclamation (`creditTempLimitExpiryJobHandler`), and inventory out-of-order quality-inspection receipt retry (`warehouseReceiptRetryHandler`), all maintained by authorized administrators. Personal jobs, such as water reminders, are created in My Workspace and belong to their creator in the current tenant.
+System jobs ship with the application; the repository currently has 5 dual-annotated system jobs: operation-log archiving (operLogArchiveHandler), MQ message relay (mqRelayHandler, registered independently in each Outbox-enabled service's executor), finance credit-control reconciliation (creditReconciliationJobHandler), finance temporary credit-limit expiry reclamation (creditTempLimitExpiryJobHandler), and inventory out-of-order quality-inspection receipt retry (warehouseReceiptRetryHandler), all maintained by authorized administrators. Personal jobs, such as water reminders, are created in My Workspace and belong to their creator in the current tenant.
 
 Both tracks use XXL-JOB, but their entry points, ownership checks and logs differ. Do not edit personal jobs in native Admin to bypass Workspace ownership checks.
 
@@ -45,6 +45,10 @@ flowchart TD
     SYS --> MGR["System Schedule Page<br/>@PreAuthorize Control"]
     USER --> WS["Workspace Personal Jobs<br/>createBy Row Ownership"]
 ```
+
+![System scheduled jobs management screen: platform-level scheduled tasks centrally maintained by administrators with system permissions](../images/en-US/platform-system-jobs.png)
+
+![Workspace personal jobs management screen: regular users manage their own scheduled reminders within the active tenant](../images/en-US/platform-jobs.png)
 
 ## Reading order
 

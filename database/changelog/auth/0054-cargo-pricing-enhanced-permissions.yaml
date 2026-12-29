@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: auth-0054-cargo-pricing-enhanced-permissions
+      author: omni-stack
+      context: auth
+      labels: adoption-upgrade,pricing-enhancement
+      comment: 新增 CARGO-PRICING-2026 运价增强 4 个管理菜单与 21 个细粒度 API 权限
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/cargo-pricing-enhanced-permissions.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

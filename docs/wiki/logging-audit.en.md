@@ -1,10 +1,12 @@
 # 4. Operation logs: record actions and protect sensitive data
 
-Runtime logs explain technical processing; operation logs record business actions. The project declares collection points with @OperLog. An aspect collects necessary information, calculates changes, sanitizes content, and hands it to a producer. Currently **9 business services (55 files)** integrate `@OperLog` (`base`, `crm`, `srm`, `procurement`, `asset`, `master`, `inventory`, `finance`, `sales`); authentication events in `omni-auth` go separately to `sys_audit_log`, and `manufacturing`, `project`, and `hr` currently do not include the operation-log module.
+Runtime logs explain technical processing; operation logs record business actions. The project declares collection points with @OperLog. An aspect collects necessary information, calculates changes, sanitizes content, and hands it to a producer. Currently 9 business services (55 files) integrate @OperLog (base, crm, srm, procurement, asset, master, inventory, finance, sales); authentication events in omni-auth go separately to sys_audit_log, and manufacturing, project, and hr currently do not include the operation-log module.
 
 ## Why an annotation reduces repetition
 
 The aspect provides shared processing around a business method; the original method still performs the action. Calls must pass through the Spring proxy. A direct call between methods in the same instance does not automatically trigger it. Missing snapshot configuration, unreadable entities, or no readable changes can leave an empty difference.
+
+![@OperLog operation log aspect structure: uniformly captures context, change snapshots, and redacted payloads around business methods](../images/en-US/evidence-common-operlog-aspect.png)
 
 ## How records reach the query page
 
@@ -27,6 +29,8 @@ This is the operation-log producer's complete send method:
 ```
 
 It prefers Outbox when the reliable-message component is present; direct sending is used only when that component is absent. Notice the catch: a sending failure is logged rather than automatically changing the business response. A failed Outbox insert does not secretly fall back to direct sending. This cannot prove that every successful business action has a log, or that controller post-processing is atomic with an already-ended business transaction.
+
+![Platform operation logs page: query results after operation records are reliably delivered via MQ and persisted by omni-base](../images/en-US/platform-operlog.png)
 
 ## Redaction must happen before writing
 

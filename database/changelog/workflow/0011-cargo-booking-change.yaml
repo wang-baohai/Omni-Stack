@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0011-cargo-booking-change
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade
+      comment: 新增航空订舱变更审批与舱位预设开关审批 BPMN 模型种子
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/workflow-booking-change.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

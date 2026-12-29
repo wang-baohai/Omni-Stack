@@ -1,0 +1,147 @@
+databaseChangeLog:
+  - changeSet:
+      id: booking-0001-space-schema
+      author: omni-stack
+      labels: database:booking,adoption-baseline
+      runInTransaction: false
+      comment: omni_booking 舱位配额、预设销售开关、航段销售开关与初始化日志基线
+      preConditions:
+        - dbms:
+            type: mysql
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name NOT IN ('DATABASECHANGELOG','DATABASECHANGELOGLOCK','sys_mq_message')
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `bkg_flight_quota` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `dynamic_leg_id` bigint NOT NULL COMMENT '关联 omni_flight.flt_dynamic_leg.id',
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_date` date NOT NULL,
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `serial_no` int NOT NULL DEFAULT 1,
+                `is_transfer` tinyint NOT NULL DEFAULT 0,
+                `actype` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `aircraft_no` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_category` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'P',
+                `di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'D',
+                `plan_dep_time_lc` datetime NOT NULL,
+                `plan_arr_time_lc` datetime NOT NULL,
+                `max_weight` decimal(19,3) DEFAULT NULL,
+                `max_volume` decimal(19,3) DEFAULT NULL,
+                `max_source` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `is_init` tinyint NOT NULL DEFAULT 0 COMMENT '是否已完成初始化',
+                `is_used_sp` tinyint NOT NULL DEFAULT 0 COMMENT '是否已使用销售开关',
+                `cba_sent` tinyint NOT NULL DEFAULT 0,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NORMAL',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_flight_quota_key` (`tenant_id`, `carrier_code`, `flight_no`, `flight_date`, `dep_airport_code`, `arr_airport_code`, `deleted`),
+                KEY `idx_bkg_flight_quota_date` (`tenant_id`, `flight_date`, `dep_airport_code`, `arr_airport_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订舱航班舱位配额';
+
+              CREATE TABLE `bkg_preset_sp_switch` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `switch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `carrier_codes` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '适用承运人逗号分隔',
+                `flight_no` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '非空表示航班级优先配置',
+                `weekdays` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '1,2,3,4,5,6,7',
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `apply_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '112' COMMENT '112/SPA',
+                `di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'D',
+                `status` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT/APPROVING/APPROVED/REJECTED/DISABLED',
+                `approval_attempt` int NOT NULL DEFAULT 0,
+                `workflow_model_version_id` bigint DEFAULT NULL,
+                `workflow_request_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_business_key` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `workflow_start_status` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `process_instance_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `approved_time` datetime DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_preset_switch_no` (`tenant_id`, `switch_no`),
+                KEY `idx_bkg_preset_switch_match` (`tenant_id`, `dep_airport_code`, `apply_type`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='预设销售开关主表';
+
+              CREATE TABLE `bkg_preset_sp_switch_detail` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `preset_switch_id` bigint NOT NULL,
+                `sales_policy_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `sale_status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN' COMMENT 'OPEN/CLOSED',
+                `sale_start_hours` int DEFAULT NULL,
+                `booking_begin_days` int DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_preset_detail_pid` (`tenant_id`, `preset_switch_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='预设销售开关明细';
+
+              CREATE TABLE `bkg_flight_sp_sale` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `flight_quota_id` bigint NOT NULL,
+                `apply_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '112',
+                `sales_policy_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `preset_detail_id` bigint DEFAULT NULL,
+                `sale_start_time` datetime NOT NULL,
+                `booking_effective` datetime NOT NULL,
+                `booking_deadline` datetime NOT NULL,
+                `is_origin_station` tinyint NOT NULL DEFAULT 1,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_flight_sp_sale` (`tenant_id`, `flight_quota_id`, `apply_type`, `sales_policy_code`, `deleted`),
+                KEY `idx_bkg_sp_sale_quota` (`tenant_id`, `flight_quota_id`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航段销售开关';
+
+              CREATE TABLE `bkg_flight_init_log` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `batch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `trigger_mode` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'AUTO/MANUAL_FLIGHT/MANUAL_AIRPORT',
+                `start_date` date DEFAULT NULL,
+                `end_date` date DEFAULT NULL,
+                `total_count` int NOT NULL DEFAULT 0,
+                `handled_count` int NOT NULL DEFAULT 0,
+                `created_count` int NOT NULL DEFAULT 0,
+                `updated_count` int NOT NULL DEFAULT 0,
+                `ignored_count` int NOT NULL DEFAULT 0,
+                `failed_count` int NOT NULL DEFAULT 0,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PROCESS',
+                `remark` varchar(4000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_init_log_batch` (`tenant_id`, `batch_no`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='舱位初始化任务日志';

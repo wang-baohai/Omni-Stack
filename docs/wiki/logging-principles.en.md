@@ -12,9 +12,13 @@ A user says, “Saving failed a moment ago.” You need the time, the service, a
 
 For a failed supplier update, runtime logs help locate the exception, operation logs identify the action, and login records explain how the identity entered the system. These records do not replace one another. An empty operation log does not prove that no request occurred.
 
+![Operation log management page: search business service change records by module, action type, and status](../images/en-US/platform-operlog.png)
+
+![Security audit log page: centrally records authentication logins, permission denials, and security configuration changes](../images/en-US/system-audit-log.png)
+
 ## A few useful terms
 
-**Structured logs** separate time, level, service, and message into searchable fields. A **collector** moves records, a **store** keeps and retrieves them, and a **query interface** displays results. A **traceId** is a correlation clue, not a login credential or proof that a complete trace was stored.
+Structured logs separate time, level, service, and message into searchable fields. A collector moves records, a store keeps and retrieves them, and a query interface displays results. A traceId is a correlation clue, not a login credential or proof that a complete trace was stored.
 
 The runtime path is application output → Docker logs → Alloy → Loki → Grafana. The application Compose configuration defaults to ECS JSON. When optional Alloy, Loki, and Grafana services are not running, container logs can still exist, but centralized search is unavailable.
 
@@ -26,7 +30,7 @@ flowchart LR
 ```
 
 ::: tip Troubleshooting Selection Rule of Thumb
-Check **runtime logs** to see why code threw an exception; check **operation logs** to see who modified which business document; check **security audit** to see who failed to log in or changed role permissions (`omni-auth` does not use `@OperLog`—authentication events are uniformly recorded in `sys_audit_log`).
+Check runtime logs to see why code threw an exception; check operation logs to see who modified which business document; check security audit to see who failed to log in or changed role permissions (omni-auth does not use @OperLog—authentication events are uniformly recorded in sys_audit_log).
 :::
 
 ## What you will learn

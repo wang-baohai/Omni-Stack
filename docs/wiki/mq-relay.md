@@ -35,6 +35,10 @@
 
 默认maxRetry=3时，第1次失败等20秒，第2次等40秒，第3次进入DEAD_LETTER，不再安排80秒。到期后还要等调度领取；这不是“最多10秒送达”。未知broker_type也走失败状态机，不能一直假装PENDING。
 
+![FAILED 失败消息详情视图：核对脱敏错误摘要、已重试次数与下次指数退避时间](../images/zh-CN/mq-teaching-failed-detail.png)
+
+![DEAD_LETTER 死信消息列表：超出最大重试次数后停止自动退避并等待人工介入](../images/zh-CN/mq-teaching-dead-letter.png)
+
 ## 发送成功以后，消费者仍可能失败
 
 Base操作日志消费者的完整入口：

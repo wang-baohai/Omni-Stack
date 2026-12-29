@@ -1,0 +1,71 @@
+databaseChangeLog:
+  - changeSet:
+      id: booking-0010-fix-availability-views-parent-guard
+      author: omni-stack
+      context: booking
+      comment: 修复 v_flight_booked 与 v_sp_booked 视图防子航段双计（同时校验 parent_res_id 与 parent_segment_id 为空）并统一采用 GREATEST(父CFM, SUM(子SS))
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              CREATE OR REPLACE VIEW `v_flight_booked` AS
+              SELECT
+                s.tenant_id,
+                s.carrier_code,
+                s.flight_no,
+                s.flight_date,
+                s.dep_airport_code,
+                s.arr_airport_code,
+                SUM(s.req_pieces) AS req_pieces,
+                SUM(s.req_weight) AS req_weight,
+                SUM(s.req_charge_weight) AS req_charge_weight,
+                SUM(s.req_volume) AS req_volume,
+                SUM(CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_pieces, 0) ELSE 0 END) AS cfm_pieces,
+                SUM(GREATEST(
+                  CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_weight, 0.000) ELSE 0.000 END,
+                  COALESCE(ch.child_ss_weight, 0.000)
+                )) AS cfm_weight,
+                SUM(CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_charge_weight, 0) ELSE 0 END) AS cfm_charge_weight,
+                SUM(GREATEST(
+                  CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_volume, 0.000) ELSE 0.000 END,
+                  COALESCE(ch.child_ss_volume, 0.000)
+                )) AS cfm_volume
+              FROM bkg_segment s
+              LEFT JOIN v_child_ss_booked ch
+                ON ch.tenant_id = s.tenant_id AND ch.parent_segment_id = s.id
+              WHERE s.deleted = 0
+                AND s.parent_res_id IS NULL
+                AND s.parent_segment_id IS NULL
+                AND s.status IN ('NN', 'SS')
+              GROUP BY s.tenant_id, s.carrier_code, s.flight_no, s.flight_date, s.dep_airport_code, s.arr_airport_code;
+
+              CREATE OR REPLACE VIEW `v_sp_booked` AS
+              SELECT
+                s.tenant_id,
+                s.carrier_code,
+                s.flight_no,
+                s.flight_date,
+                s.dep_airport_code,
+                s.arr_airport_code,
+                COALESCE(s.sales_policy_code, '') AS sales_policy_code,
+                SUM(s.req_weight) AS sp_req_weight,
+                SUM(s.req_volume) AS sp_req_volume,
+                SUM(GREATEST(
+                  CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_weight, 0.000) ELSE 0.000 END,
+                  COALESCE(ch.child_ss_weight, 0.000)
+                )) AS sp_cfm_weight,
+                SUM(GREATEST(
+                  CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_volume, 0.000) ELSE 0.000 END,
+                  COALESCE(ch.child_ss_volume, 0.000)
+                )) AS sp_cfm_volume
+              FROM bkg_segment s
+              LEFT JOIN v_child_ss_booked ch
+                ON ch.tenant_id = s.tenant_id AND ch.parent_segment_id = s.id
+              WHERE s.deleted = 0
+                AND s.parent_res_id IS NULL
+                AND s.parent_segment_id IS NULL
+                AND s.status IN ('NN', 'SS')
+              GROUP BY s.tenant_id, s.carrier_code, s.flight_no, s.flight_date, s.dep_airport_code, s.arr_airport_code, COALESCE(s.sales_policy_code, '');
+      rollback:
+        - sql:
+            sql: SELECT 1;

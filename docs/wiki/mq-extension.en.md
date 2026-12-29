@@ -27,6 +27,10 @@ Outbox does not provide atomic commits across service databases. Cross-service c
 | Another tenant reads or operates | Denied without leaking message contents |
 | Formal resend/skip | Permission, state, delivery switch, and concurrency preconditions hold |
 
+![Explicit error notice when an aggregated service is unavailable: faithfully exposes upstream failures instead of pretending an empty list or false success](../images/en-US/mq-teaching-service-unavailable.png)
+
+![Message list state after upstream service recovery: displays real Outbox delivery records again once the dependency recovers](../images/en-US/mq-teaching-service-recovered.png)
+
 Fault checks must target registered test objects and controlled fixtures. Do not stop the whole stack, clear volumes, or change business states to fabricate success. Distinguish test data, real business, protocol fixtures, and actual delivery.
 
 Management aggregation or Broker strategies can be extended later with a concrete requirement, contract, security boundary, and tests. This chapter explains current behavior and extension methods; it adds none of those product features.

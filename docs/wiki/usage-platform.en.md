@@ -12,10 +12,10 @@ Omni-Stack's platform foundation serves as the unified storefront and governance
 | Jobs & Approval Flows | Manage personal and system scheduled jobs; inspect published workflows and instances | Sections 6 & 7: Jobs and Approvals |
 
 ::: tip What Four Common Identities See
-- **Administrator**: sees all deployed 5 business domains, 16 applications, and platform governance menus, plus the operations dashboard `/admin/dashboard`.
-- **Ordinary Business User**: lands on `/workspace` by default and only sees authorized business signals and modules (navigating directly to `/admin/dashboard` automatically falls back to `/workspace`).
-- **Asset User**: sees only the "My Assets" self-service view.
-- **Supplier**: enters the standalone portal via "Supplier Entry" and cannot see any internal management menus.
+- Administrator: sees all deployed 5 business domains, 16 applications, and platform governance menus, plus the operations dashboard /admin/dashboard.
+- Ordinary Business User: lands on /workspace by default and only sees authorized business signals and modules (navigating directly to /admin/dashboard automatically falls back to /workspace).
+- Asset User: sees only the "My Assets" self-service view.
+- Supplier: enters the standalone portal via "Supplier Entry" and cannot see any internal management menus.
 :::
 
 ```mermaid
@@ -33,9 +33,9 @@ What you want to do: learn about the project and read tutorials, then find the s
 Who can do it: everyone, no sign-in required.
 Where to start: open `http://localhost:3000` in a browser.
 
-![Wiki home: light-mode unified top bar with Omni-Stack branding, language switcher, theme switcher, Supplier Entry, and Login buttons; below it, the 16-group chapter sidebar and project Wiki body](../images/en-US/platform-site-home.png)
+![Wiki home: light-mode unified top bar with Omni-Stack branding, language switcher, theme switcher, Supplier Entry, and Login buttons; below it, the 14-group chapter sidebar and project Wiki body](../images/en-US/platform-site-home.png)
 
-What you will see: Home uses light mode by default (the frontend application default theme is `light`), with a unified top bar displaying the “Omni-Stack” brand, language switcher, theme switcher, “Supplier Entry”, and “Login” buttons; directly below are the 16-group chapter sidebar on the left, the project Wiki body in the centre, and the on-page outline on the right. Click any left group or reading entry in the body to open an article, use search to locate content quickly, and use the right outline to jump to a section. “Login” at the top right opens internal sign-in, while “Supplier Entry” opens the supplier portal. Signed-in internal users still read the same Wiki here. If you have workspace access, “My Workspace” is the account area's only business entry; clicking it opens a new browser tab and keeps the Wiki home tab open.
+What you will see: Home uses light mode by default (the frontend application default theme is light), with a unified top bar displaying the “Omni-Stack” brand, language switcher, theme switcher, “Supplier Entry”, and “Login” buttons; directly below are the 14-group chapter sidebar on the left, the project Wiki body in the centre, and the on-page outline on the right. Click any left group or reading entry in the body to open an article, use search to locate content quickly, and use the right outline to jump to a section. “Login” at the top right opens internal sign-in, while “Supplier Entry” opens the supplier portal. Signed-in internal users still read the same Wiki here. If you have workspace access, “My Workspace” is the account area's only business entry; clicking it opens a new browser tab and keeps the Wiki home tab open.
 How to recover: if the document cannot load, use the page's retry button or open the Wiki separately. If the whole site is unreachable, confirm that the application is running and that the address and port match your environment, then reload. Avoid repeated sign-in submissions.
 
 ### 1.2 Signing in as an administrator
@@ -127,47 +127,47 @@ How to recover: click “Reload” on the page. The directory returns after load
 
 ## 2. Cloud Console Workspace (Action & Business Signals First)
 
-Clicking "My Workspace" on Home opens a new browser tab while keeping the Wiki tab open. The workspace top uses a **52px centered-search header + 46px sticky secondary nav**, split into 4 clear views: **Overview (`overview`) / Application Catalog (`apps`) / Pending Approvals (`approvals`) / Personal Jobs (`jobs`)**. Approvals and personal jobs mount lazily on first click so initial load makes no redundant requests.
+Clicking "My Workspace" on Home opens a new browser tab while keeping the Wiki tab open. The workspace top uses a 52px centered-search header + 46px sticky secondary nav, split into 4 clear views: Overview (overview) / Application Catalog (apps) / Pending Approvals (approvals) / Personal Jobs (jobs). Approvals and personal jobs mount lazily on first click so initial load makes no redundant requests.
 
 ### 2.1 Overview Launchpad (2 System Stat Cards + 4 Business Signal Cards)
 
-- **What you want to do**: scan pending todos, job/workflow stats, and actionable signals across CRM, SRM, Procurement, and Assets in 3 seconds at the start of the day.
-- **What you will see**: the main column displays "Todos & Status", 2 system stat cards (Job Stats, Workflow Stats), and a full set of **4 business signal cards** (CRM Sales Follow-up, SRM Supplier Governance, Procurement Fulfillment Todos, Asset Disposal & Transfer). The right rail pins your account roles, Top 6 recent visits (with an "All Applications" shortcut), and Favorites.
+- What you want to do: scan pending todos, job/workflow stats, and actionable signals across CRM, SRM, Procurement, and Assets in 3 seconds at the start of the day.
+- What you will see: the main column displays "Todos & Status", 2 system stat cards (Job Stats, Workflow Stats), and a full set of 4 business signal cards (CRM Sales Follow-up, SRM Supplier Governance, Procurement Fulfillment Todos, Asset Disposal & Transfer). The right rail pins your account roles, Top 6 recent visits (with an "All Applications" shortcut), and Favorites.
 
 ![New workspace overview launchpad: main column focused on todos, 2 system stat cards, and 4 business signal cards; right rail for account, recent visits, and favorites](../images/en-US/platform-workspace.png)
 
 ### 2.2 Full-Width Application Catalog & Top-Bar "Applications" Drawer (5 Domains, 16 Apps)
 
-- **Where to start**: click "Application Catalog" in the secondary nav, or click "Applications" at the top-left of the header from any view to open the global drawer.
-- **What you will see**: workspace overview statistics and business signal cards are aggregated directly by the frontend from read-only endpoints of the corresponding microservices (`omni-base` does not act as a workspace BFF). Both "Application Catalog" and the top-bar "Applications" drawer share the same source and organize all **16 application modules** across **5 business domains**:
-  - **Finance & Tax (1)**: Finance (17 pages)
-  - **Supply Chain & Sales (5)**: CRM, SRM, Procurement, Inventory, Sales
-  - **Manufacturing & Projects (3)**: Asset Management, Manufacturing, Project Management
-  - **HR & Organization (1)**: Human Resources
-  - **Platform & Governance (6)**: System Management, **Dictionaries & Codes** (formerly Basic Data), Job Scheduler, Monitoring, Workflow, **Master Data** (8 pages)
+- Where to start: click "Application Catalog" in the secondary nav, or click "Applications" at the top-left of the header from any view to open the global drawer.
+- What you will see: workspace overview statistics and business signal cards are aggregated directly by the frontend from read-only endpoints of the corresponding microservices (omni-base does not act as a workspace BFF). Both "Application Catalog" and the top-bar "Applications" drawer share the same source and organize all 16 application modules across 5 business domains:
+  - Finance & Tax (1): Finance (17 pages)
+  - Supply Chain & Sales (5): CRM, SRM, Procurement, Inventory, Sales
+  - Manufacturing & Projects (3): Asset Management, Manufacturing, Project Management
+  - HR & Organization (1): Human Resources
+  - Platform & Governance (6): System Management, Dictionaries & Codes (formerly Basic Data), Job Scheduler, Monitoring, Workflow, Master Data (8 pages)
 
 ![Workspace standalone full-width application catalog: all 16 apps grouped across 5 business domains, with Master Data under Platform & Governance](../images/en-US/platform-workspace-apps.png)
 
 ![Top-bar global application drawer: one-click launch from any workspace view, with domain and keyword filtering](../images/en-US/platform-app-drawer.png)
 
-- **How to open a business module**: clicking any module card or search result opens that module in a new business tab while keeping the original workspace tab open. Standalone business pages show only that module's sidebar and local search, with no cross-module switcher; switch back to the workspace tab to open another module.
+- How to open a business module: clicking any module card or search result opens that module in a new business tab while keeping the original workspace tab open. Standalone business pages show only that module's sidebar and local search, with no cross-module switcher; switch back to the workspace tab to open another module.
 
 ### 2.3 Full-Width View for "Pending Approvals"
 
-- **Where to start**: click "Pending Approvals" in the secondary nav, or "Pending My Approval → View Details" on Overview.
-- **What you will see**: full-width "Pending My Approval", "Initiated by Me", and "Completed by Me" tabs, no longer cramped side by side with the jobs table.
+- Where to start: click "Pending Approvals" in the secondary nav, or "Pending My Approval → View Details" on Overview.
+- What you will see: full-width "Pending My Approval", "Initiated by Me", and "Completed by Me" tabs, no longer cramped side by side with the jobs table.
 
 ![Workspace standalone pending approvals view: full-width pending, initiated, and completed task lists](../images/en-US/platform-approvals.png)
 
 ### 2.4 Full-Width View for "Personal Jobs"
 
-- **Where to start**: click "Personal Jobs" in the secondary nav, or "My Jobs → View Details" on Overview.
-- **What you will see**: full-width management of your own scheduled jobs (create, edit, pause/resume, run now, view logs, delete) with single-line action buttons that do not wrap. For full scheduling and recovery steps, see [Distributed Scheduled Jobs Usage Guide](distributed-jobs-usage.en.md).
+- Where to start: click "Personal Jobs" in the secondary nav, or "My Jobs → View Details" on Overview.
+- What you will see: full-width management of your own scheduled jobs (create, edit, pause/resume, run now, view logs, delete) with single-line action buttons that do not wrap. For full scheduling and recovery steps, see [Distributed Scheduled Jobs Usage Guide](distributed-jobs-usage.en.md).
 
 ![Workspace standalone personal jobs view: full-width filters, toggles, and single-line action column](../images/en-US/platform-jobs.png)
 
-::: warning Default Landing Boundary for `/admin/dashboard`
-`/admin/dashboard` is scoped to operations permissions (`system:*` / `monitor:*`) and displays the tech stack and monitoring summary only for platform administrators; pure business accounts visiting `/admin/dashboard` are automatically redirected back to the `/workspace` launchpad.
+::: warning Default Landing Boundary for /admin/dashboard
+/admin/dashboard is scoped to operations permissions (`system:*` / `monitor:*`) and displays the tech stack and monitoring summary only for platform administrators; pure business accounts visiting /admin/dashboard are automatically redirected back to the /workspace launchpad.
 :::
 
 ## 3. System management
@@ -263,8 +263,8 @@ How to recover: note the original value before changing it and restore it if som
 
 ## 4. Dictionaries & Codes (Formerly Basic Data)
 
-- **What you want to do**: centrally maintain controlled enum dropdowns across the platform — such as procurement/SKU units `proc_material_unit`, SKU categories `md_sku_category`, asset categories `asset_category`, and supplier categories `srm_supplier_category`.
-- **Where to start**: Workspace "Application Catalog" → "Platform & Governance" → "Dictionaries & Codes" → "Dictionary Management".
+- What you want to do: centrally maintain controlled enum dropdowns across the platform — such as procurement/SKU units proc_material_unit, SKU categories md_sku_category, asset categories asset_category, and supplier categories srm_supplier_category.
+- Where to start: Workspace "Application Catalog" → "Platform & Governance" → "Dictionaries & Codes" → "Dictionary Management".
 
 ![Dictionaries & Codes management page: select dictionary type on the left, maintain controlled items and refresh cache on the right](../images/en-US/platform-dict-encoding.png)
 
@@ -290,10 +290,10 @@ Who can do it: administrators.
 ![Message records: status, retry count and actions](../images/en-US/platform-mq-messages.png)
 
 ::: warning Aggregation Scope Boundary
-The current "MQ Messages" page backend (`MqMessageAggregationServiceImpl`) **aggregates Outbox messages only from `omni-base` and `omni-crm`**, and does not include messages from the remaining 9 Outbox-enabled services (`omni-auth`, `omni-workflow`, `omni-srm`, `omni-procurement`, `omni-asset`, `omni-master`, `omni-inventory`, `omni-finance`, `omni-sales`). To troubleshoot async message backlogs or dead letters in other business services, use the Grafana "MQ and Outbox" dashboard, the corresponding service's internal endpoint, or its database Outbox table.
+The current "MQ Messages" page backend (MqMessageAggregationServiceImpl) aggregates Outbox messages only from omni-base and omni-crm, and does not include messages from the remaining 9 Outbox-enabled services (omni-auth, omni-workflow, omni-srm, omni-procurement, omni-asset, omni-master, omni-inventory, omni-finance, omni-sales). To troubleshoot async message backlogs or dead letters in other business services, use the Grafana "MQ and Outbox" dashboard, the corresponding service's internal endpoint, or its database Outbox table.
 :::
 
-What you will see: the page displays `PENDING`, `SENT`, `FAILED`, `DEAD_LETTER`, and `SKIPPED` states for `omni-base` and `omni-crm`; **both `FAILED` and `DEAD_LETTER` messages can be resent according to permissions**, and dead letters can also be marked as skipped. Pending has not reached the broker; Sent means the sender successfully handed it to the broker, without proving that the receiving business operation completed.
+What you will see: the page displays PENDING, SENT, FAILED, DEAD_LETTER, and SKIPPED states for omni-base and omni-crm; both FAILED and DEAD_LETTER messages can be resent according to permissions, and dead letters can also be marked as skipped. Pending has not reached the broker; Sent means the sender successfully handed it to the broker, without proving that the receiving business operation completed.
 How to recover: when a message stays pending, first confirm the scheduler and message service are healthy; before resending, confirm whether the business side effect already happened so you do not process it twice.
 
 ## 6. Jobs
@@ -342,22 +342,23 @@ How to recover: if an instance stays on the same step for a long time, first con
 
 ## 8. Common problems and recovery
 
-- **No menus after signing in**: confirm your identity and roles; an ordinary employee having no business menus is the correct result. Sign in again after role changes.
-- **A page opens but the list is empty**: confirm the tenant, the data scope and the business prerequisites (for example, no requests yet); do not treat empty data as a fault.
-- **Permission denied**: use an identity that has access, or ask an administrator to grant the menu to your role; do not share an administrator account.
-- **Menu load failure**: click “Reload”; if it keeps failing, ask an administrator to check service status.
-- **Messages stay pending**: confirm the scheduler and message service, then look at retry counts; do not treat “a row exists” as “delivered”.
-- **Cannot enter the portal after registration**: confirm the invitation was sent and admission review is complete.
+- No menus after signing in: confirm your identity and roles; an ordinary employee having no business menus is the correct result. Sign in again after role changes.
+- A page opens but the list is empty: confirm the tenant, the data scope and the business prerequisites (for example, no requests yet); do not treat empty data as a fault.
+- Permission denied: use an identity that has access, or ask an administrator to grant the menu to your role; do not share an administrator account.
+- Menu load failure: click “Reload”; if it keeps failing, ask an administrator to check service status.
+- Messages stay pending: confirm the scheduler and message service, then look at retry counts; do not treat “a row exists” as “delivered”.
+- Cannot enter the portal after registration: confirm the invitation was sent and admission review is complete.
 
 ## Under-the-Hood Portal
 
+- Want hands-on walkthroughs for approval workflow modeling, multi-approver countersigning/add-signer/delegation, scheduled job orchestration, one-click dead-letter recovery, and full-stack monitoring & alerting dashboards? Continue with [Approval Workflow Tutorial](usage-workflow.en.md) and [Daily Operations, Scheduled Jobs, and Monitoring & Alerting Tutorial](usage-ops-monitor.en.md).
 - Want to learn why the workspace evolved from an "app wall" into an "action launchpad", along with the 4/4 signal-card capacity governance and zero-PII telemetry design? Read [Workspace IA Evolution & Subtraction Philosophy](workspace-ia-evolution.en.md) and [Signal Card Governance & Lightweight Telemetry](workspace-signal-governance-telemetry.en.md).
 - Next, continue into core business tutorials: [Master Data & Reference Data Governance Tutorial](usage-master.en.md) or [CRM Tutorial](usage-crm.en.md).
 
 <details>
 <summary>Verification Environment, Data, and Boundary Notes</summary>
 
-- Screenshots of the new workspace and Dictionaries & Codes were captured from a real local Docker `omni-stack` environment (`1440×900`), with provenance receipts at `docs/reference/evidence/erp-wiki-part1.json`; other system governance screenshots retain existing live evidence captures.
+- Screenshots of the new workspace and Dictionaries & Codes were captured from a real local Docker omni-stack environment (1440×900), with provenance receipts at docs/reference/evidence/erp-wiki-part1.json; other system governance screenshots retain existing live evidence captures.
 - Real external social-provider account connections and first-time installation on an empty database were not tested in this environment; form screenshots do not represent submitted mutations, and short-lived CAPTCHAs, user codes, and QR codes cannot be reused.
 
 </details>

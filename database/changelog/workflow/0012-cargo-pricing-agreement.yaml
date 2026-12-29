@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: workflow-0012-cargo-pricing-agreement
+      author: omni-stack
+      context: workflow
+      labels: adoption-upgrade,pricing-enhancement
+      comment: 新增运价协议发布审批与已发布协议删除审批 BPMN 模型种子
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/workflow-pricing-agreement.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

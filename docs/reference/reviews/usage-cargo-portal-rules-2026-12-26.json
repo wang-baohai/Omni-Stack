@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo-portal-rules",
+  "source": "docs/wiki/usage-cargo-portal-rules.md",
+  "source_sha256": "e5cba332e97278b21219ae8e344d6c53391aef59aa5e23a5b7743e526539ffc6",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo-portal-rules.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "181f1f65a8b03b3e3bc98f92fbf8058a55248859be4657a42aa4d24ae12eda57",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated Agent Portal Section 1.3 to v2 transparent freight + MY/MS/AW surcharges + calcTraceId breakdown with localized pricing-agent-portal-v2 screenshot. Matches docs/wiki/usage-cargo-portal-rules.md in en-US.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized en-US screenshot paths exist on disk and all sibling markdown links resolve cleanly in en-US."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo-portal-rules.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "bd465daadbcc78e20591e1c5107c6ec2bd35f47b307a956a123dcbb85cbcb957",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated Agent Portal Section 1.3 to v2 transparent freight + MY/MS/AW surcharges + calcTraceId breakdown with localized pricing-agent-portal-v2 screenshot. Matches docs/wiki/usage-cargo-portal-rules.md in ja-JP.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths exist on disk and all sibling markdown links resolve cleanly in ja-JP."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo-portal-rules.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "8750cfe62eb2503db650fa2acc0c709f9824e246f614c9b528bb7061a48e7b7c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated Agent Portal Section 1.3 to v2 transparent freight + MY/MS/AW surcharges + calcTraceId breakdown with localized pricing-agent-portal-v2 screenshot. Matches docs/wiki/usage-cargo-portal-rules.md in ko-KR.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths exist on disk and all sibling markdown links resolve cleanly in ko-KR."
+      }
+    }
+  }
+}

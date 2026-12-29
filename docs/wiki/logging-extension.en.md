@@ -11,6 +11,8 @@ When adding logging to a module, first decide which event needs explaining, who 
 
 Unification means common entry points and conventions. It does not require one shared business database or permission to read another user's logs.
 
+![@OperLog unified extension entry structure: new business modules plug into the shared aspect, snapshot, and field sanitization pipeline](../images/en-US/evidence-common-operlog-aspect.png)
+
 ## Keep four boundaries clear
 
 | Boundary | Rule |
@@ -19,6 +21,8 @@ Unification means common entry points and conventions. It does not require one s
 | Capacity | Assess level, frequency, and retention; do not leave plain SQL output enabled indefinitely by default |
 | Identity | Enforce tenant and permissions in the application; configure Grafana/Loki access separately |
 | Control plane | A read-only Docker socket mount is still highly privileged; the local template is not a production least-privilege design |
+
+![Security audit log query page: authentication, session, and permission change events maintain a separate security audit boundary](../images/en-US/system-audit-log.png)
 
 ## Possible improvements
 

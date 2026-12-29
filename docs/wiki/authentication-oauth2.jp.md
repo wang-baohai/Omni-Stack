@@ -4,7 +4,7 @@
 
 ## 通常ログインの JWT だけでは足りない理由
 
-このプロジェクトの `/oauth2/authorize` は Auth 上のサーバー側セッションを必要とし、フロントの JWT は HttpSession を代替しません。企業 SSO は先に `Login?oauth2=true` へ進み、同じパスワードと画像認証で `/api/auth/session-login` を呼びます。HttpSession を作って識別子を更新してから、保存した認可 URL を開きます。
+このプロジェクトの /oauth2/authorize は Auth 上のサーバー側セッションを必要とし、フロントの JWT は HttpSession を代替しません。企業 SSO は先に Login?oauth2=true へ進み、同じパスワードと画像認証で /api/auth/session-login を呼びます。HttpSession を作って識別子を更新してから、保存した認可 URL を開きます。
 
 セッションは、認可の窓口が保持する「今来ている人」の記録と考えられます。人を確認してからクライアントの要求と合わせてコードを発行します。アクセストークンは、その後の業務アクセスを担当します。
 
@@ -35,6 +35,8 @@ sequenceDiagram
 ```
 
 既定クライアントは omni-frontend、認証方式 NONE、PKCE 必須、scope は openid profile、追加同意は既定で不要です。pkce.ts が 64 文字の verifier と S256 challenge を作り、callback/index.vue が state/verifier を確認して交換します。交換は fetch('/oauth2/token') にフォーム形式で送り、Axios の `R<T>` 処理を使いません。
+
+![OAuth2 クライアント管理画面：既定ブラウザクライアント omni-frontend の認可コードと PKCE 設定を確認する](../images/ja-JP/platform-oauth2.png)
 
 NONE はブラウザーに長期クライアント秘密を保存しない意味で、利用者のログイン不要という意味ではありません。openid と profile はプロトコルの要求範囲であり、全メニューや承認権限ではありません。
 
@@ -84,6 +86,8 @@ export async function generateCodeChallenge(verifier: string): Promise<string> {
 sessionLogin は検証成功後にコンテキストを作り、セッション識別子を更新して新しいセッションへ保存します。同じブラウザーを認可エンドポイントが認識できるようになり、通常の JWT がこの段階を代替するわけではありません。
 
 現行の認可コードコールバックは成功後に Dashboard、つまり管理コンソールの概要を試みます。入場可否はルートと権限ガードが判断します。通常のパスワードログインが既定で Wiki に戻る処理とは異なります。
+
+![OAuth2 認可記録画面：認可コード発行、トークン交換、クライアント認可履歴を追跡する](../images/ja-JP/platform-auth-record.png)
 
 ## 失敗するとやり直しが必要な理由
 

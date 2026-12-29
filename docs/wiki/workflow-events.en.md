@@ -16,7 +16,13 @@ Progress and approval records first query the historic instance by instance ID a
 | process-instance/{id}/progress, approval-records | Authentication and historic-instance tenant check, not participant authorization |
 | stats/workspace, stats/admin | Workspace statistics; admin additionally requires workflow:stats:admin |
 
+![Workflow statistics dashboard: summarizes process instance distribution, to-do backlog, and administrative metrics](../images/en-US/workflow-stats.png)
+
 Candidate previews on unreached nodes do not guarantee the same final assignments. Ended tasks with a deletion reason may appear auto-completed; MI record labels can mean system skips. Apply the voting distinctions from the previous page.
+
+![Process instance progress detail page: shows completed nodes, current active nodes, and upcoming candidate previews](../images/en-US/workflow-instance-progress.png)
+
+![Process approval records detail page: chronologically inspect handlers, review comments, and system-skipped outcomes](../images/en-US/workflow-instance-approval-records.png)
 
 ## The task list is a query projection
 
@@ -85,7 +91,7 @@ APPROVED/REJECTED map to extension status 2; CANCELLED maps to 0. Business consu
 
 There is no generic engine-end listener covering every ending. Immediate completion during start, other administrative endings or missing business extensions do not prove an event was written. A standalone process without a cross-service business association should not be assumed to produce a business event.
 
-The precise guarantee is: **within an applicable completion-publication call, latch and Outbox are transactional; not every engine ending is covered.** An Outbox insert still does not prove broker receipt or business consumption.
+The precise guarantee is: within an applicable completion-publication call, latch and Outbox are transactional; not every engine ending is covered. An Outbox insert still does not prove broker receipt or business consumption.
 
 ## Recover at the layer that failed
 

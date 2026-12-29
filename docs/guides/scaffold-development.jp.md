@@ -4,7 +4,7 @@
 
 ## 1. プリセットを選択して生成する
 
-プリセットはモジュールを選び、catalog が依存関係の閉包を計算します。`preset list` は 6 種類の正式プリセット（`core`、`workflow`、`crm`、`supply-chain`、`full`、`erp-full`）を表示します。`explain crm` で explicit と resolved を確認してください。構成とリソース予算は[依存マトリクス](../preset-dependency-matrix.jp.md)を参照します。
+プリセットはモジュールを選び、catalog が依存関係の閉包を計算します。preset list は 6 種類の正式プリセット（core、workflow、crm、supply-chain、full、erp-full）を表示します。explain crm で explicit と resolved を確認してください。構成とリソース予算は[依存マトリクス](../preset-dependency-matrix.jp.md)を参照します。
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset list
@@ -19,7 +19,11 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset validate crm --output generated/wiki-crm
 ```
 
-`preset created: crm@...` と `generated preset valid` を確認します。scaffold.lock の sourceDigest と scaffoldDigest は、それぞれ元プロジェクトと生成プロジェクトの scaffold/ ディレクトリを対象にします。catalog、プリセット、文書、AI 入力には個別のハッシュ/リソース検証があります。全アプリソースの署名でも、コンパイルや業務検証の証明でもありません。新しいディレクトリ自身の compose.tools.yaml、compose.docs.yaml、ai/adapters/bootstrap.mjs を使い、自分のリポジトリ URL と非公開 .env を設定します。元の絶対パスには依存しません。
+preset created: crm@... と generated preset valid を確認します。scaffold.lock の sourceDigest と scaffoldDigest は、それぞれ元プロジェクトと生成プロジェクトの scaffold/ ディレクトリを対象にします。catalog、プリセット、文書、AI 入力には個別のハッシュ/リソース検証があります。全アプリソースの署名でも、コンパイルや業務検証の証明でもありません。新しいディレクトリ自身の compose.tools.yaml、compose.docs.yaml、ai/adapters/bootstrap.mjs を使い、自分のリポジトリ URL と非公開 .env を設定します。元の絶対パスには依存しません。
+
+下図は、preset create を実行する前に明示的モジュール境界を確認できるよう、ソースリポジトリの scaffold/presets/ 配下にある 6 種類の正式プリセット設定宣言を示しています。
+
+![scaffold/presets における 6 種類の正式プリセットの設定宣言](../images/ja-JP/evidence-omni-cli-presets.png)
 
 ## 2. 部分起動と lite モード
 
@@ -98,6 +102,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ボリュームは保持します。今回の一意な業務キーで教材データを片付けます。generated の正確な対象と新しい個人ファイルを確認してから所有する出力を削除します。不明なディレクトリの上書き、git clean/reset --hard、Docker 全体の prune は行いません。ログと token はリポジトリ外へ置きます。実行時のトラブルシューティングとオブザーバビリティの入口は[オブザーバビリティ導入とトラブルシューティング](../wiki/observability-practice.jp.md)を参照してください。
 
+上記の検証手順は compose.tools.yaml が提供する統一的なコンテナ化ビルドおよび品質ゲート入口に依拠し、ローカル検証基準の一貫性を保ちます。
+
+![compose.tools.yaml におけるコンテナ化品質ゲートとビルド検証設定](../images/ja-JP/evidence-harness-quality-gates.png)
+
 ## 7. 実際の端末結果と照合する
 
 [2026-10-12 の検証記録](../reference/evidence/scaffold-2026-10-12.json)には入力ソースのハッシュ、ツールとイメージの識別情報、時刻、検証範囲があります。以下はローカル Docker の実際の端末テキストで、四言語で共用します。私有出力パスのプレースホルダーをそのまま shell に貼り付けないでください。
@@ -125,10 +133,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ### 8.1 集約、権限、イベントの追加
 
-1. `database/changelog/crm/` に forward-only changeSet を追加し、既存 master に接続します。実行済み移行は書き換えません。`CrmTenantEntity` は BaseEntity に tenantId を追加します。owner、version、deleted の有無は具体的な集約テーブル/エンティティに依存し、すべての新規表に必須ではありません。実際の owner 対応、楽観ロック、削除方針に基づいて schema/エンティティを設計し、基本の監査規約を維持します。
-2. 独立した要求/応答 DTO、Mapper、Service インターフェース/実装、Controller を追加します。実在の `CrmDataPermissionHandler` に owner 対応を登録し、存在しない owner 列を条件にしません。
-3. `scripts/sql/seed/auth.sql` に API 権限とロール割当を追加します。必要なら `crm.sql`、`database/seed/manifest.yaml` の SHA-256 と検証条件も更新します。`@PreAuthorize` と `@ServiceDataScope` は同じ完全コードを使い、書込に `@OperLog`、ボタンに `v-permission` を付けます。
-4. 同じトランザクションで tenantId を明示し `ReliableMessageRelay.send("crm-domain-out-0", envelope, tenantId, eventId)` を呼びます。payload に完全な PII を含めません。コンシューマはエンベロープ最上位の `eventId` を読み、コンシューマ識別、テナント、業務意図とともに原子的に重複/衝突を確認します。Broker msgKey だけで業務一回実行は保証されません。
+1. database/changelog/crm/ に forward-only changeSet を追加し、既存 master に接続します。実行済み移行は書き換えません。CrmTenantEntity は BaseEntity に tenantId を追加します。owner、version、deleted の有無は具体的な集約テーブル/エンティティに依存し、すべての新規表に必須ではありません。実際の owner 対応、楽観ロック、削除方針に基づいて schema/エンティティを設計し、基本の監査規約を維持します。
+2. 独立した要求/応答 DTO、Mapper、Service インターフェース/実装、Controller を追加します。実在の CrmDataPermissionHandler に owner 対応を登録し、存在しない owner 列を条件にしません。
+3. scripts/sql/seed/auth.sql に API 権限とロール割当を追加します。必要なら crm.sql、database/seed/manifest.yaml の SHA-256 と検証条件も更新します。@PreAuthorize と @ServiceDataScope は同じ完全コードを使い、書込に @OperLog、ボタンに v-permission を付けます。
+4. 同じトランザクションで tenantId を明示し ReliableMessageRelay.send("crm-domain-out-0", envelope, tenantId, eventId) を呼びます。payload に完全な PII を含めません。コンシューマはエンベロープ最上位の eventId を読み、コンシューマ識別、テナント、業務意図とともに原子的に重複/衝突を確認します。Broker msgKey だけで業務一回実行は保証されません。
 5. 他テナント/owner、identity/scope 欠落、古い version、不正状態、ロールバック、重複メッセージ、PII 分岐を検証します。不可視は 404、version/状態競合は 409 を期待し、実 API の HTTP と R.code を記録します。
 
 現行 Opportunity にパイプライン管理 UI はありません。段階管理 API/UI と既存参照の移行は別途設計が必要で、テーブル直接変更だけでは拡張完了になりません。
@@ -147,7 +155,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 ### 8.3 MySQL インターセプタ検証が必要な場合
 
-`CrmMysqlInterceptorIntegrationTest` は `crm_lead` を DROP/CREATE します。今回新規作成した破棄可能な空 DB だけを対象にし、既存業務 DB は使いません。リポジトリ外に非公開 mysql-it.env（MYSQL_DATABASE=crm_it と強い MYSQL_ROOT_PASSWORD）、crm-it.env（CRM_TEST_MYSQL_URL は `jdbc:mysql://crm-it-mysql:3306/crm_it?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai`、CRM_TEST_MYSQL_USERNAME=root、同じ CRM_TEST_MYSQL_PASSWORD）を用意します。資格情報は Git、画像、共有端末記録に含めません。
+CrmMysqlInterceptorIntegrationTest は crm_lead を DROP/CREATE します。今回新規作成した破棄可能な空 DB だけを対象にし、既存業務 DB は使いません。リポジトリ外に非公開 mysql-it.env（MYSQL_DATABASE=crm_it と強い MYSQL_ROOT_PASSWORD）、crm-it.env（CRM_TEST_MYSQL_URL は jdbc:mysql://crm-it-mysql:3306/crm_it?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai、CRM_TEST_MYSQL_USERNAME=root、同じ CRM_TEST_MYSQL_PASSWORD）を用意します。資格情報は Git、画像、共有端末記録に含めません。
 
 以下の PowerShell 例は学習プロジェクトのルートから今回所有する名前で実行します。非公開ディレクトリ/ボリューム名は操作者が設定します。名前衝突時は所有関係を確認し、上書きしません。
 

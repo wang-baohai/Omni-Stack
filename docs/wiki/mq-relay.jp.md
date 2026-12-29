@@ -35,6 +35,10 @@ XXL-JOBのmqRelayHandlerは既定で約10秒ごとに実行されます。時刻
 
 既定のmaxRetry=3では、1回目の失敗は20秒、2回目は40秒待ち、3回目でDEAD_LETTERとなり80秒待機は設定しません。指定時刻になっても次の実行待ちがあるため、「10秒以内に必ず届く」とは言えません。不明なbroker_typeも失敗状態遷移の処理へ進み、偽のPENDINGに残しません。
 
+![FAILED 失敗メッセージ詳細ビュー：マスク済みエラー要約、再試行回数、次回指数バックオフ時刻を確認する](../images/ja-JP/mq-teaching-failed-detail.png)
+
+![DEAD_LETTER デッドレター一覧：最大再試行回数を超えると自動バックオフを停止し手動対応を待つ](../images/ja-JP/mq-teaching-dead-letter.png)
+
 ## 送信後に消費側が失敗する場合
 
 Baseの操作ログ消費入口全体です。

@@ -28,7 +28,7 @@
 Omni-Stack은 Spring Cloud와 Vue 3 기반으로 공통 라이브러리, 독립 업무 서비스, 모듈별 프로젝트 생성을 제공하는 스캐폴드입니다.
 
 - Architecture → Patterns → Code: 아키텍처는 경계, 패턴은 구현 규칙, Wiki는 운영과 복구를 관리합니다.
-- Common은 데이터/SPI core와 통합 라이브러리 9개로 총 10개 모듈입니다. 8개가 자체 `AutoConfiguration.imports`를 선언하며 리액티브 Redis는 의존성과 YAML 기본값만 묶습니다.
+- Common은 데이터/SPI core와 통합 라이브러리 9개로 총 10개 모듈입니다. 8개가 자체 AutoConfiguration.imports를 선언하며 리액티브 Redis는 의존성과 YAML 기본값만 묶습니다.
 - 보호된 업무 요청의 로그인 JWT는 Gateway가 검증하고 하위 서비스가 사전 인증 신원을 인가합니다. 브라우저 인가 세션과 내부 서비스 토큰은 별도 경계입니다.
 - Transactional Outbox는 업무 변경과 전송 대기 기록을 같은 로컬 트랜잭션으로 커밋합니다. 중계·소비는 여전히 실패할 수 있으며 커밋은 전달 완료가 아닙니다.
 
@@ -44,19 +44,19 @@ Omni-Stack은 Spring Cloud와 Vue 3 기반으로 공통 라이브러리, 독립 
 
 ### 2.2 Gateway
 
-Gateway는 WebFlux, 리액티브 Redis, `spring.cloud.gateway.server.webflux`를 사용합니다. 명시적 `lb://` 경로가 Nacos 인스턴스를 조회하고 전체 경로를 유지합니다. 직접 공통 라이브러리 의존성은 `omni-common-redis-reactive`뿐이며 core, Servlet Web, 블로킹 Redis 공통 라이브러리에 의존하지 않습니다.
+Gateway는 WebFlux, 리액티브 Redis, spring.cloud.gateway.server.webflux를 사용합니다. 명시적 lb:// 경로가 Nacos 인스턴스를 조회하고 전체 경로를 유지합니다. 직접 공통 라이브러리 의존성은 omni-common-redis-reactive뿐이며 core, Servlet Web, 블로킹 Redis 공통 라이브러리에 의존하지 않습니다.
 
 ### 2.3 Nacos
 
-정식 Compose는 Nacos v3.1.1과 MySQL `nacos_config`를 사용합니다. 검색·설정 클라이언트의 비공개 인증 값을 맞추며 주소, 상태 검사, 포트는 정식 Compose가 관리합니다.
+정식 Compose는 Nacos v3.1.1과 MySQL nacos_config를 사용합니다. 검색·설정 클라이언트의 비공개 인증 값을 맞추며 주소, 상태 검사, 포트는 정식 Compose가 관리합니다.
 
 ### 2.4 Workflow
 
-`omni-common-workflow`가 Flowable 8.0.0을 묶어 독립 `omni-workflow`에서만 실행합니다. 다른 업무 도메인은 인터페이스로 승인을 요청하고 엔진 런타임을 도입하지 않습니다. 게시 잠금, 모델 검증, 후보자와 합의 승인은 [Workflow 사실](workflow.kr.md)이 관리합니다.
+omni-common-workflow가 Flowable 8.0.0을 묶어 독립 omni-workflow에서만 실행합니다. 다른 업무 도메인은 인터페이스로 승인을 요청하고 엔진 런타임을 도입하지 않습니다. 게시 잠금, 모델 검증, 후보자와 합의 승인은 [Workflow 사실](workflow.kr.md)이 관리합니다.
 
 ### 2.5 스케줄링과 메시지 중계
 
-XXL-JOB 3.3.1은 Admin과 실행기를 분리하며 `omni-common-job`은 라이브러리입니다. 실행기 Bean 활성 조건에는 classpath와 `xxl.job.executor.enabled`가 포함됩니다. 등록은 재시도 후 실패를 기록하지만 그것만으로 전체 앱 시작 실패를 뜻하지 않습니다. 등록·보상 규칙은 [스케줄링](scheduling.kr.md)과 [MQ 신뢰성](mq-reliability.kr.md)이 관리합니다.
+XXL-JOB 3.3.1은 Admin과 실행기를 분리하며 omni-common-job은 라이브러리입니다. 실행기 Bean 활성 조건에는 classpath와 xxl.job.executor.enabled가 포함됩니다. 등록은 재시도 후 실패를 기록하지만 그것만으로 전체 앱 시작 실패를 뜻하지 않습니다. 등록·보상 규칙은 [스케줄링](scheduling.kr.md)과 [MQ 신뢰성](mq-reliability.kr.md)이 관리합니다.
 
 ---
 
@@ -78,52 +78,59 @@ XXL-JOB 3.3.1은 Admin과 실행기를 분리하며 `omni-common-job`은 라이�
 
 | 모듈 | 현재 책임과 경계 |
 |---|---|
-| `omni-common-core` | `R<T>`, PageResult, BaseEntity, 예외, XSS/작업/MQ/내부 호출 SPI; 운영 의존성에는 Spring이 없지만 테스트는 Spring Boot test 사용 |
-| `omni-common` | Jackson, MVC, 예외, XSS, Feign 재시도, trace, 선택 관측 설정; optional 기능의 의존성과 활성 조건은 사용하는 서비스가 제공 |
-| `omni-common-mybatis` | MyBatis-Plus 3.5.16, MySQL, 기본 페이징; 서비스 자체 인터셉터 체인으로 대체 가능 |
-| `omni-common-redis` | Servlet 블로킹 Redis, 직렬화와 RedisUtils |
-| `omni-common-redis-reactive` | WebFlux 리액티브 Redis 의존성과 timeout YAML 기본값; 자체 자동 구성 진입점 없음 |
-| `omni-common-job` | XXL-JOB 실행기, Admin 클라이언트, 시스템 작업 메타데이터; 도메인 작업 로직 없음 |
-| `omni-common-mqlog` | Outbox, 중계, 전송 전략, 관리 조회; optional 의존성만으로 사용하는 서비스의 모든 기능이 활성화되지는 않음 |
-| `omni-common-operlog` | @OperLog 관점과 신뢰 전송/직접 전송; Auth 보안 감사는 sys_audit_log가 관리하며 이 라이브러리를 도입하지 않음 |
-| `omni-common-workflow` | Flowable 자동 구성과 승인 SPI; Workflow 엔진 서비스 전용 |
-| `omni-common-service` | Servlet 신원, 내부 API, TenantLine/DataScope, Auth 설정 클라이언트, XSS 설정 조회; `omni-common-service`의 직접 의존성은 11개 업무 서비스(asset, crm, finance, hr, inventory, manufacturing, master, procurement, project, sales, srm)를 포괄함. Auth/Base/Workflow/Gateway는 자체 설정을 유지하며 의존성 존재가 모든 보안 기능 활성화를 뜻하지 않음 |
+| omni-common-core | `R<T>`, PageResult, BaseEntity, 예외, XSS/작업/MQ/내부 호출 SPI; 운영 의존성에는 Spring이 없지만 테스트는 Spring Boot test 사용 |
+| omni-common | Jackson, MVC, 예외, XSS, Feign 재시도, trace, 선택 관측 설정; optional 기능의 의존성과 활성 조건은 사용하는 서비스가 제공 |
+| omni-common-mybatis | MyBatis-Plus 3.5.16, MySQL, 기본 페이징; 서비스 자체 인터셉터 체인으로 대체 가능 |
+| omni-common-redis | Servlet 블로킹 Redis, 직렬화와 RedisUtils |
+| omni-common-redis-reactive | WebFlux 리액티브 Redis 의존성과 timeout YAML 기본값; 자체 자동 구성 진입점 없음 |
+| omni-common-job | XXL-JOB 실행기, Admin 클라이언트, 시스템 작업 메타데이터; 도메인 작업 로직 없음 |
+| omni-common-mqlog | Outbox, 중계, 전송 전략, 관리 조회; optional 의존성만으로 사용하는 서비스의 모든 기능이 활성화되지는 않음 |
+| omni-common-operlog | @OperLog 관점과 신뢰 전송/직접 전송; Auth 보안 감사는 sys_audit_log가 관리하며 이 라이브러리를 도입하지 않음 |
+| omni-common-workflow | Flowable 자동 구성과 승인 SPI; Workflow 엔진 서비스 전용 |
+| omni-common-service | Servlet 신원, 내부 API, TenantLine/DataScope, Auth 설정 클라이언트, XSS 설정 조회; omni-common-service의 직접 의존성은 14개 업무 서비스(asset, booking, crm, finance, flight, hr, inventory, manufacturing, master, pricing, procurement, project, sales, srm)를 포괄함. Auth/Base/Workflow/Gateway는 자체 설정을 유지하며 의존성 존재가 모든 보안 기능 활성화를 뜻하지 않음 |
 
-### 4.2 마이크로서비스 모듈 (상주 서비스 15개 및 마이그레이터 1개)
+### 4.2 마이크로서비스 모듈 (상주 서비스 18개 및 마이그레이터 1개)
 
-포트 열은 기본 호스트 업무 포트이며 Spring Boot 컨테이너 내부는 `8080`입니다. 기본 관리 포트는 auth 19900, base 19901, gateway 19902, workflow 19903이며 crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, hr는 각각 `MANAGEMENT_PORT` 기본값 19904–19914(서비스 표와 동일 순서)를 사용합니다. 이는 저장소 구성이며 이번 점검에서 실행 중인 포트를 실측한 기록이 아닙니다.
+포트 열은 기본 호스트 업무 포트이며 Spring Boot 컨테이너 내부는 8080입니다. 기본 관리 포트는 auth 19900, base 19901, gateway 19902, workflow 19903이며 crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, hr, flight, pricing, booking은 각각 MANAGEMENT_PORT 기본값 19904–19917(서비스 표와 동일 순서)를 사용합니다. 이는 저장소 구성이며 이번 점검에서 실행 중인 포트를 실측한 기록이 아닙니다.
 
 | 서비스 | 업무 포트 | 소유 업무와 사실 진입점 |
 |---|---|---|
-| `omni-auth` | 8100 | 테넌트 사용자, RBAC, 보안 감사, 로그인/인가 서버, 소셜 로그인, XSS 설정; [핵심 흐름](core-flows.kr.md) |
-| `omni-base` | 8101 | 사전, 운영 로그, 작업, MQ 관리; [스케줄링](scheduling.kr.md), [MQ](mq-reliability.kr.md) |
-| `omni-gateway` | 8102 | 명시 경로 26개, 로그인 JWT, 테넌트 헤더 검증, 신원 헤더 처리, 보안 응답 헤더; [API 계약](api-contract.kr.md) |
-| `omni-workflow` | 8103 | 모델, 인스턴스, 승인, 후보자, 할 일; [Workflow](workflow.kr.md) |
-| `omni-crm` | 8104 | 리드, 고객, 연락처, 영업 기회, 활동과 전환; [CRM](crm.kr.md) |
-| `omni-srm` | 8105 | 공급업체, 평가, 위험, Portal Saga, 견적 협업; [SRM](srm.kr.md), [설계](design/srm-design.kr.md) |
-| `omni-procurement` | 8106 | 자재, 구매 요청, RFQ, 구매 주문과 입고; [조달 설계 결정](design/procurement-design.kr.md) |
-| `omni-asset` | 8107 | 자산 대장, 입고, 불출/반납 및 이동/처분 승인; [자산 설계 결정](design/asset-design.kr.md) |
-| `omni-master` | 8108 | 통합 거래처, SKU, 법인, 출처 매핑 및 마스터 데이터 거버넌스; [Master](master.kr.md) |
-| `omni-inventory` | 8109 | 재고 입출고/재고 현황 및 실사; [재고 사실](inventory.kr.md) |
-| `omni-finance` | 8110 | 총계정원장, 채권·채무, 자금·세무, 월결산 및 거래처 여신 통제; [재무 사실](finance.kr.md) |
-| `omni-sales` | 8111 | 판매 주문, 출고 및 반품 협업; [판매 사실](sales.kr.md) |
-| `omni-manufacturing` | 8112 | 생산 제조 전표 및 실행; [제조 사실](manufacturing.kr.md) |
-| `omni-project` | 8113 | 프로젝트 및 작업 관리; [프로젝트 사실](project.kr.md) |
-| `omni-hr` | 8114 | 인사 및 급여 기반; [HR 사실](hr.kr.md) |
+| omni-auth | 8100 | 테넌트 사용자, RBAC, 보안 감사, 로그인/인가 서버, 소셜 로그인, XSS 설정; [핵심 흐름](core-flows.kr.md) |
+| omni-base | 8101 | 사전, 운영 로그, 작업, MQ 관리; [스케줄링](scheduling.kr.md), [MQ](mq-reliability.kr.md) |
+| omni-gateway | 8102 | 명시 경로 32개, 로그인 JWT, 테넌트 헤더 검증, 신원 헤더 처리, 보안 응답 헤더; [API 계약](api-contract.kr.md) |
+| omni-workflow | 8103 | 모델, 인스턴스, 승인, 후보자, 할 일; [Workflow](workflow.kr.md) |
+| omni-crm | 8104 | 리드, 고객, 연락처, 영업 기회, 활동, 전환 및 화물 대리점 등급; [CRM](crm.kr.md) |
+| omni-srm | 8105 | 공급업체, 평가, 위험, Portal Saga, 견적 협업; [SRM](srm.kr.md), [설계](design/srm-design.kr.md) |
+| omni-procurement | 8106 | 자재, 구매 요청, RFQ, 구매 주문과 입고; [조달 설계 결정](design/procurement-design.kr.md) |
+| omni-asset | 8107 | 자산 대장, 입고, 불출/반납 및 이동/처분 승인; [자산 설계 결정](design/asset-design.kr.md) |
+| omni-master | 8108 | 통합 거래처, SKU, 법인, 출처 매핑 및 마스터 데이터 거버넌스; [Master](master.kr.md) |
+| omni-inventory | 8109 | 재고 입출고/재고 현황 및 실사; [재고 사실](inventory.kr.md) |
+| omni-finance | 8110 | 총계정원장, 채권·채무, 자금·세무, 월결산 및 거래처 여신 통제; [재무 사실](finance.kr.md) |
+| omni-sales | 8111 | 판매 주문, 출고 및 반품 협업; [판매 사실](sales.kr.md) |
+| omni-manufacturing | 8112 | 생산 제조 전표 및 실행; [제조 사실](manufacturing.kr.md) |
+| omni-project | 8113 | 프로젝트 및 작업 관리; [프로젝트 사실](project.kr.md) |
+| omni-hr | 8114 | 인사 및 급여 기반; [HR 사실](hr.kr.md) |
+| omni-flight | 8115 | 공항, RFS 트럭 노선, 환적 규칙, 기종 탑재 및 14일 운항 동태; [항공 화물 부킹 사실](cargo-booking.kr.md) |
+| omni-pricing | 8116 | 화물 상품, 판매 정책, 구간 요율 산정, 계약 쿼터 및 112 AWB 번호 대역; [항공 화물 부킹 사실](cargo-booking.kr.md) |
+| omni-booking | 8117 | 스페이스 초기화, 12단계 검증, 5패널 승인, 120% 배정, 변경, CBA FBL/4 및 오프로드 보완; [항공 화물 부킹 사실](cargo-booking.kr.md) |
 
-`omni-db-migrator`는 별도 실행 모듈로 일회성 DB 생성, Liquibase, 시드와 vendor 구성 요소 초기화를 담당합니다. 상주 업무 마이크로서비스가 아닙니다. 부모 reactor는 자식 모듈 26개를 포함하며 부모를 합쳐 총 27개 Maven 프로젝트입니다.
+omni-db-migrator는 별도 실행 모듈로 일회성 DB 생성, Liquibase, 시드와 vendor 구성 요소 초기화를 담당합니다. 상주 업무 마이크로서비스가 아닙니다. 부모 reactor는 자식 모듈 29개를 포함하며 부모를 합쳐 총 30개 Maven 프로젝트입니다.
 
-**실행 스위치 경계**: 소스 구성에서 crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, hr는 `omni.service.tenant.enabled=true`를 명시적으로 설정합니다. 소스에서 `omni.service.data-scope.enabled=true`를 명시 설정한 서비스는 crm, srm, procurement, asset, master, finance, project, hr이며 inventory, sales, manufacturing은 명시적으로 `false`입니다. Auth/Base/Workflow/Gateway의 테넌트와 데이터 범위는 각 구현 또는 기본 구성으로 처리되므로 도메인 서비스 행렬로 일괄 일반화할 수 없습니다. 테넌트 플러그인 활성화가 모든 테이블의 인터셉트 정책 포함을 증명하지 않으며 DataScope 활성화도 모든 Mapper 보호를 증명하지 않습니다. 정책 클래스, 어노테이션 진입점 및 도메인 문서가 추가 근거입니다.
+아래 그림은 부모 POM omni-backend/pom.xml에 선언된 전체 29개 백엔드 하위 모듈 순서를 보여줍니다.
+
+![부모 POM 내 29개 백엔드 하위 모듈 전체 선언](images/ko-KR/evidence-backend-pom-modules.png)
+
+실행 스위치 경계: 소스 구성에서 crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, hr, flight, pricing, booking은 omni.service.tenant.enabled=true를 명시적으로 설정합니다. 소스에서 omni.service.data-scope.enabled=true를 명시 설정한 서비스는 crm, srm, procurement, asset, master, finance, project, hr, booking이며 inventory, sales, manufacturing, flight, pricing은 명시적으로 false입니다. Auth/Base/Workflow/Gateway의 테넌트와 데이터 범위는 각 구현 또는 기본 구성으로 처리되므로 도메인 서비스 행렬로 일괄 일반화할 수 없습니다. 테넌트 플러그인 활성화가 모든 테이블의 인터셉트 정책 포함을 증명하지 않으며 DataScope 활성화도 모든 Mapper 보호를 증명하지 않습니다. 정책 클래스, 어노테이션 진입점 및 도메인 문서가 추가 근거입니다.
 
 ### 4.3 프런트엔드 모듈
 
-`omni-frontend`는 Vue 3, Pinia 3, Vue Router 5, Element Plus, Axios, Vite 8 SPA입니다. 개발과 Nginx 정적 서비스는 모두 기본 `3000`입니다. `src/stores/`에는 현재 5개의 setup store(user, app, permission, workspace, workspaceSignals)가 있으며 업무 도메인마다 하나씩 store를 두는 구조가 아닙니다. 네 언어 리소스, 세션·메뉴 책임은 [프런트엔드 패턴](frontend-patterns.kr.md)이 관리합니다. 전역 드로어와 워크스페이스의 업무 도메인 그룹핑은 동일한 `WORKSPACE_DOMAIN_DEFS`를 사용합니다: finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]. 미등록 코드는 other로 분류되며 전달된 가시 모듈만 반환합니다. 이는 내비게이션 분류이며 백엔드 권한이나 데이터 범위 구성이 아닙니다.
+omni-frontend는 Vue 3, Pinia 3, Vue Router 5, Element Plus, Axios, Vite 8 SPA입니다. 개발과 Nginx 정적 서비스는 모두 기본 3000입니다. src/stores/에는 현재 5개의 setup store(user, app, permission, workspace, workspaceSignals)가 있으며 업무 도메인마다 하나씩 store를 두는 구조가 아닙니다. 네 언어 리소스, 세션·메뉴 책임은 [프런트엔드 패턴](frontend-patterns.kr.md)이 관리합니다. 전역 드로어와 워크스페이스의 업무 도메인 그룹핑은 동일한 WORKSPACE_DOMAIN_DEFS를 사용합니다: finance-tax [finance] / supply-sales [crm, srm, procurement, sales, inventory] / cargo-ops [booking, flight, pricing] / mfg-project [manufacturing, project, asset] / hr-org [hr] / platform-gov [master, system, base, monitor, job, workflow]. 미등록 코드는 other로 분류되며 전달된 가시 모듈만 반환합니다. 이는 내비게이션 분류이며 백엔드 권한이나 데이터 범위 구성이 아닙니다.
 
 ---
 
 ## 5. 의존성 그래프
 
-현재 POM의 직접 `com.omni` 의존성 요약이며 시작 순서나 모든 외부 의존성 목록이 아닙니다. optional 항목을 명시합니다.
+현재 POM의 직접 com.omni 의존성 요약이며 시작 순서나 모든 외부 의존성 목록이 아닙니다. optional 항목을 명시합니다.
 
 | 사용 모듈 | 직접 공통 라이브러리 의존성 |
 |---|---|
@@ -136,17 +143,21 @@ XXL-JOB 3.3.1은 Admin과 실행기를 분리하며 `omni-common-job`은 라이�
 | workflow | base 행의 공통 라이브러리 + common-workflow |
 | crm, srm, procurement, asset | common-service, common-core, common-mybatis, common-redis, common-operlog, common-job, common-mqlog |
 | master | common-service, common-redis, common-operlog, common-job, common-mqlog |
-| inventory, finance, sales | common-service, common-operlog, common-job, common-mqlog |
+| inventory, finance, sales, flight, pricing, booking | common-service, common-operlog, common-job, common-mqlog |
 | manufacturing, project, hr | common-service |
 | gateway | common-redis-reactive |
 
-표는 `omni-` 접두사를 생략합니다. 이는 직접 공통 라이브러리 의존성 요약이며 전체 POM을 대체하지 않으며 각 서비스는 전이 의존성으로 core/common 클래스를 얻을 수도 있습니다. `omni-common-mqlog`는 11개 서비스(auth, base, workflow, crm, srm, procurement, asset, master, inventory, finance, sales)의 POM에 직접 나타나며, catalog의 MQ producers/consumers가 실제 Stream binding을 별도로 기록하므로 라이브러리 의존성을 모든 송신 측이 연동되었다는 뜻으로 취급할 수 없습니다. core가 다른 공통 라이브러리에 의존하지 않는다고 모든 라이브러리나 Gateway가 core에 의존하는 것은 아닙니다. Maven reactor는 실제 의존성을 정렬하며 `<modules>`의 문자열 순서만을 의존 관계로 취급하지 않습니다.
+표는 omni- 접두사를 생략합니다. 이는 직접 공통 라이브러리 의존성 요약이며 전체 POM을 대체하지 않으며 각 서비스는 전이 의존성으로 core/common 클래스를 얻을 수도 있습니다. omni-common-mqlog는 14개 서비스(auth, base, workflow, crm, srm, procurement, asset, master, inventory, finance, sales, flight, pricing, booking)의 POM에 직접 나타나며, catalog의 MQ producers/consumers가 실제 Stream binding을 별도로 기록하므로 라이브러리 의존성을 모든 송신 측이 연동되었다는 뜻으로 취급할 수 없습니다. core가 다른 공통 라이브러리에 의존하지 않는다고 모든 라이브러리나 Gateway가 core에 의존하는 것은 아닙니다. Maven reactor는 실제 의존성을 정렬하며 `<modules>`의 문자열 순서만을 의존 관계로 취급하지 않습니다.
 
 ### 모듈과 전체의 관계
 
-[catalog](../scaffold/catalog/modules.yaml)이 생성 프로젝트 의존성 클로저를 따로 관리합니다. 예는 `asset → procurement,srm`, `procurement → srm`, `srm → workflow`, `workflow/crm/gateway → base`, `base → auth → platform`입니다. 생성 리소스 선택 관계이며 Maven 직접 의존성이나 모든 런타임 호출 그래프가 아닙니다.
+[catalog](../scaffold/catalog/modules.yaml)이 생성 프로젝트 의존성 클로저를 따로 관리합니다. 예는 asset → procurement,srm, procurement → srm, srm → workflow, workflow/crm/gateway → base, base → auth → platform입니다. 생성 리소스 선택 관계이며 Maven 직접 의존성이나 모든 런타임 호출 그래프가 아닙니다.
 
 업무 호출에서 Auth는 신원/권한/설정을 제공합니다. SRM은 Portal Saga로 Auth 역할을 조정합니다. 조달은 Workflow 승인과 SRM 견적 협업을 사용하고 입고 이벤트를 발행하며 자산은 연결된 입고 이벤트를 소비하고 Workflow 승인을 요청합니다. 동기 API, Outbox 이벤트, 과거 데이터 보완은 각각 트랜잭션·멱등 경계를 가지며 여러 DB의 원자적 트랜잭션이 아닙니다.
+
+풀스택 19개 데이터베이스 마이그레이션 대상과 Transactional Outbox에 직접 연동되는 14개 업무 DB의 토폴로지는 아래와 같습니다.
+
+![MigrationTargetCatalog 19개 데이터베이스 대상 및 14개 Outbox 서비스 토폴로지](images/ko-KR/evidence-erp-outbox-topology.png)
 
 ---
 
@@ -159,7 +170,7 @@ XXL-JOB 3.3.1은 Admin과 실행기를 분리하며 `omni-common-job`은 라이�
 | 체인 | 대상과 상태 |
 |---|---|
 | Order 1 | oauth2EndpointsMatcher()의 인가, Token, JWKS, OIDC, 장치 등 프로토콜 엔드포인트; HttpSessionSecurityContextRepository가 브라우저 인가 문맥을 저장하며 미인증 인가/장치 확인 진입점은 화면으로 리디렉션 |
-| Order 2 | 프로토콜 진입점의 여집합; 일반 업무는 STATELESS, 사전 인증이 신원을 구성하며 /internal/**는 InternalApiFilter와 INTERNAL_SERVICE 사용 |
+| Order 2 | 프로토콜 진입점의 여집합; 일반 업무는 STATELESS, 사전 인증이 신원을 구성하며 `/internal/**`는 InternalApiFilter와 INTERNAL_SERVICE 사용 |
 
 DeviceClientAuthenticationFilter는 공개 장치 클라이언트, SasConsentOriginFilter는 동의 제출 Origin을 처리합니다. 업무 체인은 로그인, session-login, 등록, CAPTCHA, 테넌트 목록, 소셜 콜백 등의 지정 경로를 공개합니다. 관리 포트 health/info/prometheus는 공개하고 나머지 actuator는 ADMIN이 필요합니다. 전체 경로와 프로토콜 예외는 설정과 [API 계약](api-contract.kr.md)이 관리합니다.
 
@@ -174,13 +185,13 @@ JWT 로그인, 브라우저 인가 HttpSession, 외부 소셜 로그인, 내부 
 - 운영 보호 요청에서 서명 키가 없거나 약하면 503, 보안 예외는 401입니다. 다른 하위 실패를 모두 JWT 오류로 바꾸지 않습니다. test profile 예외는 운영 정책이 아닙니다.
 - WebFilter는 응답 커밋 전에 보안 헤더·trace를 설정하며 실제 span이 없는 응답 상관 ID는 전체 분산 추적 증거가 아닙니다.
 
-[JwkKeyProvider](../omni-backend/omni-gateway/src/main/java/com/omni/gateway/config/JwkKeyProvider.java)는 현재 WebClient를 직접 만들고 auth.jwks.uri를 사용합니다. Compose는 `http://omni-auth:8080/oauth2/jwks`, TTL 기본은 5m입니다. 첫 RSA key를 캐시하며 volatile은 가시성만 보장합니다. kid 선택이나 동시 갱신 병합은 없으므로 키 로테이션을 보장하지 않습니다. 현재 생성 방식으로 모든 WebFlux 앱에서 Builder 주입이 불가능하다고 추론하지 않습니다.
+[JwkKeyProvider](../omni-backend/omni-gateway/src/main/java/com/omni/gateway/config/JwkKeyProvider.java)는 현재 WebClient를 직접 만들고 auth.jwks.uri를 사용합니다. Compose는 http://omni-auth:8080/oauth2/jwks, TTL 기본은 5m입니다. 첫 RSA key를 캐시하며 volatile은 가시성만 보장합니다. kid 선택이나 동시 갱신 병합은 없으므로 키 로테이션을 보장하지 않습니다. 현재 생성 방식으로 모든 WebFlux 앱에서 Builder 주입이 불가능하다고 추론하지 않습니다.
 
 ### 6.3 Servlet 업무 서비스 보안 모델
 
 보호 업무 신원은 하위 사전 인증이 Authentication으로 만듭니다. 역할은 ROLE_, 권한은 해당 authority가 되며 메서드 인가는 그 객체를 사용하고 매번 원 JWT를 다시 검증하지 않습니다. 공개·관리·내부 프로토콜은 따로 매칭하며 모든 HTTP에 동일 어서션이 필요하지는 않습니다.
 
-현재 `X-Gateway-Assertion`은 `userId|tenantId|username|issuedAt`에 HmacSHA256을 적용해 서명, 양의 정수 신원,±300초와 일반 신원 헤더 일치를 검사합니다. roles/scopes, 메서드, 경로, 본문은 서명하지 않으며 일회용 nonce도 없습니다. 역할/권한 헤더는 Gateway 제거·주입과 신뢰 서비스 네트워크에 의존합니다. `X-Gateway-Forwarded`만으로 신원을 증명하지 않습니다.
+현재 X-Gateway-Assertion은 `userId|tenantId|username|issuedAt`에 HmacSHA256을 적용해 서명, 양의 정수 신원,±300초와 일반 신원 헤더 일치를 검사합니다. roles/scopes, 메서드, 경로, 본문은 서명하지 않으며 일회용 nonce도 없습니다. 역할/권한 헤더는 Gateway 제거·주입과 신뢰 서비스 네트워크에 의존합니다. X-Gateway-Forwarded만으로 신원을 증명하지 않습니다.
 
 어서션 누락/불일치는 401, 일부 직접 접근 검사는 403입니다. common-service는 내부 API, DataScope, XSS 등이 활성화되면 비공개 내부 토큰과 경로 설정도 검증하고 잘못된 설정은 시작 실패가 됩니다. 시작 설정 실패, 요청 거부, Gateway 준비 전 503은 서로 다른 상태입니다.
 
@@ -207,7 +218,7 @@ business transaction -> sys_mq_message(PENDING)
 mqRelayHandler -> MqMessageRelayService -> MessageSender -> Broker
 ```
 
-`ReliableMessageRelay.send(bindingName, payload, tenantId)`는 tenantId를 명시하고 업무 쓰기와 로컬 커밋합니다. 중계는 여러 테넌트를 스캔하지만 관리 조회는 tenantId로 제한합니다. 연결된 도메인 소비자는 각각 테넌트, Inbox/멱등성, 로컬 트랜잭션을 검증하며 모든 소비자가 같은 구현이라고 가정하지 않습니다.
+ReliableMessageRelay.send(bindingName, payload, tenantId)는 tenantId를 명시하고 업무 쓰기와 로컬 커밋합니다. 중계는 여러 테넌트를 스캔하지만 관리 조회는 tenantId로 제한합니다. 연결된 도메인 소비자는 각각 테넌트, Inbox/멱등성, 로컬 트랜잭션을 검증하며 모든 소비자가 같은 구현이라고 가정하지 않습니다.
 
 전송 상태, 백오프, 재전송, 소비 멱등성은 [MQ 신뢰성](mq-reliability.kr.md)이 관리하며, 소스 해설과 실습은 [통합 MQ 관리](wiki/mq-principles.kr.md)와 [common-mqlog](wiki/common-mqlog.kr.md)를 참조합니다. Broker 수신, 업무 소비 완료, 로컬 Outbox 커밋은 별도 단계입니다.
 
@@ -239,18 +250,18 @@ MySQL, Redis, Nacos, RocketMQ, XXL-JOB 기본 호스트 바인딩은 127.0.0.1�
 
 MySQL 정상 후 일회성 Migrator가 실행되고 정상 종료해야 Nacos, XXL-JOB 및 앱의 해당 마이그레이션 게이트를 만족합니다. 앱 의존성은 하나의 직선이 아닙니다. Gateway는 Auth/Redis를, 도메인은 해당 Auth·Workflow·상위 도메인을 기다리며 Frontend는 현재 depends_on이 없습니다. Auth/Base/Workflow가 Nacos/XXL-JOB 정상 대기를 일괄 선언하지 않으므로 등록·준비는 따로 확인합니다.
 
-영속 volume 키는 `omni-mysql-data`, `omni-redis-data`, `omni-rocketmq-data`이며 실제 이름은 프로젝트·설정이 정합니다. 컨테이너 시작, 정상 상태, 마이그레이션 성공, 작업 등록, 업무 사용 가능성은 별도 검사입니다. 이번 문서 검토는 앱을 재시작하거나 마이그레이션을 실행하지 않았습니다.
+영속 volume 키는 omni-mysql-data, omni-redis-data, omni-rocketmq-data이며 실제 이름은 프로젝트·설정이 정합니다. 컨테이너 시작, 정상 상태, 마이그레이션 성공, 작업 등록, 업무 사용 가능성은 별도 검사입니다. 이번 문서 검토는 앱을 재시작하거나 마이그레이션을 실행하지 않았습니다.
 
 ### 9.2 데이터베이스 스키마
 
-[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java)가 16개 대상(플랫폼 데이터베이스 14개 및 vendor 데이터베이스 2개)을 관리하며 각 진입점은 `database/changelog/<id>/db.changelog-<id>.yaml`입니다. 이 표는 책임을 기록하고 전체 테이블 수·열·인덱스 목록을 복제하지 않습니다.
+[MigrationTargetCatalog](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java)가 19개 대상(플랫폼 데이터베이스 17개 및 vendor 데이터베이스 2개)을 관리하며 각 진입점은 `database/changelog/<id>/db.changelog-<id>.yaml`입니다. 이 표는 책임을 기록하고 전체 테이블 수·열·인덱스 목록을 복제하지 않습니다.
 
 | id | 데이터베이스 | 소유 사실 |
 |---|---|---|
 | auth | omni_auth | 사용자, 테넌트, RBAC, 인가, 보안 감사, 포털 역할, 설정 |
 | base | omni_base | 사전, 작업, 운영 로그 등 기반 업무 |
 | workflow | omni_workflow | 프로세스 업무 테이블과 vendor Flowable 마이그레이션 |
-| crm | omni_crm | CRM 집계와 전환/활동 이력 |
+| crm | omni_crm | CRM 집계, 전환/활동 이력 및 화물 대리점 등급 |
 | srm | omni_srm | 공급업체, 포털, 평가/위험, 견적 협업 |
 | procurement | omni_procurement | 구매 요청, RFQ, 구매 주문, 입고, Inbox |
 | asset | omni_asset | 자산, 이력, 이동, 처분, Inbox |
@@ -261,12 +272,15 @@ MySQL 정상 후 일회성 Migrator가 실행되고 정상 종료해야 Nacos, X
 | manufacturing | omni_manufacturing | 생산 제조 전표 및 실행 |
 | project | omni_project | 프로젝트 및 작업 |
 | hr | omni_hr | 인사 및 급여 기반 |
+| flight | omni_flight | 공항, RFS 노선, 환적 규칙, 기종 탑재 및 14일 운항 동태 |
+| pricing | omni_pricing | 화물 상품, 판매 정책, 구간 요율, 계약 쿼터, 112 번호 대역 및 운항 원가 |
+| booking | omni_booking | 스페이스 풀, 부킹, 변경, CBA FBL/4, 오프로드 보완 및 대리점 포털 |
 | nacos | nacos_config | Nacos vendor 구조와 초기화 |
 | xxl-job | xxl_job | XXL-JOB vendor 구조와 초기화 |
 
-공통 Outbox 테이블 `sys_mq_message`의 유일한 공통 DDL 진입점은 [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml)이며, 그 집계 진입점은 [db.changelog-common-mq.yaml](../database/changelog/common/db.changelog-common-mq.yaml)입니다. 현재 `database/changelog/<id>/db.changelog-<id>.yaml`에서 이 공통 집계를 직접 참조하는 업무 DB는 auth, base, workflow, crm, srm, procurement, asset, master, inventory, finance, sales(11개)입니다. manufacturing, project, hr는 현재 참조하지 않으므로 과거 문서만 보고 동일한 Outbox 쓰기 체인이 활성화된 것으로 간주할 수 없습니다. 실제 큐 적재 여부는 업무 호출, 비동기 전송 설정 및 실행기 등록에도 달려 있습니다. 정식 Workflow Compose는 Flowable schema 자동 갱신을 끄고 vendor 마이그레이션 체인을 사용합니다.
+공통 Outbox 테이블 sys_mq_message의 유일한 공통 DDL 진입점은 [0001-mq-schema.yaml](../database/changelog/common/0001-mq-schema.yaml)이며, 그 집계 진입점은 [db.changelog-common-mq.yaml](../database/changelog/common/db.changelog-common-mq.yaml)입니다. 현재 `database/changelog/<id>/db.changelog-<id>.yaml`에서 이 공통 집계를 직접 참조하는 업무 DB는 auth, base, workflow, crm, srm, procurement, asset, master, inventory, finance, sales, flight, pricing, booking(14개)입니다. manufacturing, project, hr는 현재 참조하지 않으므로 과거 문서만 보고 동일한 Outbox 쓰기 체인이 활성화된 것으로 간주할 수 없습니다. 실제 큐 적재 여부는 업무 호출, 비동기 전송 설정 및 실행기 등록에도 달려 있습니다. 정식 Workflow Compose는 Flowable schema 자동 갱신을 끄고 vendor 마이그레이션 체인을 사용합니다.
 
-구조, 인덱스, 제약, 전진 업그레이드는 `database/changelog/`, 멱등 데이터는 `scripts/sql/seed/`가 소유하며 `database/seed/manifest.yaml` 해시와 자연 키 검증으로 관리합니다. 완전한 구조는 도메인 사실/설계와 마이그레이션에서 관리하며 아키텍처 발췌나 과거 수동 SQL을 두 번째 공식 버전으로 삼지 않습니다.
+구조, 인덱스, 제약, 전진 업그레이드는 database/changelog/, 멱등 데이터는 scripts/sql/seed/가 소유하며 database/seed/manifest.yaml 해시와 자연 키 검증으로 관리합니다. 완전한 구조는 도메인 사실/설계와 마이그레이션에서 관리하며 아키텍처 발췌나 과거 수동 SQL을 두 번째 공식 버전으로 삼지 않습니다.
 
 ---
 
@@ -276,11 +290,11 @@ MySQL 정상 후 일회성 Migrator가 실행되고 정상 종료해야 Nacos, X
 
 Compose `<project>_default` bridge, 서비스 이름, 내부 포트로 통신합니다. 일반 업무 진입점은 Frontend → Gateway → Servlet 서비스이며 내부 호출, 관리 포트, 구성 요소 프로토콜이 전부 Gateway를 통과하지는 않습니다. Common은 라이브러리이며 별도 컨테이너가 아닙니다.
 
-업무 호스트 포트는 8100–8114(4.2와 동일 순서), 앱 컨테이너는 8080, Frontend는 3000입니다. 기본 Servlet 업무 호스트 매핑은 127.0.0.1에서만 수신합니다. 공개·영속화는 [Docker 배포](docker-deployment.kr.md)가 관리하며 신원 어서션은 네트워크 경계를 대체하지 않습니다.
+업무 호스트 포트는 8100–8117(4.2와 동일 순서), 앱 컨테이너는 8080, Frontend는 3000입니다. 기본 Servlet 업무 호스트 매핑은 127.0.0.1에서만 수신합니다. 공개·영속화는 [Docker 배포](docker-deployment.kr.md)가 관리하며 신원 어서션은 네트워크 경계를 대체하지 않습니다.
 
 ### 10.2 서비스 검색 메커니즘
 
-Gateway는 discovery.locator.enabled=false와 명시 경로를 사용합니다. Nacos에 컨테이너 주소/내부 포트를 등록하고 `lb://`가 해석합니다. Compose SPRING_CLOUD_NACOS_DISCOVERY_IP가 비어 있으면 클라이언트가 주소를 감지합니다. 공개 경로, 경로 존재, 등록 성공, 하위 준비는 서로 다릅니다.
+Gateway는 discovery.locator.enabled=false와 명시 경로를 사용합니다. Nacos에 컨테이너 주소/내부 포트를 등록하고 lb://가 해석합니다. Compose SPRING_CLOUD_NACOS_DISCOVERY_IP가 비어 있으면 클라이언트가 주소를 감지합니다. 공개 경로, 경로 존재, 등록 성공, 하위 준비는 서로 다릅니다.
 
 ### 10.3 환경 변수 재정의 전략
 
@@ -314,13 +328,13 @@ erDiagram
     sys_permission ||--o{ sys_permission : "부모 자식"
 ```
 
-`sys_user_role_scope.scope_mode`의 SAME_UNIT/UNIT_AND_BELOW는 역할 할당 범위와 Workflow 후보 해석에 쓰며 dataScope 6값과 같은 열거형이 아닙니다.
+sys_user_role_scope.scope_mode의 SAME_UNIT/UNIT_AND_BELOW는 역할 할당 범위와 Workflow 후보 해석에 쓰며 dataScope 6값과 같은 열거형이 아닙니다.
 
 ### 11.2 기능 권한 아키텍처
 
-`GET /api/auth/menus`는 Authentication authorities에서 ROLE_ 외 권한을 얻습니다. MenuController는 먼저 DIRECTORY/MENU 타입을 재귀 선택합니다. 권한 단계에서는 DIRECTORY 자식을 재귀 검사하지만 MENU는 자신의 코드만 확인하고 기존 children을 보존하며 자식 권한을 다시 재귀 확인하지 않습니다. 권한 집합이 비면 메뉴도 비고 BUTTON/API는 동적 메뉴 노드가 아닙니다.
+GET /api/auth/menus는 Authentication authorities에서 ROLE_ 외 권한을 얻습니다. MenuController는 먼저 DIRECTORY/MENU 타입을 재귀 선택합니다. 권한 단계에서는 DIRECTORY 자식을 재귀 검사하지만 MENU는 자신의 코드만 확인하고 기존 children을 보존하며 자식 권한을 다시 재귀 확인하지 않습니다. 권한 집합이 비면 메뉴도 비고 BUTTON/API는 동적 메뉴 노드가 아닙니다.
 
-MenuNode.path는 권한 트리 계층이며 페이지 URL이 아닙니다. 프런트엔드는 permissionCode로 경로를 만들며 예는 `system:user → /admin/system/user`입니다. v-permission은 display:none을 쓰고 DOM을 제거하지 않습니다. @PreAuthorize는 사전 인증 authorities를 사용하며 개인 작업 같은 행 소유권 API는 전용 검사를 사용하므로 같은 엔드포인트 어노테이션을 기계적으로 추가하지 않습니다. 메뉴/버튼 가시성은 백엔드 인가를 대체하지 않습니다.
+MenuNode.path는 권한 트리 계층이며 페이지 URL이 아닙니다. 프런트엔드는 permissionCode로 경로를 만들며 예는 system:user → /admin/system/user입니다. v-permission은 display:none을 쓰고 DOM을 제거하지 않습니다. @PreAuthorize는 사전 인증 authorities를 사용하며 개인 작업 같은 행 소유권 API는 전용 검사를 사용하므로 같은 엔드포인트 어노테이션을 기계적으로 추가하지 않습니다. 메뉴/버튼 가시성은 백엔드 인가를 대체하지 않습니다.
 
 ### 11.3 데이터 권한 아키텍처
 
@@ -337,7 +351,7 @@ Auth 일반 요청 DataScopeResolveFilter는 permissionCode 없이 해석하고 
 
 Auth MyBatis 체인은 DataPermission → OptimisticLock → Pagination이며 일반 TenantLine이 없습니다. 테넌트 조건은 해당 Mapper/Service의 실제 문장과 검사가 담당합니다. 로컬 처리기는 sys_user/sys_org_unit/sys_role만 매핑하고 ALL/TENANT나 문맥 부재 시 행 조건을 추가하지 않습니다. 사용자 SELF는 id, 조직은 현재/가시 조직, 역할 SELF는 불일치 조건입니다.
 
-현재 common-service 업무 체인은 활성 설정에 따라 TenantLine → DataPermission → OptimisticLock → Pagination을 등록할 수 있으며, 테넌트 정책은 각 도메인이 선언한 업무 테이블만 인터셉트하고 `sys_mq_message`는 제외합니다. 요청 신원과 메서드 데이터 범위를 따로 만들고 finally에서 정리합니다. 집계 루트/자식 테이블, SELF 열, 조직 매핑과 쓰기 AccessGuard는 도메인 책임이며 모든 SQL에 무개입 보호를 제공하는 것은 아닙니다. `omni-common-service`의 직접 의존성은 11개 업무 서비스를 포괄하지만 모든 서비스가 DataScope를 활성화한 것은 아닙니다. inventory, sales, manufacturing은 소스 구성에서 false이고, finance는 선언한 6개 테이블만 보호하며, 나머지 모듈은 각 Handler와 사실 문서에 따릅니다.
+현재 common-service 업무 체인은 활성 설정에 따라 TenantLine → DataPermission → OptimisticLock → Pagination을 등록할 수 있으며, 테넌트 정책은 각 도메인이 선언한 업무 테이블만 인터셉트하고 sys_mq_message는 제외합니다. 요청 신원과 메서드 데이터 범위를 따로 만들고 finally에서 정리합니다. 집계 루트/자식 테이블, SELF 열, 조직 매핑과 쓰기 AccessGuard는 도메인 책임이며 모든 SQL에 무개입 보호를 제공하는 것은 아닙니다. omni-common-service의 직접 의존성은 11개 업무 서비스를 포괄하지만 모든 서비스가 DataScope를 활성화한 것은 아닙니다. inventory, sales, manufacturing은 소스 구성에서 false이고, finance는 선언한 6개 테이블만 보호하며, 나머지 모듈은 각 Handler와 사실 문서에 따릅니다.
 
 OnlineUserServiceImpl 온라인 사용자 검사는 ALL이면 테넌트를 넘고 나머지는 테넌트를 먼저 확인합니다. 이는 해당 API 사실이며 도메인 SQL도 테넌트를 넘는다는 뜻이 아닙니다. 상세 경계는 [핵심 흐름](core-flows.kr.md)이 관리합니다.
 
@@ -350,7 +364,7 @@ Auth가 역할, 권한 트리, 사용자-역할/조직 연결을 유지합니다
 ## 12. 주요 제약사항
 
 1. JDK 25를 대상으로 Docker Maven Wrapper와 JAVA_HOME을 사용하고 부모 reactor에서 현재 의존성을 빌드합니다.
-2. Gateway는 `spring.cloud.gateway.server.webflux`와 리액티브 의존성을 쓰며 Servlet/블로킹 Redis 공통 라이브러리를 도입하지 않습니다.
+2. Gateway는 spring.cloud.gateway.server.webflux와 리액티브 의존성을 쓰며 Servlet/블로킹 Redis 공통 라이브러리를 도입하지 않습니다.
 3. 같은 서비스에서 두 Redis를 섞지 않고 의존성, 자동 구성 진입점, 활성 속성, 필요한 구현을 각각 확인합니다.
 4. 동기 업무는 OpenFeign/내부 토큰을 사용하며 JWKS, OAuth 제공자, XXL-JOB Admin은 각 프로토콜 경계를 따릅니다.
 5. Job/MQ 활성 시 Admin, 실행기 그룹, handler, Broker, binding을 따로 확인하며 컨테이너 정상으로 중계/작업 성공을 증명하지 않습니다.
@@ -368,7 +382,7 @@ SocialLoginServiceImpl이 Map에서 OAuth2ProviderHandler를 찾으며 설정, �
 
 ### 13.2 새 서비스에 XSS 보호 추가
 
-신규 Servlet 서비스는 XssConfigProvider SPI를 제공합니다. 활성 common-service 설정은 캐시와 Auth 설정 조회를 제공할 수 있으며 기존 서비스는 자체 구현도 사용합니다. omni-common이 등록하고 실제 Bean/classpath/스위치가 활성화를 결정합니다. `xss:enabled:{tenantId}`와 `xss:rules:{tenantId}`를 테넌트별로 격리하고 설정 쓰기에서 무효화합니다. 순서·수명은 [백엔드 패턴](backend-patterns.kr.md)에 따르며 의존성 선언만으로 모든 요청이 보호됐다고 하지 않습니다.
+신규 Servlet 서비스는 XssConfigProvider SPI를 제공합니다. 활성 common-service 설정은 캐시와 Auth 설정 조회를 제공할 수 있으며 기존 서비스는 자체 구현도 사용합니다. omni-common이 등록하고 실제 Bean/classpath/스위치가 활성화를 결정합니다. xss:enabled:{tenantId}와 xss:rules:{tenantId}를 테넌트별로 격리하고 설정 쓰기에서 무효화합니다. 순서·수명은 [백엔드 패턴](backend-patterns.kr.md)에 따르며 의존성 선언만으로 모든 요청이 보호됐다고 하지 않습니다.
 
 ### 13.3 새 사용자 작업 유형 추가
 

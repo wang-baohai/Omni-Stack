@@ -1,12 +1,12 @@
 # common-service：Servlet 服务的身份、租户与数据权限底座
 
-`omni-common-service` 是十个 common 模块里最“有业务感”的一个：它把 Servlet 服务的身份链、租户与数据权限拦截器、数据范围切面、内部 API 认证、XSS 配置缓存和启动校验组合在一起。
+omni-common-service 是十个 common 模块里最“有业务感”的一个：它把 Servlet 服务的身份链、租户与数据权限拦截器、数据范围切面、内部 API 认证、XSS 配置缓存和启动校验组合在一起。
 
-它只面向 **Servlet**。Gateway 是 WebFlux，不装配这里的任何过滤器或切面。
+它只面向 Servlet。Gateway 是 WebFlux，不装配这里的任何过滤器或切面。
 
 ## 0. 一次请求经过什么
 
-当外部请求经由网关进入 Servlet 业务服务时，会依次经过网关断言预检、身份头解析、数据范围切面与 MyBatis 拦截器链，确保每次数据库访问都带有可信身份、租户隔离和数据权限条件。请求结束时由过滤器在 `finally` 中统一清理线程上下文，避免线程复用导致身份串用。
+当外部请求经由网关进入 Servlet 业务服务时，会依次经过网关断言预检、身份头解析、数据范围切面与 MyBatis 拦截器链，确保每次数据库访问都带有可信身份、租户隔离和数据权限条件。请求结束时由过滤器在 finally 中统一清理线程上下文，避免线程复用导致身份串用。
 
 ```mermaid
 sequenceDiagram
@@ -29,11 +29,11 @@ sequenceDiagram
 
 ### 问题
 
-服务不能相信客户端自报的 `X-User-Id`。身份必须由网关验证并签名，服务侧再校验一次。
+服务不能相信客户端自报的 X-User-Id。身份必须由网关验证并签名，服务侧再校验一次。
 
 ### 怎么用
 
-业务代码通过 `ServiceIdentityContext.require()` / `requireTenantId()` 读取当前身份；过滤器自动装配，无需业务代码介入。
+业务代码通过 ServiceIdentityContext.require() / requireTenantId() 读取当前身份；过滤器自动装配，无需业务代码介入。
 
 ### 实现原文
 
@@ -64,9 +64,9 @@ sequenceDiagram
 
 | 层 | 机制 | 失败结果 |
 | --- | --- | --- |
-| 网关断言（可选） | `X-Gateway-Assertion`，HmacSHA256，TTL 300 秒，密钥 `GATEWAY_ASSERTION_SECRET` ≥ 32 字节 | 403 |
-| 身份头解析 | `X-User-Id` / `X-Tenant-Id` 必须为正整数 | 401 |
-| 上下文读取 | `ServiceIdentityContext.require()` 校验 userId/tenantId | BusinessException(403) |
+| 网关断言（可选） | X-Gateway-Assertion，HmacSHA256，TTL 300 秒，密钥 GATEWAY_ASSERTION_SECRET ≥ 32 字节 | 403 |
+| 身份头解析 | X-User-Id / X-Tenant-Id 必须为正整数 | 401 |
+| 上下文读取 | ServiceIdentityContext.require() 校验 userId/tenantId | BusinessException(403) |
 
 ```java
         if (!pathPolicy.isPublicOrManagement(uri)
@@ -82,15 +82,19 @@ sequenceDiagram
 
 ### 边界与失败恢复
 
-- `X-Gateway-Forwarded: true` 本身**不是密码学证明**；启用网关断言时才做 HMAC 校验。生产业务端口仍需网络边界保护。
+- X-Gateway-Forwarded: true 本身不是密码学证明；启用网关断言时才做 HMAC 校验。生产业务端口仍需网络边界保护。
 - 只对 Servlet 生效；Gateway 有自己的 WebFlux 过滤器。
-- 上下文在 `finally` 清理；若发现线程池里的请求串了身份，先查是否有绕过过滤器的入口或异步线程未传递上下文。
+- 上下文在 finally 清理；若发现线程池里的请求串了身份，先查是否有绕过过滤器的入口或异步线程未传递上下文。
+
+上游网关的 AuthFilter 白名单与内部路由阻断（no://op）配合此处的预检过滤器共同构成端到端身份信任链：
+
+![网关 AuthFilter 白名单与内部路由拦截策略证据](../images/zh-CN/evidence-gateway-routes-security.png)
 
 ## 2. 持久化策略与拦截器顺序
 
 ### 问题
 
-租户隔离与数据权限必须对所有 SQL 一致生效，且顺序不能错：先加租户条件，再加数据范围，最后才是乐观锁与分页。当前顺序固定为 **TenantLine → DataPermission → OptimisticLocker → Pagination**。
+租户隔离与数据权限必须对所有 SQL 一致生效，且顺序不能错：先加租户条件，再加数据范围，最后才是乐观锁与分页。当前顺序固定为 TenantLine → DataPermission → OptimisticLocker → Pagination。
 
 ### 实现原文
 
@@ -126,9 +130,9 @@ sequenceDiagram
 
 ### 装配条件
 
-- `@ConditionalOnClass(MybatisPlusInterceptor.class)`；
-- `omni.service.tenant.enabled=true` 或 `omni.service.data-scope.enabled=true`；
-- 启用租户功能时，`TenantTablePolicy` **必须且只能有一个**实现；启用数据权限时，对 `DataScopeTablePolicy` 提出同样要求，否则启动失败。未启用的功能不要求提供对应策略：
+- @ConditionalOnClass(MybatisPlusInterceptor.class)；
+- omni.service.tenant.enabled=true 或 omni.service.data-scope.enabled=true；
+- 启用租户功能时，TenantTablePolicy 必须且只能有一个实现；启用数据权限时，对 DataScopeTablePolicy 提出同样要求，否则启动失败。未启用的功能不要求提供对应策略：
 
 ```java
         T bean = provider.getIfUnique();
@@ -139,9 +143,13 @@ sequenceDiagram
 
 ### 边界与失败恢复
 
-- `TenantLine` 只处理策略声明为租户表的表；`sys_mq_message` 这类跨租户表必须由策略排除，否则中继会扫不到数据。
-- 这个 Bean 会**整体覆盖** `omni-common-mybatis` 的默认链，不会叠加。
-- 数据范围策略返回 `null` 表示不加条件（放行）；是否允许放行由策略实现与写授权共同决定，不能只看拦截器。
+- TenantLine 只处理策略声明为租户表的表；sys_mq_message 这类跨租户表必须由策略排除，否则中继会扫不到数据。
+- 这个 Bean 会整体覆盖 omni-common-mybatis 的默认链，不会叠加。
+- 数据范围策略返回 null 表示不加条件（放行）；是否允许放行由策略实现与写授权共同决定，不能只看拦截器。
+
+下图核验了拦截器链中数据权限先于分页插件注册的关键源码顺序：
+
+![MyBatisPlusConfig 中数据权限先于分页拦截器的顺序证据](../images/zh-CN/evidence-common-mybatis-chain.png)
 
 ## 3. 数据范围切面
 
@@ -168,16 +176,16 @@ sequenceDiagram
 
 ### 边界与失败恢复
 
-- `@Order(300)` 只给出本切面的排序值；它与事务、安全切面的先后还取决于其他切面的排序和配置，不能据此认定总是在事务之后执行。
-- `validate` 校验返回的 userId/tenantId/permissionCode 与当前身份一致，不一致抛 403；这是防止权限服务返回错范围的关键。
-- `finally` 清理上下文；异步线程不会自动继承。
-- 切面只绑定“可见范围”，**不替代写操作的逐行授权**。
+- @Order(300) 只给出本切面的排序值；它与事务、安全切面的先后还取决于其他切面的排序和配置，不能据此认定总是在事务之后执行。
+- validate 校验返回的 userId/tenantId/permissionCode 与当前身份一致，不一致抛 403；这是防止权限服务返回错范围的关键。
+- finally 清理上下文；异步线程不会自动继承。
+- 切面只绑定“可见范围”，不替代写操作的逐行授权。
 
 ## 4. 内部 API 认证
 
 ### 问题
 
-`/api/internal/**` 供服务间调用，不能走用户的 JWT 权限码，但也不能裸奔。
+/api/internal/** 供服务间调用，不能走用户的 JWT 权限码，但也不能裸奔。
 
 ### 实现原文
 
@@ -205,9 +213,9 @@ sequenceDiagram
 
 ### 边界
 
-- 只过滤 `pathPolicy.isInternal(uri)` 命中的路径。
-- 令牌来自 `omni.service.internal-api.token`，至少 32 位且不能是默认值（见第 7 节）。
-- 内部端点不做用户级权限码；**授权由调用方业务服务负责**。
+- 只过滤 pathPolicy.isInternal(uri) 命中的路径。
+- 令牌来自 omni.service.internal-api.token，至少 32 位且不能是默认值（见第 7 节）。
+- 内部端点不做用户级权限码；授权由调用方业务服务负责。
 - 与网关用户认证是两条链，不能互相替代。
 
 ## 5. XSS 缓存与回源
@@ -274,7 +282,7 @@ sequenceDiagram
 public class ServiceAuthClientAutoConfiguration {
 ```
 
-默认提供 `InternalFeignHeadersFactory`、`DataScopeResolver`、`XssSettingsResolver`，均可被服务自定义 Bean 覆盖。
+默认提供 InternalFeignHeadersFactory、DataScopeResolver、XssSettingsResolver，均可被服务自定义 Bean 覆盖。
 
 ### 边界与失败恢复
 
@@ -305,7 +313,7 @@ public class ServiceAuthClientAutoConfiguration {
 
 ### 边界
 
-- 任一特性启用时校验：服务名/显示名非空，管理/公开/内部路径均以 `/` 开头。
+- 任一特性启用时校验：服务名/显示名非空，管理/公开/内部路径均以 / 开头。
 - 未启用任何特性时直接返回，不做校验。
 - 启动校验通过不代表运行期身份一定有效，只保证配置形态正确。
 
@@ -325,7 +333,7 @@ public class ServiceAuthClientAutoConfiguration {
     }
 ```
 
-Consumer 处理完成后调用 `InboxMetrics.record(destination, result)`，指标名 `omni.inbox.operations`，按 destination 与 result 打标签。
+Consumer 处理完成后调用 InboxMetrics.record(destination, result)，指标名 omni.inbox.operations，按 destination 与 result 打标签。
 
 ### 边界
 
@@ -334,11 +342,11 @@ Consumer 处理完成后调用 `InboxMetrics.record(destination, result)`，指�
 
 ## 9. ERP 跨服务公共协作组件
 
-随 7 大 ERP 服务接入，`omni-common-service` 新增了面向业务服务复用的协作组件（共 11 个业务服务接入本模块：`crm`、`srm`、`procurement`、`asset`、`master`、`inventory`、`finance`、`sales`、`manufacturing`、`project`、`hr`）：
+随 7 大 ERP 服务接入，omni-common-service 新增了面向业务服务复用的协作组件（共 11 个业务服务接入本模块：crm、srm、procurement、asset、master、inventory、finance、sales、manufacturing、project、hr）：
 
-- **期初建账共享存储与 DTO**（`OrderOpeningDtos` / `OrderOpeningStore`）：为采购、销售等订单类期初导入提供统一结构与幂等落库封装；
-- **税务配置投影**（`ApprovedTaxProjection`）：供采购、销售、财务共享已批准税务配置的只读投影结构；
-- **项目归属与盈利委托**（`ProjectOrderAccess` / `ProjectOrderClient` / `ProjectProfitDelegation`）：提供跨服务项目校验及 HMAC 签名的项目盈利查询委托机制。
+- 期初建账共享存储与 DTO（OrderOpeningDtos / OrderOpeningStore）：为采购、销售等订单类期初导入提供统一结构与幂等落库封装；
+- 税务配置投影（ApprovedTaxProjection）：供采购、销售、财务共享已批准税务配置的只读投影结构；
+- 项目归属与盈利委托（ProjectOrderAccess / ProjectOrderClient / ProjectProfitDelegation）：提供跨服务项目校验及 HMAC 签名的项目盈利查询委托机制。
 
 ## 附：功能族与验证入口
 
@@ -346,7 +354,7 @@ Consumer 处理完成后调用 `InboxMetrics.record(destination, result)`，指�
 | --- | --- |
 | 服务身份链 | 各服务 InternalApiAuthFilterTest 之外的过滤器测试；Gate 断言常量 |
 | 持久化策略 | ServicePersistenceAutoConfigurationTest、asset MybatisPlusConfigTest |
-| 数据范围切面 | 使用 `@ServiceDataScope` 的 Controller 测试 |
+| 数据范围切面 | 使用 @ServiceDataScope 的 Controller 测试 |
 | 内部 API 认证 | InternalApiAuthenticationFilterTest（common/asset/procurement/srm） |
 | XSS 缓存 | CachedServiceXssConfigProvider 行为（缓存/回源/基线） |
 | Auth 客户端 | ServiceAuthClientAutoConfiguration 装配条件 |
@@ -358,6 +366,6 @@ Consumer 处理完成后调用 `InboxMetrics.record(destination, result)`，指�
 <details>
 <summary>事实边界与源码范围说明</summary>
 
-事实边界：模块 35 个 Java 文件，覆盖 11 个业务服务（`crm`/`srm`/`procurement`/`asset`/`master`/`inventory`/`finance`/`sales`/`manufacturing`/`project`/`hr`）。本轮未启动应用，装配结论以源码条件为准。
+事实边界：模块 35 个 Java 文件，覆盖 11 个业务服务（crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr）。本轮未启动应用，装配结论以源码条件为准。
 
 </details>

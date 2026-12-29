@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo-change-cba-pull",
+  "source": "docs/wiki/usage-cargo-change-cba-pull.md",
+  "source_sha256": "7ceaef418004a850bbc0ab1491d174af777672fa2a1a1f8968519af31501f877",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo-change-cba-pull.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "35201bc7251eb951a9c29f39df9b27655e07384f1ca6ce4699df21290a0c7b51",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified all 6 fulfillment views including cfm* protection, full-modal CBA (PER/XPS/MLS, PUB/PRT/SAV/SOR, PDF/CSV), cross-board BULK-last pull-goods, Oversize Cargo (/booking/exceed-goods), and Charter Trucks (/booking/truck) match docs/wiki/usage-cargo-change-cba-pull.md in en-US.",
+        "technical_literals": "Verified all routes, IATA codes (FBL/4, PER, XPS, MLS, BULK), permission codes, and sample IDs match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified cfm* non-overwrite guard, REQUIRES_NEW failure audit persistence, doorCheckPassed=false alert, and cross-board flight consistency remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo-change-cba-pull.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "ceaf1b86a408cceae8d6812152ad16366f78eb190c7cb318b0525784142ded60",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified all 6 fulfillment views including cfm* protection, full-modal CBA (PER/XPS/MLS, PUB/PRT/SAV/SOR, PDF/CSV), cross-board BULK-last pull-goods, Oversize Cargo (/booking/exceed-goods), and Charter Trucks (/booking/truck) match docs/wiki/usage-cargo-change-cba-pull.md in ja-JP.",
+        "technical_literals": "Verified all routes, IATA codes (FBL/4, PER, XPS, MLS, BULK), permission codes, and sample IDs match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified cfm* non-overwrite guard, REQUIRES_NEW failure audit persistence, doorCheckPassed=false alert, and cross-board flight consistency remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo-change-cba-pull.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "086d3c4463fc48df09b2bf907a79433fdb230dec2f084495e0f9521b5d90bf68",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified all 6 fulfillment views including cfm* protection, full-modal CBA (PER/XPS/MLS, PUB/PRT/SAV/SOR, PDF/CSV), cross-board BULK-last pull-goods, Oversize Cargo (/booking/exceed-goods), and Charter Trucks (/booking/truck) match docs/wiki/usage-cargo-change-cba-pull.md in ko-KR.",
+        "technical_literals": "Verified all routes, IATA codes (FBL/4, PER, XPS, MLS, BULK), permission codes, and sample IDs match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified cfm* non-overwrite guard, REQUIRES_NEW failure audit persistence, doorCheckPassed=false alert, and cross-board flight consistency remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    }
+  }
+}

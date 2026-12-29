@@ -101,6 +101,8 @@ Here too, null means no extra condition from this plugin. It neither denies acce
 
 The common-service order is TenantLine, DataPermission, OptimisticLock, Pagination. Tenant and record restrictions precede pagination so results and counts use the restrictions. Services with independent configuration require their own reading.
 
+![MyBatis-Plus interceptor chain structure: TenantLine and DataPermission rewrite queries before the pagination plugin runs](../images/en-US/evidence-common-mybatis-chain.png)
+
 The last two roughly mean preventing stale updates from overwriting someone else's change through record versions, and returning lists in batches. Entities, version fields, and queries must still integrate the mechanism.
 
 ## What to ask after reading these excerpts

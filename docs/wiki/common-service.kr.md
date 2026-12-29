@@ -1,12 +1,12 @@
 # common-service: Servlet 서비스의 신원·테넌트·데이터 권한 기반
 
-`omni-common-service`는 10개 common 모듈 중 가장 업무에 가깝습니다. Servlet 신원 체인, 테넌트와 데이터 권한 인터셉터, 데이터 범위 aspect, 내부 API 인증, XSS 설정 캐시, 기동 시 검증을 결합합니다.
+omni-common-service는 10개 common 모듈 중 가장 업무에 가깝습니다. Servlet 신원 체인, 테넌트와 데이터 권한 인터셉터, 데이터 범위 aspect, 내부 API 인증, XSS 설정 캐시, 기동 시 검증을 결합합니다.
 
-**Servlet 전용**입니다. Gateway는 WebFlux이며 이 필터나 aspect를 조립하지 않습니다.
+Servlet 전용입니다. Gateway는 WebFlux이며 이 필터나 aspect를 조립하지 않습니다.
 
 ## 0. 요청 한 번의 흐름
 
-외부 요청이 게이트웨이를 거쳐 Servlet 업무 서비스에 진입하면 게이트웨이 단언 사전 검증, 신원 헤더 해석, 데이터 범위 aspect, MyBatis 인터셉터 체인을 차례로 통과해 모든 데이터베이스 접근에 신뢰 가능한 신원·테넌트 격리·데이터 권한 조건이 적용됩니다. 요청이 끝나면 필터가 `finally`에서 스레드 컨텍스트를 일괄 정리해 스레드 재사용으로 인한 신원 혼선을 방지합니다.
+외부 요청이 게이트웨이를 거쳐 Servlet 업무 서비스에 진입하면 게이트웨이 단언 사전 검증, 신원 헤더 해석, 데이터 범위 aspect, MyBatis 인터셉터 체인을 차례로 통과해 모든 데이터베이스 접근에 신뢰 가능한 신원·테넌트 격리·데이터 권한 조건이 적용됩니다. 요청이 끝나면 필터가 finally에서 스레드 컨텍스트를 일괄 정리해 스레드 재사용으로 인한 신원 혼선을 방지합니다.
 
 ```mermaid
 sequenceDiagram
@@ -29,11 +29,11 @@ sequenceDiagram
 
 ### 문제
 
-서비스는 클라이언트가 스스로 신고한 `X-User-Id`를 신뢰할 수 없습니다. 신원은 게이트웨이가 검증·서명하고, 서비스가 다시 검증해야 합니다.
+서비스는 클라이언트가 스스로 신고한 X-User-Id를 신뢰할 수 없습니다. 신원은 게이트웨이가 검증·서명하고, 서비스가 다시 검증해야 합니다.
 
 ### 사용법
 
-업무 코드는 `ServiceIdentityContext.require()` / `requireTenantId()`로 현재 신원을 읽고, 필터는 자동 조립됩니다.
+업무 코드는 ServiceIdentityContext.require() / requireTenantId()로 현재 신원을 읽고, 필터는 자동 조립됩니다.
 
 ### 구현 원문
 
@@ -64,9 +64,9 @@ sequenceDiagram
 
 | 계층 | 메커니즘 | 실패 결과 |
 | --- | --- | --- |
-| 게이트웨이 단언(선택) | `X-Gateway-Assertion`, HmacSHA256, TTL 300초, `GATEWAY_ASSERTION_SECRET` ≥ 32바이트 | 403 |
-| 신원 헤더 해석 | `X-User-Id` / `X-Tenant-Id`는 양의 정수 | 401 |
-| 컨텍스트 읽기 | `ServiceIdentityContext.require()`가 userId/tenantId 검증 | BusinessException(403) |
+| 게이트웨이 단언(선택) | X-Gateway-Assertion, HmacSHA256, TTL 300초, GATEWAY_ASSERTION_SECRET ≥ 32바이트 | 403 |
+| 신원 헤더 해석 | X-User-Id / X-Tenant-Id는 양의 정수 | 401 |
+| 컨텍스트 읽기 | ServiceIdentityContext.require()가 userId/tenantId 검증 | BusinessException(403) |
 
 ```java
         if (!pathPolicy.isPublicOrManagement(uri)
@@ -82,15 +82,19 @@ sequenceDiagram
 
 ### 경계와 실패 복구
 
-- `X-Gateway-Forwarded: true`는 **암호학적 증명이 아닙니다**. 게이트웨이 단언이 켜졌을 때만 HMAC 검증을 합니다. 운영 업무 포트는 네트워크 경계가 필요합니다.
+- X-Gateway-Forwarded: true는 암호학적 증명이 아닙니다. 게이트웨이 단언이 켜졌을 때만 HMAC 검증을 합니다. 운영 업무 포트는 네트워크 경계가 필요합니다.
 - Servlet 전용이며 Gateway는 자체 WebFlux 필터를 가집니다.
-- 컨텍스트는 `finally`에서 정리합니다. 스레드 풀에서 신원이 섞이면 필터를 우회하는 입구나 비동기 스레드를 확인합니다.
+- 컨텍스트는 finally에서 정리합니다. 스레드 풀에서 신원이 섞이면 필터를 우회하는 입구나 비동기 스레드를 확인합니다.
+
+상위 게이트웨이의 AuthFilter 화이트리스트와 내부 라우트 차단(no://op)이 여기의 사전 인증 필터와 결합해 종단 간 신원 신뢰 체인을 구성합니다.
+
+![게이트웨이 AuthFilter 화이트리스트 및 내부 라우트 차단 정책 증거](../images/ko-KR/evidence-gateway-routes-security.png)
 
 ## 2. 영속화 정책과 인터셉터 순서
 
 ### 문제
 
-테넌트 격리와 데이터 권한은 모든 SQL에 일관되게 적용되어야 하고, 순서도 테넌트 조건 → 데이터 범위 → 낙관적 잠금 → 페이지네이션이어야 합니다. 현재 순서는 **TenantLine → DataPermission → OptimisticLocker → Pagination**으로 고정되어 있습니다.
+테넌트 격리와 데이터 권한은 모든 SQL에 일관되게 적용되어야 하고, 순서도 테넌트 조건 → 데이터 범위 → 낙관적 잠금 → 페이지네이션이어야 합니다. 현재 순서는 TenantLine → DataPermission → OptimisticLocker → Pagination으로 고정되어 있습니다.
 
 ### 구현 원문
 
@@ -126,9 +130,9 @@ sequenceDiagram
 
 ### 조립 조건
 
-- `@ConditionalOnClass(MybatisPlusInterceptor.class)`.
-- `omni.service.tenant.enabled=true` 또는 `omni.service.data-scope.enabled=true`.
-- 테넌트 기능이 켜졌으면 `TenantTablePolicy`, 데이터 권한이 켜졌으면 `DataScopeTablePolicy`가 **각각 하나만** 있어야 하며, 아니면 기동에 실패합니다. 꺼진 기능의 정책은 제공할 필요가 없습니다:
+- @ConditionalOnClass(MybatisPlusInterceptor.class).
+- omni.service.tenant.enabled=true 또는 omni.service.data-scope.enabled=true.
+- 테넌트 기능이 켜졌으면 TenantTablePolicy, 데이터 권한이 켜졌으면 DataScopeTablePolicy가 각각 하나만 있어야 하며, 아니면 기동에 실패합니다. 꺼진 기능의 정책은 제공할 필요가 없습니다:
 
 ```java
         T bean = provider.getIfUnique();
@@ -139,9 +143,13 @@ sequenceDiagram
 
 ### 경계와 실패 복구
 
-- `TenantLine`은 정책이 테넌트 테이블로 선언한 테이블만 처리합니다. `sys_mq_message` 같은 횡단 테이블은 정책에서 제외해야 릴레이가 스캔할 수 있습니다.
-- 이 Bean은 `omni-common-mybatis`의 기본 체인을 **전부 대체**하며 겹치지 않습니다.
-- 데이터 범위 정책이 `null`을 반환하면 조건을 추가하지 않습니다. 허용 여부는 정책과 쓰기 인가가 결정하며 인터셉터만으로 판단할 수 없습니다.
+- TenantLine은 정책이 테넌트 테이블로 선언한 테이블만 처리합니다. sys_mq_message 같은 횡단 테이블은 정책에서 제외해야 릴레이가 스캔할 수 있습니다.
+- 이 Bean은 omni-common-mybatis의 기본 체인을 전부 대체하며 겹치지 않습니다.
+- 데이터 범위 정책이 null을 반환하면 조건을 추가하지 않습니다. 허용 여부는 정책과 쓰기 인가가 결정하며 인터셉터만으로 판단할 수 없습니다.
+
+아래 그림은 인터셉터 체인에서 데이터 권한이 페이징 플러그인보다 먼저 등록되는 핵심 소스 순서를 검증한 증거입니다.
+
+![MyBatisPlusConfig에서 데이터 권한이 페이징 인터셉터보다 앞선 순서 증거](../images/ko-KR/evidence-common-mybatis-chain.png)
 
 ## 3. 데이터 범위 aspect
 
@@ -168,10 +176,10 @@ sequenceDiagram
 
 ### 경계와 실패 복구
 
-- `@Order(300)`은 이 aspect의 순서 값입니다. 트랜잭션·보안 aspect와의 앞뒤 관계는 상대의 순서 값과 설정에도 달려 있으므로 항상 트랜잭션 뒤에 실행된다고 볼 수 없습니다.
-- `validate`는 반환된 userId/tenantId/permissionCode가 현재 신원과 일치하는지 검증하고 불일치 시 403을 던집니다. 권한 서비스가 잘못된 범위를 반환하는 것을 막는 핵심입니다.
-- `finally`에서 컨텍스트를 정리하며 비동기 스레드는 상속하지 않습니다.
-- aspect는 **가시 범위**만 바인딩하며 쓰기의 행 단위 인가를 대체하지 않습니다.
+- @Order(300)은 이 aspect의 순서 값입니다. 트랜잭션·보안 aspect와의 앞뒤 관계는 상대의 순서 값과 설정에도 달려 있으므로 항상 트랜잭션 뒤에 실행된다고 볼 수 없습니다.
+- validate는 반환된 userId/tenantId/permissionCode가 현재 신원과 일치하는지 검증하고 불일치 시 403을 던집니다. 권한 서비스가 잘못된 범위를 반환하는 것을 막는 핵심입니다.
+- finally에서 컨텍스트를 정리하며 비동기 스레드는 상속하지 않습니다.
+- aspect는 가시 범위만 바인딩하며 쓰기의 행 단위 인가를 대체하지 않습니다.
 
 ## 4. 내부 API 인증
 
@@ -205,9 +213,9 @@ sequenceDiagram
 
 ### 경계
 
-- `pathPolicy.isInternal(uri)`에 맞는 경로만 필터링합니다.
-- 토큰은 `omni.service.internal-api.token`이며 32자 이상, 기본값이 아니어야 합니다(7절).
-- 내부 엔드포인트에는 사용자 권한 코드가 없으며 **인가는 호출하는 업무 서비스**가 담당합니다.
+- pathPolicy.isInternal(uri)에 맞는 경로만 필터링합니다.
+- 토큰은 omni.service.internal-api.token이며 32자 이상, 기본값이 아니어야 합니다(7절).
+- 내부 엔드포인트에는 사용자 권한 코드가 없으며 인가는 호출하는 업무 서비스가 담당합니다.
 - 게이트웨이 사용자 인증과 다른 체인이며 서로 대체할 수 없습니다.
 
 ## 5. XSS 캐시와 Auth 재조회
@@ -274,7 +282,7 @@ sequenceDiagram
 public class ServiceAuthClientAutoConfiguration {
 ```
 
-`InternalFeignHeadersFactory`, `DataScopeResolver`, `XssSettingsResolver`를 제공하며 모두 서비스 Bean으로 덮어쓸 수 있습니다.
+InternalFeignHeadersFactory, DataScopeResolver, XssSettingsResolver를 제공하며 모두 서비스 Bean으로 덮어쓸 수 있습니다.
 
 ### 경계와 실패 복구
 
@@ -305,7 +313,7 @@ public class ServiceAuthClientAutoConfiguration {
 
 ### 경계
 
-- 기능이 하나라도 켜지면 서비스명/표시명 비어 있지 않음, 관리/공개/내부 경로가 `/`로 시작함을 검증합니다.
+- 기능이 하나라도 켜지면 서비스명/표시명 비어 있지 않음, 관리/공개/내부 경로가 /로 시작함을 검증합니다.
 - 모든 기능이 꺼져 있으면 즉시 반환합니다.
 - 기동 검증 통과는 런타임 신원이 유효하다는 뜻이 아니라 설정 형태가 올바르다는 뜻입니다.
 
@@ -325,7 +333,7 @@ public class ServiceAuthClientAutoConfiguration {
     }
 ```
 
-Consumer는 처리 후 `InboxMetrics.record(destination, result)`를 호출합니다. 메트릭 이름은 `omni.inbox.operations`이며 destination과 result로 태그합니다.
+Consumer는 처리 후 InboxMetrics.record(destination, result)를 호출합니다. 메트릭 이름은 omni.inbox.operations이며 destination과 result로 태그합니다.
 
 ### 경계
 
@@ -334,11 +342,11 @@ Consumer는 처리 후 `InboxMetrics.record(destination, result)`를 호출합�
 
 ## 9. ERP 서비스 간 공용 협업 컴포넌트
 
-7대 ERP 서비스 도입에 따라 `omni-common-service`에는 업무 서비스가 재사용할 협업 컴포넌트가 추가되었습니다(총 11개 업무 서비스가 이 모듈을 사용: `crm`, `srm`, `procurement`, `asset`, `master`, `inventory`, `finance`, `sales`, `manufacturing`, `project`, `hr`):
+7대 ERP 서비스 도입에 따라 omni-common-service에는 업무 서비스가 재사용할 협업 컴포넌트가 추가되었습니다(총 11개 업무 서비스가 이 모듈을 사용: crm, srm, procurement, asset, master, inventory, finance, sales, manufacturing, project, hr):
 
-- **기초 잔액 개시 공유 저장소 및 DTO**(`OrderOpeningDtos` / `OrderOpeningStore`): 구매·영업 등 주문 유형 기초 잔액 가져오기를 위한 통일 구조와 멱등 저장 래퍼 제공;
-- **세무 설정 프로젝션**(`ApprovedTaxProjection`): 구매·영업·재무가 승인된 세무 설정을 공유하는 읽기 전용 프로젝션 구조;
-- **프로젝트 귀속 및 손익 위임**(`ProjectOrderAccess` / `ProjectOrderClient` / `ProjectProfitDelegation`): 서비스 간 프로젝트 검증 및 HMAC 서명 기반 프로젝트 손익 조회 위임 메커니즘 제공.
+- 기초 잔액 개시 공유 저장소 및 DTO(OrderOpeningDtos / OrderOpeningStore): 구매·영업 등 주문 유형 기초 잔액 가져오기를 위한 통일 구조와 멱등 저장 래퍼 제공;
+- 세무 설정 프로젝션(ApprovedTaxProjection): 구매·영업·재무가 승인된 세무 설정을 공유하는 읽기 전용 프로젝션 구조;
+- 프로젝트 귀속 및 손익 위임(ProjectOrderAccess / ProjectOrderClient / ProjectProfitDelegation): 서비스 간 프로젝트 검증 및 HMAC 서명 기반 프로젝트 손익 조회 위임 메커니즘 제공.
 
 ## 부록: 기능군과 검증
 
@@ -346,7 +354,7 @@ Consumer는 처리 후 `InboxMetrics.record(destination, result)`를 호출합�
 | --- | --- |
 | 신원 체인 | 필터 테스트와 게이트웨이 단언 상수 |
 | 영속화 정책 | ServicePersistenceAutoConfigurationTest, asset MybatisPlusConfigTest |
-| 데이터 범위 aspect | `@ServiceDataScope` 사용 Controller 테스트 |
+| 데이터 범위 aspect | @ServiceDataScope 사용 Controller 테스트 |
 | 내부 API 인증 | InternalApiAuthenticationFilterTest(common/asset/procurement/srm) |
 | XSS 캐시 | CachedServiceXssConfigProvider 동작 |
 | Auth 클라이언트 | ServiceAuthClientAutoConfiguration 조건 |
@@ -358,6 +366,6 @@ Consumer는 처리 후 `InboxMetrics.record(destination, result)`를 호출합�
 <details>
 <summary>사실 경계 및 소스 범위 안내</summary>
 
-사실 경계: 모듈은 35개 Java 파일로 구성되며 11개 업무 서비스(`crm`/`srm`/`procurement`/`asset`/`master`/`inventory`/`finance`/`sales`/`manufacturing`/`project`/`hr`)를 포괄합니다. 이번 라운드에 애플리케이션을 기동하지 않았고 조립 결론은 소스 조건에 근거합니다.
+사실 경계: 모듈은 35개 Java 파일로 구성되며 11개 업무 서비스(crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr)를 포괄합니다. 이번 라운드에 애플리케이션을 기동하지 않았고 조립 결론은 소스 조건에 근거합니다.
 
 </details>

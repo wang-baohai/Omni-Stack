@@ -38,13 +38,13 @@ Open “Asset Ledger” to search by asset number or name, combined with filters
 
 ![Asset Ledger: keywords, controlled filters, pagination, and action entries](../images/en-US/asset-ledger.png)
 
-Click “Details” on any asset to view its basic information, current user/department, original value, procurement source, and complete change history in the right-hand drawer. The screenshot below uses the manual demo asset **ThinkPad X1 Carbon R&D Office Laptop** as an example, recording the full trail of “Created → In Stock → Pending Acceptance → In Use”.
+Click “Details” on any asset to view its basic information, current user/department, original value, procurement source, and complete change history in the right-hand drawer. The screenshot below uses the manual demo asset ThinkPad X1 Carbon R&D Office Laptop as an example, recording the full trail of “Created → In Stock → Pending Acceptance → In Use”.
 
 ![Manual asset details: basic data, usage relationship, and complete change history](../images/en-US/asset-detail.png)
 
 ## 3. How Asset Cards Appear After Purchase Receipt
 
-After a goods receipt is confirmed and passes quality inspection, physical items meeting asset management criteria (`assetManaged=true` and a positive integer quantity) automatically generate individual asset cards via reliable messaging. Open “Details” on a procurement-sourced card to verify the linked purchase order (such as `PO-S01-ASSET`), goods receipt (such as `GR-1-3`), and unit amount.
+After a goods receipt is confirmed and passes quality inspection, physical items meeting asset management criteria (assetManaged=true and a positive integer quantity) automatically generate individual asset cards via reliable messaging. Open “Details” on a procurement-sourced card to verify the linked purchase order (such as PO-S01-ASSET), goods receipt (such as GR-1-3), and unit amount.
 
 ![Procurement-sourced asset: details preserve real order, receipt source, and amount](../images/en-US/procurement-assets.png)
 
@@ -52,7 +52,7 @@ If no card appears after receipt confirmation, check your search filters first a
 
 ## 4. How to Manually Stock In and Edit Assets Without a Procurement Source
 
-For scenarios such as recording existing stock equipment, click “Manual Stock-in” in the top-right corner of the ledger and fill in the name, controlled category, specification, brand/model, purchase date, original value (a plain numeric string such as `9800.00`), currency, location, and responsible administrator (which auto-fills the managing department). You may optionally link an approved supplier, warranty expiry date, and expected service life.
+For scenarios such as recording existing stock equipment, click “Manual Stock-in” in the top-right corner of the ledger and fill in the name, controlled category, specification, brand/model, purchase date, original value (a plain numeric string such as 9800.00), currency, location, and responsible administrator (which auto-fills the managing department). You may optionally link an approved supplier, warranty expiry date, and expected service life.
 
 ![Manual Stock-in: fill in asset data, controlled category, amount, and administrator ownership](../images/en-US/asset-create-dialog.png)
 
@@ -86,27 +86,27 @@ Open “Asset Transfer”, click “Start Transfer”, select an available asset
 
 ![Asset Transfer list: centrally view completed, rejected, and other transfer requests](../images/en-US/asset-transfer-approval.png)
 
-- **Approval Passed & Physical Handover**: After approval passes, the administrator must confirm that the physical item has arrived at the new location and recipient, then return to “Asset Transfer” and execute “Complete Handover”. Once completed, the request becomes “Completed” and the asset updates to the target user, department, and location (for example, sample **AT-1-1** transferred from `HQ-F3-DEV` to `HQ-F4-QA`).
+- Approval Passed & Physical Handover: After approval passes, the administrator must confirm that the physical item has arrived at the new location and recipient, then return to “Asset Transfer” and execute “Complete Handover”. Once completed, the request becomes “Completed” and the asset updates to the target user, department, and location (for example, sample AT-1-1 transferred from HQ-F3-DEV to HQ-F4-QA).
 
 ![Completed transfer details: AT-1-1 approved and physical handover completed](../images/en-US/asset-transfer-completed.png)
 
-- **Approval Rejected or Process Cancelled**: If approval is rejected (such as sample **AT-1-2**) or a started workflow is legitimately cancelled, the target proposal does not take effect, and the asset automatically restores its pre-request state and releases occupancy in the same transaction.
+- Approval Rejected or Process Cancelled: If approval is rejected (such as sample AT-1-2) or a started workflow is legitimately cancelled, the target proposal does not take effect, and the asset automatically restores its pre-request state and releases occupancy in the same transaction.
 
 ![Rejected transfer details: AT-1-2 restores original usage relationship after rejection](../images/en-US/asset-transfer-rejected.png)
 
 ## 7. Asset Disposal: Distinguish Discard, Scrap, and Final Confirmation
 
-Open “Asset Disposal”, click “Start Disposal”, select an eligible asset, choose the disposal type (Discard `DISCARD` or Scrap `SCRAP`), and enter the reason, residual value, and disposal method. After submission, the asset enters “Pending Disposal” with occupancy locked, awaiting review by the approver in workspace pending tasks.
+Open “Asset Disposal”, click “Start Disposal”, select an eligible asset, choose the disposal type (Discard DISCARD or Scrap SCRAP), and enter the reason, residual value, and disposal method. After submission, the asset enters “Pending Disposal” with occupancy locked, awaiting review by the approver in workspace pending tasks.
 
 ![Asset Disposal list: view scrap and discard disposal request statuses](../images/en-US/asset-disposal-approval.png)
 
-Approval does not mean physical disposal is finished. After confirming that the item has been collected, dismantled, or handed over as agreed, the administrator must click “Complete Disposal” on the original request so the asset enters the irreversible terminal state “Discarded” or “Scrapped” (for example, sample **AD-1-1** scrapped with residual value `150.00`). If rejected or cancelled, the asset automatically restores its previous usage state and releases occupancy.
+Approval does not mean physical disposal is finished. After confirming that the item has been collected, dismantled, or handed over as agreed, the administrator must click “Complete Disposal” on the original request so the asset enters the irreversible terminal state “Discarded” or “Scrapped” (for example, sample AD-1-1 scrapped with residual value 150.00). If rejected or cancelled, the asset automatically restores its previous usage state and releases occupancy.
 
 ![Completed scrap disposal details: AD-1-1 residual value, disposal method, and terminal record](../images/en-US/asset-disposal-completed.png)
 
 ### Safe Retry When the Start Result Needs Confirmation
 
-If submitting a transfer or disposal encounters an uncertain workflow start result (`workflowStartStatus=PENDING`), never create a duplicate request. Refresh the original request first to verify its details and candidate prerequisites; once prerequisites are restored, execute “Retry Start” on the original row. Only perform local cancellation when the page explicitly indicates start failure (`START_FAILED`) and provides a cancel entry.
+If submitting a transfer or disposal encounters an uncertain workflow start result (workflowStartStatus=PENDING), never create a duplicate request. Refresh the original request first to verify its details and candidate prerequisites; once prerequisites are restored, execute “Retry Start” on the original row. Only perform local cancellation when the page explicitly indicates start failure (START_FAILED) and provides a cancel entry.
 
 ## 8. Permission Boundaries and Common Troubleshooting
 
@@ -133,21 +133,21 @@ flowchart LR
     STK --> FIN["Finance Fixed Assets<br/>Depreciation & P&L"]
 ```
 
-- **Controlled Dictionary for Asset Categories**: The “Category Code” in both the Asset Ledger list filter and the create/edit form has been unified into a controlled dropdown (consuming the `asset_category` dictionary while retaining read-only echo for legacy codes), eliminating free-text drift. To add a new category, simply maintain it under “Platform & Governance → Dictionaries & Codes” and refresh the cache.
+- Controlled Dictionary for Asset Categories: The “Category Code” in both the Asset Ledger list filter and the create/edit form has been unified into a controlled dropdown (consuming the asset_category dictionary while retaining read-only echo for legacy codes), eliminating free-text drift. To add a new category, simply maintain it under “Platform & Governance → Dictionaries & Codes” and refresh the cache.
 
 ![Asset Ledger controlled category dictionary filter and stocktake entry](../images/en-US/asset-category-dict-select.png)
 
-- **Full Fixed Asset Stocktake Flow (`StocktakeDialog`)**: Click “Asset Stocktake” in “Asset Ledger” to initiate a stocktake order and record matched, surplus, or deficit findings. After confirming a deficit write-off, the system coordinates with `omni-finance` via `FinanceAssetClient` to automatically generate a fixed-asset deficit write-off voucher and write back the voucher number.
-- **Physical Asset Opening Balance Setup**: For existing equipment at initial go-live, in addition to ad-hoc “Manual Stock-in”, administrators with the `asset:asset:opening` permission can batch-import opening asset cards while validating `omni-master` legal entity validity (see [Asset Engineering Facts](../asset.en.md) and [Finance & Month-End Closing Tutorial](usage-finance.en.md)).
+- Full Fixed Asset Stocktake Flow (StocktakeDialog): Click “Asset Stocktake” in “Asset Ledger” to initiate a stocktake order and record matched, surplus, or deficit findings. After confirming a deficit write-off, the system coordinates with omni-finance via FinanceAssetClient to automatically generate a fixed-asset deficit write-off voucher and write back the voucher number.
+- Physical Asset Opening Balance Setup: For existing equipment at initial go-live, in addition to ad-hoc “Manual Stock-in”, administrators with the asset:asset:opening permission can batch-import opening asset cards while validating omni-master legal entity validity (see [Asset Engineering Facts](../asset.en.md) and [Finance & Month-End Closing Tutorial](usage-finance.en.md)).
 
 ## Under-the-Hood Portal
 
 - Want to understand why asset categories stay in “Dictionaries & Codes” while the asset ledger remains in the business domain? Read [Three-Tier Authority Boundaries](mdm-authority-boundaries.en.md).
 
 <details>
-<summary>Verification Boundaries and Screenshot Notes</summary>
+<summary>Verification Boundaries and Screenshot `Notes</summary>`
 
-- All 15 sets of four-language screenshots in this tutorial were captured via Playwright at standard `1440×900` in the new shell against a real local Docker runtime, showing live states of the asset ledger, procurement-sourced cards, `AT-1-1` / `AT-1-2` transfers, and `AD-1-1` disposal.
+- All 15 sets of four-language screenshots in this tutorial were captured via Playwright at standard 1440×900 in the new shell against a real local Docker runtime, showing live states of the asset ledger, procurement-sourced cards, AT-1-1 / AT-1-2 transfers, and AD-1-1 disposal.
 - Controlled short-lived test sessions do not represent human captcha login; in actual use, replace them with real business objects you are authorized to handle in your current tenant.
 
 </details>

@@ -1,19 +1,19 @@
 # Finance & Month-End Closing Tutorial: General Ledger Vouchers, Three-Way Matching, AP/AR Settlement, Treasury & Tax, and Period Closing
 
-The most painful root cause of month-end overtime reconciliation is the disconnect between operational documents and financial vouchers: the warehouse receives goods without Finance knowing, a supplier invoice bills two extra units without being blocked, or someone overwrites a posted voucher directly and triggers an audit trail failure. Omni-Stack Finance (`finance`) adopts **document-driven auto-posting + immutable vouchers with direct-reversal blocking on 7 controlled subledgers + zero-tolerance three-way matching + partner payment terms/FX & credit pools + 4-dimension opening cutover (HTTP 423) + automated reconciliation & period locking**, cleanly organizing **17 pages (1 overview + 16 standalone pages)** under 3 secondary groups.
+The most painful root cause of month-end overtime reconciliation is the disconnect between operational documents and financial vouchers: the warehouse receives goods without Finance knowing, a supplier invoice bills excess quantities or prices without being blocked, or someone edits an original posted voucher directly and breaks the audit trail. Omni-Stack **Finance Management** centers on document-driven automatic posting, immutable posted vouchers (corrections via red-ink reversals only), zero-tolerance procurement three-way matching, partner payment terms/FX & credit pools, go-live opening balance locking, and automated reconciliation & month-end period locking, cleanly organizing 17 pages (1 overview + 16 standalone pages) into 3 role-based secondary groups.
 
 After reading this tutorial, you will walk through the complete business-to-finance closed loop from general ledger fundamentals, procurement AP three-way matching and payment, sales AR collection, and bank/tax reconciliation to trial balance and month-end period locking.
 
 ## Target Roles & Core Capabilities
 
-- **Target Roles**: General Ledger Accountant, AP/AR Accountant, Cashier, Tax Specialist, Finance Manager, Super Administrator (the three secondary menu groups are isolated by least-privilege role permissions).
-- **Workbench Entry**: `My Workspace → App Catalog → Finance & Tax → Finance Management`.
+- Target Roles: General Ledger Accountant, AP/AR Accountant, Cashier, Tax Specialist, Finance Manager, Super Administrator (the three secondary menu groups are isolated by least-privilege role permissions).
+- Workbench Entry: My Workspace → App Catalog → Finance & Tax → Finance Management.
 
 | Secondary Navigation Group | Included Core Pages | Core Capabilities & Internal Control Boundaries |
 |---|---|---|
-| General Ledger & Accounting (`finance:gl`) | Voucher Management, Posting Exceptions, Stocktake Variance Accounting, Chart of Accounts, Period Closing & Statements | Immutable auto-posting, direct-reversal block on 7 controlled subledgers, idempotent exception replay, 4-dimension opening cutover & month-end period locking |
-| Payables & Receivables (`finance:ap-ar`) | **Finance Partners & Terms / FX**, **Credit Pools**, AP Three-Way Matching, Supplier Payments, Customer AR, Project Expense Payments, Payroll Payments | Payment terms & three-level settlement rules, partner-specific FX rates, credit pools & temporary credit limit approval, zero-tolerance procurement 3-way matching, approved disbursements & AR receipt cancellation red-ink reversal |
-| Treasury & Tax (`finance:treasury-tax`) | Bank Statements, Tax Receipts & Reconciliation, Exchange Rates, Tax Configuration | Line-by-line bank reconciliation, tax receipt traceability, rate snapshots & tax version governance |
+| General Ledger & Accounting | Voucher Management, Posting Exceptions, Stocktake Variance Accounting, Chart of Accounts, Period Closing & Statements | Immutable auto-posting, direct-reversal block on controlled subledgers, one-click exception replay, opening cutover locking & month-end period locking |
+| Payables & Receivables | Finance Partners & Terms / FX, Credit Pools, AP Three-Way Matching, Supplier Payments, Customer AR, Project Expense Payments, Payroll Payments | Payment terms & three-level settlement rules, partner-specific FX rates, credit pools & temporary credit limit approval, zero-tolerance procurement 3-way matching, approved disbursements & AR receipt cancellation red-ink reversal |
+| Treasury & Tax | Bank Statements, Tax Receipts & Reconciliation, Exchange Rates, Tax Configuration | Line-by-line bank reconciliation, tax receipt traceability, rate snapshots & tax version governance |
 
 ## End-to-End Business Flow
 
@@ -31,19 +31,23 @@ flowchart LR
 
 ## 1. Finance Overview & Three-Group Navigation
 
-- **Who can use it**: GL Accountant, AP/AR Accountant, Cashier, Finance Manager, or Super Admin (each specialized role sees only its authorized groups under least-privilege access).
-- **Where to enter**: Workspace "App Catalog" → "Finance & Tax" → "Finance Management".
+- Who can use it: GL Accountant, AP/AR Accountant, Cashier, Finance Manager, or Super Admin (each specialized role sees only its authorized groups under least-privilege access).
+- Where to enter: Workspace "App Catalog" → "Finance & Tax" → "Finance Management".
 
 ![Finance Overview Page: Displays current-period voucher count, posting exception count, and quick entry cards for the three groups](../images/en-US/finance-overview.png)
 
-## 2. General Ledger & Accounting (`finance:gl`)
+## 2. General Ledger & Accounting
 
 ### 2.1 Voucher Management & Reversal
 
-- **Where to enter**: General Ledger & Accounting → "Voucher Management".
-- **What you see**: GL vouchers automatically generated across all business domains (as shown, 65 `POSTED` vouchers from domains such as `MANUFACTURING`, `PAYROLL`, and `PROJECT_REVENUE`, with strict debit-credit balance). Posted vouchers can never be edited or deleted; to correct a manual voucher, click "Reverse" to generate an offsetting red-ink voucher. **Note: vouchers generated by the 7 controlled subledgers (AP, AR, stocktake, payroll, bank, tax, and opening cutover) cannot be reversed directly in the General Ledger—you must cancel or reverse them from the originating business subledger**.
+- Where to enter: General Ledger & Accounting → "Voucher Management".
+- What you see: GL vouchers automatically generated across all business domains (as shown, 65 POSTED vouchers from domains such as MANUFACTURING, PAYROLL, and PROJECT_REVENUE, with strict debit-credit balance). Posted vouchers can never be edited or deleted; to correct a manual voucher, click "Reverse" to generate an offsetting red-ink voucher. Note: vouchers generated by the 7 controlled subledgers (AP, AR, stocktake, payroll, bank, tax, and opening cutover) cannot be reversed directly in the General Ledger—you must cancel or reverse them from the originating business subledger.
 
 ![GL Voucher Management Page: Query immutable vouchers by period and source domain, inspect balanced debit/credit amounts, and trigger reversals](../images/en-US/finance-voucher-detail.png)
+
+For vouchers eligible for manual correction, click "Reverse" and enter a reversal reason to submit and generate an offsetting red-ink voucher (vouchers from the 7 controlled subledgers are automatically intercepted by the server, prompting you to handle them in the originating business subledger):
+
+![GL voucher red-ink reversal dialog: enter a reversal reason to generate an offsetting voucher without ever altering the original](../images/en-US/finance-voucher-reverse-guard.png)
 
 ### 2.2 Posting Exception Queue & Idempotent Replay
 
@@ -53,87 +57,100 @@ When a business event fails to post due to a missing account, unregistered excha
 
 ### 2.3 Stocktake Variance Accounting & Chart of Accounts
 
-- **Stocktake Variance Accounting**: Receives pending inventory surplus/shortage subledger entries pushed from warehouse stocktakes, submits them for approval, and reclassifies them to profit & loss based on approved reasons.
-- **Chart of Accounts**: Maintains creation and enable/disable lifecycle for the 5 major GL account categories (see [Master & Reference Data Governance Tutorial](usage-master.en.md)).
+- Stocktake Variance Accounting: Receives pending inventory surplus/shortage subledger entries pushed from warehouse stocktakes, submits them for approval, and reclassifies them to profit & loss based on approved reasons.
+- Chart of Accounts: Maintains creation and enable/disable lifecycle for the 5 major GL account categories (see [Master & Reference Data Governance Tutorial](usage-master.en.md)).
 
 ![Stocktake Variance Accounting Page: Displays pending stocktake subledger items and approval/reclassification entry](../images/en-US/finance-stocktake-accounting.png)
 
 ### 2.4 Trial Balance, Financial Statements & Period Closing Lock
 
-- **Where to enter**: General Ledger & Accounting → "Period Closing & Statements".
-- **How to operate**: Enter the accounting period (such as `2026-11` or `2026-12`), verify the Trial Balance, Balance Sheet / Income Statement, and Subledger-to-GL reconciliation items (confirming zero open blockers), and then execute period closing. During initial go-live, the 4-dimension opening balances (inventory, AP/AR, fixed assets, and open orders) lock their baseline once activated via `verify → activate`, and any subsequent attempt to tamper with activated opening balances is rejected with **HTTP 423**; month-end closing generates an immutable snapshot and locks the period to prevent late documents from altering historical statements.
+- Where to enter: General Ledger & Accounting → "Period Closing & Statements".
+- How to operate: Enter the accounting period (such as 2026-11 or 2026-12), verify the Trial Balance, Balance Sheet / Income Statement, and Subledger-to-GL reconciliation items (confirming zero open blockers), and then execute period closing. During initial go-live, the 4-dimension opening balances (inventory, AP/AR, fixed assets, and open orders) automatically lock their baseline once verified and activated, and any subsequent attempt to tamper with activated opening balances is hard-blocked by the system; month-end closing generates an immutable snapshot and locks the period to prevent late documents from altering historical statements.
 
 ![Period Closing & Statements Page: Provides trial balance, financial statements, subledger reconciliation, and month-end period lock controls](../images/en-US/finance-closing-statements.png)
 
-## 3. Payables & Receivables (`finance:ap-ar`)
+## 3. Payables & Receivables
 
-### 3.1 Finance Partners & Terms / FX (`finance:partner-finance`)
+### 3.1 Finance Partners & Terms / FX
 
-- **Where to enter**: Payables & Receivables → "Finance Partners & Terms / FX".
-- **What you do**:
-  - Maintain tenant-level **payment terms** (such as `NET30`, `EOM+15`) and **three-level inherited settlement rules** (Legal Entity + Partner specific → Partner default `PARTNER_DEFAULT` → Tenant default), isolated by legal entity data permissions;
-  - Maintain **partner-specific exchange rates** for designated legal entities and partners (filtered by authorized legal entities through `FinanceDataPermissionHandler`);
-  - Review the customer AR overdue overview; exceeding overdue thresholds directly triggers the hard order-blocking guardrail in Sales order confirmation (`confirmQuote`).
+- Where to enter: Payables & Receivables → "Finance Partners & Terms / FX".
+- What you do:
+  - Maintain tenant-level payment terms (such as NET30, EOM+15) and three-level inherited settlement rules (falling back sequentially from Legal Entity + Partner specific → Partner default → Tenant default), strictly isolated by authorized legal entity;
+  - Maintain partner-specific negotiated exchange rates for designated legal entities and partners;
+  - Review the customer AR overdue overview; exceeding overdue thresholds triggers an automatic hard block during Sales order confirmation.
 
 ![Finance Partners & Terms / FX Page: Maintain payment terms, three-level settlement rules, partner-specific FX rates, and overdue summaries](../images/en-US/finance-partner-finance.png)
 
-### 3.2 Credit Control & Pools (`finance:credit-pool`)
+### 3.2 Credit Control & Pools
 
-- **Where to enter**: Payables & Receivables → "Credit Pools".
-- **What you do**:
-  - Maintain credit pools by partner or affiliated partner group (supporting both dedicated legal entity pools and shared `*` pools), managing fixed credit limits, **temporary credit limit approvals** (via the `credit_temp_limit_approval` controlled workflow), and **Option A prepayment buffer top-ups**;
-  - Trace the immutable Append-Only credit ledger in real time (Sales order confirmation `SO_FREEZE` freeze, rollback compensation, and customer return `SO_RETURN_UNFREEZE` release);
-  - Backed by 2 Finance system scheduled jobs: `creditReconciliationJobHandler` (daily credit balance reconciliation and anomaly logging) and `creditTempLimitExpiryJobHandler` (automatic reclamation of expired temporary credit limits).
+- Where to enter: Payables & Receivables → "Credit Pools".
+- What you do:
+  - Maintain credit pools by individual partner or corporate group (supporting both single-legal-entity dedicated pools and group-wide shared pools), managing fixed credit limits, temporary credit limit approvals, and prepayment buffer top-ups;
+  - Trace the append-only credit occupancy ledger in real time (Sales order freeze, exception cancellation compensation, and customer return release);
+  - Automated daily background jobs reconcile credit balances and reclaim expired temporary credit limits automatically, eliminating the risk of forgotten manual reclamation.
 
 ![Credit Control & Pools Page: Centrally manage fixed and temporary credit limits, prepayment buffers, and immutable credit ledgers](../images/en-US/finance-credit-pool.png)
 
+When key customers need a temporary credit boost during peak seasons, click the row-level "Limit Request" action to open the adjustment dialog, specify temporary limit, increment amount, expiration time, and justification, and submit to the approval workflow:
+
+![Temporary credit limit adjustment request dialog: configure increment amount, expiration time, and justification to submit for approval](../images/en-US/finance-credit-temp-limit-dialog.png)
+
 ### 3.3 Procurement AP Invoice Three-Way Matching
 
-- **Goal**: Strictly compare quantities and amounts across the Purchase Order (PO), qualified Goods Receipt (GR), and Supplier Invoice. Zero-tolerance checks intercept over-billed or over-priced invoices into the variance queue; only after review, adjustment, and re-matching does the system clear GR/IR accruals and create a formal payable.
+- Goal: Strictly compare quantities and amounts across the Purchase Order (PO), qualified Goods Receipt (GR), and Supplier Invoice. Zero-tolerance checks intercept over-billed or over-priced invoices into the variance queue; only after review, adjustment, and re-matching does the system clear GR/IR accruals and create a formal payable.
 
 ![AP Invoice Three-Way Matching Page: Displays the three-way variance queue and approval/re-match entry](../images/en-US/finance-invoice-match.png)
 
+For a variance invoice in OPEN status, click "Correct Invoice", enter the audit review reference number and correction reason, adjust purchase line quantity and tax-exclusive unit price, and click "Save & Re-match":
+
+![AP invoice three-way match variance correction and re-match dialog: requires review reference and reason before re-matching against the source order](../images/en-US/finance-invoice-match-rematch-dialog.png)
+
 ### 3.4 Supplier Payment Approval & Cashier Confirmation
 
-Matched AP bills initiate a payment draft here → submit for Flowable payment approval → once approved, the cashier records the bank account, bank receipt number, and payment date to confirm disbursement, automatically generating cash-outflow records and bank reconciliation candidate transactions.
+Matched AP bills initiate a payment draft here and submit for controlled payment approval; once approved, the cashier records the bank account, bank receipt number, and payment date to confirm disbursement, automatically generating cash-outflow records and bank reconciliation candidate transactions.
 
 ![Supplier Payment Page: Displays payment order state machine, approval progress, and cashier confirmation entry](../images/en-US/finance-supplier-payment.png)
 
 ### 3.5 Customer Accounts Receivable (AR Invoices, Due Dates & Receipt Cancellation)
 
-- **Where to enter**: Payables & Receivables → "Customer AR".
-- **What you see**: The page uses dual tabs—**AR Invoices** and **Receipts**:
-  - **AR Invoices Tab**: displays each sales invoice's original amount, **payment term and due date** calculated from the matched settlement rule, overdue status, collected amount, credit memo offsets, and open balance;
-  - **Receipts Tab**: applies collections and links to bank cash-inflow entries; to void an erroneously recorded receipt, click "Cancel Receipt" with a **mandatory cancellation reason**, and the system automatically performs red-ink reversal and restores the open balance on the corresponding AR invoice.
+- Where to enter: Payables & Receivables → "Customer AR".
+- What you see: The page uses dual tabs—AR Invoices and Receipts:
+  - AR Invoices Tab: displays each sales invoice's original amount, payment term and due date calculated from the matched settlement rule, overdue status, collected amount, credit memo offsets, and open balance;
+  - Receipts Tab: applies collections and links to bank cash-inflow entries; to void an erroneously recorded receipt, click "Cancel Receipt" with a mandatory cancellation reason, and the system automatically performs red-ink reversal and restores the open balance on the corresponding AR invoice.
 
 ![Customer AR Ledger: Displays partner original receivable amount, collected amount, offsets, and open balance](../images/en-US/finance-ar-ledger.png)
 
+Switch to the "Receipts" tab and click "Cancel Receipt" on an erroneously recorded CONFIRMED receipt; confirming the dialog rolls back AR settlement, credit pool occupancy, and GL vouchers within the same transaction:
+
+![Customer AR Receipts tab and receipt cancellation confirmation dialog: rolls back AR settlement, credit occupancy, and GL vouchers atomically](../images/en-US/finance-ar-receipt-cancel-dialog.png)
+
 ### 3.6 Project Expense Payments & Payroll Payments
 
-Respectively receive project advance/reimbursement payment approvals pushed from `omni-project` and payroll batch payment approvals & bank disbursements handed over from `omni-hr` via three-stage payroll processing.
+Respectively receive project advance/reimbursement payment approvals pushed from omni-project and payroll batch payment approvals & bank disbursements handed over from omni-hr via three-stage payroll processing.
 
 ![Project Finance & Payment Page: Handles project advances, reimbursements, and payment approvals](../images/en-US/finance-project-finance.png)
 
 ![Payroll Payment Page: Handles HR payroll batch approvals, bank disbursements, and voucher linkage](../images/en-US/finance-payroll-payment.png)
 
-## 4. Treasury & Tax (`finance:treasury-tax`)
+## 4. Treasury & Tax
 
-- **Bank Statements**: Import bank CSV statement batches and match line-by-line against system customer receipts and supplier payments/refunds; unmatched or discrepant lines are surfaced directly as month-end closing blockers.
-- **Tax Receipts & Reconciliation**: Reconcile issuance/verification receipts and red-ink reversal records from external tax platforms; for exchange rates and tax configuration versioning, see [Master & Reference Data Governance Tutorial](usage-master.en.md).
+- Bank Statements: Import bank CSV statement batches and match line-by-line against system customer receipts and supplier payments/refunds; unmatched or discrepant lines are surfaced directly as month-end closing blockers.
+- Tax Receipts & Reconciliation: Reconcile issuance/verification receipts and red-ink reversal records from external tax platforms; for exchange rates and tax configuration versioning, see [Master & Reference Data Governance Tutorial](usage-master.en.md).
 
 ![Bank Statements Page: Displays statement batches, unmatched lines, and cash candidate matching](../images/en-US/finance-bank-statement.png)
 
 ![Tax Receipts & Reconciliation Page: Reconciles input/output tax receipts and posting status](../images/en-US/finance-tax-receipt.png)
 
-## Under the Hood
+## Under-the-Hood Portal
 
-- Want to understand why vouchers are immutable and how three-way matching and period locking prevent distributed accounting drift? Read [Document-Driven Auto-Posting & Period Closing Principles](erp-auto-posting-closing.en.md).
+- Want to understand immutable GL vouchers, 4-dimension opening cutover locking, and month-end period locking? Read [General Ledger: Auto-Posting, Immutable Vouchers, Opening Cutover & Period Locking](erp-auto-posting-closing.en.md).
+- Want to dive deep into zero-tolerance three-way matching, payment terms & FX, credit pools, and bank/tax reconciliation? Read [AP/AR Settlement, Zero-Tolerance 3-Way Match, Credit Pools & Bank/Tax Reconciliation](erp-finance-apar-treasury.en.md).
 - Next hands-on tutorials: Read [Project Management Tutorial](usage-project.en.md) and [Human Resources Tutorial](usage-hr.en.md).
 
 <details>
 <summary>Verification Environment, Data & Scope Notes</summary>
 
-- All 14 finance UI screenshots on this page were captured from a live local Docker `omni-stack` runtime (`1440×900`), with provenance evidence stored in `docs/reference/evidence/erp-wiki-part2.json` and `docs/reference/evidence/partner-mdm-2026.json`.
+- All 18 finance UI screenshots on this page were captured from a live local Docker omni-stack runtime (1440×900), with provenance evidence stored in docs/reference/evidence/erp-wiki-part2.json, docs/reference/evidence/partner-mdm-2026.json, and docs/reference/evidence/erp-wiki-deep-2026.json.
 - Examples are based on real pilot ledger data (65 posted vouchers, 1 posting exception, 3 AR open balances, 3 supplier payments, and 2 bank statement batches).
 
 </details>

@@ -59,6 +59,8 @@ For a hypothetical time-based availability measure, 99.9% over thirty days permi
 
 The repository's 99.9%, latency targets and alert multipliers are template values, not established service commitments. A passing local check under low traffic is not evidence of production SLO achievement.
 
+![Observability alert rules and SLO template structure: maps Prometheus alert expressions, duration windows, and severity labels](../images/en-US/evidence-observability-slo-alerts.png)
+
 ## Make thresholds useful
 
 Define the user journey and valid request population first. Observe representative traffic, daily/weekly patterns and downstream limits. Calibrate error, latency and backlog thresholds per service, and record owners and review dates.

@@ -8,7 +8,9 @@
 
 材料は二つです。device_code は機器がトークンをポーリングするため、user_code は人が確認するための短いコードです。コードの表示や確認ページを開いた段階では、機器はまだアクセストークンを得ていません。
 
-`/device` はブラウザー上の機器シミュレーター、`/device/verify` は別ブラウザーでの確認画面です。client_id=omni-device、scope=profile で device_code と user_code を要求し、同一オリジンの /device/verify?user_code=... と QR コードを作り、応答の interval でポーリングします。
+/device はブラウザー上の機器シミュレーター、/device/verify は別ブラウザーでの確認画面です。client_id=omni-device、scope=profile で device_code と user_code を要求し、同一オリジンの /device/verify?user_code=... と QR コードを作り、応答の interval でポーリングします。
+
+![デバイス認可シミュレーター画面：user_code 短縮コード、確認リンク、QR コード、ポーリング残時間を表示する](../images/ja-JP/auth-device-code.png)
 
 ```mermaid
 sequenceDiagram
@@ -51,7 +53,7 @@ sequenceDiagram
 null は「今回はまだトークンがない」です。確認待ちも頻度超過も同じ戻り値です。他の失敗は例外となり、成功時だけトークン応答を返します。slow_down で次の間隔を変更しておらず、以下の制約の根拠になります。
 
 - シミュレーターは scope=profile を固定使用します。登録クライアントは openid も宣言しますが、この要求では使いません。
-- slow_down は null として扱い、**ポーリング間隔を増やしません**。RFC 8628 の待機延長を実装済みとはいえません。
+- slow_down は null として扱い、ポーリング間隔を増やしません。RFC 8628 の待機延長を実装済みとはいえません。
 - 確認画面の「拒否」はローカル表示のみ変え、SAS へ拒否を送らず、認可記録も取り消しません。
 - クライアント認証はプロジェクトの DeviceClientAuthenticationFilter が行い、finally で元の認証を戻します。SAS 内蔵の公開クライアント処理器ではありません。
 - トークンを取得し、保護されたリソースへ実際にアクセスできて初めて機器の成功証拠になります。画面の「成功」だけでは不十分です。
@@ -146,7 +148,7 @@ state は tenantId|timestamp|hex(HMAC-SHA256(...)) で、時刻はミリ秒で�
     }
 ```
 
-署名による完全性と時刻確認はありますが、**一回消費の印、ランダム nonce、ブラウザーセッションとの結び付きはありません**。再送や CSRF を完全防止したとはいえません。外部の認可画面、拒否、コールバックエラーは実環境で確認する必要があり、ローカル単体テストは代替しません。
+署名による完全性と時刻確認はありますが、一回消費の印、ランダム nonce、ブラウザーセッションとの結び付きはありません。再送や CSRF を完全防止したとはいえません。外部の認可画面、拒否、コールバックエラーは実環境で確認する必要があり、ローカル単体テストは代替しません。
 
 ### 失敗と復旧
 
@@ -161,7 +163,11 @@ state は tenantId|timestamp|hex(HMAC-SHA256(...)) で、時刻はミリ秒で�
 
 公開 POST /api/auth/register はテナント、画像認証、テナント内で一意の名前を必要とします。`R<Void>` を返し、自動ログインしません。管理者の POST /api/auth/user は system:user:create が必要です。新規利用者には既定 USER 役割の割当も試み、役割不足は警告にとどめて作成を止めません。初回ソーシャル作成は専用 createNewUser() を使い、名前衝突は前述の規則です。
 
-供給者の /portal-login は **同じ LoginForm と /api/auth/login を再利用**し、SRM 専用の資格情報入口はありません。ポータルの情報・評価・見積には、ログイン後も SUPPLIER と現在のテナント・利用者に対する ACTIVE な srm_supplier_portal_user 関連付けが必要です。管理者や SUPER_ADMIN のみの利用者は供給者の代わりに見積できません。
+![セルフ登録画面：公開入口で対象テナント、使い捨て認証コード、テナント内ユーザー名の一意性を検証する](../images/ja-JP/auth-register.png)
+
+供給者の /portal-login は 同じ LoginForm と /api/auth/login を再利用し、SRM 専用の資格情報入口はありません。ポータルの情報・評価・見積には、ログイン後も SUPPLIER と現在のテナント・利用者に対する ACTIVE な srm_supplier_portal_user 関連付けが必要です。管理者や SUPER_ADMIN のみの利用者は供給者の代わりに見積できません。
+
+![供給者ポータルログイン画面：共通パスワード認証を再利用し、ログイン後に SUPPLIER ロールとポータル紐付けを検証する](../images/ja-JP/platform-portal-login.png)
 
 | 経路 | 入口 | 必要な材料 | 成功結果 | よくある失敗 |
 |---|---|---|---|---|

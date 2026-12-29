@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "common-overview-and-architecture",
+  "source": "docs/wiki/common-overview-and-architecture.md",
+  "source_sha256": "c8473857f53a7c12eb501597ef3d69952afd638b0f498c08f7c76f0119cac23b",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/common-overview-and-architecture.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:20:00",
+      "result": "approved",
+      "translation_sha256": "deebb9935f2af6696a0298e999b0ca1183d0efc256d6a50caab915070e6bf3de",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Fixed Mermaid 11 sequenceDiagram semicolon syntax in R(T) envelope across all 4 locales. Matches docs/wiki/common-overview-and-architecture.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/common-overview-and-architecture.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:20:00",
+      "result": "approved",
+      "translation_sha256": "43816515418e68206cbc8209fcc43f47f8dca2a8edd99f6cfae4fda098ed5061",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Fixed Mermaid 11 sequenceDiagram semicolon syntax in R(T) envelope across all 4 locales. Matches docs/wiki/common-overview-and-architecture.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/common-overview-and-architecture.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:20:00",
+      "result": "approved",
+      "translation_sha256": "19083bd3bc6dc4bbaf879585346c66c65cf544e9fc01a088c9a378faa2879c46",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Fixed Mermaid 11 sequenceDiagram semicolon syntax in R(T) envelope across all 4 locales. Matches docs/wiki/common-overview-and-architecture.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

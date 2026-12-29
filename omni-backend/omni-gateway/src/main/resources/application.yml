@@ -163,6 +163,36 @@ spring:
               uri: lb://omni-hr
               predicates:
                 - Path=/api/hr/**
+            - id: block-internal-flight
+              uri: no://op
+              predicates:
+                - Path=/omni-flight/internal/**,/omni-flight/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-flight
+              uri: lb://omni-flight
+              predicates:
+                - Path=/api/flight/**
+            - id: block-internal-pricing
+              uri: no://op
+              predicates:
+                - Path=/omni-pricing/internal/**,/omni-pricing/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-pricing
+              uri: lb://omni-pricing
+              predicates:
+                - Path=/api/pricing/**
+            - id: block-internal-booking
+              uri: no://op
+              predicates:
+                - Path=/omni-booking/internal/**,/omni-booking/api/internal/**
+              filters:
+                - SetStatus=404
+            - id: omni-booking
+              uri: lb://omni-booking
+              predicates:
+                - Path=/api/booking/**
   data:
     redis:
       host: 127.0.0.1

@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "wiki-index",
+  "source": "docs/wiki/index.md",
+  "source_sha256": "97947927ca0e0f4a1c85f51c1ff9ed828a7065960aaf8c0ddc4adfb056514b3f",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/index.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 21:05:00",
+      "result": "approved",
+      "translation_sha256": "c2cc158e85f6203bff5e3132cf9d047c4cfb371cc349ec763c8d35de2806d1a9",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified updated WIKI-03 (28 chapters) and WIKI-17 (4 subgroups, 8 chapters starting with Air Cargo fundamentals) counts and links match docs/wiki/index.md in en-US.",
+        "technical_literals": "Verified all links, directory names, and module references match docs/wiki/index.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified maintenance baseline, repository single-source-of-truth, and contract lookup pointers remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing aligned with en-US.json labels.",
+        "images_and_links": "Verified en-US screenshot path and all links to cargo-fundamentals-basics.en.md and erp-fundamentals-basics.en.md resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/index.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 21:05:00",
+      "result": "approved",
+      "translation_sha256": "8de19ece0dcd30498200df88dbbc93c7bd71b2bf9ad6a706f895e9f26449540f",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified updated WIKI-03 (28 chapters) and WIKI-17 (4 subgroups, 8 chapters starting with Air Cargo fundamentals) counts and links match docs/wiki/index.md in ja-JP.",
+        "technical_literals": "Verified all links, directory names, and module references match docs/wiki/index.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified maintenance baseline, repository single-source-of-truth, and contract lookup pointers remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing aligned with ja-JP.json labels.",
+        "images_and_links": "Verified ja-JP screenshot path and all links to cargo-fundamentals-basics.jp.md and erp-fundamentals-basics.jp.md resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/index.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 21:05:00",
+      "result": "approved",
+      "translation_sha256": "45fd4e74ee9466d5a382896544e90839eac9d0ca2e6f7e12dac6a402e358cc9b",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified updated WIKI-03 (28 chapters) and WIKI-17 (4 subgroups, 8 chapters starting with Air Cargo fundamentals) counts and links match docs/wiki/index.md in ko-KR.",
+        "technical_literals": "Verified all links, directory names, and module references match docs/wiki/index.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified maintenance baseline, repository single-source-of-truth, and contract lookup pointers remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing aligned with ko-KR.json labels.",
+        "images_and_links": "Verified ko-KR screenshot path and all links to cargo-fundamentals-basics.kr.md and erp-fundamentals-basics.kr.md resolve cleanly."
+      }
+    }
+  }
+}

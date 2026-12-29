@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "cargo-booking",
+  "source": "docs/cargo-booking.md",
+  "source_sha256": "b2f5fcfa52a17c7614174a392b2904379a0868d720403b24a94f25fbf98e5bb7",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/cargo-booking.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "1f70b557e3058cba60bfb23a71390fd9e749be5b2539e97944bb02ff03b05af6",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated omni-pricing to 52 prc_* tables (pricing/0001-0007), workflow Outbox/Feign/XXL-JOB contracts, 91 permissions (auth/0054), and 21 admin pages + /agent-portal. Matches docs/cargo-booking.md in en-US.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized en-US screenshot paths exist on disk and all sibling markdown links resolve cleanly in en-US."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/cargo-booking.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "876c41f6abbf8317de7db998163317a1393b6a2c17794be7a76c3011bec5bb63",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated omni-pricing to 52 prc_* tables (pricing/0001-0007), workflow Outbox/Feign/XXL-JOB contracts, 91 permissions (auth/0054), and 21 admin pages + /agent-portal. Matches docs/cargo-booking.md in ja-JP.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths exist on disk and all sibling markdown links resolve cleanly in ja-JP."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/cargo-booking.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "5f81d012aad85b3745431043e34a086f53ff847a2b6f942419aaa514d893cd36",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Updated omni-pricing to 52 prc_* tables (pricing/0001-0007), workflow Outbox/Feign/XXL-JOB contracts, 91 permissions (auth/0054), and 21 admin pages + /agent-portal. Matches docs/cargo-booking.md in ko-KR.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths exist on disk and all sibling markdown links resolve cleanly in ko-KR."
+      }
+    }
+  }
+}

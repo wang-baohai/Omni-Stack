@@ -25,6 +25,10 @@ flowchart LR
     LEDGER -. "断点续做" .-> CTX
 ```
 
+在 Omni-Stack 中，这些门禁与受控工具通过 compose.tools.yaml 固化在容器化流水线内，确保每次改动都经过可重复核验：
+
+![compose.tools.yaml 中的自动化质量门禁与工具容器流水线](../images/zh-CN/evidence-harness-quality-gates.png)
+
 ## 一个可操作的判断标准
 
 判断一个项目有没有 Harness，不看它用了哪个模型，而看三个问题：

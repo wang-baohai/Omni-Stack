@@ -4,9 +4,11 @@ Treat an editor diagram as an approval policy still under discussion. Saving kee
 
 ## Separate drawing from publishing
 
-When creating a model, `modelKey` must be unique within the current tenant; the HTTP API requires it to begin with a letter and contain only letters, digits, or hyphens afterward (the 3 built-in BP-MDM/credit-control seed models `partner_onboarding_two_stage`, `partner_change_approval`, and `credit_temp_limit_approval` contain underscores and are managed directly by migrations and the startup initializer). The initial draft has business version 0. Saving accepts designer JSON and BPMN XML; the backend does not generate executable XML from JSON alone.
+When creating a model, modelKey must be unique within the current tenant; the HTTP API requires it to begin with a letter and contain only letters, digits, or hyphens afterward (the 3 built-in BP-MDM/credit-control seed models partner_onboarding_two_stage, partner_change_approval, and credit_temp_limit_approval contain underscores and are managed directly by migrations and the startup initializer). The initial draft has business version 0. Saving accepts designer JSON and BPMN XML; the backend does not generate executable XML from JSON alone.
 
-During startup, `RequiredWorkflowModelInitializer` enforces validation and publication of all **10 required models** for the default tenant (4 supply-chain/asset core models + 3 ERP payment/leave/stocktake models + 3 business-partner/credit-control models), and automatically upgrades and republishes outdated versions of the last 3 models.
+![Create workflow model form: configure a tenant-unique modelKey, model name, and business category](../images/en-US/workflow-ui-model-create-form.png)
+
+During startup, RequiredWorkflowModelInitializer enforces validation and publication of all 10 required models for the default tenant (4 supply-chain/asset core models + 3 ERP payment/leave/stocktake models + 3 business-partner/credit-control models), and automatically upgrades and republishes outdated versions of the last 3 models.
 
 Editing after publication creates a separate draft and retains the old published content. Running instances keep their original definitions. The project increments the model's highest existing business version; Flowable maintains its own definition version. The document's concurrency version is a third value.
 
@@ -41,6 +43,8 @@ BpmnXmlValidator disables DOCTYPE and external entities, and checks for one exec
 
 It does not prove assignment JSON is meaningful, or supply a complete safety allowlist for scripts, listeners and expressions. An extension existing does not guarantee any approver will be found. Test valid structures with real roles, organizations and business scenarios.
 
+![BPMN model validation screen: verify executable process structure, process id, and approval extensions before publishing](../images/en-US/workflow-ui-model-validation.png)
+
 ## Second excerpt: send the diagram with an explicit tenant
 
 <!-- omni:source path="omni-backend/omni-workflow/src/main/java/com/omni/workflow/service/impl/WorkflowModelServiceImpl.java" -->
@@ -57,9 +61,11 @@ The project supplies the XML resource, name, category and effective tenant. If t
 
 It then records the definition ID, deployment ID and business version, marks the new version PUBLISHED, archives the previous published version, and updates the model's published pointer. New starts should use an explicit version after this local sequence succeeds.
 
+![Model version management view: archives older published versions, advances the latest PUBLISHED pointer, and keeps an independent draft](../images/en-US/workflow-ui-model-versions-two.png)
+
 ## When publishing fails, inspect the response and saved state
 
-The invalid-model branch attempts to write FAILED, then throws a business exception. Both actions belong to the same rollback transaction. **FAILED is not guaranteed to persist.** Do not assume a failed version was saved or repeatedly click publish without checking.
+The invalid-model branch attempts to write FAILED, then throws a business exception. Both actions belong to the same rollback transaction. FAILED is not guaranteed to persist. Do not assume a failed version was saved or repeatedly click publish without checking.
 
 Use the error to inspect the XML and actual draft. Save a corrected draft when needed, validate it and publish. After a concurrency failure, refresh versions and pointers first to identify any successful publication. A timeout alone does not mean nothing was published.
 

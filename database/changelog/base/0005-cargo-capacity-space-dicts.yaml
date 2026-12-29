@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: base-0005-cargo-capacity-space-dicts
+      author: omni-stack
+      context: base
+      labels: adoption-upgrade,cargo-capacity-space
+      comment: 新增航空货运运力与舱控全量升级业务字典
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/cargo-capacity-space-dicts.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

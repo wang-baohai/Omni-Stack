@@ -4,7 +4,7 @@
 
 ## 일반 로그인 JWT만으로 부족한 이유
 
-이 프로젝트의 `/oauth2/authorize`는 Auth의 서버 측 세션이 필요합니다. 프런트의 JWT는 HttpSession을 대신하지 못합니다. 기업 SSO는 먼저 `Login?oauth2=true`로 보내 같은 비밀번호와 CAPTCHA로 `/api/auth/session-login`을 호출합니다. HttpSession을 만들고 식별자를 교체한 뒤 저장해 둔 인가 URL을 엽니다.
+이 프로젝트의 /oauth2/authorize는 Auth의 서버 측 세션이 필요합니다. 프런트의 JWT는 HttpSession을 대신하지 못합니다. 기업 SSO는 먼저 Login?oauth2=true로 보내 같은 비밀번호와 CAPTCHA로 /api/auth/session-login을 호출합니다. HttpSession을 만들고 식별자를 교체한 뒤 저장해 둔 인가 URL을 엽니다.
 
 세션은 인가 창구가 보관하는 “지금 찾아온 사람”의 기록입니다. 창구가 사람을 확인한 다음 클라이언트 요청에 따라 코드를 발급합니다. 접근 토큰은 이후 업무 리소스에 접근하는 단계의 자격 증명입니다.
 
@@ -35,6 +35,8 @@ sequenceDiagram
 ```
 
 기본 클라이언트는 omni-frontend, 인증 방식 NONE, PKCE 필수, scope는 openid profile이며 기본적으로 추가 동의를 요구하지 않습니다. pkce.ts는 64자 verifier와 S256 challenge를 생성하고 callback/index.vue는 state/verifier 검사 후 교환합니다. 네이티브 fetch('/oauth2/token')에 폼 인코딩으로 보내며 Axios의 `R<T>` 규칙은 사용하지 않습니다.
+
+![OAuth2 클라이언트 관리 화면: 기본 브라우저 클라이언트 omni-frontend의 인가 코드 및 PKCE 설정 확인](../images/ko-KR/platform-oauth2.png)
 
 NONE은 브라우저에 장기 클라이언트 비밀번호를 두지 않는다는 뜻이며 사용자가 로그인할 필요가 없다는 뜻은 아닙니다. openid와 profile은 요청한 프로토콜 범위로, 모든 메뉴나 승인 권한을 뜻하지 않습니다.
 
@@ -84,6 +86,8 @@ export async function generateCodeChallenge(verifier: string): Promise<string> {
 sessionLogin은 검증 성공 후 컨텍스트를 만들고 세션 식별자를 교체하여 새 세션에 기록합니다. 이후 같은 브라우저의 로그인을 인가 엔드포인트가 알아봅니다. 일반 JWT가 이 단계를 대체하지 않습니다.
 
 현재 인가 코드 콜백은 성공 후 Dashboard, 즉 관리 콘솔 개요로 이동을 시도합니다. 실제 진입 여부는 라우트·권한 가드가 판단합니다. 일반 비밀번호 로그인의 기본 Wiki 복귀와 다른 분기입니다.
+
+![OAuth2 인가 기록 화면: 인가 코드 발급, 토큰 교환 및 클라이언트 인가 이력 추적](../images/ko-KR/platform-auth-record.png)
 
 ## 실패하면 다시 시작해야 하는 이유
 

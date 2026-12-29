@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "cargo-validation-and-pricing-engine",
+  "source": "docs/wiki/cargo-validation-and-pricing-engine.md",
+  "source_sha256": "c14c0f5fec0bea2bf59ae21e377a4d3505edf9eb0061c6eafffc7fce83673f3a",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/cargo-validation-and-pricing-engine.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "8c924c17a618072d8d2b62c9691d3bee2b46d400821f600e7b6824899ea2eda5",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added Section 2.2 covering RateCalculationEngine v2 (6-step short-circuit, 9-stage filter, PricingTwoLevelCache, FaceChargeSwitchService, IncomePreallocationKeeper, abnormal self-healing) with localized screenshots. Matches docs/wiki/cargo-validation-and-pricing-engine.md in en-US.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized en-US screenshot paths exist on disk and all sibling markdown links resolve cleanly in en-US."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/cargo-validation-and-pricing-engine.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "ec0da5b7f3e65aec7117f5516e432505f7bb835fa6c186748b810a3ee50ea3ae",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added Section 2.2 covering RateCalculationEngine v2 (6-step short-circuit, 9-stage filter, PricingTwoLevelCache, FaceChargeSwitchService, IncomePreallocationKeeper, abnormal self-healing) with localized screenshots. Matches docs/wiki/cargo-validation-and-pricing-engine.md in ja-JP.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths exist on disk and all sibling markdown links resolve cleanly in ja-JP."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/cargo-validation-and-pricing-engine.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 21:10:00",
+      "result": "approved",
+      "translation_sha256": "4494bb79692719e033a3148551743ab5368d83722a7ebc93c80cdee0d1fc2b35",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added Section 2.2 covering RateCalculationEngine v2 (6-step short-circuit, 9-stage filter, PricingTwoLevelCache, FaceChargeSwitchService, IncomePreallocationKeeper, abnormal self-healing) with localized screenshots. Matches docs/wiki/cargo-validation-and-pricing-engine.md in ko-KR.",
+        "technical_literals": "Verified all IATA codes (PVG, LAX, FRA, AMS, PMC, PER, MY, MS, AW, SC, XH), pricing methods (WEIGHTLEVEL, MDBL, DBSY, ZBLJ, ALL-IN, TACT_N, ZQ), table/job/permission identifiers, and business figures match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation (CARGO_AGENT 403), Gateway internal 404 blocking, 2-stage Excel import replay protection, and NO_FX_RATE -> RESOLVED recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero unintended source-language leakage and full alignment with localized UI terminology.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths exist on disk and all sibling markdown links resolve cleanly in ko-KR."
+      }
+    }
+  }
+}

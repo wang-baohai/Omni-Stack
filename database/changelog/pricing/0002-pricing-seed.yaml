@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: pricing-0002-seed
+      author: omni-stack
+      context: pricing
+      labels: adoption-upgrade
+      comment: omni_pricing 产品、销售政策、阶梯运价、协议考核量与112票证池仿真种子
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/pricing.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

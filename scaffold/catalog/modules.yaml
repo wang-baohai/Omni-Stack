@@ -888,3 +888,126 @@ modules:
       java: "25"
       node: ">=22.12.0"
       notes: []
+
+  - id: flight
+    artifactId: omni-flight
+    kind: business
+    version: "1.0.0-SNAPSHOT"
+    dependencies: [ platform, auth, base ]
+    optionalModules: [ rocketmq, xxl-job ]
+    conflicts: []
+    backendModules: [ omni-flight ]
+    frontend:
+      viewGlobs: [ omni-frontend/src/views/flight ]
+      componentGlobs: []
+      apiGlobs: [ omni-frontend/src/api/flight.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ cargoFlight ]
+    gatewayRoutes: [ omni-flight, block-internal-flight ]
+    composeServices: [ omni-flight ]
+    database:
+      changelogs: [ database/changelog/flight/db.changelog-flight.yaml ]
+      seedSourceIds: [ auth-cargo-permissions, base-cargo-dicts ]
+    tenantProvisioning: none
+    permissionRoots: [ flight ]
+    provisioningSeedIds: []
+    nacosConfigs: [ omni-flight.yml ]
+    ports: [ 8115, 19915, 9915 ]
+    mq:
+      producers: [ flight-domain-event, operlog-topic ]
+      consumers: []
+    xxl:
+      handlers: [ flightScheduleGenerateHandler, mqRelayHandler ]
+      appNames: [ omni-flight ]
+    docs: []
+    resourceHints:
+      minimumMemoryMb: 512
+      recommendedMemoryMb: 768
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes: []
+
+  - id: pricing
+    artifactId: omni-pricing
+    kind: business
+    version: "1.0.0-SNAPSHOT"
+    dependencies: [ platform, auth, base, master ]
+    optionalModules: [ rocketmq, xxl-job ]
+    conflicts: []
+    backendModules: [ omni-pricing ]
+    frontend:
+      viewGlobs: [ omni-frontend/src/views/pricing ]
+      componentGlobs: []
+      apiGlobs: [ omni-frontend/src/api/pricing.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ cargoPricing ]
+    gatewayRoutes: [ omni-pricing, block-internal-pricing ]
+    composeServices: [ omni-pricing ]
+    database:
+      changelogs: [ database/changelog/pricing/db.changelog-pricing.yaml ]
+      seedSourceIds: [ auth-cargo-permissions, base-cargo-dicts ]
+    tenantProvisioning: none
+    permissionRoots: [ pricing ]
+    provisioningSeedIds: []
+    nacosConfigs: [ omni-pricing.yml ]
+    ports: [ 8116, 19916, 9916 ]
+    mq:
+      producers: [ pricing-domain-event, operlog-topic ]
+      consumers: [ booking-domain-event ]
+    xxl:
+      handlers: [ mqRelayHandler ]
+      appNames: [ omni-pricing ]
+    docs: []
+    resourceHints:
+      minimumMemoryMb: 512
+      recommendedMemoryMb: 768
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes: []
+
+  - id: booking
+    artifactId: omni-booking
+    kind: business
+    version: "1.0.0-SNAPSHOT"
+    dependencies: [ platform, auth, base, workflow, crm, master, flight, pricing ]
+    optionalModules: [ rocketmq, xxl-job ]
+    conflicts: []
+    backendModules: [ omni-booking ]
+    frontend:
+      viewGlobs: [ omni-frontend/src/views/booking, omni-frontend/src/views/agent-portal ]
+      componentGlobs: []
+      apiGlobs: [ omni-frontend/src/api/booking-*.ts ]
+      i18nGlobs: [ omni-frontend/src/locales/*.ts ]
+      i18nPrefixes: [ cargoBooking ]
+    gatewayRoutes: [ omni-booking, block-internal-booking ]
+    composeServices: [ omni-booking ]
+    database:
+      changelogs: [ database/changelog/booking/db.changelog-booking.yaml ]
+      seedSourceIds: [ auth-cargo-permissions, base-cargo-dicts, workflow-cargo-booking-change ]
+    tenantProvisioning: none
+    permissionRoots: [ booking ]
+    provisioningSeedIds: []
+    nacosConfigs: [ omni-booking.yml ]
+    ports: [ 8117, 19917, 9917 ]
+    mq:
+      producers: [ booking-domain-event, cba-domain-event, operlog-topic ]
+      consumers: [ workflow-domain-event, booking-domain-event, flight-domain-event ]
+    xxl:
+      handlers: [ bookingFlightQuotaInitHandler, mqRelayHandler ]
+      appNames: [ omni-booking ]
+    docs: []
+    resourceHints:
+      minimumMemoryMb: 768
+      recommendedMemoryMb: 1024
+    deprecation:
+      status: active
+    compatibility:
+      java: "25"
+      node: ">=22.12.0"
+      notes: []

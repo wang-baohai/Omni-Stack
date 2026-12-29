@@ -45,6 +45,8 @@ Authentication is a common framework object type. Its variable name alone does n
 
 In the project, a dedicated security chain first matches authorization-server endpoints, then these handlers run. Ordinary password login uses a project controller, explained separately.
 
+![Gateway routing and security filter chain structure: layered isolation of public auth entry points, protocol endpoints, and protected routes](../images/en-US/evidence-gateway-routes-security.png)
+
 ## Excerpt two: match the PKCE original to its digest
 
 A public client cannot safely hide a long-lived password in browser code. During authorization-code exchange, the framework's public-client provider calls codeVerifierAuthenticator.authenticateRequired. The following method compares PKCE material.
@@ -114,6 +116,8 @@ Access-token lifetime and authorization-code consumption are separate questions.
 | Menus, API permissions, data scope, and logout state | Gateway, business services, and frontend rules | [Permissions and troubleshooting](authentication-security.en.md) |
 
 A framework reduces protocol maintenance, but clients, sessions, and key storage still need correct project configuration. Declaring an endpoint in source does not prove real third-party account authorization.
+
+![OAuth2 client configuration screen: inspect permissions and security boundaries of clients registered on the authorization server](../images/en-US/platform-oauth2.png)
 
 ## Find request addresses by responsibility
 

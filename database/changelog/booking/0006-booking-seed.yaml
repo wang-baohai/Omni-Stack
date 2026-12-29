@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: booking-0006-seed
+      author: omni-stack
+      context: booking
+      labels: adoption-upgrade
+      comment: omni_booking 业务开关、自动批复规则、禁运与包舱仿真种子
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/booking.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

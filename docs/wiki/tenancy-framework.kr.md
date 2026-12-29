@@ -101,6 +101,8 @@ null은 이 플러그인의 추가 조건이 없다는 뜻이지 거부나 다�
 
 common-service 순서는 TenantLine, DataPermission, OptimisticLock, Pagination입니다. 테넌트·행 범위를 먼저 처리하고 페이지를 나눠야 결과와 개수에 제한을 반영할 수 있습니다. 독립 설정이 있는 서비스는 별도로 봅니다.
 
+![MyBatis-Plus 인터셉터 체인 구조: TenantLine과 DataPermission이 페이징 플러그인보다 먼저 쿼리를 재작성](../images/ko-KR/evidence-common-mybatis-chain.png)
+
 마지막 두 개는 기록 버전으로 이전 업데이트가 다른 사람의 최신 변경을 덮지 않게 하는 것과 목록을 나눠 반환하는 것으로 이해하면 됩니다. 실제 동작에는 엔티티·버전 필드·쿼리의 연동이 필요합니다.
 
 ## 원문에서 기억할 판단

@@ -1,0 +1,111 @@
+databaseChangeLog:
+  - changeSet:
+      id: pricing-0006-calc-log-and-abnormal-schema
+      author: omni-stack
+      labels: database:pricing,pricing-enhancement
+      runInTransaction: false
+      comment: WP-P05 算价引擎v2结构化追踪日志、算价异常队列与累计池（3张业务表）
+      preConditions:
+        - dbms:
+            type: mysql
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: prc_freight_calc_log
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `prc_freight_calc_log` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `trace_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '算价追踪号',
+                `awb_prefix` varchar(8) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `awb_no` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `sales_policy_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `matched_rate_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'FOC/SPA_PRE/ADJUST/SPL_S/AGREEMENT/TACT_N/TACT_O/LEGACY_TARIFF',
+                `matched_agreement_id` bigint DEFAULT NULL,
+                `matched_agreement_no` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `pricing_meth` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `actual_rate_class` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'S/M/N/Q/C',
+                `billable_weight` decimal(14,3) NOT NULL DEFAULT 0.000,
+                `unit_price` decimal(18,4) DEFAULT NULL,
+                `freight_charge` decimal(18,4) DEFAULT NULL,
+                `extra_total` decimal(18,4) NOT NULL DEFAULT 0.0000,
+                `commission_amount` decimal(18,4) NOT NULL DEFAULT 0.0000,
+                `total_charge` decimal(18,4) DEFAULT NULL,
+                `currency_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY',
+                `exchange_rate` decimal(18,6) NOT NULL DEFAULT 1.000000,
+                `face_charge_adjusted` tinyint NOT NULL DEFAULT 0 COMMENT '是否触发国内票面价比较扣减',
+                `extra_details_json` longtext COLLATE utf8mb4_unicode_ci,
+                `segment_alloc_json` longtext COLLATE utf8mb4_unicode_ci,
+                `filter_trace_json` longtext COLLATE utf8mb4_unicode_ci COMMENT '结构化过滤与决策轨迹树',
+                `calc_status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SUCCESS' COMMENT 'SUCCESS/ABNORMAL',
+                `elapsed_ms` bigint NOT NULL DEFAULT 0,
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_calc_trace` (`tenant_id`, `trace_id`),
+                KEY `idx_prc_calc_awb` (`tenant_id`, `awb_prefix`, `awb_no`, `create_time`),
+                KEY `idx_prc_calc_od` (`tenant_id`, `origin`, `dest`, `create_time`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='算价引擎v2结构化追踪日志表';
+
+              CREATE TABLE `prc_rate_abnormal` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `abnormal_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `abnormal_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'NO_RATE/NO_FX_RATE/NO_EXTRA_RATE',
+                `awb_prefix` varchar(8) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `awb_no` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `di` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'I',
+                `origin` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_date` date DEFAULT NULL,
+                `request_payload_json` longtext COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '原始算价请求快照（支持一键重算）',
+                `error_message` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN' COMMENT 'OPEN/RESOLVED/IGNORED',
+                `retry_count` int NOT NULL DEFAULT 0,
+                `resolved_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `resolved_time` datetime DEFAULT NULL,
+                `resolve_remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_abn_no` (`tenant_id`, `abnormal_no`),
+                KEY `idx_prc_abn_status` (`tenant_id`, `status`, `abnormal_type`, `create_time`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='算价异常队列（支持挂起、手工消除与一键重算）';
+
+              CREATE TABLE `prc_addup_pool` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `addup_key` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'AddUpUtil单一事实源累计键',
+                `addup_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'DBLJ/BJBC/DBSY_SCALE/DXLD/JT',
+                `flt_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `policy_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `agent_six_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `total_weight` decimal(14,3) NOT NULL DEFAULT 0.000,
+                `total_uld_count` int NOT NULL DEFAULT 0,
+                `max_shared_uld_weight` decimal(14,3) NOT NULL DEFAULT 0.000,
+                `calc_date` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_prc_addup_key` (`tenant_id`, `addup_key`, `calc_date`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='多票/整板/包舱累计池';

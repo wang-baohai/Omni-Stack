@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-hr",
+  "source": "docs/wiki/usage-hr.md",
+  "source_sha256": "9bbee405267d3c961f7fa91f849bd5aedbe56820598f7b6f4074a8d75c3f93e7",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-hr.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "0ea453442a60df070d6252988835a4cf133bda28becb0f63663f4c496a81ef8f",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized HR tutorial opening, table names, and role/permission codes into plain business prose. Matches docs/wiki/usage-hr.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-hr.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "a2f506e406803f61531336b62106dc1436520e583eb7b6337dd7b2560d91151d",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized HR tutorial opening, table names, and role/permission codes into plain business prose. Matches docs/wiki/usage-hr.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-hr.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "f0db292a45e4534b08d92efc446b8dc869369e05452c90773ed71c5ee56614f1",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized HR tutorial opening, table names, and role/permission codes into plain business prose. Matches docs/wiki/usage-hr.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

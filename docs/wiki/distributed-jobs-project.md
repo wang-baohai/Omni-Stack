@@ -17,13 +17,15 @@
 
 只有执行注解不保证出现在项目的系统任务目录；只有说明注解也不会成为可执行 handler。自动注册只补不存在的任务，已有 Cron 和参数保留，避免服务重启覆盖管理员的修改。执行器开关关闭时，不能据目录存在推断后台正在执行。
 
-当前工程共有 **5 个双注解系统维护任务**与 **11 个执行器 AppName**（执行器端口覆盖 `9900–9911`，不含 `9902` 网关）：
-- `operLogArchiveHandler`（`omni-base`）：操作日志归档；
-- `mqRelayHandler`（`omni-common-mqlog`）：MQ Outbox 异步中继（在各接入 Outbox 的服务执行器中独立注册）；
-- `creditReconciliationJobHandler` / `creditTempLimitExpiryJobHandler`（`omni-finance`）：客商信控资金池对账与临时额度到期回收；
-- `warehouseReceiptRetryHandler`（`omni-inventory`）：乱序质检入库重试。
+当前工程共有 5 个双注解系统维护任务与 11 个执行器 AppName（执行器端口覆盖 9900–9911，不含 9902 网关）：
+- operLogArchiveHandler（omni-base）：操作日志归档；
+- mqRelayHandler（omni-common-mqlog）：MQ Outbox 异步中继（在各接入 Outbox 的服务执行器中独立注册）；
+- creditReconciliationJobHandler / creditTempLimitExpiryJobHandler（omni-finance）：客商信控资金池对账与临时额度到期回收；
+- warehouseReceiptRetryHandler（omni-inventory）：乱序质检入库重试。
 
-需要注意：平台管理端 `/api/job/system-job/*` 接口仅代理 `omni-base` 本地注册的系统任务列表与触发，查看其他 10 个微服务的执行器与系统任务状态需通过原生 XXL-JOB Admin。个人任务的共享执行入口 `userJobExecuteHandler` 只有 `@XxlJob` 注解，不应为了让它显示在系统目录里再加 `@SystemJobMeta`。
+需要注意：平台管理端 /api/job/system-job/* 接口仅代理 omni-base 本地注册的系统任务列表与触发，查看其他 10 个微服务的执行器与系统任务状态需通过原生 XXL-JOB Admin。个人任务的共享执行入口 userJobExecuteHandler 只有 @XxlJob 注解，不应为了让它显示在系统目录里再加 @SystemJobMeta。
+
+![平台系统任务管理界面：展示 omni-base 本地注册的双注解系统维护任务与快捷触发](../images/zh-CN/platform-system-jobs.png)
 
 ## 个人任务：时间表分开，入口共用
 
@@ -39,6 +41,8 @@
 ```
 
 Spring 注入的 Map 以 Bean 名为键。因此 Task-00001 必须找到同名 Bean，显示名称“喝水提醒”不是路由编号。仅在类型目录中增加一条记录，不会凭空部署处理器。
+
+![个人任务类型目录界面：维护与处理器 Bean 名称精确匹配的 type_code 编码](../images/zh-CN/scheduling-ui-job-types.png)
 
 ## 结果怎样回到“我的任务”
 
@@ -60,6 +64,8 @@ Spring 注入的 Map 以 Bean 名为键。因此 Task-00001 必须找到同名 B
 ```
 
 这段不能单独证明整个过程一定成功：参数解析失败会在写日志前返回；数据库写入也可能失败。个人日志与最后时间更新没有共同声明式事务，遇到缺日志要继续查原生执行日志，不能自动填一个成功时间。
+
+![个人任务手动执行成功日志：展示回写 sys_user_job_log 后的触发时间、耗时与结果消息](../images/zh-CN/scheduling-ui-manual-success.png)
 
 ## 为什么别人的任务不能用编号直接打开
 

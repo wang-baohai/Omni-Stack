@@ -52,6 +52,8 @@ TaskHelper의 178–184행입니다.
 
 조건식은 참 또는 거짓을 내야 합니다. 프레임워크가 회사의 필요 승인 수를 알아서 정하지 않습니다. ALL·ANY와 프로젝트 집계의 관계는 작업 편에서 설명합니다.
 
+![ALL 다중 승인 부분 승인 진행 상태: 전원 승인 기준을 충족하기 전까지 남은 승인자를 계속 대기](../images/ko-KR/workflow-ui-all-partial-progress.png)
+
 ## 네 번째: 아직 처리하지 않은 작업이 사라지는 이유
 
 MultiInstanceActivityBehavior의 266–269행입니다.
@@ -66,7 +68,9 @@ MultiInstanceActivityBehavior의 266–269행입니다.
 
 다중 인스턴스 실행과 관련 데이터를 정리하면서 DELETE_REASON_END를 전달합니다. 같은 클래스에서 이 상수는 MI_END로 정의됩니다. 조기 종료 조건을 만족하면 아직 투표하지 않은 사람의 작업도 이 이유로 끝날 수 있습니다.
 
-**규칙에 따라 남은 대기를 종료한 것이며, 그 사람이 찬성한 것은 아닙니다.** 기존 표시 이름 auto-approved도 이 사실을 바꾸지 못합니다.
+규칙에 따라 남은 대기를 종료한 것이며, 그 사람이 찬성한 것은 아닙니다. 기존 표시 이름 auto-approved도 이 사실을 바꾸지 못합니다.
+
+![ANY 선택 승인 조기 종료 진행 상태: 한 표 승인으로 완료 조건을 충족하면 나머지 대기 작업이 MI_END로 정리됨](../images/ko-KR/workflow-ui-any-auto-approved-progress.png)
 
 ## 배포도 명령을 거친다
 

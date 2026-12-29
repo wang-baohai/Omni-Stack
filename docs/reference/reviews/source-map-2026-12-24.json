@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "source-map",
+  "source": "docs/reference/source-map.md",
+  "source_sha256": "782c41a193c09008cea8331833dab3d8c117034faa57a40e1564a718057c0430",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/reference/source-map.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-24 15:30:00",
+      "result": "approved",
+      "translation_sha256": "3121f288a1230496889c15343e3531a81c7499d44146246718c6cc8ccc6b8e23",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, real seed/live runtime metrics, and factual parity between docs/reference/source-map.md and docs/reference/source-map.en.md for en-US during the 2026-12-24 Air Cargo Booking documentation update.",
+        "technical_literals": "Verified all service ports (8115-8117), database table names, tariff codes, AWB stock ranges, permission counts, Gateway routes, and API paths match docs/reference/source-map.md verbatim.",
+        "security_and_failure_semantics": "Verified TenantLine prefixes, internal route blocks (no://op), X-Internal-Token rules, blnUld hard block, 120% allocation downgrade, and REQUIRES_NEW audit semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural en-US phrasing aligned with Omni-Stack glossary and Air Cargo domain terminology without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid published en-US targets with zero unpublished or legacy path references."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/reference/source-map.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-24 15:30:00",
+      "result": "approved",
+      "translation_sha256": "d549f119070589c462b63772bfc357cd8b39c10b39b7667a27a584372cf339b9",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, real seed/live runtime metrics, and factual parity between docs/reference/source-map.md and docs/reference/source-map.jp.md for ja-JP during the 2026-12-24 Air Cargo Booking documentation update.",
+        "technical_literals": "Verified all service ports (8115-8117), database table names, tariff codes, AWB stock ranges, permission counts, Gateway routes, and API paths match docs/reference/source-map.md verbatim.",
+        "security_and_failure_semantics": "Verified TenantLine prefixes, internal route blocks (no://op), X-Internal-Token rules, blnUld hard block, 120% allocation downgrade, and REQUIRES_NEW audit semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural ja-JP phrasing aligned with Omni-Stack glossary and Air Cargo domain terminology without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid published ja-JP targets with zero unpublished or legacy path references."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/reference/source-map.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-24 15:30:00",
+      "result": "approved",
+      "translation_sha256": "a2ab0fc5d848a9bd9a07be27170904e703fb878f814a5cbfda10ad72c3d9be09",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section, table, Mermaid diagram, real seed/live runtime metrics, and factual parity between docs/reference/source-map.md and docs/reference/source-map.kr.md for ko-KR during the 2026-12-24 Air Cargo Booking documentation update.",
+        "technical_literals": "Verified all service ports (8115-8117), database table names, tariff codes, AWB stock ranges, permission counts, Gateway routes, and API paths match docs/reference/source-map.md verbatim.",
+        "security_and_failure_semantics": "Verified TenantLine prefixes, internal route blocks (no://op), X-Internal-Token rules, blnUld hard block, 120% allocation downgrade, and REQUIRES_NEW audit semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural ko-KR phrasing aligned with Omni-Stack glossary and Air Cargo domain terminology without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid published ko-KR targets with zero unpublished or legacy path references."
+      }
+    }
+  }
+}

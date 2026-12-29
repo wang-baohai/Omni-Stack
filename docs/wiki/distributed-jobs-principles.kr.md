@@ -34,7 +34,7 @@ Cron은 초, 분, 시, 날짜 등의 위치로 실행 시간을 표현합니다.
 
 ## 프로젝트의 두 가지 작업 계열
 
-시스템 작업은 프로젝트에 기본 제공되며, 현재 전체 저장소에는 **5개의 이중 애너테이션 시스템 작업**이 있습니다: 작업 로그 보관(`operLogArchiveHandler`), MQ 메시지 중계(`mqRelayHandler`, 각 Outbox 연동 서비스의 실행기마다 독립 등록), 재무 여신 통제 대사(`creditReconciliationJobHandler`), 재무 임시 여신 한도 만료 회수(`creditTempLimitExpiryJobHandler`), 재고 비순차 품질검사 입고 재시도(`warehouseReceiptRetryHandler`)이며 권한 있는 관리자가 관리합니다. 개인 작업은 물 마시기 알림처럼 사용자가 내 워크스페이스에서 만들며, 현재 테넌트와 작성자에게 속합니다.
+시스템 작업은 프로젝트에 기본 제공되며, 현재 전체 저장소에는 5개의 이중 애너테이션 시스템 작업이 있습니다: 작업 로그 보관(operLogArchiveHandler), MQ 메시지 중계(mqRelayHandler, 각 Outbox 연동 서비스의 실행기마다 독립 등록), 재무 여신 통제 대사(creditReconciliationJobHandler), 재무 임시 여신 한도 만료 회수(creditTempLimitExpiryJobHandler), 재고 비순차 품질검사 입고 재시도(warehouseReceiptRetryHandler)이며 권한 있는 관리자가 관리합니다. 개인 작업은 물 마시기 알림처럼 사용자가 내 워크스페이스에서 만들며, 현재 테넌트와 작성자에게 속합니다.
 
 두 계열은 XXL-JOB를 공유하지만 진입점, 소유권 검사, 로그가 다릅니다. 기본 Admin에서 개인 작업을 바꿔 워크스페이스의 소유권 검사를 우회하지 마세요.
 
@@ -45,6 +45,10 @@ flowchart TD
     SYS --> MGR["시스템 스케줄 페이지<br/>@PreAuthorize 권한 제어"]
     USER --> WS["워크스페이스 '개인 작업'<br/>createBy 행 수준 검증"]
 ```
+
+![시스템 예약 작업 관리 화면: 시스템 권한을 가진 관리자가 플랫폼 수준 예약 작업을 통합 관리](../images/ko-KR/platform-system-jobs.png)
+
+![워크스페이스 개인 작업 관리 화면: 일반 사용자가 현재 테넌트에서 본인 소유의 예약 알림을 관리](../images/ko-KR/platform-jobs.png)
 
 ## 읽는 순서
 

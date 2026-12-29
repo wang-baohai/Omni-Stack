@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { sitePages, rewriteLinks, isReviewPending, validateWikiMetadata, groupWikiSections, buildWikiSidebar, buildWikiNav, WIKI_DISPLAY_ORDER } from './prepare-site.mjs'
+import { sitePages, rewriteLinks, isReviewPending, validateWikiMetadata, groupWikiSections, buildWikiSidebar, buildWikiNav, WIKI_DISPLAY_ORDER, toChineseNumber, stripLeadingIndex, formatHierarchyPrefix } from './prepare-site.mjs'
 import { contentDigest } from '../../tools/omni-cli/scripts/translation-review.mjs'
 import { markdownSlug, markdownAnchors } from './markdown-anchors.mjs'
 
@@ -51,7 +51,7 @@ test('links to removed Wiki pages resolve to preserved repository references, no
   const pages = sitePages({ documents: [guide, current] })
   assert.equal(rewriteLinks('[legacy guide](../guides/quick-start.md)', current.source, pages, 'https://github.com/example/project'),
     '[legacy guide](https://github.com/example/project/blob/main/docs/guides/quick-start.md)')
-  assert.throws(() => sitePages({ documents: [{ ...guide, wiki_section: 'WIKI-17' }] }), /invalid wiki_section/)
+  assert.throws(() => sitePages({ documents: [{ ...guide, wiki_section: 'WIKI-18' }] }), /invalid wiki_section/)
 })
 
 test('repository relative links become local pages or platform source links without rewriting commands', () => {
@@ -157,15 +157,15 @@ test('authorized logging and MQ chapters preserve the first ten IDs and old reco
     { id: 'nine', section: 'WIKI-09', order: 1 },
     { id: 'one', section: 'WIKI-01', order: 1 },
   ]).chapters.map(group => group.id), ['WIKI-01', 'WIKI-10'])
-  for (const section of ['WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16']) {
+  for (const section of ['WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16', 'WIKI-17']) {
     const added = sitePages({ documents: [{ ...document, wiki_section: section, wiki_order: 1 }] })
     assert.equal(added.length, 4)
     assert.ok(added.every(page => page.section === section && page.order === 1))
   }
   assert.throws(() => validateWikiMetadata({ id: 'retired', wiki_section: 'WIKI-09', wiki_order: 1 }), /invalid wiki_section/)
-  assert.throws(() => validateWikiMetadata({ id: 'bad', wiki_section: 'WIKI-17' }), /invalid wiki_section/)
+  assert.throws(() => validateWikiMetadata({ id: 'bad', wiki_section: 'WIKI-18' }), /invalid wiki_section/)
   assert.throws(() => validateWikiMetadata({ id: 'bad', wiki_order: -1 }), /invalid wiki_order/)
-  assert.throws(() => sitePages({ documents: [{ ...document, wiki_section: 'WIKI-17' }] }), /invalid wiki_section/)
+  assert.throws(() => sitePages({ documents: [{ ...document, wiki_section: 'WIKI-18' }] }), /invalid wiki_section/)
 })
 
 test('four locales keep the same chapter order', () => {
@@ -189,26 +189,30 @@ test('four locales keep the same chapter order', () => {
   }
 })
 
-test('actual sidebar in all four locales follows the five-channel reading order, collapses secondary groups, and builds top nav', () => {
+test('actual sidebar in all four locales follows the 14-menu reading order, collapses secondary groups, and builds top nav', () => {
   const expected = [...WIKI_DISPLAY_ORDER]
   const entries = expected.map((section, index) => ({ section: section === 'engineering' ? null : section, order: 1, id: 'registered-' + index, text: 'Registered body', link: '/registered-' + index }))
   for (const locale of ['zh-CN', 'en-US', 'ja-JP', 'ko-KR']) {
     const labels = JSON.parse(readFileSync(new URL('../.vitepress/locales/' + locale + '.json', import.meta.url), 'utf8'))
-    const groups = buildWikiSidebar(entries.toReversed(), labels)
+    const groups = buildWikiSidebar(entries.toReversed(), labels, locale)
     assert.deepEqual(groups.map(group => group.items[0].section ?? 'engineering'), expected)
     assert.equal(groups[0].collapsed, false)
     assert.ok(groups.slice(1).every(group => group.collapsed === true))
-    assert.equal(groups.at(-1).text, labels.truth)
-    assert.equal(groups[3].text, labels.chapters['WIKI-14'])
-    assert.equal(groups[14].text, labels.chapters['WIKI-02'])
-    assert.equal(groups.at(-1).text, labels.truth)
+    assert.equal(groups[0].text, `${formatHierarchyPrefix(1, 1, locale)} ${labels.chapters['WIKI-01']}`)
+    assert.equal(groups[1].text, `${formatHierarchyPrefix(1, 2, locale)} ${labels.chapters['WIKI-03']}`)
+    assert.equal(groups[2].text, `${formatHierarchyPrefix(1, 3, locale)} ${labels.chapters['WIKI-15']}`)
+    assert.equal(groups[3].text, `${formatHierarchyPrefix(1, 4, locale)} ${labels.chapters['WIKI-05']}`)
+    assert.equal(groups[11].text, `${formatHierarchyPrefix(1, 12, locale)} ${labels.chapters['WIKI-02']}`)
+    assert.equal(groups[12].text, `${formatHierarchyPrefix(1, 13, locale)} ${labels.chapters['WIKI-14']}`)
+    assert.equal(groups[13].text, `${formatHierarchyPrefix(1, 14, locale)} ${labels.chapters['WIKI-17']}`)
+    assert.equal(groups.at(-1).text, `${formatHierarchyPrefix(1, groups.length, locale)} ${labels.truth}`)
 
     const nav = buildWikiNav([
       { id: 'wiki-index', link: `/${locale}/wiki/index` },
       { id: 'usage-platform', link: `/${locale}/wiki/usage-platform` },
-      { id: 'erp-architecture-panorama', link: `/${locale}/wiki/erp-architecture-panorama` },
+      { id: 'mdm-why-hub-and-spoke', link: `/${locale}/wiki/mdm-why-hub-and-spoke` },
       { id: 'harness-what-and-why', link: `/${locale}/wiki/harness-what-and-why` },
-      { id: 'architecture', link: `/${locale}/architecture` },
+      { id: 'erp-fundamentals-basics', link: `/${locale}/wiki/erp-fundamentals-basics` },
     ], labels, locale)
     assert.equal(nav.length, 5)
     assert.deepEqual(nav.map(item => item.text), [
@@ -221,28 +225,66 @@ test('actual sidebar in all four locales follows the five-channel reading order,
   }
 })
 
-test('usage and engineering sidebar groups partition into nested subgroups when localized subgroup labels are provided', () => {
+test('usage, intro, authConsole, harnessTruth, erpTopic, cargoArch and engineering sidebar groups partition into nested subgroups', () => {
   const labels = JSON.parse(readFileSync(new URL('../.vitepress/locales/zh-CN.json', import.meta.url), 'utf8'))
   const entries = [
+    { id: 'project-readme', section: 'WIKI-01', order: 0, text: '项目简介', link: '/zh-CN/README' },
+    { id: 'presets-overview', section: 'WIKI-01', order: 3, text: '预设概览', link: '/zh-CN/wiki/presets-overview' },
     { id: 'usage-platform', section: 'WIKI-03', order: 1, text: '平台与工作台', link: '/zh-CN/wiki/usage-platform' },
     { id: 'usage-crm', section: 'WIKI-03', order: 2, text: 'CRM 销售管道', link: '/zh-CN/wiki/usage-crm' },
     { id: 'usage-master', section: 'WIKI-03', order: 6, text: '主数据', link: '/zh-CN/wiki/usage-master' },
     { id: 'usage-hr', section: 'WIKI-03', order: 12, text: '人力资源', link: '/zh-CN/wiki/usage-hr' },
-    { id: 'architecture', section: null, order: 0, text: '系统架构', link: '/zh-CN/architecture' },
-    { id: 'service-finance', section: null, order: 0, text: '财务服务', link: '/zh-CN/finance' },
+    { id: 'authentication-principles', section: 'WIKI-05', order: 1, text: '认证入门', link: '/zh-CN/wiki/authentication-principles' },
+    { id: 'workspace-ia-evolution', section: 'WIKI-05', order: 10, text: '工作台 IA', link: '/zh-CN/wiki/workspace-ia-evolution' },
+    { id: 'harness-what-and-why', section: 'WIKI-02', order: 1, text: 'Harness', link: '/zh-CN/wiki/harness-what-and-why' },
+    { id: 'architecture', section: 'WIKI-02', order: 20, text: '系统架构', link: '/zh-CN/architecture' },
+    { id: 'service-finance', section: 'WIKI-02', order: 40, text: '财务服务', link: '/zh-CN/finance' },
+    { id: 'erp-fundamentals-basics', section: 'WIKI-14', order: 1, text: 'ERP 入门', link: '/zh-CN/wiki/erp-fundamentals-basics' },
+    { id: 'erp-architecture-panorama', section: 'WIKI-14', order: 4, text: 'ERP 全景', link: '/zh-CN/wiki/erp-architecture-panorama' },
+    { id: 'erp-sales-o2c-credit', section: 'WIKI-14', order: 10, text: '销售防线', link: '/zh-CN/wiki/erp-sales-o2c-credit' },
+    { id: 'cargo-architecture-three-services', section: 'WIKI-17', order: 4, text: '5. 三服务拆分', link: '/zh-CN/wiki/cargo-architecture-three-services' },
+    { id: 'cargo-approval-allocation-and-change', section: 'WIKI-17', order: 6, text: '7. 批复分票', link: '/zh-CN/wiki/cargo-approval-allocation-and-change' },
+    { id: 'cargo-portal-openapi-and-flags', section: 'WIKI-17', order: 8, text: '9. 代理门户', link: '/zh-CN/wiki/cargo-portal-openapi-and-flags' },
   ]
-  const groups = buildWikiSidebar(entries, labels)
-  assert.equal(groups.length, 2)
+  const groups = buildWikiSidebar(entries, labels, 'zh-CN')
+  assert.equal(groups.length, 6)
   assert.deepEqual(groups[0].items.map(sub => sub.text), [
-    labels.subgroups.usage.platform,
-    labels.subgroups.usage.crmSupplyChain,
-    labels.subgroups.usage.erpCore,
-    labels.subgroups.usage.projectHr,
+    `第一节 ${labels.subgroups.intro.overview}`,
+    `第二节 ${labels.subgroups.intro.presets}`,
   ])
   assert.deepEqual(groups[1].items.map(sub => sub.text), [
-    labels.subgroups.engineering.platform,
-    labels.subgroups.engineering.domains,
+    `第一节 ${labels.subgroups.usage.platform}`,
+    `第二节 ${labels.subgroups.usage.crmSupplyChain}`,
+    `第三节 ${labels.subgroups.usage.erpCore}`,
+    `第四节 ${labels.subgroups.usage.projectHr}`,
   ])
+  assert.deepEqual(groups[1].items[0].items.map(item => item.text), [
+    '第一小点 平台与工作台',
+  ])
+  assert.deepEqual(groups[2].items.map(sub => sub.text), [
+    `第一节 ${labels.subgroups.authConsole.authCenter}`,
+    `第二节 ${labels.subgroups.authConsole.consoleWorkspace}`,
+  ])
+  assert.deepEqual(groups[3].items.map(sub => sub.text), [
+    `第一节 ${labels.subgroups.harnessTruth.harnessAi}`,
+    `第二节 ${labels.subgroups.harnessTruth.platformFacts}`,
+    `第三节 ${labels.subgroups.harnessTruth.domainFacts}`,
+  ])
+  assert.deepEqual(groups[4].items.map(sub => sub.text), [
+    `第一节 ${labels.subgroups.erpTopic.fundamentals}`,
+    `第二节 ${labels.subgroups.erpTopic.panorama}`,
+    `第三节 ${labels.subgroups.erpTopic.coreFinanceOps}`,
+  ])
+  assert.deepEqual(groups[5].items.map(sub => sub.text), [
+    `第一节 ${labels.subgroups.cargoArch.foundationPricing}`,
+    `第二节 ${labels.subgroups.cargoArch.approvalFulfillment}`,
+    `第三节 ${labels.subgroups.cargoArch.ecosystemGovernance}`,
+  ])
+  assert.equal(groups[5].items[0].items[0].text, '第一小点 三服务拆分')
+  assert.equal(toChineseNumber(14), '十四')
+  assert.equal(toChineseNumber(21), '二十一')
+  assert.equal(stripLeadingIndex('0. 航空货运全景'), '航空货运全景')
+  assert.equal(stripLeadingIndex('112 票证与成本'), '112 票证与成本')
 })
 
 test('wiki_published flag publishes explicit high-value operations and design references without publishing legacy entries', () => {

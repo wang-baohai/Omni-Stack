@@ -15,19 +15,19 @@ HTTP/validation   Domain rules   SQL/data access
 
 - Receive HTTP input, trigger declared constraints, enforce entry permissions and identity, then call a Service. Services own domain transitions and persistence rules.
 - Ordinary business APIs use `R<T>` or `R<PageResult<T>>`. OAuth/OIDC, redirects and Actuator endpoints retain their protocol responses.
-- `@Valid` triggers declared DTO constraints; it does not establish tenant ownership, visibility, uniqueness or valid business state. DTOs may be separate classes or static nested classes.
+- @Valid triggers declared DTO constraints; it does not establish tenant ownership, visibility, uniqueness or valid business state. DTOs may be separate classes or static nested classes.
 - Actual Controllers define paths, methods and fields. Illustrations and excerpts are not complete callable APIs. New write endpoints require matching permission seeds, migration checks and frontend permissions.
 
 ### Service Layer
 
-- Use `XxxService` and `XxxServiceImpl`, mark business implementations `@Service`, and inject dependencies through constructors.
+- Use XxxService and XxxServiceImpl, mark business implementations @Service, and inject dependencies through constructors.
 - Declare transactions at local boundaries that need atomicity. Choose read-only transactions according to consistency requirements; this convention does not mean every existing method has a transaction.
 - New domain Services should accept explicit identity, tenant and business parameters, keeping HTTP objects in adapters. Handle historical exceptions according to the module contract.
 
 ### Repository / DAO Layer
 
-- Business persistence primarily uses MyBatis-Plus and `XxxMapper`. Flowable manages its own persistence; this does not establish a general project JPA integration.
-- Mappers access data; Services make domain decisions. Bind values with `#{}`. Dynamic table, column and ordering identifiers must come from controlled mappings, never raw user input.
+- Business persistence primarily uses MyBatis-Plus and XxxMapper. Flowable manages its own persistence; this does not establish a general project JPA integration.
+- Mappers access data; Services make domain decisions. Bind values with #{}. Dynamic table, column and ordering identifiers must come from controlled mappings, never raw user input.
 - Check tenant and data scope explicitly for custom SQL, child joins and cross-tenant background tasks. Adding a Starter does not prove every SQL path is protected.
 
 ## Dependency Injection (DI)
@@ -43,20 +43,20 @@ public class UserController {
 }
 ```
 
-Do not use `@Autowired` field injection. Prefer `@RequiredArgsConstructor` with `final` fields. Explicit constructors, `@Bean` methods or `ObjectProvider` can express `@Lazy`, optional dependencies or initialization branches; see OperLogProducer and OperLogAutoConfiguration.
+Do not use @Autowired field injection. Prefer @RequiredArgsConstructor with final fields. Explicit constructors, @Bean methods or ObjectProvider can express @Lazy, optional dependencies or initialization branches; see OperLogProducer and OperLogAutoConfiguration.
 
 ### Design Rationale: Why @RequiredArgsConstructor Instead of @Autowired
 
 | Consideration | Benefit and limit |
 |---|---|
 | Visible dependencies | Constructors show what an object needs; tests can supply mocks directly |
-| Stable fields | `final` prevents reassignment, not mutation or concurrent misuse of the referenced object |
+| Stable fields | final prevents reassignment, not mutation or concurrent misuse of the referenced object |
 | Failure diagnosis | Missing arguments in manual construction can fail compilation; missing or ambiguous Spring beans and configuration can still fail at startup |
 | Optional capabilities | Optionality needs explicit handling; Lombok does not remove runtime conditions |
 
 ## Validation
 
-Use Jakarta Bean Validation with `@Valid @RequestBody`. This CreateDictTypeRequest excerpt omits other fields and imports. The four language versions preserve actual Chinese diagnostics in source excerpts.
+Use Jakarta Bean Validation with @Valid @RequestBody. This CreateDictTypeRequest excerpt omits other fields and imports. The four language versions preserve actual Chinese diagnostics in source excerpts.
 
 ```java
 /** 字典类型编码 */
@@ -86,16 +86,16 @@ throw new BusinessException(404, "资源不存在");
 
 omni-common auto-configuration imports GlobalExceptionHandler. This table applies when an exception reaches that MVC advice; Gateway, Security Filters, OAuth protocols and errors after response commitment have separate boundaries.
 
-| Exception | HTTP status | `R.code` and handling |
+| Exception | HTTP status | R.code and handling |
 |---|---|---|
-| `BusinessException` | Handler sets no status; an otherwise unchanged ordinary response is usually 200 | Carried business code; WARN |
-| `MethodArgumentNotValidException` / `BindException` | 400 | 400; aggregate field errors |
-| `MissingServletRequestParameterException` / `MethodArgumentTypeMismatchException` | 400 | 400; parameter error |
-| `AccessDeniedException` / `AuthorizationDeniedException` | 403 | 403; insufficient permission |
-| `NoResourceFoundException` | 404 | 404; unmatched resource inside a service |
-| `HttpRequestMethodNotSupportedException` | 405 | 405 |
-| `HttpMediaTypeNotSupportedException` | 415 | 415 |
-| Catch-all `Exception` | 500 | 500; ERROR with stack, generic response message |
+| BusinessException | Handler sets no status; an otherwise unchanged ordinary response is usually 200 | Carried business code; WARN |
+| MethodArgumentNotValidException / BindException | 400 | 400; aggregate field errors |
+| MissingServletRequestParameterException / MethodArgumentTypeMismatchException | 400 | 400; parameter error |
+| AccessDeniedException / AuthorizationDeniedException | 403 | 403; insufficient permission |
+| NoResourceFoundException | 404 | 404; unmatched resource inside a service |
+| HttpRequestMethodNotSupportedException | 405 | 405 |
+| HttpMediaTypeNotSupportedException | 415 | 415 |
+| Catch-all Exception | 500 | 500; ERROR with stack, generic response message |
 
 [API Contract](api-contract.en.md) owns complete error, null, date and monetary serialization behavior. JSON parsing failures are not universally mapped to 400.
 
@@ -149,7 +149,7 @@ Group imports as java, jakarta, third-party and com.omni. Avoid wildcard imports
 
 ## Comments
 
-Document new public classes and methods with Javadoc; explain key fields and non-obvious logic as needed. Code comments are Chinese and should add meaning. Use `// TODO: [module] description`; FIXME must identify the issue and boundary. Conventions are not proof that all historical code complies.
+Document new public classes and methods with Javadoc; explain key fields and non-obvious logic as needed. Code comments are Chinese and should add meaning. Use // TODO: [module] description; FIXME must identify the issue and boundary. Conventions are not proof that all historical code complies.
 
 ## Security & Permission
 
@@ -188,6 +188,10 @@ When common-service persistence is enabled, CRM/SRM/Procurement/Asset use Tenant
 
 For new tables update the owning service DataScopeTablePolicy/handler. Distinguish owner, current holder, tenant-shared data and child relationships. Do not append owner predicates to tables without those columns or treat organization IDs as user foreign keys. DataPermission precedes Pagination.
 
+The screenshot below shows the source evidence in MyBatisPlusConfig registering the data permission interceptor before the pagination interceptor:
+
+![Source evidence of registering DataPermissionInterceptor before PaginationInnerInterceptor in MyBatisPlusConfig](images/en-US/evidence-common-mybatis-chain.png)
+
 OnlineUserServiceImpl checks Redis online users explicitly: ALL retains cross-tenant behavior; other scopes first establish tenant membership, then SELF or organization scope. Force logout checks targets before Redis changes and success audit. Missing identity, tenant or valid scope produces business code 403. This specific behavior is not a rule for all SQL.
 
 ### ThreadLocal Usage Guidelines
@@ -218,6 +222,10 @@ XssFilter loads settings from the tenant header. Missing/unparseable tenants, di
 Rule filtering does not replace output encoding or trusted rich-text policies. Gateway headers X-Content-Type-Options: nosniff, X-Frame-Options: DENY and Referrer-Policy are response defenses, not input sanitization.
 
 Auth XssConfigProviderImpl uses xss:enabled:{tenantId} and xss:rules:{tenantId}, with a 30-minute TTL. XssConfigServiceImpl actively deletes both keys after setting/rule writes; waiting for TTL is insufficient. Deletion is inside the local transaction, not proof of race-free commit/cache refill. Auth Provider also does not catch every Redis failure for automatic database fallback.
+
+Tenant-level XSS toggles and filter rules can be maintained centrally in the system administration UI and trigger cache invalidation:
+
+![Tenant-level XSS protection configuration interface in system administration](images/en-US/system-xss-config.png)
 
 common-service CachedServiceXssConfigProvider tries Auth after cache failure, then the enabled DefaultXssSettingsFallback baseline after failure or no result; authoritative disabled settings remain disabled. Verify Provider auto-configuration order, actual Jackson modules and Filter beans together. See [Development Guide](guides/scaffold-development.en.md).
 
@@ -283,7 +291,7 @@ public R<SysDictType> update(@PathVariable Long id,
 
 ### Development Constraints
 
-- Configure new writes that need operation logs according to sensitivity. **omni-auth must not depend on omni-common-operlog or use @OperLog**. Authentication events belong to sys_audit_log; login records are its read-only projection, not a separate sys_login_log.
+- Configure new writes that need operation logs according to sensitivity. omni-auth must not depend on omni-common-operlog or use @OperLog. Authentication events belong to sys_audit_log; login records are its read-only projection, not a separate sys_login_log.
 - Mapper lookup and SpEL must actually resolve. Entities with tenantId are retained only when matching the current positive tenantId; global entities without that property keep existing behavior. Snapshot checking is not write authorization.
 - OperLogSanitizer masks matched fields, phones, emails and credential fragments using rules, not all arbitrary text. Long snapshot/parameter strings retain the first 4000 characters and append ...[TRUNCATED], so total length can exceed 4000. Truncation can invalidate JSON while database snapshot columns are JSON; successful oversized persistence is not guaranteed.
 - Target exceptions propagate. Post-processing catches Exception; SpEL and Mapper lookup have local fallbacks. Pre-target snapshot queries and ID casts are not all protected, so collection failures are not universally isolated from business execution.
@@ -342,13 +350,13 @@ This distinguishes repository YAML from formal Compose. [Deployment](docker-depl
 
 | Item | Current convention or formal Docker value |
 |---|---|
-| `server.port` / `SERVER_PORT` | Default host business entry points 8100–8114 (auth 8100, base 8101, gateway 8102, workflow 8103, crm 8104, srm 8105, procurement 8106, asset 8107, master 8108, inventory 8109, finance 8110, sales 8111, manufacturing 8112, project 8113, hr 8114); application containers HTTP 8080; Frontend 3000 |
-| `spring.application.name` | omni-auth, omni-base, omni-gateway, omni-workflow, omni-crm, omni-srm, omni-procurement, omni-asset, omni-master, omni-inventory, omni-finance, omni-sales, omni-manufacturing, omni-project, omni-hr, per service |
+| server.port / SERVER_PORT | Default host business entry points 8100–8114 (auth 8100, base 8101, gateway 8102, workflow 8103, crm 8104, srm 8105, procurement 8106, asset 8107, master 8108, inventory 8109, finance 8110, sales 8111, manufacturing 8112, project 8113, hr 8114); application containers HTTP 8080; Frontend 3000 |
+| spring.application.name | omni-auth, omni-base, omni-gateway, omni-workflow, omni-crm, omni-srm, omni-procurement, omni-asset, omni-master, omni-inventory, omni-finance, omni-sales, omni-manufacturing, omni-project, omni-hr, per service |
 | spring.datasource.* | Formal mysql:3306, one `omni_<service>_app` account per service scoped to its own schema, password from OMNI_DB_PASSWORD; no business datasource in Gateway |
 | spring.data.redis.* | Formal redis:6379; service-specific database and serialization |
 | spring.cloud.nacos.discovery.server-addr | Formal nacos:8848; Auth/Base/Workflow and domain variable mappings follow their respective configuration |
 | spring.cloud.nacos.discovery.ip | Compose leaves it empty for container discovery, not a fixed host loopback |
-| auth.jwks.uri / AUTH_JWKS_URI | Gateway YAML `http://localhost:8100/oauth2/jwks`; Compose `http://omni-auth:8080/oauth2/jwks` |
+| auth.jwks.uri / AUTH_JWKS_URI | Gateway YAML `http://localhost:8100/oauth2/jwks`; Compose http://omni-auth:8080/oauth2/jwks |
 | auth.jwks.cache-ttl | Gateway default 5m |
 | spring.profiles.active | Distinguish Spring Profile, Compose profile and CLI preset |
 
@@ -362,7 +370,7 @@ common-mybatis YAML declares map-underscore-to-camel-case=true, logic-delete-fie
 
 | Item | Current Base or formal Docker value |
 |---|---|
-| xxl.job.admin.addresses | YAML http://127.0.0.1:18080/xxl-job-admin; Compose http://xxl-job-admin:8080/xxl-job-admin |
+| xxl.job.admin.addresses | YAML `http://127.0.0.1:18080/xxl-job-admin`; Compose http://xxl-job-admin:8080/xxl-job-admin |
 | xxl.job.executor.appname | omni-base |
 | xxl.job.executor.port | Base YAML 9901; property-class general fallback 9999; other services configure their own ports |
 | xxl.job.executor.address / ip | Compose http://omni-base:9901/ / omni-base |

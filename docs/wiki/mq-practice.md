@@ -54,6 +54,10 @@ deliveryEnabled取决于中继和执行器两个开关。OUTBOX_ONLY时仍能写
 
 只有FAILED/DEAD_LETTER允许重发，并且要有resend权限、异步投递已启用。重发把状态重置为PENDING、清除计数和退避，不代表立即送达。只有DEAD_LETTER允许忽略，并要有skip权限；这表示接受不再投递，应先确认业务影响。
 
+![死信消息手工重发确认弹窗：校验状态、重发权限与投递开关后重置为 PENDING](../images/zh-CN/mq-teaching-resend-confirm.png)
+
+![死信消息手工忽略确认弹窗：确认业务影响后将消息转入不可逆的 SKIPPED 终态](../images/zh-CN/mq-teaching-skip-confirm.png)
+
 先查msgId、来源、错误和当前状态，再做一次有依据的动作；状态已被其他执行器改变时，CAS拒绝覆盖，需刷新。不要连续点击直到“变绿”，也不要直接改数据库制造SENT。本次教程实拍只读，没有执行这些写操作。
 
 下一篇说明[新业务接入与验证](mq-extension.md)。

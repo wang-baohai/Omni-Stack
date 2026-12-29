@@ -1,0 +1,523 @@
+databaseChangeLog:
+  - changeSet:
+      id: booking-0007-space-rules-and-views
+      author: omni-stack
+      labels: database:booking,capacity-space-wp04
+      runInTransaction: false
+      comment: WP-04 舱位空间引擎增强、15 张规则与营销域权限表、4 层 MySQL 8 实时可用性视图与基线种子
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              -- 1. 增量扩表
+              ALTER TABLE `bkg_flight_quota`
+                ADD COLUMN `voyage` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '完整航程如 PVG-ANC-LAX' AFTER `arr_airport_code`,
+                ADD COLUMN `passenger_num` int NOT NULL DEFAULT 0 COMMENT '订座旅客人数' AFTER `max_source`,
+                ADD COLUMN `baggage_weight` decimal(19,3) NOT NULL DEFAULT 0.000 COMMENT '旅客行李重量(kg)' AFTER `passenger_num`,
+                ADD COLUMN `baggage_volume` decimal(19,3) NOT NULL DEFAULT 0.000 COMMENT '旅客行李体积(m3)' AFTER `baggage_weight`,
+                ADD COLUMN `is_manual_lock` tinyint NOT NULL DEFAULT 0 COMMENT '人工锁定业载防止动态覆盖' AFTER `cba_sent`;
+
+              ALTER TABLE `bkg_preset_sp_switch`
+                ADD COLUMN `creator_domain` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'IMI' COMMENT '创建域隔离(IMI/HUB/OUTPORT)' AFTER `di`;
+
+              ALTER TABLE `bkg_config_flag`
+                ADD COLUMN `effective_date` date DEFAULT NULL COMMENT '生效日期(空表示立即生效)' AFTER `enabled`,
+                ADD COLUMN `expire_date` date DEFAULT NULL COMMENT '失效日期(空表示长期有效)' AFTER `effective_date`;
+
+              ALTER TABLE `bkg_charter_cabin`
+                ADD COLUMN `company_id` bigint DEFAULT NULL COMMENT '关联 bkg_charter_company.id' AFTER `charter_company`;
+
+              ALTER TABLE `bkg_approve_rule`
+                ADD COLUMN `customer_level` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '适用客户等级' AFTER `rule_type`,
+                ADD COLUMN `route_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '适用航线代码' AFTER `arr_airport_code`,
+                ADD COLUMN `actype` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '适用机型' AFTER `flight_category`,
+                ADD COLUMN `min_weight` decimal(19,3) DEFAULT NULL COMMENT '单票最小计费重阈值' AFTER `sph`,
+                ADD COLUMN `remain_weight` decimal(19,3) DEFAULT NULL COMMENT '航班剩余业载阈值' AFTER `min_weight`,
+                ADD COLUMN `remain_weight_rate` int DEFAULT NULL COMMENT '航班剩余业载比例阈值(%)' AFTER `remain_weight`,
+                ADD COLUMN `day_limit_volume_rate` int NOT NULL DEFAULT 0 COMMENT '日配额体积比例上限(%)' AFTER `day_limit_weight_rate`,
+                ADD COLUMN `period_limit_volume_rate` int NOT NULL DEFAULT 0 COMMENT '周期配额体积比例上限(%)' AFTER `period_limit_weight_rate`,
+                ADD COLUMN `approve_result` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SS' COMMENT '命中结果(SS/NN/UU)' AFTER `di`;
+
+              ALTER TABLE `bkg_embargo_rule`
+                ADD COLUMN `apply_spl_group_code` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '特货分组代码逗号分隔' AFTER `sphcd`,
+                ADD COLUMN `embargo_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '对外展示禁运提示文案' AFTER `reason`;
+
+              -- 2. 航段级初始化明细日志
+              CREATE TABLE `bkg_flight_quota_log` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `batch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_date` date NOT NULL,
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `log_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'LEG' COMMENT 'MAIN/LEG',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'SUCCESS/FAIL/IGNORE/DELETE/SHARE',
+                `remark` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_fq_log_batch` (`tenant_id`, `batch_no`, `status`),
+                KEY `idx_bkg_fq_log_flight` (`tenant_id`, `flight_date`, `carrier_code`, `flight_no`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航段级舱位初始化明细日志';
+
+              -- 3. 机型可用板箱与结算板箱配置
+              CREATE TABLE `bkg_actype_uld` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `actype` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '机型代码(ALL表示兜底)',
+                `uld_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '板箱代码如 PMC/PAG/AKE/PGA',
+                `uld_category` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'MDP' COMMENT 'UDP/MDP/LDP/LDC',
+                `is_req_allowed` tinyint NOT NULL DEFAULT 1 COMMENT '是否允许申请',
+                `is_bln_allowed` tinyint NOT NULL DEFAULT 1 COMMENT '是否允许结算',
+                `display_order` int NOT NULL DEFAULT 10 COMMENT 'CBA输出排序',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_actype_uld` (`tenant_id`, `actype`, `uld_type`, `deleted`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='机型可用与结算板箱配置';
+
+              -- 4. 航线管辖与航控城市
+              CREATE TABLE `bkg_air_route_control` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `control_city_code` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '主控航站/城市代码',
+                `di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'D',
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_route_ctrl` (`tenant_id`, `dep_airport_code`, `arr_airport_code`, `di`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航线管辖与航控主控城市配置';
+
+              -- 5. 包舱公司与多对多人员归属
+              CREATE TABLE `bkg_charter_company` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `company_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `company_name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `contact_name` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `contact_phone` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_charter_company` (`tenant_id`, `company_code`, `deleted`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='包舱公司主表';
+
+              CREATE TABLE `bkg_charter_company_user` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `company_id` bigint NOT NULL,
+                `user_id` bigint NOT NULL,
+                `username` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_charter_comp_user` (`tenant_id`, `company_id`, `user_id`, `deleted`),
+                KEY `idx_bkg_charter_user` (`tenant_id`, `user_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='包舱公司人员归属表';
+
+              -- 6. 航站级禁运规则
+              CREATE TABLE `bkg_embargo_airport` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `embargo_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `apply_spl_group_code` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `apply_spl_code` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `apply_commodity_code` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `embargo_message` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_embargo_airport` (`tenant_id`, `embargo_airport_code`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航站级禁运规则';
+
+              -- 7. 特货分组
+              CREATE TABLE `bkg_spl_group` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `group_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `group_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `spl_codes` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '特货代码逗号分隔如 DGR,RLI,ELM',
+                `sort` int NOT NULL DEFAULT 10,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_spl_group` (`tenant_id`, `group_code`, `deleted`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='特货代码分组配置';
+
+              -- 8. BUP 协议授权
+              CREATE TABLE `bkg_license_agreement` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `participant_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '代理人六字码',
+                `agreement_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_lic_agr` (`tenant_id`, `participant_code`, `carrier_code`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='整板整箱BUP协议授权配置';
+
+              -- 9. 国家维度尺寸/体积计量单位配置
+              CREATE TABLE `bkg_cfg_unit` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `country_code` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `meas_unit` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CM',
+                `vol_unit` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'MC',
+                `effective_date` date NOT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_cfg_unit` (`tenant_id`, `country_code`, `deleted`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='国家计量单位配置';
+
+              -- 10. 外航预置配置
+              CREATE TABLE `bkg_pre_foreign_flight` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '***' COMMENT '***表示全航班',
+                `origin` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_foreign_flt` (`tenant_id`, `carrier_code`, `origin`, `dest`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='外航航班预置白名单';
+
+              -- 11. 营销组织（销售大区/营业部 + 营业点）
+              CREATE TABLE `bkg_marketing_dept` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `dept_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dept_name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `region_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DOMESTIC' COMMENT 'DOMESTIC/OVERSEAS/HQ',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_mkt_dept` (`tenant_id`, `dept_code`, `deleted`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航空货运营销大区/营业部';
+
+              CREATE TABLE `bkg_marketing_office` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `dept_id` bigint NOT NULL,
+                `office_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `office_name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `city_code` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `admin_cities` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '管辖城市/机场逗号分隔如 SHA,PVG,HGH',
+                `di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'A' COMMENT 'A全部/D国内/I国际',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_mkt_office` (`tenant_id`, `office_code`, `deleted`),
+                KEY `idx_bkg_mkt_office_dept` (`tenant_id`, `dept_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航空货运营销营业点';
+
+              -- 12. 营销域数据权限与用户绑定
+              CREATE TABLE `bkg_data_permission` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `permission_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `scope_type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OFFICE' COMMENT 'ALL/DEPT/OFFICE/CUSTOMIZED',
+                `apply_di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'A' COMMENT 'A全部/D国内/I国际',
+                `customized_depts` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `customized_offices` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `customized_cities` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_data_perm` (`tenant_id`, `scope_type`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='营销域航线数据权限模板';
+
+              CREATE TABLE `bkg_user_setting` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `user_id` bigint NOT NULL,
+                `username` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `marketing_office_id` bigint DEFAULT NULL,
+                `data_permission_id` bigint DEFAULT NULL,
+                `domain_code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'IMI',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_user_setting` (`tenant_id`, `user_id`, `deleted`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户营销归属与航线权限绑定';
+
+              -- 13. 代理人-大客户 VIP 授权关系
+              CREATE TABLE `bkg_participant_vip` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `agent_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `vip_code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `vip_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'A' COMMENT 'A/D/I',
+                `city_code` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '为空表示不限始发城市',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ENABLED',
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_part_vip` (`tenant_id`, `agent_code`, `vip_code`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='代理人-大客户VIP授权关系';
+
+              -- 14. MySQL 8 四层实时可用性视图族（显式 tenant_id + NULLIF 防除零 + GREATEST 父子确认量聚合）
+              CREATE OR REPLACE VIEW `v_flight_booked` AS
+              SELECT
+                s.tenant_id,
+                s.carrier_code,
+                s.flight_no,
+                s.flight_date,
+                s.dep_airport_code,
+                s.arr_airport_code,
+                SUM(s.req_pieces) AS req_pieces,
+                SUM(s.req_weight) AS req_weight,
+                SUM(s.req_charge_weight) AS req_charge_weight,
+                SUM(s.req_volume) AS req_volume,
+                SUM(CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_pieces, 0) ELSE 0 END) AS cfm_pieces,
+                SUM(CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_weight, 0) ELSE 0 END) AS cfm_weight,
+                SUM(CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_charge_weight, 0) ELSE 0 END) AS cfm_charge_weight,
+                SUM(CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_volume, 0) ELSE 0 END) AS cfm_volume
+              FROM bkg_segment s
+              WHERE s.deleted = 0
+                AND s.parent_res_id IS NULL
+                AND s.status IN ('NN', 'SS')
+              GROUP BY s.tenant_id, s.carrier_code, s.flight_no, s.flight_date, s.dep_airport_code, s.arr_airport_code;
+
+              CREATE OR REPLACE VIEW `v_child_ss_booked` AS
+              SELECT
+                c.tenant_id,
+                c.parent_segment_id,
+                SUM(COALESCE(c.cfm_weight, 0.000)) AS child_ss_weight,
+                SUM(COALESCE(c.cfm_volume, 0.000)) AS child_ss_volume
+              FROM bkg_segment c
+              WHERE c.deleted = 0
+                AND c.parent_segment_id IS NOT NULL
+                AND c.status = 'SS'
+              GROUP BY c.tenant_id, c.parent_segment_id;
+
+              CREATE OR REPLACE VIEW `v_sp_booked` AS
+              SELECT
+                s.tenant_id,
+                s.carrier_code,
+                s.flight_no,
+                s.flight_date,
+                s.dep_airport_code,
+                s.arr_airport_code,
+                COALESCE(s.sales_policy_code, '') AS sales_policy_code,
+                SUM(s.req_weight) AS sp_req_weight,
+                SUM(s.req_volume) AS sp_req_volume,
+                SUM(GREATEST(
+                  CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_weight, 0.000) ELSE 0.000 END,
+                  COALESCE(ch.child_ss_weight, 0.000)
+                )) AS sp_cfm_weight,
+                SUM(GREATEST(
+                  CASE WHEN s.status = 'SS' THEN COALESCE(s.cfm_volume, 0.000) ELSE 0.000 END,
+                  COALESCE(ch.child_ss_volume, 0.000)
+                )) AS sp_cfm_volume
+              FROM bkg_segment s
+              LEFT JOIN v_child_ss_booked ch
+                ON ch.tenant_id = s.tenant_id AND ch.parent_segment_id = s.id
+              WHERE s.deleted = 0
+                AND s.parent_res_id IS NULL
+                AND s.status IN ('NN', 'SS')
+              GROUP BY s.tenant_id, s.carrier_code, s.flight_no, s.flight_date, s.dep_airport_code, s.arr_airport_code, COALESCE(s.sales_policy_code, '');
+
+              CREATE OR REPLACE VIEW `v_sp_quota` AS
+              SELECT
+                q.tenant_id,
+                q.id AS flight_quota_id,
+                q.dynamic_leg_id,
+                q.carrier_code,
+                q.flight_no,
+                q.flight_date,
+                q.dep_airport_code,
+                q.arr_airport_code,
+                q.actype,
+                q.flight_category,
+                q.di,
+                q.plan_dep_time_lc,
+                q.plan_arr_time_lc,
+                q.status AS flight_status,
+                COALESCE(q.max_weight, 10000000000.000) AS flight_total_weight,
+                COALESCE(q.max_volume, 10000000000.000) AS flight_total_volume,
+                sp.id AS sp_sale_id,
+                sp.apply_type,
+                sp.sales_policy_code,
+                sp.status AS sp_sale_status,
+                GREATEST(sp.booking_effective, sp.sale_start_time) AS effective_sale_start,
+                sp.booking_deadline
+              FROM bkg_flight_quota q
+              JOIN bkg_flight_sp_sale sp
+                ON sp.tenant_id = q.tenant_id AND sp.flight_quota_id = q.id AND sp.deleted = 0
+              WHERE q.deleted = 0
+                AND q.status <> 'CANCEL';
+
+              CREATE OR REPLACE VIEW `v_routing_availability` AS
+              SELECT
+                sq.tenant_id,
+                sq.flight_quota_id,
+                sq.dynamic_leg_id,
+                sq.carrier_code,
+                sq.flight_no,
+                sq.flight_date,
+                sq.dep_airport_code,
+                sq.arr_airport_code,
+                sq.actype,
+                sq.flight_category,
+                sq.di,
+                sq.plan_dep_time_lc,
+                sq.plan_arr_time_lc,
+                sq.flight_status,
+                sq.apply_type,
+                sq.sales_policy_code,
+                sq.sp_sale_status,
+                sq.effective_sale_start,
+                sq.booking_deadline,
+                sq.flight_total_weight,
+                sq.flight_total_volume,
+                COALESCE(fb.req_weight, 0.000) AS flight_req_weight,
+                COALESCE(fb.req_volume, 0.000) AS flight_req_volume,
+                COALESCE(fb.cfm_weight, 0.000) AS flight_cfm_weight,
+                COALESCE(fb.cfm_volume, 0.000) AS flight_cfm_volume,
+                (sq.flight_total_weight - COALESCE(fb.cfm_weight, 0.000)) AS flight_remain_weight,
+                (sq.flight_total_volume - COALESCE(fb.cfm_volume, 0.000)) AS flight_remain_volume,
+                COALESCE(sb.sp_req_weight, 0.000) AS sp_req_weight,
+                COALESCE(sb.sp_req_volume, 0.000) AS sp_req_volume,
+                COALESCE(sb.sp_cfm_weight, 0.000) AS sp_cfm_weight,
+                COALESCE(sb.sp_cfm_volume, 0.000) AS sp_cfm_volume,
+                ROUND(COALESCE(fb.req_weight, 0.000) / NULLIF(sq.flight_total_weight, 0), 4) AS realtime_booked_rate_weight,
+                ROUND(COALESCE(fb.req_volume, 0.000) / NULLIF(sq.flight_total_volume, 0), 4) AS realtime_booked_rate_volume
+              FROM v_sp_quota sq
+              LEFT JOIN v_flight_booked fb
+                ON fb.tenant_id = sq.tenant_id
+               AND fb.carrier_code = sq.carrier_code
+               AND fb.flight_no = sq.flight_no
+               AND fb.flight_date = sq.flight_date
+               AND fb.dep_airport_code = sq.dep_airport_code
+               AND fb.arr_airport_code = sq.arr_airport_code
+              LEFT JOIN v_sp_booked sb
+                ON sb.tenant_id = sq.tenant_id
+               AND sb.carrier_code = sq.carrier_code
+               AND sb.flight_no = sq.flight_no
+               AND sb.flight_date = sq.flight_date
+               AND sb.dep_airport_code = sq.dep_airport_code
+               AND sb.arr_airport_code = sq.arr_airport_code
+               AND sb.sales_policy_code = sq.sales_policy_code;
+
+              -- 15. 默认规则与营销域基线种子数据（tenant_id = 1）
+              INSERT IGNORE INTO `bkg_actype_uld` (`tenant_id`, `actype`, `uld_type`, `uld_category`, `is_req_allowed`, `is_bln_allowed`, `display_order`, `status`) VALUES
+                (1, '77F', 'PMC', 'MDP', 1, 1, 1, 'ENABLED'),
+                (1, '77F', 'PAG', 'MDP', 1, 1, 2, 'ENABLED'),
+                (1, '77F', 'PGA', 'MDP', 1, 1, 3, 'ENABLED'),
+                (1, '77F', 'AKE', 'LDC', 1, 1, 4, 'ENABLED'),
+                (1, 'ALL', 'PMC', 'MDP', 1, 1, 1, 'ENABLED'),
+                (1, 'ALL', 'PAG', 'MDP', 1, 1, 2, 'ENABLED'),
+                (1, 'ALL', 'AKE', 'LDC', 1, 1, 3, 'ENABLED');
+
+              INSERT IGNORE INTO `bkg_spl_group` (`tenant_id`, `group_code`, `group_name`, `spl_codes`, `sort`, `status`) VALUES
+                (1, 'DGR_ALL', '全类危险品组', 'DGR,RLI,RLM,ELI,ELM,RFL,RCM', 1, 'ENABLED'),
+                (1, 'FRESH_COLD', '生鲜冷链特货组', 'PER,COL,CRT,FRO,ICE', 2, 'ENABLED'),
+                (1, 'HIGH_VAL', '高值急件特货组', 'VAL,VUN,XPS,MLS', 3, 'ENABLED');
+
+              INSERT IGNORE INTO `bkg_cfg_unit` (`tenant_id`, `country_code`, `meas_unit`, `vol_unit`, `effective_date`, `status`) VALUES
+                (1, 'CN', 'CM', 'MC', '2026-01-01', 'ENABLED'),
+                (1, 'US', 'IN', 'CF', '2026-01-01', 'ENABLED'),
+                (1, 'DE', 'CM', 'MC', '2026-01-01', 'ENABLED');
+
+              INSERT IGNORE INTO `bkg_marketing_dept` (`id`, `tenant_id`, `dept_code`, `dept_name`, `region_type`, `status`) VALUES
+                (1, 1, 'HQ_CARGO', '总部货运营销中心', 'HQ', 'ENABLED'),
+                (2, 1, 'EAST_CN', '华东货运营销大区', 'DOMESTIC', 'ENABLED');
+
+              INSERT IGNORE INTO `bkg_marketing_office` (`id`, `tenant_id`, `dept_id`, `office_code`, `office_name`, `city_code`, `admin_cities`, `di`, `status`) VALUES
+                (1, 1, 1, 'SHA_HQ', '上海枢纽总控室', 'SHA', 'SHA,PVG,PEK,CAN,LAX,FRA,NRT', 'A', 'ENABLED'),
+                (2, 1, 2, 'SHA_EAST', '上海浦东营业点', 'SHA', 'SHA,PVG,HGH', 'A', 'ENABLED');
+
+              INSERT IGNORE INTO `bkg_data_permission` (`id`, `tenant_id`, `permission_name`, `scope_type`, `apply_di`, `customized_cities`, `status`) VALUES
+                (1, 1, '全国全航线总控权限', 'ALL', 'A', NULL, 'ENABLED'),
+                (2, 1, '上海始发航线权限', 'OFFICE', 'A', 'SHA,PVG', 'ENABLED');
+
+              INSERT IGNORE INTO `bkg_air_route_control` (`tenant_id`, `dep_airport_code`, `arr_airport_code`, `control_city_code`, `di`, `effective_date`, `status`) VALUES
+                (1, 'PVG', 'LAX', 'SHA', 'I', '2026-01-01', 'ENABLED'),
+                (1, 'PVG', 'FRA', 'SHA', 'I', '2026-01-01', 'ENABLED'),
+                (1, 'PEK', 'PVG', 'BJS', 'D', '2026-01-01', 'ENABLED');
+
+              INSERT IGNORE INTO `bkg_license_agreement` (`tenant_id`, `participant_code`, `agreement_code`, `carrier_code`, `dep_airport_code`, `arr_airport_code`, `effective_date`, `status`) VALUES
+                (1, 'SHA001', 'BUP-2026-SHA001', 'CK', 'PVG', 'LAX', '2026-01-01', 'ENABLED'),
+                (1, 'SHA001', 'BUP-2026-SHA002', 'MU', 'PVG', 'FRA', '2026-01-01', 'ENABLED');
+
+              INSERT IGNORE INTO `bkg_participant_vip` (`tenant_id`, `agent_code`, `vip_code`, `vip_name`, `di`, `city_code`, `status`) VALUES
+                (1, 'SHA001', 'VIP888', '东方电子供应链大客户', 'A', 'SHA', 'ENABLED');
+
+              INSERT IGNORE INTO `bkg_charter_company` (`id`, `tenant_id`, `company_code`, `company_name`, `contact_name`, `status`) VALUES
+                (1, 1, 'CHTR_EAST', '东航包舱运营伙伴', '包舱调度员', 'ENABLED');

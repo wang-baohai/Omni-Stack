@@ -4,7 +4,7 @@ Scope: verified CLI 0.6.1, service template 1.5.1, CRUD template 1.1.1 and prese
 
 ## 1. Choose and generate a preset
 
-A preset selects modules; the catalog computes their dependency closure. `preset list` should list six official presets: `core`, `workflow`, `crm`, `supply-chain`, `full`, `erp-full`; `explain crm` prints explicit and resolved modules. Read the [Dependency Matrix](../preset-dependency-matrix.en.md) for module and resource budgets.
+A preset selects modules; the catalog computes their dependency closure. preset list should list six official presets: core, workflow, crm, supply-chain, full, erp-full; explain crm prints explicit and resolved modules. Read the [Dependency Matrix](../preset-dependency-matrix.en.md) for module and resource budgets.
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset list
@@ -19,7 +19,11 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset validate crm --output generated/wiki-crm
 ```
 
-Expect `preset created: crm@...` and `generated preset valid`. The sourceDigest and scaffoldDigest in scaffold.lock bind the source and generated projects’ scaffold/ directories respectively; catalog, preset, documentation and AI inputs have their own digest/resource checks. The lock does not sign all application source or prove compilation or business acceptance. In the new directory, use its own compose.tools.yaml, compose.docs.yaml and ai/adapters/bootstrap.mjs, configure its repository URL, and create a private .env through quick-start. Do not depend on the original repository’s absolute path.
+Expect preset created: crm@... and generated preset valid. The sourceDigest and scaffoldDigest in scaffold.lock bind the source and generated projects’ scaffold/ directories respectively; catalog, preset, documentation and AI inputs have their own digest/resource checks. The lock does not sign all application source or prove compilation or business acceptance. In the new directory, use its own compose.tools.yaml, compose.docs.yaml and ai/adapters/bootstrap.mjs, configure its repository URL, and create a private .env through quick-start. Do not depend on the original repository’s absolute path.
+
+The screenshot below shows the configuration declarations of the six official presets under scaffold/presets/ in the source repository so you can verify explicit module boundaries before running preset create:
+
+![Configuration declarations of the six official presets in scaffold/presets](../images/en-US/evidence-omni-cli-presets.png)
 
 ## 2. Run a subset and understand lite mode
 
@@ -98,6 +102,10 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 Keep volumes. Clean teaching records by this run’s unique business keys. List and verify the exact generated directories and any new personal content before removing owned output. Never overwrite unknown directories or use git clean/reset --hard or global Docker prune. Keep raw logs and tokens outside the repository. For runtime troubleshooting and observability entry points, see [Observability Onboarding and Troubleshooting](../wiki/observability-practice.en.md).
 
+The verification steps above rely on the unified containerized build and quality gate entry points in compose.tools.yaml to keep local validation criteria consistent:
+
+![Containerized quality gates and build validation configuration in compose.tools.yaml](../images/en-US/evidence-harness-quality-gates.png)
+
 ## 7. Compare the actual terminal results
 
 The [2026-10-12 acceptance record](../reference/evidence/scaffold-2026-10-12.json) records source digests, tool and image identities, times, and verification boundaries. These are real local Docker terminal transcripts shared by all four languages. Private output paths use placeholders; do not paste those placeholders into a shell.
@@ -125,10 +133,10 @@ This section is for developers and requires no business login. Use crm/full in a
 
 ### 8.1 Add Aggregates, Permissions and Events
 
-1. Append a forward-only changeSet under `database/changelog/crm/` and include it in the existing master; never rewrite executed migrations. `CrmTenantEntity` adds tenantId to BaseEntity. owner, version and deleted depend on the concrete aggregate table/entity and are not required on every new table. Design schema/entities using the actual owner mapping, optimistic-lock and deletion strategy while retaining the base audit conventions.
-2. Add separate request/response DTOs, Mapper, Service interface/implementation and Controller. Register owner mappings in the actual `CrmDataPermissionHandler`; do not filter nonexistent owner columns.
-3. Add API permissions to `scripts/sql/seed/auth.sql` and assign them to roles. Update `crm.sql` if module seeds are needed, plus SHA-256 values and assertions in `database/seed/manifest.yaml`. Use the same full permission in `@PreAuthorize` and `@ServiceDataScope`, add `@OperLog` to mutations and `v-permission` to UI buttons.
-4. In the transaction, pass tenantId explicitly to `ReliableMessageRelay.send("crm-domain-out-0", envelope, tenantId, eventId)`. Keep full PII out of payloads. Consumers read top-level envelope `eventId` and atomically deduplicate/check conflicting intent with consumer identity, tenant and business intent; Broker msgKey does not guarantee business execution only once.
+1. Append a forward-only changeSet under database/changelog/crm/ and include it in the existing master; never rewrite executed migrations. CrmTenantEntity adds tenantId to BaseEntity. owner, version and deleted depend on the concrete aggregate table/entity and are not required on every new table. Design schema/entities using the actual owner mapping, optimistic-lock and deletion strategy while retaining the base audit conventions.
+2. Add separate request/response DTOs, Mapper, Service interface/implementation and Controller. Register owner mappings in the actual CrmDataPermissionHandler; do not filter nonexistent owner columns.
+3. Add API permissions to scripts/sql/seed/auth.sql and assign them to roles. Update crm.sql if module seeds are needed, plus SHA-256 values and assertions in database/seed/manifest.yaml. Use the same full permission in @PreAuthorize and @ServiceDataScope, add @OperLog to mutations and v-permission to UI buttons.
+4. In the transaction, pass tenantId explicitly to ReliableMessageRelay.send("crm-domain-out-0", envelope, tenantId, eventId). Keep full PII out of payloads. Consumers read top-level envelope eventId and atomically deduplicate/check conflicting intent with consumer identity, tenant and business intent; Broker msgKey does not guarantee business execution only once.
 5. Check tenant/owner violations, missing identity/scope, stale versions, invalid states, rollback, duplicate messages and PII branches. Invisible records return 404, version/state conflicts 409; record both HTTP and R.code from the actual endpoint.
 
 Current Opportunity pipelines have no management UI. Stage-management APIs/UI and migration of existing references require later design; direct table edits do not complete an extension.
@@ -147,7 +155,7 @@ Install dependencies as in section 6 first. Check BUILD SUCCESS, failures/errors
 
 ### 8.3 When MySQL Interceptor Verification Is Needed
 
-`CrmMysqlInterceptorIntegrationTest` DROP/CREATEs `crm_lead`. Target only a newly created disposable empty database, never an existing business database. Outside the repository, prepare private mysql-it.env (MYSQL_DATABASE=crm_it and a strong MYSQL_ROOT_PASSWORD) and crm-it.env (CRM_TEST_MYSQL_URL set to `jdbc:mysql://crm-it-mysql:3306/crm_it?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai`, CRM_TEST_MYSQL_USERNAME=root and the same CRM_TEST_MYSQL_PASSWORD). Keep credentials out of Git, screenshots and shared terminal records.
+CrmMysqlInterceptorIntegrationTest DROP/CREATEs crm_lead. Target only a newly created disposable empty database, never an existing business database. Outside the repository, prepare private mysql-it.env (MYSQL_DATABASE=crm_it and a strong MYSQL_ROOT_PASSWORD) and crm-it.env (CRM_TEST_MYSQL_URL set to jdbc:mysql://crm-it-mysql:3306/crm_it?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai, CRM_TEST_MYSQL_USERNAME=root and the same CRM_TEST_MYSQL_PASSWORD). Keep credentials out of Git, screenshots and shared terminal records.
 
 The PowerShell example uses names owned by this run, from the learning project root. Set the private directory and volume name yourself. On a name conflict, inspect ownership instead of overwriting resources.
 

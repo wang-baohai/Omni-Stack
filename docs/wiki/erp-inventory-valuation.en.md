@@ -1,38 +1,63 @@
-# Inventory Movements and Moving Weighted Average: Why Negative Stock and Direct Balance Edits Are Forbidden
+# 3. Inventory Movement Ledger, Three Physical Buckets & Moving-Average Valuation
 
-This article explains `omni-inventory`'s **immutable inventory movement ledger, three physical buckets with reservation occupancy isolation, moving weighted average costing, zero-out rounding tail protection, and two-phase stocktake approval**, showing why an enterprise ERP must forbid negative stock and direct balance overwrites to prevent book-to-physical drift, runaway cost calculations, and unauthorized adjustments at the root.
+When beginners build an inventory system, their first instinct is to create a stock(sku_id, qty) table—add on receipt, subtract on issue, and run a manual UPDATE when a physical count comes up short. It sounds effortless until the first month-end after go-live, when Finance arrives with a stack of documents asking: "Why is 300,000 worth of stock missing from the warehouse with zero trace in the system?"
 
-## 1. Why the Balance Table Is Not the Source of Truth: Three Physical Buckets + Reservation Occupancy Flow
+Omni-Stack's Inventory service (omni-inventory, port 8109) uses five structural mechanisms—an immutable stock movement ledger (inv_stock_movement) + three mutually exclusive physical buckets isolated from sales reservations + moving-average unit cost + zero-out rounding tail absorption + two-stage stocktake approval—to eliminate book-to-physical drift, exploding unit costs, and unauthorized adjustments at the root.
 
-When many beginners build an inventory system, their first instinct is to create a `stock(sku_id, qty)` table: add `qty = qty + 10` on receipt, subtract `qty = qty - 4` on issue, and manually run `UPDATE stock SET qty = 4` if a physical count finds 2 units missing. It sounds wonderfully simple—until the first month after go-live, when finance brings a stack of documents and asks: "Why is 300,000 worth of goods missing from the warehouse, yet the system has no record of it?"
+## 1. Why the Balance Table Is Not the Source of Truth: Three Physical Buckets & Reservation Flow
 
-In Omni-Stack's `omni-inventory`, **inventory balance (`inv_stock_balance`) is never the source of truth—the immutable inventory movement ledger (`inv_stock_movement`) is**. Every batch of goods from purchase receipt, quality release, and sales reservation to formal issue or stocktake adjustment must leave an immutable movement carrying an idempotency key `sourceActionId`:
+In omni-inventory, the stock balance table (inv_stock_balance) is a real-time projection; the immutable stock movement table (inv_stock_movement) is the audit truth. Every receipt, QC release, rejection, sales reservation, delivery issue, manufacturing material issue, completion receipt, or stocktake adjustment must produce an immutable movement record carrying a unique idempotency key sourceActionId:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PendingQC: Goods Receipt (pendingQty +6)
-    PendingQC --> Available: QC Pass (availableQty +N, recalc avg unit cost)
-    PendingQC --> Rejected: QC Fail (rejectedQty +N)
-    Available --> SalesReserved: Sales Order Reserve (reservedQty +4, free=available-reserved)
-    SalesReserved --> Issued: Deduct availableQty/reservedQty & transfer cost
-    Available --> Stocktake: Surplus/shortage immutable movement → Finance 2-step approval
+    [*] --> PendingBucket_pendingQty: Purchase receipt into pending QC
+    PendingBucket_pendingQty --> AvailableBucket_availableQty: QC pass (recompute avgCost)
+    PendingBucket_pendingQty --> RejectedBucket_rejectedQty: QC fail to rejected bucket
+    AvailableBucket_availableQty --> SalesReserved_reservedQty: Sales order reservation (free = available - reserved)
+    SalesReserved_reservedQty --> FormalIssue: Deduct availableQty & reservedQty<br/>Post COGS at current avgCost
+    AvailableBucket_availableQty --> MfgMaterialIssue: Sync Feign deduction (negative stock forbidden)
+    AvailableBucket_availableQty --> StocktakeAdjustment: Overage/shortage immutable movement → Finance 2-stage approval
 ```
 
-## 2. Why Strictly Forbid "Negative Stock" and "Direct Balance Updates"?
+### Two Commonly Confused Boundaries
 
-::: warning The Hidden Disaster of Negative Stock: Moving Weighted Average Cost Explodes Instantly
-Suppose stock is allowed to drop to `-5` units with a value of `-500`, and then `5` new units arrive at a unit price of `120` (total value `600`). The quantity becomes `0`, yet the total inventory value becomes `+100`—**there is not a single item in the warehouse, yet the books show 100 in inventory assets out of thin air!** That is why enterprise ERPs must enforce "no negative stock" as a hard red line at both the database and business layers.
+1. Three physical buckets + sales reservation occupancy (never mixed): The three mutually exclusive physical buckets on inv_stock_balance are pendingQty (pending QC), availableQty (available), and rejectedQty (rejected). reservedQty is NOT a fourth physical bucket—it is the sales-order reservation occupancy carved inside availableQty (free-to-promise quantity = availableQty - reservedQty; production work-order reservations are not currently included).
+2. Current governance boundary of warehouses vs. locations: Physical warehouses (inv_warehouse) and child locations (inv_location) have dedicated reference-data management screens, but locations currently serve as reference master data only and are not yet part of book-balance or movement-valuation dimensions.
+
+![Warehouse and location governance with the create-warehouse dialog](../images/en-US/inventory-warehouse-create-dialog.png)
+
+## 2. Why Negative Stock and Direct Balance Edits Are Strictly Forbidden
+
+::: warning The Hidden Catastrophe of Negative Stock: Moving-Average Cost Explodes Instantly
+Suppose stock is allowed to drop to -5 units at -500 value, followed by a new receipt of 5 units at 120 each (600 total). Quantity returns to 0, yet total inventory value becomes +100—zero goods sit on the shelf while 100 of phantom inventory asset remains on the books! That is why enterprise ERP enforces "no negative stock" as both a row-level lock and a hard business red line.
 :::
 
-1. **Three Physical Buckets + Sales Reservation Occupancy (Never Mixed)**: `inv_stock_balance` is physically divided into three mutually exclusive physical buckets—`pendingQty` (pending QC), `availableQty` (available), and `rejectedQty` (rejected); meanwhile, **`reservedQty` is sales-order reservation occupancy inside `availableQty`** (free available quantity = `availableQty - reservedQty`, currently used only for sales reservations and not for production work-order reservations). Goods that have not passed QC release can never be claimed by sales or the shop floor; storage locations (`inv_location`) are currently maintained as reference data only and do not enter book-to-physical accounting dimensions.
-2. **Moving Weighted Average, Zero-Out Rounding Protection, and Historical Recalculation**:
-   - Each qualified receipt recalculates and persists `avgCost` using `newUnitCost = (previousStockValue + receiptValue) / (previousAvailableQty + receiptQty)`, and issues and material picks uniformly carry cost at the current `avgCost`;
-   - When a zero-out issue produces a tiny decimal rounding remainder, remainders `<= 0.01` may be absorbed (recorded in `omni_inventory_issue_rounding_total{result="absorbed"}`), whereas out-of-tolerance valuation anomalies reject the issue and write to `inv_issue_valuation_exception`, while controlled historical valuation recalculation is also supported.
-3. **Opening Balances, Out-of-Order QC Retry, and Two-Phase Stocktake Closure**:
-   - Opening stock setup lands via `inv_opening_batch` through Finance's unified opening API;
-   - Out-of-order purchase QC events first land in `waiting_receipt` and are automatically resumed into stock by the system job `warehouseReceiptRetryHandler`;
-   - Stocktakes support slicing by warehouse/batch; upon confirmation they generate immutable stocktake movements and push to Finance's pending subledger (`fin_stocktake_pending`), after which Finance initiates the dedicated `erp-stocktake-resolution` approval workflow to generate the reclassification secondary voucher, preventing unauthorized balance edits.
+### Moving-Average Costing, Zero-Out Tail Absorption & Controlled Recalculation
 
-## 3. Live Verification Entry Points
+- Receipt recalculation formula: On every qualified receipt, avgCost recalculates immediately as newUnitCost = (priorStockValue + receiptValue) / (priorAvailableQty + receiptQty). All quantity, unit cost, and amount columns use DECIMAL in the database and decimal strings in JSON contracts.
+- Zero-out issue rounding tail guard (`<= 0.01`): Across split partial issues, decimal rounding can leave a fraction-of-a-cent tail when the final issue brings quantity to zero. The system automatically absorbs tiny tails `<= 0.01` (emitting metric omni_inventory_issue_rounding_total{result="absorbed"}). If the tail exceeds the limit or valuation becomes anomalous, the system rejects the issue and records it in inv_issue_valuation_exception, while also supporting controlled historical valuation recalculation.
 
-To view balance cards, receipt posting traceability, and stocktake screenshots from a live environment, read the [Warehouse & Inventory Management Tutorial](usage-inventory.en.md) and [Inventory Engineering Facts](../inventory.en.md).
+![Real-time inventory balances and moving-average unit cost view](../images/en-US/inventory-balance-avg-cost.png)
+
+## 3. Out-of-Order QC Retry, Opening Balances & Two-Stage Stocktake Closure
+
+### 1. Out-of-Order Procurement QC Retry (warehouseReceiptRetryHandler)
+In distributed asynchronous flows, a procurement "QC passed" event can occasionally arrive before the corresponding "goods receipt" event. Instead of dropping the message or dead-lettering it, the system parks it safely in waiting_receipt state. omni-inventory's XXL-JOB system handler warehouseReceiptRetryHandler (port 9909) periodically scans parked records and automatically resumes put-away once the receipt lands, observable via omni_inbox_operations_total{destination="inventory-warehouse-receipt"}.
+
+### 2. Finance-Driven Inventory Opening Balances
+Pre-go-live stock balances are never written via manual table edits; they are ingested through Finance's unified opening-cutover flow calling /api/internal/inventory/openings into inv_opening_batch, keeping inventory opening levels strictly aligned with the GL opening watermark.
+
+### 3. Two-Stage Stocktake Variance Approval Loop
+When a physical count uncovers an overage or shortage, warehouse staff record the counted quantity and reason on the "Stocktake" page:
+1. Stage 1 (Inventory confirmation): Immediately generates an immutable stocktake movement (inv_stock_movement) and publishes it via Outbox topic inventory-stock-movement-event to omni-finance, posting a pending suspense voucher into fin_stocktake_pending.
+2. Stage 2 (Finance approval & reclassification): Finance initiates the dedicated erp-stocktake-resolution workflow under "Stocktake Variance Accounting"; once approved by ERP_STOCKTAKE_APPROVER, a secondary reclassification voucher clears the suspense balance—eliminating unilateral write-offs by warehouse operators.
+
+![Stocktake entry dialog: recording counted quantity, source document number, and variance reason to create an immutable movement](../images/en-US/inventory-stocktake-dialog.png)
+
+![Stocktake result tracking view: displaying book, counted, and variance quantities, adjustment amount, and linked immutable movement ID](../images/en-US/inventory-stocktake-result.png)
+
+## Further Reading
+
+- Previous: [2. Sales Fulfillment (O2C), Four-Layer Order Guardrails & Partner Credit Control](erp-sales-o2c-credit.en.md)
+- Next: [4. Manufacturing Execution: MRP Net Shortage, Work-Order Lifecycle & WIP Costing](erp-manufacturing-mrp-wip.en.md)
+- Daily Operations: [Warehouse & Inventory Tutorial](usage-inventory.en.md) · Engineering Truth: [Inventory Service Spec](../inventory.en.md)

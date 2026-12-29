@@ -41,8 +41,12 @@ A new record starts PENDING, with failure count 0 and default maximum failure co
 
 msgId identifies this message record. msgKey is a business key for investigation, not an automatically enforced unique idempotency constraint. Repeated calls to send can create new records; business entry points still need request idempotency.
 
+![Outbox persistence and schema relationship: explicit tenantId validation, PENDING initial state, and Liquibase-managed migrations](../images/en-US/evidence-common-mqlog-outbox.png)
+
 ## Step 3: verify commit and sending separately
 
 In a legitimate business transaction, verify that rollback leaves neither the business change nor a pending Outbox record, and that commit leaves the record. Then separately verify relay sending, consumer processing, and duplicate consumption. Inserting a demonstration row alone proves no business-transaction atomicity.
+
+![Message records query screen: verify Outbox rows, msgId values, and delivery states across stages after business commit](../images/en-US/platform-mq-messages.png)
 
 Next, follow [claiming, retries, and consumption](mq-relay.en.md).

@@ -5,21 +5,21 @@
 
 [中文](srm.md) · [English](srm.en.md) · [日本語](srm.jp.md) · [한국어](srm.kr.md)
 
-SRM はサプライヤーの登録審査、分類・等級、業績評価、リスク、ポータルを扱う独立サービス `omni-srm` です。調達実行と資産管理は既存の `omni-procurement`、`omni-asset` が担当します。SRM は内部契約で見積に参加しますが、発注や資産処分を所有しません。
+SRM はサプライヤーの登録審査、分類・等級、業績評価、リスク、ポータルを扱う独立サービス omni-srm です。調達実行と資産管理は既存の omni-procurement、omni-asset が担当します。SRM は内部契約で見積に参加しますが、発注や資産処分を所有しません。
 
 ## 1. サービス境界
 
 | 項目 | 値 |
 |---|---|
-| Maven モジュール | `omni-srm` |
-| サービスポート | `8105` |
-| 管理ポート | `19905` |
-| XXL-JOB 実行器 | `omni-srm / 9905` |
-| DB | `omni_srm` |
-| Gateway | `/api/srm/**` → `lb://omni-srm` |
+| Maven モジュール | omni-srm |
+| サービスポート | 8105 |
+| 管理ポート | 19905 |
+| XXL-JOB 実行器 | omni-srm / 9905 |
+| DB | omni_srm |
+| Gateway | `/api/srm/**` → lb://omni-srm |
 | Redis | DB 0、Auth 共通 XSS キャッシュキー |
 
-依存：`omni-common-service`、`omni-common-core`、`omni-common`、`omni-common-mybatis`、`omni-common-redis`、`omni-common-operlog`、`omni-common-job`、`omni-common-mqlog`。`omni-common-workflow` に依存せず、Flowable を組み込みません。承認ランタイムとテーブルは独立 Workflow に属します。サービス間通信は OpenFeign と `X-Internal-Token`、`X-Tenant-Id` を使い、Auth DB を直接読みません。表のポートはソースの既定値であり、現在の稼働健全性の証明ではありません。
+依存：omni-common-service、omni-common-core、omni-common、omni-common-mybatis、omni-common-redis、omni-common-operlog、omni-common-job、omni-common-mqlog。omni-common-workflow に依存せず、Flowable を組み込みません。承認ランタイムとテーブルは独立 Workflow に属します。サービス間通信は OpenFeign と X-Internal-Token、X-Tenant-Id を使い、Auth DB を直接読みません。表のポートはソースの既定値であり、現在の稼働健全性の証明ではありません。
 
 ## 2. ドメインモデル
 
@@ -27,12 +27,12 @@ SRM はサプライヤーの登録審査、分類・等級、業績評価、リ�
 
 | 集約 | テーブル | 責務 |
 |---|---|---|
-| Supplier | `srm_supplier`、`srm_supplier_contact`、`srm_supplier_qualification`、`srm_supplier_bank_account` | 基本データと子資源 |
-| Evaluation | `srm_evaluation_template`、`srm_evaluation_dimension`、`srm_evaluation`、`srm_evaluation_item` | テンプレート、次元、評価と項目 |
-| Risk | `srm_risk_indicator`、`srm_risk_assessment`、`srm_risk_indicator_type`、`srm_risk_criterion`、`srm_risk_score_threshold` | 指標、総合履歴、動的設定 |
-| Portal | `srm_supplier_invite`、`srm_supplier_enrollment`、`srm_supplier_portal_user` | 招待、ロール Saga、アカウント関連 |
-| Quotation | `srm_quotation`、`srm_quotation_line`、`srm_quotation_request` | 見積スナップショット、明細、永続要求台帳 |
-| Inbox | `srm_event_inbox` | 消費の冪等記録 |
+| Supplier | srm_supplier、srm_supplier_contact、srm_supplier_qualification、srm_supplier_bank_account | 基本データと子資源 |
+| Evaluation | srm_evaluation_template、srm_evaluation_dimension、srm_evaluation、srm_evaluation_item | テンプレート、次元、評価と項目 |
+| Risk | srm_risk_indicator、srm_risk_assessment、srm_risk_indicator_type、srm_risk_criterion、srm_risk_score_threshold | 指標、総合履歴、動的設定 |
+| Portal | srm_supplier_invite、srm_supplier_enrollment、srm_supplier_portal_user | 招待、ロール Saga、アカウント関連 |
+| Quotation | srm_quotation、srm_quotation_line、srm_quotation_request | 見積スナップショット、明細、永続要求台帳 |
+| Inbox | srm_event_inbox | 消費の冪等記録 |
 
 図は主な論理関連です。クロス DB 外部キーを示すものでも、全テーブルを描く要件でもありません。
 
@@ -54,16 +54,20 @@ erDiagram
     SRM_RISK_INDICATOR_TYPE ||--o{ SRM_RISK_CRITERION : 基準
 ```
 
+下図は、SRM サプライヤーマスタ一覧と登録審査状態管理画面を示しています。
+
+![SRM サプライヤーマスタと登録審査状態一覧画面](images/ja-JP/srm-suppliers.png)
+
 ### 2.2 フィールドと担当
 
 - 全 `srm_*` に tenant_id があります。owner_user_id/owner_unit_id を直接使う認可ルートは Supplier と Evaluation のみです。連絡先、資格、銀行口座、リスク、見積は親経由、評価項目は Evaluation 経由、見積明細は Quotation→Supplier 経由でスコープを継承します。存在しない owner 列を SQL に追加しません。
 - 認可ルートと可変業務行は version/deleted と監査列を使います。設定表と冪等台帳は個別 schema に従い、全書込みを同じクライアント version コマンドとみなしません。
 - userId/unitId は Auth が管理し、クライアント ownerUnitId は信頼しません。supplier_no は DB ID から生成し MAX+1 は禁止です。正規化 credit_code はテナント内一意で、ポータル登録では必須です。
-- ポータル user_id は `srm_supplier_portal_user` で関連付け、内部 owner に入れません。新規ポータルサプライヤーの内部 owner は初期状態で空です。
+- ポータル user_id は srm_supplier_portal_user で関連付け、内部 owner に入れません。新規ポータルサプライヤーの内部 owner は初期状態で空です。
 - Supplier は番号、名称/normalized_name、種類、業種、信用コード、Web、電話、メール、地域、住所、分類、等級、状態、割当/評価時刻に加え、インスタンス、要求、業務キー、モデル、試行番号、開始状態を保持します。
 - 有効な主要連絡先と既定銀行口座は各一件で、tenant + primary_supplier_guard 一意制約で保証します。子表に内部 owner スナップショットはありません。Evaluation owner は作成時に Supplier から取得し、担当移管時に同一トランザクションで同期する可変権限スナップショットで、過去の点数は変えません。
 - PortalUser は tenant + user_id で一意です。Enrollment は tenant + request_id で冪等、active_user_guard で活動中の申請を制限します。招待の生トークンは作成時だけ返し、DB は SHA-256 摘要を保存し、version 条件付き SQL で利用数を原子的に増やします。
-- 日時は `yyyy-MM-dd HH:mm:ss`。見積の十進文字列 JSON と精度は第 9 節に従います。
+- 日時は yyyy-MM-dd HH:mm:ss。見積の十進文字列 JSON と精度は第 9 節に従います。
 
 ## 3. セキュリティ
 
@@ -75,7 +79,7 @@ Gateway の RS256 JWT 検証と信頼済み識別ヘッダー上書き → 共�
 
 ### 3.2 永続化とスコープ
 
-共通 `ServicePersistenceAutoConfiguration` がインターセプタを組み立て、SRM は `SrmTenantTablePolicy` と `SrmDataPermissionHandler` を提供します。
+共通 ServicePersistenceAutoConfiguration がインターセプタを組み立て、SRM は SrmTenantTablePolicy と SrmDataPermissionHandler を提供します。
 
 ```text
 TenantLineInnerInterceptor → DataPermissionInterceptor → OptimisticLockerInnerInterceptor → PaginationInnerInterceptor
@@ -85,10 +89,10 @@ TenantLine は srm_* のみを処理します。sys_mq_message は二種類の�
 
 | dataScope | ルート条件 |
 |---|---|
-| `SELF` | `owner_user_id = currentUserId` |
-| `DEPT` | `owner_unit_id = primaryUnitId` |
-| `DEPT_AND_BELOW / CUSTOM` | `owner_unit_id IN accessibleUnitIds` |
-| `TENANT / ALL` | owner 条件なし、TenantLine 保持 |
+| SELF | owner_user_id = currentUserId |
+| DEPT | owner_unit_id = primaryUnitId |
+| DEPT_AND_BELOW / CUSTOM | owner_unit_id IN accessibleUnitIds |
+| TENANT / ALL | owner 条件なし、TenantLine 保持 |
 
 表は認可ルートの条件で、子は親の EXISTS/JOIN で継承します。テンプレート、ディメンション、リスク設定はテナント共有で、内部 owner 条件を使いません。
 
@@ -96,7 +100,7 @@ TenantLine は srm_* のみを処理します。sys_mq_message は二種類の�
 
 既存業務行の変更は可視なテナント行を読み、状態/関連を確認して、実更新に id/version/deleted と更新行数確認を使います。DataPermission は AccessGuard を代替せず、専用 SQL は owner 条件を除外し得ます。番号補完、連鎖更新、台帳、共有設定は別経路で、全コマンドがクライアント version を受けるわけではありません。
 
-内部 owner 資源は同じ完全コードの `@PreAuthorize` と `@ServiceDataScope` を使います。ポータルはロール・権限・現在アカウント関連、リスク設定はテナント識別と設定権限で認可し、owner アスペクトを機械的に適用しません。業務変更は `@OperLog` を記録します。
+内部 owner 資源は同じ完全コードの @PreAuthorize と @ServiceDataScope を使います。ポータルはロール・権限・現在アカウント関連、リスク設定はテナント識別と設定権限で認可し、owner アスペクトを機械的に適用しません。業務変更は @OperLog を記録します。
 
 入れ子の SrmPermissionScopeExecutor/SrmPortalScope は finally で元の範囲を復元し、外側アスペクト/識別フィルターが最後に消去します。ServiceIdentityContext と ServiceDataScopeContext は両方存在し、テナント関連のスレッドコンテキストがないとは言えません。
 
@@ -104,28 +108,28 @@ TenantLine は srm_* のみを処理します。sys_mq_message は二種類の�
 
 | 資源 | API 権限 |
 |---|---|
-| 概要 | `srm:overview:list` |
-| サプライヤー | `srm:supplier:list/create/update/delete/withdraw/cancel/suspend/resume/blacklist/restore/eliminate/transfer` |
-| 連絡先 | `srm:contact:list/create/update/delete` |
-| 資格 | `srm:qualification:list/create/update/delete` |
-| 銀行口座 | `srm:bank-account:list/create/update/delete` |
-| 評価 | `srm:evaluation:list/create/view` |
-| リスク | `srm:risk:list/update/assess` |
-| リスク設定 | `srm:risk:config:list/update` |
-| 招待 | `srm:invite:list/create/revoke · srm:portal:invite` |
-| 担当候補 | `srm:owner:list` |
-| PII | `srm:pii:view` |
-| ポータル | `srm:portal:enroll/profile/evaluation/quotation` |
+| 概要 | srm:overview:list |
+| サプライヤー | srm:supplier:list/create/update/delete/withdraw/cancel/suspend/resume/blacklist/restore/eliminate/transfer |
+| 連絡先 | srm:contact:list/create/update/delete |
+| 資格 | srm:qualification:list/create/update/delete |
+| 銀行口座 | srm:bank-account:list/create/update/delete |
+| 評価 | srm:evaluation:list/create/view |
+| リスク | srm:risk:list/update/assess |
+| リスク設定 | srm:risk:config:list/update |
+| 招待 | srm:invite:list/create/revoke · srm:portal:invite |
+| 担当候補 | srm:owner:list |
+| PII | srm:pii:view |
+| ポータル | srm:portal:enroll/profile/evaluation/quotation |
 
 斜線は複数の完全コードの略記で、一個の権限ではありません。submit は srm:supplier:create を使います。承認タスクは Workflow が処理し、現行 SRM Controller に approve/reject エンドポイントはありません。
 
 | ロール | シード範囲 | 機能 |
 |---|---|---|
-| `SRM_ADMIN` | `TENANT` | テナント内管理、代理のセルフサービス見積は含まない |
-| `PROCUREMENT_MANAGER` | `DEPT_AND_BELOW` | 部門・下位部門、評価とリスク |
-| `PROCUREMENT_STAFF` | `SELF` | 担当業務と日常操作。設定は機能権限によるテナント共有 |
-| `SUPPLIER` | `SELF` | ポータル資料、業績、見積。ACTIVE 関連も必要 |
-| `SUPER_ADMIN` | `ALL` | 全権限ツリー、データは現テナント、ポータルなりすまし不可 |
+| SRM_ADMIN | TENANT | テナント内管理、代理のセルフサービス見積は含まない |
+| PROCUREMENT_MANAGER | DEPT_AND_BELOW | 部門・下位部門、評価とリスク |
+| PROCUREMENT_STAFF | SELF | 担当業務と日常操作。設定は機能権限によるテナント共有 |
+| SUPPLIER | SELF | ポータル資料、業績、見積。ACTIVE 関連も必要 |
+| SUPER_ADMIN | ALL | 全権限ツリー、データは現テナント、ポータルなりすまし不可 |
 
 正式 auth.sql の既定テナント用シード例で、全新規テナントにこれらのロールがある証拠ではありません。USER は portal enroll のみです。profile/evaluation/quotation は SUPPLIER、対応権限、現在のテナント/ユーザーの ACTIVE PortalUser も必要です。内部管理者は代理見積できず、SUPER_ADMIN だけでもポータル主体になりすませません。複数ロールは実際の権限集合で管理入口を判定します。
 
@@ -133,7 +137,7 @@ TenantLine は srm_* のみを処理します。sys_mq_message は二種類の�
 
 サプライヤー専用一覧は常にマスク VO を使います。サプライヤー詳細/360、連絡先・銀行口座の一覧/詳細は srm:pii:view で電話、メール、口座番号を扱い、全一覧が常時マスクとは限りません。住所など未マスク項目に汎用秘匿化の保証はありません。ポータル profile はロール/権限/ACTIVE 関連を確認して自身の電話/メールを返します。旧文書の portal contacts/qualifications/bank-accounts API は現行にありません。
 
-`omni.service.xss.enabled=true` は共通 CachedServiceXssConfigProvider と Redis DB 0 の xss:enabled:{tenantId}/xss:rules:{tenantId} を使います。キャッシュ異常は Auth に照会し、失敗時は安全基準を使いつつ権威設定の enabled を尊重します。SRM 独自 SPI や確認済み srm: 業務キャッシュ接頭辞はありません。備考はプレーンテキストで v-html を使いません。
+omni.service.xss.enabled=true は共通 CachedServiceXssConfigProvider と Redis DB 0 の xss:enabled:{tenantId}/xss:rules:{tenantId} を使います。キャッシュ異常は Auth に照会し、失敗時は安全基準を使いつつ権威設定の enabled を尊重します。SRM 独自 SPI や確認済み srm: 業務キャッシュ接頭辞はありません。備考はプレーンテキストで v-html を使いません。
 
 OperLog は明示的なフィールド規則に従い、任意 PII の認識保証はありません。登録はスナップショットを無効化し inviteToken/creditCode/phone/email を除外します。作成時の招待トークンもログに残しません。非同期汎用ログはドメイン状態、評価、Inbox の事実を代替しません。
 
@@ -153,7 +157,7 @@ APPROVED / SUSPENDED → BLACKLISTED（pre_blacklist_status と blacklisted=1 �
 APPROVED/SUSPENDED → ELIMINATED（終端）
 ```
 
-> **BP-MDM-2026 直交ブラックリスト（`0004`）**：`srm_supplier` に `blacklisted`、`pre_blacklist_status`、`blacklist_reason`、`blacklisted_time` を追加し、`SrmStateMachine` は `SUSPENDED ↔ BLACKLISTED` の遷移に対応。解除時は（一律 `APPROVED` に戻すのではなく）ブラックリスト登録前の状態を正確に復元し、専用状態イベントを伴わない解除時は `srm.supplier.updated.v1` を補完発行します。登録審査承認時は `TMP-` 仮番号を自動本登録化し、初回の総合リスク評価を初期化します。
+> BP-MDM-2026 直交ブラックリスト（0004）：srm_supplier に blacklisted、pre_blacklist_status、blacklist_reason、blacklisted_time を追加し、SrmStateMachine は SUSPENDED ↔ BLACKLISTED の遷移に対応。解除時は（一律 APPROVED に戻すのではなく）ブラックリスト登録前の状態を正確に復元し、専用状態イベントを伴わない解除時は srm.supplier.updated.v1 を補完発行します。登録審査承認時は TMP- 仮番号を自動本登録化し、初回の総合リスク評価を初期化します。
 
 管理者 create、却下後 submit、ポータルロール成功処理はローカルトランザクション内で SupplierWorkflowCoordinator を同期呼出しします。モデル解決は開始例外捕捉より先で、不在/未公開/照会失敗は作成や Saga 結果をロールバックし得ます。開始呼出し失敗では FAILED 記録を試み、PENDING_REVIEW/FAILED がコミットされ得ます。markStarted/markFailed は REQUIRED で、コミット後開始や分散原子性ではありません。
 
@@ -167,7 +171,7 @@ submit/profile-submit は REJECTED のみで新試行を作ります。PENDING_R
 
 可視な APPROVED サプライヤーと完全な内部 owner が必要です。要求は supplierId/evaluationPeriod/items で、クライアント supplier version は受けず、ロック行の DB version を使います。
 
-初期化は既定テンプレート一個と品質/納期/価格/サービスの 30/30/20/20 を維持します。テンプレート読込も設定修復を行い得るため書込みゼロではありません。項目は有効ディメンションを重複なく完全網羅し、点数 1–5（保存 DECIMAL(3,1)）、正の重み合計 100 です。`SUM(score / 5 × weight)` を HALF_UP 二桁に丸め、範囲 20–100、≥90 STRATEGIC、≥75 PREFERRED、≥60 QUALIFIED、その他 ELIMINATED です。この level_code は Supplier のライフサイクルを直接終了させません。
+初期化は既定テンプレート一個と品質/納期/価格/サービスの 30/30/20/20 を維持します。テンプレート読込も設定修復を行い得るため書込みゼロではありません。項目は有効ディメンションを重複なく完全網羅し、点数 1–5（保存 DECIMAL(3,1)）、正の重み合計 100 です。SUM(score / 5 × weight) を HALF_UP 二桁に丸め、範囲 20–100、≥90 STRATEGIC、≥75 PREFERRED、≥60 QUALIFIED、その他 ELIMINATED です。この level_code は Supplier のライフサイクルを直接終了させません。
 
 同一トランザクションで Evaluation/Items、等級/直近評価時刻、srm.evaluation.completed.v1 Outbox を保存します。評価項目は追加のみで、既定テンプレートの動的管理 UI はありません。独立履歴は最大 100 件、360 は直近五件です。
 
@@ -199,24 +203,24 @@ Auth は SUPPLIER、要求台帳、結果 Outbox を原子的に保存し、完�
 
 ### 5.2 現行パス
 
-78 個のメソッド/パスは現行別名を含み、`/api/srm` からの相対パスを各項に完全記載しています。
+78 個のメソッド/パスは現行別名を含み、/api/srm からの相対パスを各項に完全記載しています。
 
 | Controller | メソッドとパス |
 |---|---|
-| サプライヤー分析 (SupplierInsightController) | `GET /supplier/{supplierId}/evaluation/history` · `GET /supplier/{supplierId}/risk` · `GET /supplier/{supplierId}/performance`（`ProcurementInternalClient` 経由で購買履行統計を集約） |
-| サプライヤー (SupplierController) | `GET /supplier/list` · `GET /supplier/{id}` · `GET /supplier/{id}/overview` · `POST /supplier` · `PUT /supplier/{id}` · `POST /supplier/{id}/transfer` · `DELETE /supplier/{id}` · `POST /supplier/{id}/submit` · `POST /supplier/{id}/withdraw` · `POST /supplier/{id}/cancel` · `POST /supplier/{id}/suspend` · `POST /supplier/{id}/resume` · `POST /supplier/{id}/restore-from-blacklist` · `POST /supplier/{id}/restore` · `POST /supplier/{id}/blacklist` · `POST /supplier/{id}/eliminate` |
-| リスク設定 (RiskIndicatorConfigController) | `GET /risk/config/types` · `POST /risk/config/types` · `PUT /risk/config/types/{id}` · `DELETE /risk/config/types/{id}` · `POST /risk/config/criteria` · `PUT /risk/config/criteria/{id}` · `DELETE /risk/config/criteria/{id}` · `GET /risk/config/thresholds` · `PUT /risk/config/thresholds` |
-| リスク (RiskController) | `GET /risk/list` · `GET /risk/indicators/{supplierId}` · `PUT /risk/indicator/{id}` · `POST /risk/assessment/{supplierId}` · `GET /risk/assessment/history/{supplierId}` |
-| 資格 (QualificationController) | `GET /supplier/{supplierId}/qualification` · `GET /supplier/{supplierId}/qualification/list` · `GET /supplier/{supplierId}/qualification/{id}` · `POST /supplier/{supplierId}/qualification` · `PUT /supplier/{supplierId}/qualification/{id}` · `DELETE /supplier/{supplierId}/qualification/{id}` |
-| ポータル見積 (PortalQuotationController) | `GET /portal/quotation/invitations` · `GET /portal/quotation/invitations/{rfqId}` · `POST /portal/quotation` |
-| 招待・別名 (PortalInviteController) | `GET /portal/invite` · `GET /portal/invite/list` · `GET /invite` · `GET /invite/list` · `POST /portal/invite` · `POST /invite` · `POST /portal/invite/{inviteId}/revoke` · `POST /invite/{inviteId}/revoke` |
-| ポータル評価 (PortalEvaluationController) | `GET /portal/evaluations` · `GET /portal/evaluations/history` |
-| ポータル登録/資料 (PortalController) | `POST /portal/enroll` · `GET /portal/enrollment` · `POST /portal/enrollment/retry` · `GET /portal/profile` · `PUT /portal/profile` · `POST /portal/profile/submit` |
-| 概要 (OverviewController) | `GET /overview/summary` · `GET /overview/risk-dashboard` |
-| 担当候補 (OptionsController) | `GET /options/owners` |
-| 評価 (EvaluationController) | `GET /evaluation/list` · `GET /evaluation/{id}` · `GET /evaluation/supplier/{supplierId}` · `GET /evaluation/template/default/dimensions` · `POST /evaluation` |
-| 連絡先 (ContactController) | `GET /supplier/{supplierId}/contact` · `GET /supplier/{supplierId}/contact/list` · `GET /supplier/{supplierId}/contact/{id}` · `POST /supplier/{supplierId}/contact` · `PUT /supplier/{supplierId}/contact/{id}` · `DELETE /supplier/{supplierId}/contact/{id}` |
-| 銀行口座 (BankAccountController) | `GET /supplier/{supplierId}/bank-account` · `GET /supplier/{supplierId}/bank-account/list` · `GET /supplier/{supplierId}/bank-account/{id}` · `POST /supplier/{supplierId}/bank-account` · `PUT /supplier/{supplierId}/bank-account/{id}` · `DELETE /supplier/{supplierId}/bank-account/{id}` |
+| サプライヤー分析 (SupplierInsightController) | GET /supplier/{supplierId}/evaluation/history · GET /supplier/{supplierId}/risk · GET /supplier/{supplierId}/performance（ProcurementInternalClient 経由で購買履行統計を集約） |
+| サプライヤー (SupplierController) | GET /supplier/list · GET /supplier/{id} · GET /supplier/{id}/overview · POST /supplier · PUT /supplier/{id} · POST /supplier/{id}/transfer · DELETE /supplier/{id} · POST /supplier/{id}/submit · POST /supplier/{id}/withdraw · POST /supplier/{id}/cancel · POST /supplier/{id}/suspend · POST /supplier/{id}/resume · POST /supplier/{id}/restore-from-blacklist · POST /supplier/{id}/restore · POST /supplier/{id}/blacklist · POST /supplier/{id}/eliminate |
+| リスク設定 (RiskIndicatorConfigController) | GET /risk/config/types · POST /risk/config/types · PUT /risk/config/types/{id} · DELETE /risk/config/types/{id} · POST /risk/config/criteria · PUT /risk/config/criteria/{id} · DELETE /risk/config/criteria/{id} · GET /risk/config/thresholds · PUT /risk/config/thresholds |
+| リスク (RiskController) | GET /risk/list · GET /risk/indicators/{supplierId} · PUT /risk/indicator/{id} · POST /risk/assessment/{supplierId} · GET /risk/assessment/history/{supplierId} |
+| 資格 (QualificationController) | GET /supplier/{supplierId}/qualification · GET /supplier/{supplierId}/qualification/list · GET /supplier/{supplierId}/qualification/{id} · POST /supplier/{supplierId}/qualification · PUT /supplier/{supplierId}/qualification/{id} · DELETE /supplier/{supplierId}/qualification/{id} |
+| ポータル見積 (PortalQuotationController) | GET /portal/quotation/invitations · GET /portal/quotation/invitations/{rfqId} · POST /portal/quotation |
+| 招待・別名 (PortalInviteController) | GET /portal/invite · GET /portal/invite/list · GET /invite · GET /invite/list · POST /portal/invite · POST /invite · POST /portal/invite/{inviteId}/revoke · POST /invite/{inviteId}/revoke |
+| ポータル評価 (PortalEvaluationController) | GET /portal/evaluations · GET /portal/evaluations/history |
+| ポータル登録/資料 (PortalController) | POST /portal/enroll · GET /portal/enrollment · POST /portal/enrollment/retry · GET /portal/profile · PUT /portal/profile · POST /portal/profile/submit |
+| 概要 (OverviewController) | GET /overview/summary · GET /overview/risk-dashboard |
+| 担当候補 (OptionsController) | GET /options/owners |
+| 評価 (EvaluationController) | GET /evaluation/list · GET /evaluation/{id} · GET /evaluation/supplier/{supplierId} · GET /evaluation/template/default/dimensions · POST /evaluation |
+| 連絡先 (ContactController) | GET /supplier/{supplierId}/contact · GET /supplier/{supplierId}/contact/list · GET /supplier/{supplierId}/contact/{id} · POST /supplier/{supplierId}/contact · PUT /supplier/{supplierId}/contact/{id} · DELETE /supplier/{supplierId}/contact/{id} |
+| 銀行口座 (BankAccountController) | GET /supplier/{supplierId}/bank-account · GET /supplier/{supplierId}/bank-account/list · GET /supplier/{supplierId}/bank-account/{id} · POST /supplier/{supplierId}/bank-account · PUT /supplier/{supplierId}/bank-account/{id} · DELETE /supplier/{supplierId}/bank-account/{id} |
 
 ### 5.3 サプライヤー360
 
@@ -228,13 +232,13 @@ DomainEventEnvelope は eventId/eventType/occurredAt/tenantId/producer、aggrega
 
 作成/移管の OwnerResolver は Auth の有効な同テナントユーザー、主組織、割当範囲を確認し、他者指定には transfer 権限も必要です。OwnerEnricher は重複除去後ユーザー/組織を別バッチで照会します。例外時は ID/空名称を保ち得ますが権限を広げず、全 Feign が DB トランザクション外とは保証しません。
 
-内部担当者には、現在のテナントで `deleted=0` のポータル関連付けがあってはなりません。`ACTIVE` / `INACTIVE` の両方を除外します。`OwnerOptionServiceImpl` は候補数を制限する前にポータルアカウントを一括除外します。`SrmOwnerResolver` は作成/移管の対象を再確認し、関連付けがあれば 403、ポータル身元の件数が null なら 503 を返します。正当な内部移管では、正式な業務トランザクションでサプライヤーと関連評価の担当者を同期します。
+内部担当者には、現在のテナントで deleted=0 のポータル関連付けがあってはなりません。ACTIVE / INACTIVE の両方を除外します。OwnerOptionServiceImpl は候補数を制限する前にポータルアカウントを一括除外します。SrmOwnerResolver は作成/移管の対象を再確認し、関連付けがあれば 403、ポータル身元の件数が null なら 503 を返します。正当な内部移管では、正式な業務トランザクションでサプライヤーと関連評価の担当者を同期します。
 
-`ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId)` は明示的 tenantId と既定 REQUIRED でローカル Outbox を書き、Relay が後から Broker に送ります。Relay 停止は Outbox 停止ではありません。eventId は DomainEventEnvelope 最上位の msgKey、Outbox msgId は別生成です。消費者はイベント/意図を原子的に処理します。payload は明示的 ID、版、状態、点数、金額スナップショットを含められますが、完全口座/連絡情報/招待トークンは含めません。
+ReliableMessageRelay.send("srm-domain-out-0", envelope, tenantId, eventId) は明示的 tenantId と既定 REQUIRED でローカル Outbox を書き、Relay が後から Broker に送ります。Relay 停止は Outbox 停止ではありません。eventId は DomainEventEnvelope 最上位の msgKey、Outbox msgId は別生成です。消費者はイベント/意図を原子的に処理します。payload は明示的 ID、版、状態、点数、金額スナップショットを含められますが、完全口座/連絡情報/招待トークンは含めません。
 
-現在計 **13 種の Outbox イベント**を配信しています（`srm.supplier.updated.v1` は `SupplierServiceImpl` の管理画面変更およびブラックリスト解除時に補完発行され、`omni-master` の信用コード/名称による名寄せに利用されます。なおポータルの `PUT /portal/profile` による資料変更では現時点で `updated.v1` は発行されません）：
+現在計 13 種の Outbox イベントを配信しています（srm.supplier.updated.v1 は SupplierServiceImpl の管理画面変更およびブラックリスト解除時に補完発行され、omni-master の信用コード/名称による名寄せに利用されます。なおポータルの PUT /portal/profile による資料変更では現時点で updated.v1 は発行されません）：
 
-`srm.supplier.registered.v1` · `srm.supplier.updated.v1` · `srm.supplier.approved.v1` · `srm.supplier.rejected.v1` · `srm.supplier.suspended.v1` · `srm.supplier.blacklisted.v1` · `srm.supplier.eliminated.v1` · `srm.portal-role.assign-requested.v1` · `auth.portal-role.assigned.v1` · `auth.portal-role.assign-failed.v1` · `srm.evaluation.completed.v1` · `srm.risk.level-changed.v1` · `srm.quotation.submitted.v1`
+srm.supplier.registered.v1 · srm.supplier.updated.v1 · srm.supplier.approved.v1 · srm.supplier.rejected.v1 · srm.supplier.suspended.v1 · srm.supplier.blacklisted.v1 · srm.supplier.eliminated.v1 · srm.portal-role.assign-requested.v1 · auth.portal-role.assigned.v1 · auth.portal-role.assign-failed.v1 · srm.evaluation.completed.v1 · srm.risk.level-changed.v1 · srm.quotation.submitted.v1
 
 上記は現行イベント種別で、Outbox 挿入や段階完了は Broker 配送を証明しません。
 
@@ -244,8 +248,8 @@ DomainEventEnvelope は eventId/eventType/occurredAt/tenantId/producer、aggrega
 
 | Controller | メソッドとパス |
 |---|---|
-| 内部サプライヤー (InternalSupplierController) | `GET /api/internal/supplier/{supplierId}` · `GET /api/internal/supplier/search` · `POST /api/internal/supplier/batch` |
-| 内部見積 (InternalQuotationController) | `GET /api/internal/quotation/batch` |
+| 内部サプライヤー (InternalSupplierController) | GET /api/internal/supplier/{supplierId} · GET /api/internal/supplier/search · POST /api/internal/supplier/batch |
+| 内部見積 (InternalQuotationController) | GET /api/internal/quotation/batch |
 
 Supplier get/batch はテナント内未削除概要を返し、APPROVED を自動条件にはしません。呼出し側が業務状態を確認します。search は status/category/keyword と 1–100 に制限した limit、batch は重複除去後の初出順・最大 100 正 ID・欠損省略です。概要は ID/番号/名称/状態/等級/分類のみで、連絡先/口座は含みません。
 

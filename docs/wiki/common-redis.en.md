@@ -1,16 +1,16 @@
 # common-redis: serialization conventions and helpers for blocking Redis
 
-`omni-common-redis` targets **Servlet** services: it provides a `RedisTemplate` with configured serializers and an optional `RedisUtils` helper. It is not a reactive solution — WebFlux services must use [common-redis-reactive](common-redis-reactive.en.md); the two must not be mixed.
+omni-common-redis targets Servlet services: it provides a RedisTemplate with configured serializers and an optional RedisUtils helper. It is not a reactive solution — WebFlux services must use [common-redis-reactive](common-redis-reactive.en.md); the two must not be mixed.
 
 ## Problem
 
-In one Redis instance, if services use different serializers, a key written by one service may be unreadable by another; JSON-serialized keys also make `keys` patterns and operations troubleshooting hard to read. Connection and timeout settings scattered per service are another source of drift.
+In one Redis instance, if services use different serializers, a key written by one service may be unreadable by another; JSON-serialized keys also make keys patterns and operations troubleshooting hard to read. Connection and timeout settings scattered per service are another source of drift.
 
 ## 1. RedisTemplate serialization conventions
 
 ### Usage
 
-The JSON convention below belongs to `RedisTemplate<String, Object>`. `StringRedisTemplate` is a separate string client whose values are strings too; it does not inherit this JSON serializer. Use the former for objects:
+The JSON convention below belongs to `RedisTemplate<String, Object>`. StringRedisTemplate is a separate string client whose values are strings too; it does not inherit this JSON serializer. Use the former for objects:
 
 ```java
 redisTemplate.opsForValue().set("demo:key", someObject, Duration.ofMinutes(10));
@@ -44,13 +44,13 @@ The convention:
 
 | Position | Serializer | Result |
 | --- | --- | --- |
-| Key / HashKey | `StringRedisSerializer` | readable strings in Redis, convenient for `SCAN`/operations |
-| Value / HashValue | `GenericJacksonJsonRedisSerializer` | JSON with **embedded type information** for polymorphic deserialization |
+| Key / HashKey | StringRedisSerializer | readable strings in Redis, convenient for SCAN/operations |
+| Value / HashValue | GenericJacksonJsonRedisSerializer | JSON with embedded type information for polymorphic deserialization |
 
 ### Principle and boundaries
 
 - Embedded type information means services sharing a key must have compatible classpaths; renaming or moving a class breaks deserialization.
-- The bean is named `redisTemplate` and guarded by `@ConditionalOnMissingBean(name = "redisTemplate")`; a service-defined bean disables this configuration entirely.
+- The bean is named redisTemplate and guarded by @ConditionalOnMissingBean(name = "redisTemplate"); a service-defined bean disables this configuration entirely.
 - Blocking only; calling it on a WebFlux event-loop thread blocks Netty.
 
 ### Recovery
@@ -79,11 +79,11 @@ redisUtils.setIfAbsent("lock:order:1001", "1", 30, TimeUnit.SECONDS);
     }
 ```
 
-Method families: `set/get`, `delete` (single/collection), `hasKey`, `expire/getExpire`, `increment/decrement`, `setIfAbsent`, `keys`, `opsForHash`.
+Method families: set/get, delete (single/collection), hasKey, expire/getExpire, increment/decrement, setIfAbsent, keys, opsForHash.
 
 ### Current adoption
 
-**No business service references `RedisUtils`**: the search only hits `RedisUtils.java` and `RedisAutoConfiguration`. Real cache components (such as the XSS configuration cache) use `StringRedisTemplate` directly.
+No business service references RedisUtils: the search only hits RedisUtils.java and RedisAutoConfiguration. Real cache components (such as the XSS configuration cache) use StringRedisTemplate directly.
 
 Therefore:
 
@@ -93,18 +93,18 @@ Therefore:
 
 ### Boundaries and recovery
 
-- `keys(pattern)` blocks Redis on large datasets; production should use `SCAN`, which this module does not wrap.
-- `setIfAbsent` is SETNX + TTL; it works for simple mutual exclusion but is **not reentrant** and has no watchdog renewal.
+- keys(pattern) blocks Redis on large datasets; production should use SCAN, which this module does not wrap.
+- setIfAbsent is SETNX + TTL; it works for simple mutual exclusion but is not reentrant and has no watchdog renewal.
 - Helper methods do not handle exceptions; callers decide retry or degradation.
 
 ### Extension
 
-New methods should keep `RedisTemplate` semantics. Reentrancy, renewal or fairness require a dedicated lock implementation, not more helper methods.
+New methods should keep RedisTemplate semantics. Reentrancy, renewal or fairness require a dedicated lock implementation, not more helper methods.
 
 ## Verification
 
-- Bean name and conditions are source facts (`RedisAutoConfiguration.java:28-50`).
-- Serialization behavior comes from Spring Data Redis; the project adds no extra test. The missing callers of `RedisUtils` are recorded in WP-21.S01.
+- Bean name and conditions are source facts (RedisAutoConfiguration.java:28-50).
+- Serialization behavior comes from Spring Data Redis; the project adds no extra test. The missing callers of RedisUtils are recorded in WP-21.S01.
 
 ## Boundary with the reactive module
 
@@ -115,11 +115,15 @@ New methods should keep `RedisTemplate` semantics. Reentrancy, renewal or fairne
 | Java wrappers | RedisTemplate + RedisUtils | none (dependency + default timeout) |
 | Mixing consequence | blocking the event loop, throughput collapse | — |
 
+The screenshot below shows the source boundary between blocking omni-common-redis and reactive omni-common-redis-reactive in dependency declarations and target thread models:
+
+![Thread model and module boundary between omni-common-redis and omni-common-redis-reactive](../images/en-US/evidence-common-redis-boundary.png)
+
 Next: [common-redis-reactive](common-redis-reactive.en.md).
 
 <details>
-<summary>Fact Boundary & Source Scope Notes</summary>
+<summary>Fact Boundary & Source Scope `Notes</summary>`
 
-Evidence boundary: the module has 2 Java files. `RedisUtils` currently has **no business callers** (a repository-wide search only finds its definition and the auto-configuration); this article states that honestly and does not invent users.
+Evidence boundary: the module has 2 Java files. RedisUtils currently has no business callers (a repository-wide search only finds its definition and the auto-configuration); this article states that honestly and does not invent users.
 
 </details>

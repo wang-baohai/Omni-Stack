@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo-portal-rules",
+  "source": "docs/wiki/usage-cargo-portal-rules.md",
+  "source_sha256": "6f08ef19f58daa8dcaf82463089f6ad9db36e68a3a5abd9c3d8d16c5b6141a27",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo-portal-rules.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "01a273767a72c75bbf6b954e3698b1ce06b3a4d86265ed0e53649d86a8f31963",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified added Marketing & Route Authorization (/booking/marketing-auth), Rules & 6 Compatibility Flags, and Standalone Agent Portal (/agent-portal) match docs/wiki/usage-cargo-portal-rules.md in en-US.",
+        "technical_literals": "Verified all routes (/booking/marketing-auth, /booking/rules, /agent-portal), all 6 SPC_* flag keys, and BUP/VIP/SPL terms match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified CARGO_AGENT isolation, default-OFF flag safety warnings, and marketing route-scope enforcement remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo-portal-rules.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "be4deabc9bb6ac3d93a6bfcf0c6b58cce9c6e1db38ae67f8980b5265e93299a5",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified added Marketing & Route Authorization (/booking/marketing-auth), Rules & 6 Compatibility Flags, and Standalone Agent Portal (/agent-portal) match docs/wiki/usage-cargo-portal-rules.md in ja-JP.",
+        "technical_literals": "Verified all routes (/booking/marketing-auth, /booking/rules, /agent-portal), all 6 SPC_* flag keys, and BUP/VIP/SPL terms match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified CARGO_AGENT isolation, default-OFF flag safety warnings, and marketing route-scope enforcement remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo-portal-rules.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "2a1ee94d5a5635faa5dd382cb5241680d821b0eebdd6fd6ad02965bce1f672c6",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified added Marketing & Route Authorization (/booking/marketing-auth), Rules & 6 Compatibility Flags, and Standalone Agent Portal (/agent-portal) match docs/wiki/usage-cargo-portal-rules.md in ko-KR.",
+        "technical_literals": "Verified all routes (/booking/marketing-auth, /booking/rules, /agent-portal), all 6 SPC_* flag keys, and BUP/VIP/SPL terms match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified CARGO_AGENT isolation, default-OFF flag safety warnings, and marketing route-scope enforcement remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshots exist on disk and all sibling links resolve cleanly."
+      }
+    }
+  }
+}

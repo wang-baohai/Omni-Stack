@@ -18,7 +18,7 @@ discovery.relabel "containers" {
   }
 ```
 
-`keep` 表示只保留 Compose 项目标签匹配的目标。OMNI_COMPOSE_PROJECT 来自当前 Compose 项目名称。发现容器元数据不等于已经采集全部容器日志；真正的日志源读取筛选后的集合：
+keep 表示只保留 Compose 项目标签匹配的目标。OMNI_COMPOSE_PROJECT 来自当前 Compose 项目名称。发现容器元数据不等于已经采集全部容器日志；真正的日志源读取筛选后的集合：
 
 <!-- omni:source path="observability/alloy/config.alloy" -->
 ```hcl
@@ -30,6 +30,8 @@ loki.source.docker "local" {
 ```
 
 后续本地写入端把记录送到 Loki。目标名正确但没有日志时，还要检查容器是否实际输出、采集器是否能访问 Docker、Loki 是否可写，不能只看一个容器是 Running。
+
+![Loki 容器运行日志检索结果：由 Alloy 按项目标签筛选并写入 Loki 后的实时日志流](../images/zh-CN/monitor-logs.png)
 
 ## 第二步：给请求留下关联线索
 
@@ -52,5 +54,7 @@ MDC 可以理解为“这一段处理随带的小纸条”。finally 清理，�
 同步服务调用使用标准 W3C traceparent 传播追踪上下文。后台消息另有等待、重试和消费过程，应先用 msgId 找同一条消息，再分别查生产、中继、消费的追踪编号，不能假定三个环节必然属于同一条 Trace。
 
 排查时先缩小服务与时间窗口，再按编号查内容。没有结果时依次核对应用输出、项目筛选、采集投递、存储、查询条件。不要把“查询出错”解释成“记录数量为零”。
+
+![Tempo 分布式链路视图：使用 traceId 关联网关与下游服务的完整处理片段](../images/zh-CN/monitor-trace.png)
 
 下一篇分清[操作记录与安全审计](logging-audit.md)。

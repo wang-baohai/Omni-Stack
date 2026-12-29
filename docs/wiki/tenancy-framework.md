@@ -101,6 +101,8 @@ DataPermissionInterceptor 是另一项职责。它在当前使用的多表处理
 
 common-service 当前的顺序是 TenantLine、DataPermission、OptimisticLock、Pagination。先处理租户和行范围，再分页，才能让返回记录和总数使用相应限制。不要把这项顺序直接套到有独立配置的其他服务。
 
+![MyBatis-Plus 拦截器链结构：TenantLine 与 DataPermission 先于分页插件改写查询](../images/zh-CN/evidence-common-mybatis-chain.png)
+
 后两项可以先理解为：结合记录版本防止旧更新覆盖别人刚做的修改，以及分批返回列表。是否实际生效，还需要实体、版本字段和查询按对应机制接入。
 
 ## 读完这三段之后，应该留下什么判断

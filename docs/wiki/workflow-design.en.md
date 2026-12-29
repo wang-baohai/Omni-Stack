@@ -41,6 +41,10 @@ Editing drafts, publishing versions and displaying a business title differ from 
 | Task projection and copies | wf_todo_task, wf_cc_record | A projection or copy record is not a live task or delivered external notification |
 | Form and delegation-rule structures | wf_form_schema, wf_delegation_rule | Tables do not imply form CRUD or automatic delegation is implemented |
 
+![Process definition management screen: inspect deployed process definitions stored in Flowable engine ACT_ tables](../images/en-US/workflow-definitions.png)
+
+![Process instance list screen: correlates wf_ business metadata with live Flowable engine instance states](../images/en-US/workflow-instances.png)
+
 Formal migrations manage the schema; Flowable runtime schema updates are disabled. History is configured as audit, and an asynchronous executor is configured. That describes setup, not proof that every timer, asynchronous or nested model has been tested.
 
 ## Include trust boundaries in the design
@@ -49,6 +53,6 @@ User requests pass the gateway identity chain. Writes additionally check their d
 
 Workflow has its own security configuration and tenant context, rather than the common-service bundle. Its wf_ table interceptor falls back to tenant 1 when context is absent. Raw JDBC and engine queries need their own explicit conditions. Raw definition operations by ID lack a unified tenant ownership check. These limits must remain visible rather than being described as complete isolation.
 
-Candidate, organization-scope, and user-nickname lookups have completely removed direct cross-database JDBC access to Auth's database, converging instead on `AuthInternalClient` calls to `omni-auth`'s `InternalWorkflowIdentityController` (13 internal endpoints) and `InternalUserController`; payment, stocktake-disposal, and controlled business-partner/credit-control flows also query `omni-master` in real time via `PaymentApprovalMasterClient` for legal-entity active and authorization status. The default notification implementation only logs, and a copy record does not prove email or SMS delivery. Deployment, authorization and feature use must reflect these actual boundaries.
+Candidate, organization-scope, and user-nickname lookups have completely removed direct cross-database JDBC access to Auth's database, converging instead on AuthInternalClient calls to omni-auth's InternalWorkflowIdentityController (13 internal endpoints) and InternalUserController; payment, stocktake-disposal, and controlled business-partner/credit-control flows also query omni-master in real time via PaymentApprovalMasterClient for legal-entity active and authorization status. The default notification implementation only logs, and a copy record does not prove email or SMS delivery. Deployment, authorization and feature use must reflect these actual boundaries.
 
 Continue to [framework source](workflow-framework.en.md), then see how the project adds business rules around engine calls.

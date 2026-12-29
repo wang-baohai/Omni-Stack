@@ -44,7 +44,9 @@ It removes the incoming Bearer and trusted identity headers, then fills user, te
 
 The assertion lets downstream services check identity origin. It currently signs userId, tenantId, username, and issuance time, not role/permission headers, method, address, or body. It has no random replay-prevention identifier, or nonce. Roles and permissions still rely on gateway sanitization and the trusted service network; the assertion does not cover the whole request.
 
-After `AuthFilter` (`order = -100`), the gateway also runs `TenantHeaderValidationFilter` (`order = 100`) as a fallback tenant-header guard on `/api/**` paths: it skips the public auth allowlist and all `/api/auth/**` paths, and for any other protected business request where `X-Tenant-Id` is missing or blank, it directly returns an HTTP 400 JSON response (`code=400, data=null`) to prevent empty-tenant requests from leaking through to downstream services.
+After AuthFilter (order = -100), the gateway also runs TenantHeaderValidationFilter (order = 100) as a fallback tenant-header guard on `/api/**` paths: it skips the public auth allowlist and all `/api/auth/**` paths, and for any other protected business request where X-Tenant-Id is missing or blank, it directly returns an HTTP 400 JSON response (code=400, data=null) to prevent empty-tenant requests from leaking through to downstream services.
+
+![Gateway authentication and tenant-header propagation path: strips incoming client headers and injects verified trusted identity into business services](../images/en-US/evidence-gateway-routes-security.png)
 
 ## Step three: validate origin before binding request identity
 
@@ -92,7 +94,7 @@ When tenant support is enabled, common-service registers this handler. The trust
 
 requireTenantId fails without a valid identity instead of inventing a default company. appliesTo answers whether this table belongs to the service's tenant-managed domain.
 
-In the full repository, all 11 business services integrated with `common-service` enable `TenantLine` tenant interception: CRM (`crm_`), SRM (`srm_`), Procurement (`proc_`), Asset (`ast_`), and all 7 ERP services—Master Data (`md_`), Inventory (`inv_`), Finance (`fin_`), Sales (`sales_`), Manufacturing (`manufacturing_`), Project (`prj_`), and HR (`hr_`). None of these policies intercept `sys_mq_message` (for services with an Outbox), otherwise the cross-tenant background relay would miss pending messages belonging to other companies. Do not assume every table contains `tenant_id`.
+In the full repository, all 11 business services integrated with common-service enable TenantLine tenant interception: CRM (crm_), SRM (srm_), Procurement (proc_), Asset (ast_), and all 7 ERP services—Master Data (md_), Inventory (inv_), Finance (fin_), Sales (sales_), Manufacturing (manufacturing_), Project (prj_), and HR (hr_). None of these policies intercept sys_mq_message (for services with an Outbox), otherwise the cross-tenant background relay would miss pending messages belonging to other companies. Do not assume every table contains tenant_id.
 
 ## Different paths inside the same project
 
@@ -128,5 +130,7 @@ Tightening it later requires testing initialization, internal calls, background 
 ## Writes have further conditions
 
 Restricting the company still leaves operation permission, ownership, state, version, and affected-row checks for writes. Not seeing a list record and being unable to modify it are separate responsibilities.
+
+![Server-side 403 forbidden response: valid tenant requests lacking required functional permissions or ownership are still blocked by the backend](../images/en-US/core-config-forbidden-403.png)
 
 Continue with [roles, organizations, and data scope](tenancy-permissions.en.md) to see how work is divided inside a company.

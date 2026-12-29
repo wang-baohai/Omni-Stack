@@ -16,7 +16,13 @@
 | process-instance/{id}/progress、approval-records | 认证与历史实例租户检查，不等于参与人权限 |
 | stats/workspace、stats/admin | 前者是工作台统计；后者还要求 workflow:stats:admin |
 
+![工作流统计分析面板：汇总流程实例分布、待办概况与管理维度指标](../images/zh-CN/workflow-stats.png)
+
 进度中的未到达节点候选预览，不代表运行时一定分配给同一批人。结束任务有删除原因时可能显示 auto-completed，记录中的 MI 标签也可能是系统跳过。请结合上一页的投票规则阅读。
+
+![流程实例进度详情页：展示已完成节点、当前在途节点与后续候选人预览](../images/zh-CN/workflow-instance-progress.png)
+
+![流程审批记录详情页：按时间顺序核对处理人、审批意见与系统跳过结果](../images/zh-CN/workflow-instance-approval-records.png)
 
 ## 待办是为查询准备的副本
 
@@ -85,7 +91,7 @@ APPROVED/REJECTED 对应扩展状态 2，CANCELLED 对应 0；业务单据的状
 
 当前没有覆盖全部结束方式的通用引擎结束监听器。启动后立刻结束、其他管理方式结束或缺少业务扩展，不能推断已写事件。普通站内流程未进入跨服务完成发布路径时，也不能凭流程结束去等一条并不存在的业务事件。
 
-所以准确说法是：**适用的完成发布调用中，门闩与 Outbox 同事务；不是所有引擎结束都保证发事件。** 即使 Outbox 已写，也不等于 Broker 已收或业务已消费。
+所以准确说法是：适用的完成发布调用中，门闩与 Outbox 同事务；不是所有引擎结束都保证发事件。 即使 Outbox 已写，也不等于 Broker 已收或业务已消费。
 
 ## 按失败发生的位置恢复
 

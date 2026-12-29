@@ -23,6 +23,8 @@ OAuth2 规定的是这种“把有限访问能力交给应用”的协作规则�
 
 这里的“客户端”是应用，不是某个员工账号。登记一个 OAuth2 客户端，也没有创建一个用户，更没有自动给它管理员权限。
 
+![OAuth2 客户端管理页面：登记客户端标识、授权模式与回调约束](../images/zh-CN/platform-oauth2.png)
+
 ```mermaid
 sequenceDiagram
     participant U as 小李
@@ -40,6 +42,8 @@ sequenceDiagram
 ```
 
 这是授权码模式的概念图。是否展示额外的授权确认页，由客户端设置决定；并不是每次都需要弹出“同意”按钮。稍后会结合项目默认客户端说明。
+
+![OAuth2 授权确认页面：由资源拥有者核对客户端申请的作用域后确认授权](../images/zh-CN/platform-consent.png)
 
 ## 为什么中间还要放一个授权码
 

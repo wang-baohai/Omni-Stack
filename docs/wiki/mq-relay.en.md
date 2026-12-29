@@ -35,6 +35,10 @@ The ordinary failure branch computes backoff as follows:
 
 With default maxRetry=3, the first failure waits 20 seconds, the second 40, and the third enters DEAD_LETTER without scheduling an 80-second wait. Once due, it still waits for a scheduled claim. There is no “delivered within 10 seconds” guarantee. An unknown broker_type also enters the failure state machine rather than staying deceptively PENDING.
 
+![FAILED message detail view: inspect masked error summary, retry count, and next exponential backoff time](../images/en-US/mq-teaching-failed-detail.png)
+
+![DEAD_LETTER message list: stops automatic backoff after exceeding max retries and awaits operator intervention](../images/en-US/mq-teaching-dead-letter.png)
+
 ## Consumers can fail after sending succeeds
 
 The complete Base operation-log consumer entry point is:

@@ -20,7 +20,8 @@ class MigrationTargetCatalogTest {
         Set<String> ids = MigrationTargetCatalog.targets().stream()
                 .map(MigrationTarget::id)
                 .collect(Collectors.toSet());
-        assertThat(ids).hasSize(MigrationTargetCatalog.targets().size()).contains("auth", "base");
+        assertThat(ids).hasSize(MigrationTargetCatalog.targets().size())
+                .contains("auth", "base", "flight", "pricing", "booking");
         assertThat(MigrationTargetCatalog.targets())
                 .extracting(MigrationTarget::database)
                 .doesNotHaveDuplicates();

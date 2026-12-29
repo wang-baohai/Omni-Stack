@@ -1,11 +1,11 @@
 # CRM Design Decisions and Evolution Boundaries
 
 > This page owns CRM tradeoffs, implementation scope and prerequisites for evolution. [CRM Facts](../crm.en.md), [API Contract](../api-contract.en.md) and source own current states, fields, endpoints and failure behavior. [CRM Wiki](../wiki/usage-crm.en.md) owns procedures and screenshots.
-> The original date field is 2026-07-12; it does not establish implementation or acceptance on that date. The previous complete text remains in Git at `3ef2fbc:docs/design/crm-design.en.md`. Historical milestones cannot replace current evidence. Four-language acceptance follows [authorized AI_REVIEW](../adr/0003-authorized-ai-translation-review.md), without requiring human translation review.
+> The original date field is 2026-07-12; it does not establish implementation or acceptance on that date. The previous complete text remains in Git at 3ef2fbc:docs/design/crm-design.en.md. Historical milestones cannot replace current evidence. Four-language acceptance follows [authorized AI_REVIEW](../adr/0003-authorized-ai-translation-review.md), without requiring human translation review.
 
 ## 1. Design Conclusion
 
-Choose the independent Servlet service `omni-crm` so pre-sales data, business commands and deployment have a clear owner. Auth owns identity/authorization, Base supplies shared capabilities and Workflow owns the engine. CRM does not query Auth across databases or embed Flowable.
+Choose the independent Servlet service omni-crm so pre-sales data, business commands and deployment have a clear owner. Auth owns identity/authorization, Base supplies shared capabilities and Workflow owns the engine. CRM does not query Auth across databases or embed Flowable.
 
 | Decision area | Existing structure and current reference | Evolution boundary |
 |---|---|---|
@@ -60,29 +60,29 @@ Dependencies include common-service and selected OperLog/Job/MQ capabilities. [A
 
 Separate Lead, Customer/Contact, Opportunity, Activity and Pipeline responsibilities. Conversion, stage and owner changes have records for command history and relationships, not generic resources that bypass root authorization.
 
-Activity `root_type + root_id` is polymorphic. Ordinary foreign keys cannot express all business visibility, so Services check existence, tenant and access. Contact/activity owner snapshots reduce query-time cross-aggregate dependencies but require synchronized maintenance during transfer/conversion.
+Activity root_type + root_id is polymorphic. Ordinary foreign keys cannot express all business visibility, so Services check existence, tenant and access. Contact/activity owner snapshots reduce query-time cross-aggregate dependencies but require synchronized maintenance during transfer/conversion.
 
 ### 4.2 Common Fields and Rules
 
-Tenant fields and business owners are separate. `create_by` records a username for auditing, not SELF ownership. New fields must distinguish current owner, historical performer and auditor; a BaseEntity does not prove automatic filling of everything.
+Tenant fields and business owners are separate. create_by records a username for auditing, not SELF ownership. New fields must distinguish current owner, historical performer and auditor; a BaseEntity does not prove automatic filling of everything.
 
 [Current CRM rules](../crm.en.md) and [API Contract](../api-contract.en.md) own money, currency and dates. The MVP single-currency constraint avoids summing without an exchange-rate source. Database/service boundaries own identifiers and uniqueness; phone/email provide duplicate candidates.
 
-Separate ordinary editing from status/owner/stage commands to make version checks, history and related updates explicit. Conversion uniqueness is `(tenant_id, lead_id)`, not globally unique leadId across tenants. Decide lifecycle, deletion and inherited authorization before adding relationships.
+Separate ordinary editing from status/owner/stage commands to make version checks, history and related updates explicit. Conversion uniqueness is (tenant_id, lead_id), not globally unique leadId across tenants. Decide lifecycle, deletion and inherited authorization before adding relationships.
 
 ### 4.3 Main Tables
 
-`database/changelog/crm/` solely owns current `crm_*` DDL. This page retains design grouping rather than duplicating full columns/indexes.
+database/changelog/crm/ solely owns current `crm_*` DDL. This page retains design grouping rather than duplicating full columns/indexes.
 
 | Design responsibility | Current tables |
 |---|---|
-| Leads and conversion | `crm_lead`, `crm_lead_conversion` |
-| Customers and contacts | `crm_customer`, `crm_contact` |
-| Opportunities and stage history | `crm_opportunity`, `crm_opportunity_stage_history` |
-| Activities and ownership history | `crm_activity`, `crm_owner_change_log` |
-| Pipelines, stages and tenant settings | `crm_pipeline`, `crm_pipeline_stage`, `crm_tenant_config` |
+| Leads and conversion | crm_lead, crm_lead_conversion |
+| Customers and contacts | crm_customer, crm_contact |
+| Opportunities and stage history | crm_opportunity, crm_opportunity_stage_history |
+| Activities and ownership history | crm_activity, crm_owner_change_log |
+| Pipelines, stages and tenant settings | crm_pipeline, crm_pipeline_stage, crm_tenant_config |
 
-All eleven declare tenant_id; they do not share an identical owner/version/deleted combination, nor does DDL metadata prove an installed database. `crm_approval_request` and `crm_inbox_event` are candidates, absent from this scoped CRM main/schema/seed inspection rather than current installed tables.
+All eleven declare tenant_id; they do not share an identical owner/version/deleted combination, nor does DDL metadata prove an installed database. crm_approval_request and crm_inbox_event are candidates, absent from this scoped CRM main/schema/seed inspection rather than current installed tables.
 
 ## 5. State Machine and Core Flows
 
@@ -112,17 +112,17 @@ Conversion calls neither Workflow nor the Broker directly; that does not put eve
 
 ### 6.1 Trust Chain
 
-Gateway validates JWT; services verify signed identity assertions before constructing Authentication. `X-Gateway-Forwarded:true` alone is not proof. Current signatures cover identity/time, not all roles, scope or request content. [Architecture](../architecture.en.md) separates signature and network trust boundaries.
+Gateway validates JWT; services verify signed identity assertions before constructing Authentication. X-Gateway-Forwarded:true alone is not proof. Current signatures cover identity/time, not all roles, scope or request content. [Architecture](../architecture.en.md) separates signature and network trust boundaries.
 
 ### 6.2 Permission Tree and Roles
 
 Check functional permissions, data scope and PII display authority separately. CRM ALL remains tenant-scoped. Menus/buttons present access but cannot replace server authorization. Facts and formal Auth seeds own actual roles and complete permission codes.
 
-Public pools and cross-tenant administration need separate design. `platform:crm:cross-tenant` is a candidate permission name from the original proposal, not a delivered platform endpoint asserted here. Successful login does not establish default USER CRM access.
+Public pools and cross-tenant administration need separate design. platform:crm:cross-tenant is a candidate permission name from the original proposal, not a delivered platform endpoint asserted here. Successful login does not establish default USER CRM access.
 
 ### 6.3 Auth Internal Data-Scope Contract
 
-Current Auth clients explicitly send tenantId and complete permissionCode. Resolution merges roles granting that target permission. `InternalDataScopeDTO` contains a securityVersion fingerprint; its presence does not prove complete caching, invalidation propagation or request binding.
+Current Auth clients explicitly send tenantId and complete permissionCode. Resolution merges roles granting that target permission. InternalDataScopeDTO contains a securityVersion fingerprint; its presence does not prove complete caching, invalidation propagation or request binding.
 
 Display names may degrade while authorization scope must not widen. [CRM integration](../crm.en.md) owns actual 403/503 behavior and organization batching. CRM neither copies Auth Mappers nor queries their business tables across databases.
 
@@ -130,7 +130,7 @@ Display names may degrade while authorization scope must not widen. [CRM integra
 
 Reuse common-service pre-authentication, identity Filters, method DataScope and persistence composition. CRM supplies SecurityConfig, CrmTenantTablePolicy and CrmDataPermissionHandler implementing DataScopeTablePolicy. These are existing capabilities rather than a still-unimplemented standalone configuration template.
 
-Current order is `TenantLine → DataPermission → OptimisticLock → Pagination`. Scope resolves by endpoint permission and is restored/cleared in finally. Domain table policies and root checks remain necessary. Advisor/Filter diagrams do not replace actual proxy, async and integration verification.
+Current order is TenantLine → DataPermission → OptimisticLock → Pagination. Scope resolves by endpoint permission and is restored/cleared in finally. Domain table policies and root checks remain necessary. Advisor/Filter diagrams do not replace actual proxy, async and integration verification.
 
 ### 6.5 Row-Level Authorization for Write Operations
 
@@ -182,7 +182,7 @@ sequenceDiagram
     Note over C,W: Candidate design#59; reconciliation and cancellation contracts required
 ```
 
-Candidate approvalRequest states remain `PENDING_START/RUNNING/APPROVED/REJECTED/CANCELLED/START_FAILED`. A businessKey can use `crm:{aggregateType}:{tenantId}:{aggregateId}:{approvalRequestId}`. CRM remains the business writer; Workflow does not modify CRM's database directly.
+Candidate approvalRequest states remain PENDING_START/RUNNING/APPROVED/REJECTED/CANCELLED/START_FAILED. A businessKey can use crm:{aggregateType}:{tenantId}:{aggregateId}:{approvalRequestId}. CRM remains the business writer; Workflow does not modify CRM's database directly.
 
 ### 8.4 XXL-JOB
 
@@ -190,10 +190,10 @@ These remain candidate system tasks; the scoped CRM main/schema/seed scan found 
 
 | Candidate Handler | Candidate frequency | Design responsibility |
 |---|---|---|
-| `crmFollowupReminderHandler` | Every minute | Due-follow-up reminder events |
-| `crmLeadSlaHandler` | Every 5 minutes | Leads not contacted in time |
-| `crmOpportunityStaleHandler` | Hourly or daily | Opportunities with prolonged inactivity |
-| `crmApprovalReconcileHandler` | Every 10 minutes | Future approval projection reconciliation |
+| crmFollowupReminderHandler | Every minute | Due-follow-up reminder events |
+| crmLeadSlaHandler | Every 5 minutes | Leads not contacted in time |
+| crmOpportunityStaleHandler | Hourly or daily | Opportunities with prolonged inactivity |
+| crmApprovalReconcileHandler | Every 10 minutes | Future approval projection reconciliation |
 
 Scan by record category instead of creating a scheduler job per follow-up. Implementation must define tenant enumeration, finally cleanup of system context, atomic claiming, re-entry and deduplication. [Scheduling](../scheduling.en.md) owns dual annotations and execution prerequisites.
 

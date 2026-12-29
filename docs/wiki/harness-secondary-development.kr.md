@@ -1,6 +1,6 @@
 # Harness로 2차 개발하기: 작은 작업을 끝까지
 
-이 글은 하나의 작업으로 Harness의 다섯 요소를 연결합니다. **supply-chain 학습 프로젝트에서 CRUD 생성기로 "자재 브랜드"의 실행 가능한 기능을 만들고 권한, 메뉴, 빌드를 검증합니다.** 작업은 작지만 같은 방식은 다른 업무 객체에도 적용할 수 있으며, 전체 프리셋과 확장 설명은 [프리셋 총람](presets-overview.kr.md)과 [커스텀 프리셋 튜토리얼](../custom-preset-tutorial.kr.md)을 참고하세요.
+이 글은 하나의 작업으로 Harness의 다섯 요소를 연결합니다. supply-chain 학습 프로젝트에서 CRUD 생성기로 "자재 브랜드"의 실행 가능한 기능을 만들고 권한, 메뉴, 빌드를 검증합니다. 작업은 작지만 같은 방식은 다른 업무 객체에도 적용할 수 있으며, 전체 프리셋과 확장 설명은 [프리셋 총람](presets-overview.kr.md)과 [커스텀 프리셋 튜토리얼](../custom-preset-tutorial.kr.md)을 참고하세요.
 
 ## 전체 흐름 개요와 프리셋 선택
 
@@ -17,15 +17,15 @@ flowchart LR
 ```
 
 ::: tip 6가지 프리셋 선택 안내
-현재 저장소는 6가지 공식 프리셋(`core`, `workflow`, `crm`, `supply-chain`, `full`, 그리고 풀스택 7대 ERP 비즈니스 도메인을 포괄하는 `erp-full`)을 제공합니다. 이 예제에서는 경량 `supply-chain`으로 2차 개발 폐쇄 루프를 시연하지만, 마스터 데이터 동기화·재고·재무·제조 확장이 포함된다면 바로 `erp-full`로 전환하고 먼저 [ERP 업무-재무 통합 아키텍처 파노라마](erp-architecture-panorama.kr.md)를 읽어보십시오.
+현재 저장소는 6가지 공식 프리셋(core, workflow, crm, supply-chain, full, 그리고 풀스택 7대 ERP 비즈니스 도메인을 포괄하는 erp-full)을 제공합니다. 이 예제에서는 경량 supply-chain으로 2차 개발 폐쇄 루프를 시연하지만, 마스터 데이터 동기화·재고·재무·제조 확장이 포함된다면 바로 erp-full로 전환하고 먼저 [ERP 업무-재무 통합 아키텍처 파노라마](erp-architecture-panorama.kr.md)를 읽어보십시오.
 :::
 
 ## 0단계: 경계 정하기
 
 작업 전에 답합니다.
 
-- 대상 프리셋: `supply-chain`(SRM, 구매, 자산).
-- 생성 위치: 저장소 안 `generated/learning-supply-chain`, 주 프로젝트를 건드리지 않음.
+- 대상 프리셋: supply-chain(SRM, 구매, 자산).
+- 생성 위치: 저장소 안 generated/learning-supply-chain, 주 프로젝트를 건드리지 않음.
 - 공유 데이터베이스를 바꾸지 않고 생성물의 migrator나 시드를 실행하지 않음.
 - 완료 조건: 백엔드 빌드, 프런트엔드 lint/build, 생성물 자체 검증 통과, 권한과 메뉴 진입점에 실제 증거 존재.
 
@@ -48,9 +48,13 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- preset validate supply-chain --output generated/learning-supply-chain
 ```
 
-기대: 첫 명령은 `preset created: supply-chain@...`, 두 번째는 `generated preset valid`를 출력합니다. 실패하면 전체 출력과 종료 코드를 기록하고, 템플릿, 네트워크, 디스크 중 원인을 확인하기 전에 디렉터리를 지우고 반복 재시도하지 마세요.
+기대: 첫 명령은 preset created: supply-chain@..., 두 번째는 generated preset valid를 출력합니다. 실패하면 전체 출력과 종료 코드를 기록하고, 템플릿, 네트워크, 디스크 중 원인을 확인하기 전에 디렉터리를 지우고 반복 재시도하지 마세요.
 
-생성물에는 자체 `scaffold.lock`, Compose, AI 진입점이 있습니다. 이후 명령은 생성물 안에서 실행하고 원 저장소의 절대 경로에 의존하지 않습니다.
+생성물에는 자체 scaffold.lock, Compose, AI 진입점이 있습니다. 이후 명령은 생성물 안에서 실행하고 원 저장소의 절대 경로에 의존하지 않습니다.
+
+독립 학습 프로젝트를 생성하기 전에 scaffold/presets/ 내 6종 정식 프리셋 YAML 설정을 대조해 필요한 모듈 경계를 먼저 확인할 수 있습니다.
+
+![scaffold/presets 내 6종 정식 프리셋 모듈 선언](../images/ko-KR/evidence-omni-cli-presets.png)
 
 ## 3단계: 생성기 변경 미리보기
 
@@ -61,13 +65,13 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- generate crud --spec scaffold/specs/material-brand.yaml --dry-run
 ```
 
-`--check`는 입력을 검증하고 `--dry-run`은 계획 변경을 나열합니다. 세 가지를 확인합니다.
+--check는 입력을 검증하고 --dry-run은 계획 변경을 나열합니다. 세 가지를 확인합니다.
 
 - 예상 모듈만 바뀌고 다른 업무를 건드리지 않았는가.
 - 권한 코드, 메뉴, 마이그레이션, 프런트엔드 진입점이 포함되었는가.
 - 기존 파일 덮어쓰기 경고가 없는가.
 
-미리보기는 형식이 아닙니다. 계획에 공유 파일 재작성이 보이면 `--apply`로 밀어붙이지 말고 템플릿을 확인한 뒤 멈춥니다.
+미리보기는 형식이 아닙니다. 계획에 공유 파일 재작성이 보이면 --apply로 밀어붙이지 말고 템플릿을 확인한 뒤 멈춥니다.
 
 ## 4단계: 적용과 검증
 
@@ -92,8 +96,8 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 빌드 성공은 코드가 컴파일되었다는 것만 증명합니다. 다음도 검증합니다.
 
-1. 백엔드 쓰기가 `resource:action` 권한 코드를 선언하는가.
-2. 권한 시드와 프런트엔드 `v-permission`이 일치하는가.
+1. 백엔드 쓰기가 resource:action 권한 코드를 선언하는가.
+2. 권한 시드와 프런트엔드 v-permission이 일치하는가.
 3. 메뉴/라우트가 권한이 있을 때만 나타나는가.
 4. 테넌트와 데이터 범위가 모듈 규칙대로인가.
 5. 실제 로그인 후 대상 테넌트에서 올바른 진입점이 보이고 월권 요청이 거부되는가.
@@ -113,7 +117,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 ## AI에게 실제 변경을 맡기기: 요구사항·사실·경계·피드백
 
-위의 6단계는 "생성기를 따라가는" 흐름입니다. 실제 2차 개발은 오히려 **기존 프로젝트 안에서 AI에게 통제된 변경을 맡기는** 경우가 많습니다. 이 절은 같은 주 예제(워크스페이스에 모듈 진입점 추가)를 사용해 요구사항·사실·경계·검증을 어떻게 전달할지 설명합니다. "만들어 줘"만으로는 부족합니다.
+위의 6단계는 "생성기를 따라가는" 흐름입니다. 실제 2차 개발은 오히려 기존 프로젝트 안에서 AI에게 통제된 변경을 맡기는 경우가 많습니다. 이 절은 같은 주 예제(워크스페이스에 모듈 진입점 추가)를 사용해 요구사항·사실·경계·검증을 어떻게 전달할지 설명합니다. "만들어 줘"만으로는 부족합니다.
 
 ### 요구사항: 누가 어떤 조건에서 무엇을 보는지 먼저 쓴다
 
@@ -127,7 +131,7 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 수용: 카드/드로어/검색이 같은 대상을 가리킴. 권한 없는 딥링크는 403. 빌드·단위·구조 게이트 통과
 ```
 
-"워크스페이스를 개선해 줘"처럼 검증할 수 없는 문장은 피합니다. **수용 조건이 구현보다 먼저**입니다. 그렇지 않으면 AI는 추측할 수밖에 없습니다.
+"워크스페이스를 개선해 줘"처럼 검증할 수 없는 문장은 피합니다. 수용 조건이 구현보다 먼저입니다. 그렇지 않으면 AI는 추측할 수밖에 없습니다.
 
 ### 영향 분석: 권한·테넌트·데이터를 먼저 판단한다
 
@@ -135,31 +139,31 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm frontend npm r
 
 | 질문 | 주 예제의 답 | "예"인 경우 |
 | --- | --- | --- |
-| 권한 코드를 추가하는가 | 아니오. 기존 메뉴 권한 재사용 | `sys_permission` 시드와 `v-permission` 갱신 |
+| 권한 코드를 추가하는가 | 아니오. 기존 메뉴 권한 재사용 | sys_permission 시드와 v-permission 갱신 |
 | 테넌트 테이블/컬럼을 추가하는가 | 아니오 | 전방 Liquibase changeset과 시드 검증 추가 |
 | 백엔드 API를 바꾸는가 | 아니오. 기존 메뉴/통계 API만 사용 | API 계약과 테스트 갱신 |
 | 생성기 클로저를 바꾸는가 | 아니오. 페이지 귀속만 등록 | catalog와 트리밍 갱신 |
 
-주 예제에는 권한·테넌트·마이그레이션 변경이 **없습니다**. 템플릿을 변형해 필요하다면 UI 변경에 섞지 말고 독립 작업으로 먼저 수행합니다.
+주 예제에는 권한·테넌트·마이그레이션 변경이 없습니다. 템플릿을 변형해 필요하다면 UI 변경에 섞지 말고 독립 작업으로 먼저 수행합니다.
 
 ### 사실 선택: 인상이 아니라 검증 가능한 파일을 준다
 
 변경 지점에 가까운 순서로 제공합니다.
 
-1. 대상 페이지와 컴포넌트(`ConsoleHeader.vue`, `ApplicationDrawer.vue`, `WorkspaceEntryList.vue`, `layout/index.vue`);
-2. 파생 로직(`useApplicationNavigation`, 라우트 meta);
-3. 제약 문서(`docs/frontend-patterns.md`와 `docs/architecture.md`의 권한 장);
-4. 기존 테스트와 검사 명령(`tests/navigation/*`, `package.json` scripts).
+1. 대상 페이지와 컴포넌트(ConsoleHeader.vue, ApplicationDrawer.vue, WorkspaceEntryList.vue, layout/index.vue);
+2. 파생 로직(useApplicationNavigation, 라우트 meta);
+3. 제약 문서(docs/frontend-patterns.md와 docs/architecture.md의 권한 장);
+4. 기존 테스트와 검사 명령(`tests/navigation/*`, package.json scripts).
 
-답변에서 `file:line`을 인용하고 "확인된 사실"과 "추측"을 구분하도록 요구합니다. 추측은 표시하고 구현에 넣으면 안 됩니다.
+답변에서 file:line을 인용하고 "확인된 사실"과 "추측"을 구분하도록 요구합니다. 추측은 표시하고 구현에 넣으면 안 됩니다.
 
 ### 파일 경계: 바꾸면 안 되는 것을 먼저 말한다
 
 주 예제의 경계:
 
-- **허용**: 워크스페이스, 헤더, 드로어, 진입점 목록, 모듈 레이아웃, 대응 문구와 테스트, `scaffold/catalog/modules.yaml`의 귀속;
-- **금지**: 백엔드 업무 코드, DB 마이그레이션, 공식 시드, 권한 모델, 생성기 클로저;
-- **승인 필요**: 품질 스크립트, 스캐너, README 등 횡단 WP 파일.
+- 허용: 워크스페이스, 헤더, 드로어, 진입점 목록, 모듈 레이아웃, 대응 문구와 테스트, scaffold/catalog/modules.yaml의 귀속;
+- 금지: 백엔드 업무 코드, DB 마이그레이션, 공식 시드, 권한 모델, 생성기 클로저;
+- 승인 필요: 품질 스크립트, 스캐너, README 등 횡단 WP 파일.
 
 AI가 범위 밖 변경을 제안하면 "가는 김에 고치기"가 아니라 확인하고 멈춥니다.
 
@@ -168,30 +172,34 @@ AI가 범위 밖 변경을 제안하면 "가는 김에 고치기"가 아니라 �
 실제 흐름은 닫힌 루프였습니다.
 
 1. 먼저 빌드하고 캡처해 CRM 본문이 x=1038로 밀린 것을 발견;
-2. DOM 치수로 `ConsoleHeader`와 `el-main`이 같은 행에 있음을 찾아 `direction="vertical"` 추가;
+2. DOM 치수로 ConsoleHeader와 el-main이 같은 행에 있음을 찾아 direction="vertical" 추가;
 3. 1280~1920 다섯 폭에서 재측정해 본문이 모두 x=220에서 시작함을 확인;
 4. 네 언어 캡처에서 영어 라벨과 글자 단위 줄바꿈을 발견해 두 가지 최소 수정;
 5. 마지막으로 G1/G2/G6를 실행하고 G3의 기존 실패는 별도 등록.
 
-각 단계에서 "입력 → 명령 → 출력 → 판단"을 남깁니다. **출력 없는 단계는 완료가 아닙니다.**
+각 단계에서 "입력 → 명령 → 출력 → 판단"을 남깁니다. 출력 없는 단계는 완료가 아닙니다.
+
+레이아웃 수정, 권한 대조 및 실제 컨테이너 실행 검수를 마친 「내 워크스페이스」 화면은 아래와 같습니다.
+
+![내비게이션 및 권한 검수 완료 후의 내 워크스페이스 실제 화면](../images/ko-KR/platform-workspace.png)
 
 ### 검증 약속: 게이트를 작업에 적는다
 
 | 유형 | 주 예제 사용 | 설명 |
 | --- | --- | --- |
-| 빌드/정적 | `npm run build`, `npm run lint` | 실패 시 중단, 건너뛰지 않음 |
-| 단위/타입 | `npm run test:unit`, `npm run typecheck:e2e` | 내비게이션 파생과 페이지 동작 포함 |
+| 빌드/정적 | npm run build, npm run lint | 실패 시 중단, 건너뛰지 않음 |
+| 단위/타입 | npm run test:unit, npm run typecheck:e2e | 내비게이션 파생과 페이지 동작 포함 |
 | 구조 | 여섯 프리셋 structure | 트리밍 후 죽은 링크 없음을 증명 |
 | 런타임 | 실제 로그인 + 컨테이너 캡처 | 사용자가 보는 결과 증명 |
 | 기존 결함 | G3 README 음성 사례 | 이 단계 PASS에 섞지 않고 별도 등록 |
 
-실패 후 다음 행동도 씁니다. 빌드 실패는 첫 오류와 최근 diff, 런타임 실패는 이미지/포트/로그인, 구조 실패는 미등록 페이지. **재실행으로 운에 맡기는 것은 금지**입니다.
+실패 후 다음 행동도 씁니다. 빌드 실패는 첫 오류와 최근 diff, 런타임 실패는 이미지/포트/로그인, 구조 실패는 미등록 페이지. 재실행으로 운에 맡기는 것은 금지입니다.
 
 ### 권한이나 마이그레이션이 필요한 시점
 
-- 새 페이지나 버튼: 권한 코드와 시드를 먼저 추가하고 `v-permission` 적용;
+- 새 페이지나 버튼: 권한 코드와 시드를 먼저 추가하고 v-permission 적용;
 - 테넌트 테이블/컬럼 추가: 전방 changeset → 엔티티와 쿼리 → 시드 매니페스트 갱신;
-- 표시와 내비게이션만: 권한·마이그레이션 변경은 **발생하지 않음**. 주 예제가 여기에 해당.
+- 표시와 내비게이션만: 권한·마이그레이션 변경은 발생하지 않음. 주 예제가 여기에 해당.
 
 "이번에는 발생하지 않았다"고 쓰는 것도 "수행했다"만큼 중요합니다.
 

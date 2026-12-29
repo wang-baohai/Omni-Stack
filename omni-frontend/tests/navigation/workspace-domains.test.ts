@@ -20,6 +20,9 @@ test('已知 ERP 与平台模块准确归入五大业务域，未知模块归入
   assert.equal(resolveWorkspaceDomain('project'), 'mfg-project')
   assert.equal(resolveWorkspaceDomain('asset'), 'mfg-project')
   assert.equal(resolveWorkspaceDomain('hr'), 'hr-org')
+  assert.equal(resolveWorkspaceDomain('booking'), 'cargo-ops')
+  assert.equal(resolveWorkspaceDomain('flight'), 'cargo-ops')
+  assert.equal(resolveWorkspaceDomain('pricing'), 'cargo-ops')
   assert.equal(resolveWorkspaceDomain('master'), 'platform-gov')
   assert.equal(resolveWorkspaceDomain('system'), 'platform-gov')
   assert.equal(resolveWorkspaceDomain('base'), 'platform-gov')
@@ -30,12 +33,16 @@ test('已知 ERP 与平台模块准确归入五大业务域，未知模块归入
 test('分组结果自动过滤空域，不凭空合成未授权业务域或模块', () => {
   const input = [
     { id: '1', permissionCode: 'finance', title: '财务' },
-    { id: '2', permissionCode: 'hr', title: 'HR' },
+    { id: '2', permissionCode: 'booking', title: '舱位与订舱' },
+    { id: '3', permissionCode: 'flight', title: '运力与航班' },
+    { id: '4', permissionCode: 'pricing', title: '产品与运价' },
+    { id: '5', permissionCode: 'hr', title: 'HR' },
   ]
   const groups = groupWorkspaceModulesByDomain(input)
-  assert.deepEqual(groups.map((g) => g.id), ['finance-tax', 'hr-org'])
+  assert.deepEqual(groups.map((g) => g.id), ['finance-tax', 'cargo-ops', 'hr-org'])
   assert.deepEqual(groups[0]?.items.map((i) => i.id), ['1'])
-  assert.deepEqual(groups[1]?.items.map((i) => i.id), ['2'])
+  assert.deepEqual(groups[1]?.items.map((i) => i.id), ['2', '3', '4'])
+  assert.deepEqual(groups[2]?.items.map((i) => i.id), ['5'])
 })
 
 test('空模块集合返回空数组，域内顺序与输入一致且未知模块归入末尾 other', () => {

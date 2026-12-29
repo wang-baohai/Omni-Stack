@@ -1,0 +1,171 @@
+databaseChangeLog:
+  - changeSet:
+      id: flight-0001-baseline-schema
+      author: omni-stack
+      labels: database:flight,adoption-baseline
+      runInTransaction: false
+      comment: omni_flight 运力与航班动态业务表基线
+      preConditions:
+        - dbms:
+            type: mysql
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name NOT IN ('DATABASECHANGELOG','DATABASECHANGELOGLOCK','sys_mq_message')
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE TABLE `flt_airport` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '机场三字码',
+                `airport_name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '机场名称',
+                `city_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '城市三字码',
+                `country_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '国家二字码',
+                `di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'D' COMMENT '国内D/国际I',
+                `meas_unit` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CM' COMMENT '尺寸计量单位',
+                `origin_sale_hours` int NOT NULL DEFAULT 120 COMMENT '始发站开售小时数',
+                `transfer_sale_hours` int NOT NULL DEFAULT 168 COMMENT '中转站开售小时数',
+                `inter_sale_hours` int NOT NULL DEFAULT 336 COMMENT '国际站开售小时数',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NORMAL',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_flt_airport_code` (`tenant_id`, `airport_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='机场与航站主数据';
+
+              CREATE TABLE `flt_airport_share_config` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '原航站三字码',
+                `replace_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '共享替换航站三字码',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NORMAL',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_flt_airport_share` (`tenant_id`, `airport_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航站共享配置';
+
+              CREATE TABLE `flt_rfs_route` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `trans_hours` int NOT NULL DEFAULT 4 COMMENT '前段到达后衔接小时数',
+                `effective_date` date NOT NULL,
+                `expire_date` date DEFAULT NULL,
+                `require_attachment` tinyint NOT NULL DEFAULT 1 COMMENT '是否强制上传卡车附件',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NORMAL',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_flt_rfs_route` (`tenant_id`, `dep_airport_code`, `arr_airport_code`, `status`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='卡班二程自动补订航线配置';
+
+              CREATE TABLE `flt_transit_connect_rule` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '中转机场三字码',
+                `in_di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'D' COMMENT '进港国际国内',
+                `out_di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'D' COMMENT '出港国际国内',
+                `min_connect_minutes` int NOT NULL DEFAULT 120 COMMENT '最小中转衔接分钟数',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NORMAL',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_flt_transit_rule` (`tenant_id`, `airport_code`, `in_di`, `out_di`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='中转衔接时间配置';
+
+              CREATE TABLE `flt_aircraft_payload_template` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `actype` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '机型',
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `flight_category` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'P' COMMENT 'C货机/P客机',
+                `default_max_weight` decimal(19,3) NOT NULL COMMENT '默认最大业载重量kg',
+                `default_max_volume` decimal(19,3) NOT NULL COMMENT '默认最大体积m3',
+                `default_passenger_num` int DEFAULT 0,
+                `default_baggage_weight` decimal(19,3) DEFAULT 0.000,
+                `default_baggage_volume` decimal(19,3) DEFAULT 0.000,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NORMAL',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_flt_payload_tpl` (`tenant_id`, `actype`, `dep_airport_code`, `arr_airport_code`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='机型最大业载模板';
+
+              CREATE TABLE `flt_dynamic_leg` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_date` date NOT NULL COMMENT '当地航班日期',
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `serial_no` int NOT NULL DEFAULT 1 COMMENT '航段序号(>1为中转)',
+                `actype` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '机型(RFS为卡班)',
+                `aircraft_no` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '机号',
+                `flight_category` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'P' COMMENT 'C货机/P客机',
+                `flight_status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NORMAL' COMMENT 'NORMAL/DELAYED/DEPARTED/CANCEL',
+                `di` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'D',
+                `plan_dep_time_lc` datetime NOT NULL,
+                `plan_arr_time_lc` datetime NOT NULL,
+                `est_dep_time_lc` datetime DEFAULT NULL,
+                `est_arr_time_lc` datetime DEFAULT NULL,
+                `real_dep_time_lc` datetime DEFAULT NULL,
+                `real_arr_time_lc` datetime DEFAULT NULL,
+                `is_shared_leg` tinyint NOT NULL DEFAULT 0,
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_flt_dynamic_leg_key` (`tenant_id`, `carrier_code`, `flight_no`, `flight_date`, `dep_airport_code`, `arr_airport_code`, `deleted`),
+                KEY `idx_flt_dynamic_date_route` (`tenant_id`, `flight_date`, `dep_airport_code`, `arr_airport_code`, `flight_status`),
+                CONSTRAINT `chk_flt_dynamic_status` CHECK (`flight_status` IN ('NORMAL','DELAYED','DEPARTED','CANCEL'))
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='中台航班动态航段';
+
+              CREATE TABLE `flt_payload` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `dynamic_leg_id` bigint NOT NULL,
+                `max_weight` decimal(19,3) NOT NULL,
+                `max_volume` decimal(19,3) NOT NULL,
+                `passenger_num` int DEFAULT 0,
+                `baggage_weight` decimal(19,3) DEFAULT 0.000,
+                `baggage_volume` decimal(19,3) DEFAULT 0.000,
+                `source_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PAYLOAD_INFO',
+                `version` int NOT NULL DEFAULT 0,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_flt_payload_leg` (`tenant_id`, `dynamic_leg_id`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='航班业载数据';

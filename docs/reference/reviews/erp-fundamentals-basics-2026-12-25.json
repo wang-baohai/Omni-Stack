@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "erp-fundamentals-basics",
+  "source": "docs/wiki/erp-fundamentals-basics.md",
+  "source_sha256": "f6728c8e160053ed88a6e5f83be6ebb406f63197a8a5face05774e60a14cb59f",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/erp-fundamentals-basics.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "8533844ab328f5b94bbec9839bca6148686fae66eaeccbc3797263611b5b5c10",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete 6-section coverage, four-flows table, 100-unit order teaching journey, role-conflict matrix, 8 confusable-concept pairs, and Mermaid diagram parity between docs/wiki/erp-fundamentals-basics.md and docs/wiki/erp-fundamentals-basics.en.md.",
+        "technical_literals": "Verified all ERP terminology literals (O2C, P2P, M2I, R2R, MRP, BOM, SoD, reservedQty, MDM Partner, GL) and numeric figures match docs/wiki/erp-fundamentals-basics.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified accounting internal controls, SoD boundaries, immutable voucher rules, and usage-article fence boundaries remain accurate in en-US.",
+        "language_and_terminology": "Verified natural, beginner-friendly en-US prose with zero Han/CJK character leakage and consistent Omni-Stack UI terminology.",
+        "images_and_links": "Verified locale-matched en-US screenshot path (../images/en-US/platform-workspace-apps.png) and all localized .en.md links resolve to existing published files."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/erp-fundamentals-basics.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "173fe28a6482d3e314e03516d2533a6ae5a42150ed4f18c1e45022dff03fb63e",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete 6-section coverage, four-flows table, 100-unit order teaching journey, role-conflict matrix, 8 confusable-concept pairs, and Mermaid diagram parity between docs/wiki/erp-fundamentals-basics.md and docs/wiki/erp-fundamentals-basics.jp.md.",
+        "technical_literals": "Verified all ERP terminology literals (O2C, P2P, M2I, R2R, MRP, BOM, SoD, reservedQty, MDM Partner, GL) and numeric figures match docs/wiki/erp-fundamentals-basics.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified accounting internal controls, SoD boundaries, immutable voucher rules, and usage-article fence boundaries remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural, beginner-friendly ja-JP prose aligned with ja-JP.json terminology and zero source-language leakage.",
+        "images_and_links": "Verified locale-matched ja-JP screenshot path (../images/ja-JP/platform-workspace-apps.png) and all localized .jp.md links resolve to existing published files."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/erp-fundamentals-basics.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-25 19:50:00",
+      "result": "approved",
+      "translation_sha256": "baf4b023c2f5f1b988a52e8a810e1ee95475a823349ffa0537f61b5c2823ca4f",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete 6-section coverage, four-flows table, 100-unit order teaching journey, role-conflict matrix, 8 confusable-concept pairs, and Mermaid diagram parity between docs/wiki/erp-fundamentals-basics.md and docs/wiki/erp-fundamentals-basics.kr.md.",
+        "technical_literals": "Verified all ERP terminology literals (O2C, P2P, M2I, R2R, MRP, BOM, SoD, reservedQty, MDM Partner, GL) and numeric figures match docs/wiki/erp-fundamentals-basics.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified accounting internal controls, SoD boundaries, immutable voucher rules, and usage-article fence boundaries remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural, beginner-friendly ko-KR prose aligned with ko-KR.json terminology and zero Han character leakage.",
+        "images_and_links": "Verified locale-matched ko-KR screenshot path (../images/ko-KR/platform-workspace-apps.png) and all localized .kr.md links resolve to existing published files."
+      }
+    }
+  }
+}

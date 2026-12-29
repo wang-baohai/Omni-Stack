@@ -16,6 +16,8 @@ Without the observability stack, first open the relevant business container's Lo
 
 Service and container names come from actual collection labels. Do not copy another machine's container name. Query failure, mismatched filters, collection delay, and genuinely absent events are different results.
 
+![Grafana Explore Loki log query page: locate runtime logs by service name, time range, and keywords](../images/en-US/monitor-logs.png)
+
 ## When an operation record is missing
 
 | Symptom | First check | Safe recovery |

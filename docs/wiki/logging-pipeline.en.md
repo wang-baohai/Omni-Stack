@@ -18,7 +18,7 @@ discovery.relabel "containers" {
   }
 ```
 
-`keep` retains targets whose Compose project label matches. OMNI_COMPOSE_PROJECT comes from the current Compose project name. Discovering container metadata does not mean all discovered logs are collected. The log source uses the filtered targets:
+keep retains targets whose Compose project label matches. OMNI_COMPOSE_PROJECT comes from the current Compose project name. Discovering container metadata does not mean all discovered logs are collected. The log source uses the filtered targets:
 
 <!-- omni:source path="observability/alloy/config.alloy" -->
 ```hcl
@@ -30,6 +30,8 @@ loki.source.docker "local" {
 ```
 
 The local write component then sends records to Loki. If the target name is correct but logs are missing, check actual application output, Docker access, and Loki writes. A Running container alone does not prove this path works.
+
+![Loki container runtime log query results: live log streams filtered by project labels via Alloy and written to Loki](../images/en-US/monitor-logs.png)
 
 ## Step 2: leave a request correlation clue
 
@@ -52,5 +54,7 @@ Think of MDC as a small note carried during this processing segment. The finally
 Synchronous calls propagate tracing context through standard W3C traceparent. Background messages also wait, retry, and get consumed. Find the message by msgId, then inspect producer, relay, and consumer trace IDs separately. They need not form one continuous Trace.
 
 Narrow the service and time window before searching by ID. If nothing appears, check output, project filtering, collection delivery, storage, and query conditions in that order. A failed query is not a zero record count.
+
+![Tempo distributed trace view: correlates full processing spans across the gateway and downstream services using traceId](../images/en-US/monitor-trace.png)
 
 Next, distinguish [operation records from security audit](logging-audit.en.md).

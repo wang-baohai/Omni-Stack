@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "cargo-architecture-three-services",
+  "source": "docs/wiki/cargo-architecture-three-services.md",
+  "source_sha256": "a8839e9ce2604617965359693abeb701764c56230472ed99e7db9082fea9c271",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/cargo-architecture-three-services.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 10:50:00",
+      "result": "approved",
+      "translation_sha256": "b6cf5d12da7e7cd6167c973960164e37673549446b61c5e4e130d02adad1dd25",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified updated 144 business tables + 5 MySQL 8 realtime views (41 flt_* + 52 prc_* + 51 bkg_*), 114 permissions (auth/0055), 30 admin pages, and link to chapter 9 match docs/wiki/cargo-architecture-three-services.md in en-US.",
+        "technical_literals": "Verified all service ports, table counts, Mermaid diagram nodes, Outbox topics, migration versions (0001-0006, 0001-0007, 0001-0010), and permission counts match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified TenantLine isolation, Gateway 404 internal blocking, X-Internal-Token, and CARGO_AGENT zero-grant RBAC semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero unintended source-language leakage and consistent air cargo terminology.",
+        "images_and_links": "Verified all localized en-US screenshot paths exist on disk and all sibling links including cargo-capacity-season-scr-and-gantt.en.md resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/cargo-architecture-three-services.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 10:50:00",
+      "result": "approved",
+      "translation_sha256": "4b5f4186aa4b6ddf036b897041217aaba96ca68205007cea624c29a90e9a1fe0",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified updated 144 business tables + 5 MySQL 8 realtime views (41 flt_* + 52 prc_* + 51 bkg_*), 114 permissions (auth/0055), 30 admin pages, and link to chapter 9 match docs/wiki/cargo-architecture-three-services.md in ja-JP.",
+        "technical_literals": "Verified all service ports, table counts, Mermaid diagram nodes, Outbox topics, migration versions (0001-0006, 0001-0007, 0001-0010), and permission counts match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified TenantLine isolation, Gateway 404 internal blocking, X-Internal-Token, and CARGO_AGENT zero-grant RBAC semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero unintended source-language leakage and consistent air cargo terminology.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths exist on disk and all sibling links including cargo-capacity-season-scr-and-gantt.jp.md resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/cargo-architecture-three-services.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 10:50:00",
+      "result": "approved",
+      "translation_sha256": "081895f1686d494bd8a499f60b37a00c8bb9513ce1348cb90e1587c69f21b1d8",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified updated 144 business tables + 5 MySQL 8 realtime views (41 flt_* + 52 prc_* + 51 bkg_*), 114 permissions (auth/0055), 30 admin pages, and link to chapter 9 match docs/wiki/cargo-architecture-three-services.md in ko-KR.",
+        "technical_literals": "Verified all service ports, table counts, Mermaid diagram nodes, Outbox topics, migration versions (0001-0006, 0001-0007, 0001-0010), and permission counts match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified TenantLine isolation, Gateway 404 internal blocking, X-Internal-Token, and CARGO_AGENT zero-grant RBAC semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero unintended source-language leakage and consistent air cargo terminology.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths exist on disk and all sibling links including cargo-capacity-season-scr-and-gantt.kr.md resolve cleanly."
+      }
+    }
+  }
+}

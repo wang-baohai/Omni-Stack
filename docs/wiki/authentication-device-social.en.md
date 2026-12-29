@@ -8,7 +8,9 @@ An input-constrained device can display a short code. The user confirms it on a 
 
 There are two distinct values: device_code is for the device to poll the token endpoint; user_code is shown to the person confirming it. Displaying a code or opening the confirmation page does not mean the device has obtained an access token.
 
-`/device` is the browser device simulator; `/device/verify` is confirmation in another browser. The simulator requests device_code and user_code with client_id=omni-device and scope=profile, builds a same-origin /device/verify?user_code=... link and QR code, and polls at the returned interval.
+/device is the browser device simulator; /device/verify is confirmation in another browser. The simulator requests device_code and user_code with client_id=omni-device and scope=profile, builds a same-origin /device/verify?user_code=... link and QR code, and polls at the returned interval.
+
+![Device authorization simulator page: displays the short user_code, verification link, QR code, and polling countdown](../images/en-US/auth-device-code.png)
 
 ```mermaid
 sequenceDiagram
@@ -51,7 +53,7 @@ The frontend polling helper classifies failed responses using this continuous ex
 Read null as “no token this time”. Both pending approval and polling too quickly return it. Other failures throw; only success returns the token response. The slow_down branch does not change the next interval, which supports the limitation below.
 
 - The simulator always requests scope=profile. The registered client also declares openid, but this request does not use it.
-- slow_down is treated as null; the frontend **does not increase the polling interval**. Do not claim RFC 8628 backoff is implemented.
+- slow_down is treated as null; the frontend does not increase the polling interval. Do not claim RFC 8628 backoff is implemented.
 - “Reject” on the verification page only changes local UI state. It neither sends a rejection to SAS nor revokes the device authorization record.
 - Project DeviceClientAuthenticationFilter authenticates the device client and restores the prior authentication in finally. It is not the built-in SAS public-client provider.
 - A token followed by actual access to a protected resource proves a successful device path. A “Success” label alone does not.
@@ -146,7 +148,7 @@ state contains tenantId|timestamp|hex(HMAC-SHA256(...)). The timestamp is in mil
     }
 ```
 
-The implementation provides signed integrity and a freshness check, but **no one-time consumption marker, random nonce, or browser-session binding**. Do not claim complete replay or CSRF prevention. Provider authorization pages, denial, and callback errors require acceptance against their real environment; local unit tests do not replace that.
+The implementation provides signed integrity and a freshness check, but no one-time consumption marker, random nonce, or browser-session binding. Do not claim complete replay or CSRF prevention. Provider authorization pages, denial, and callback errors require acceptance against their real environment; local unit tests do not replace that.
 
 ### Failure and recovery
 
@@ -161,7 +163,11 @@ The implementation provides signed integrity and a freshness check, but **no one
 
 Public POST /api/auth/register requires a tenant, CAPTCHA, and a username unique in that tenant. It returns `R<Void>` without signing in. Administrator POST /api/auth/user requires system:user:create. New users also attempt to receive the default USER role; a missing role logs a warning without blocking creation. First social login has its own createNewUser() path, with the collision rule above.
 
-Supplier /portal-login **reuses LoginForm and /api/auth/login**. There is no separate SRM credential endpoint. Portal authorization is an additional layer after login: profile, evaluation, and quotation access need SUPPLIER and an ACTIVE srm_supplier_portal_user association for the current tenant/user. An administrator or an account with only SUPER_ADMIN cannot quote on a supplier's behalf.
+![Self-registration page: public entry point validating target tenant, one-time captcha, and per-tenant username uniqueness](../images/en-US/auth-register.png)
+
+Supplier /portal-login reuses LoginForm and /api/auth/login. There is no separate SRM credential endpoint. Portal authorization is an additional layer after login: profile, evaluation, and quotation access need SUPPLIER and an ACTIVE srm_supplier_portal_user association for the current tenant/user. An administrator or an account with only SUPER_ADMIN cannot quote on a supplier's behalf.
+
+![Supplier portal login page: reuses unified password authentication and verifies the SUPPLIER role and active portal binding after login](../images/en-US/platform-portal-login.png)
 
 | Path | Entry | Required material | Successful result | Common failure |
 |---|---|---|---|---|

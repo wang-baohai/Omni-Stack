@@ -618,6 +618,27 @@ modules:
     existing_assets:
       - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/hr-*.png
     gaps: []
+  - id: cargo-tutorial
+    status: covered
+    required_flows:
+      - cargo-workspace
+      - flight-capacity
+      - pricing-quota
+      - booking-core
+      - booking-approve
+      - booking-allocate
+      - booking-change
+      - booking-cba
+      - booking-pull-goods
+      - booking-uld
+      - booking-rules
+      - agent-portal
+    existing_assets:
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/cargo-*.png
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/flight-*.png
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/pricing-*.png
+      - docs/images/{zh-CN,en-US,ja-JP,ko-KR}/booking-*.png
+    gaps: []
 rules:
   - 正式图片必须在 screenshot-manifest.yaml 中与稳定 Playwright 用例一一对应
   - 同一流程的四语言必须使用相同 fixture、步骤编号和视口

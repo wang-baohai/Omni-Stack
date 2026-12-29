@@ -4,7 +4,7 @@
 
 ## 为什么普通登录拿到 JWT 还不够
 
-授权码流程的 `/oauth2/authorize` 需要浏览器在 Auth 上已有服务端会话。前端持有的 JWT 不能替代 HttpSession。因此企业 SSO 入口先把用户带到 `Login?oauth2=true`，用同样的密码与验证码调用 `/api/auth/session-login`，建立并轮换 `HttpSession`，再打开之前保存的授权 URL。
+授权码流程的 /oauth2/authorize 需要浏览器在 Auth 上已有服务端会话。前端持有的 JWT 不能替代 HttpSession。因此企业 SSO 入口先把用户带到 Login?oauth2=true，用同样的密码与验证码调用 /api/auth/session-login，建立并轮换 HttpSession，再打开之前保存的授权 URL。
 
 可以把会话看成授权办理窗口保存的“当前来办事的人”。窗口需要先确认这个人，再结合客户端申请发放授权码。业务请求携带的访问令牌，承担的是之后访问业务资源的职责。
 
@@ -34,7 +34,9 @@ sequenceDiagram
     F-->>B: 尝试进入当前回调的控制台入口
 ```
 
-默认客户端是 `omni-frontend`，认证方式 `NONE`，要求 PKCE，作用域 `openid profile`，默认不要求额外授权确认。前端 `pkce.ts` 生成 64 字符 verifier 与 `S256` challenge；`callback/index.vue` 校验 state/verifier 后才交换 Token。Token 交换是原生 `fetch('/oauth2/token')`，使用表单编码，不走 Axios 的 `R<T>` 规则。
+默认客户端是 omni-frontend，认证方式 NONE，要求 PKCE，作用域 openid profile，默认不要求额外授权确认。前端 pkce.ts 生成 64 字符 verifier 与 S256 challenge；callback/index.vue 校验 state/verifier 后才交换 Token。Token 交换是原生 fetch('/oauth2/token')，使用表单编码，不走 Axios 的 `R<T>` 规则。
+
+![OAuth2 客户端管理页面：查看默认浏览器客户端 omni-frontend 的授权码与 PKCE 配置](../images/zh-CN/platform-oauth2.png)
 
 上面的 NONE 说的是客户端不用在浏览器里保存长期客户端密码，不是说用户不需要登录。openid 和 profile 是这次协议申请的作用域，也不能直接读成所有业务菜单和审批权限。
 
@@ -85,9 +87,11 @@ export async function generateCodeChallenge(verifier: string): Promise<string> {
 
 当前授权码回调成功后，代码尝试跳转到 Dashboard，也就是控制台概览入口；路由与权限守卫仍会决定该身份能否进入。它与普通密码登录默认回官网 Wiki 的分支不同，不能把不同入口的落点写成同一个结果。
 
+![OAuth2 授权记录界面：排查授权码签发、令牌交换与客户端授权留痕](../images/zh-CN/platform-auth-record.png)
+
 ## 失败后为什么通常需要重新开始
 
-- 回调带 `error`、缺少 code、state 不匹配或缺少 verifier：返回登录页。提前返回分支不保证清理全部已存参数。
+- 回调带 error、缺少 code、state 不匹配或缺少 verifier：返回登录页。提前返回分支不保证清理全部已存参数。
 - Token 交换失败：四个交换参数已经删除，不能假定旧 verifier 仍可复用，需要重新发起授权。
-- 会话缺失或过期：`/oauth2/authorize` 会把用户重定向到前端登录页，而不是接受 JWT。
-- 前端只保存 access token 与用户名；`id_token`、`refresh_token` 在响应类型里是可选字段，但当前没有刷新实现。
+- 会话缺失或过期：/oauth2/authorize 会把用户重定向到前端登录页，而不是接受 JWT。
+- 前端只保存 access token 与用户名；id_token、refresh_token 在响应类型里是可选字段，但当前没有刷新实现。

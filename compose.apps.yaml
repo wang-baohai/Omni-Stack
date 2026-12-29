@@ -950,3 +950,183 @@ services:
     profiles:
       - erp-full
       - hr
+  omni-flight:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-flight
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-flight:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_FLIGHT_HOST_PORT:-8115}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19915"
+      MANAGEMENT_PORT: "19915"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_flight?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_flight_app
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+      XXL_JOB_ADMIN_ADDRESSES: http://xxl-job-admin:8080/xxl-job-admin
+      XXL_JOB_ADMIN_USERNAME: ${XXL_JOB_ADMIN_USERNAME:?请在 .env 中配置 XXL_JOB_ADMIN_USERNAME}
+      XXL_JOB_ADMIN_PASSWORD: ${XXL_JOB_ADMIN_PASSWORD:?请在 .env 中配置 XXL_JOB_ADMIN_PASSWORD}
+      XXL_JOB_ACCESS_TOKEN: ${XXL_JOB_ACCESS_TOKEN:?请在 .env 中配置 XXL_JOB_ACCESS_TOKEN}
+      XXL_JOB_EXECUTOR_ADDRESS: http://omni-flight:9915/
+      XXL_JOB_EXECUTOR_IP: omni-flight
+      XXL_JOB_EXECUTOR_PORT: "9915"
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      rocketmq-namesrv:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+    profiles:
+      - full
+      - erp-full
+      - cargo
+  omni-pricing:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-pricing
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-pricing:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_PRICING_HOST_PORT:-8116}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19916"
+      MANAGEMENT_PORT: "19916"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_pricing?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_pricing_app
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+      XXL_JOB_ADMIN_ADDRESSES: http://xxl-job-admin:8080/xxl-job-admin
+      XXL_JOB_ADMIN_USERNAME: ${XXL_JOB_ADMIN_USERNAME:?请在 .env 中配置 XXL_JOB_ADMIN_USERNAME}
+      XXL_JOB_ADMIN_PASSWORD: ${XXL_JOB_ADMIN_PASSWORD:?请在 .env 中配置 XXL_JOB_ADMIN_PASSWORD}
+      XXL_JOB_ACCESS_TOKEN: ${XXL_JOB_ACCESS_TOKEN:?请在 .env 中配置 XXL_JOB_ACCESS_TOKEN}
+      XXL_JOB_EXECUTOR_ADDRESS: http://omni-pricing:9916/
+      XXL_JOB_EXECUTOR_IP: omni-pricing
+      XXL_JOB_EXECUTOR_PORT: "9916"
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      rocketmq-namesrv:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+    profiles:
+      - full
+      - erp-full
+      - cargo
+  omni-booking:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+      args:
+        SERVICE_NAME: omni-booking
+    image: ${OMNI_IMAGE_NAMESPACE:-omni}-booking:latest
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${OMNI_BOOKING_HOST_PORT:-8117}:8080
+    volumes:
+      - omni-booking-files:/data/omni-booking/files
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "19917"
+      MANAGEMENT_PORT: "19917"
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32768"
+      ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
+      OMNI_ENVIRONMENT: ${OMNI_ENVIRONMENT:-local}
+      OTLP_EXPORT_ENABLED: ${OTLP_EXPORT_ENABLED:-false}
+      OTLP_TRACES_ENDPOINT: ${OTLP_TRACES_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.0}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${STRUCTURED_LOGGING_FORMAT:-ecs}
+      SPRING_PROFILES_ACTIVE: ${OMNI_RUNTIME_PROFILE:-default}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: ${NACOS_USERNAME:?请在 .env 中配置 NACOS_USERNAME}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?请在 .env 中配置 NACOS_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/omni_booking?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      MYSQL_USERNAME: omni_booking_app
+      MYSQL_PASSWORD: ${OMNI_DB_PASSWORD:?请在 .env 中配置 OMNI_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中配置 REDIS_PASSWORD}
+      OMNI_INTERNAL_API_TOKEN: ${OMNI_INTERNAL_API_TOKEN:?请在 .env 中配置 OMNI_INTERNAL_API_TOKEN}
+      GATEWAY_ASSERTION_SECRET: ${GATEWAY_ASSERTION_SECRET:?请在 .env 中配置 GATEWAY_ASSERTION_SECRET}
+      BOOKING_ATTACHMENT_STORAGE_DIR: /data/omni-booking/files
+      XXL_JOB_ADMIN_ADDRESSES: http://xxl-job-admin:8080/xxl-job-admin
+      XXL_JOB_ADMIN_USERNAME: ${XXL_JOB_ADMIN_USERNAME:?请在 .env 中配置 XXL_JOB_ADMIN_USERNAME}
+      XXL_JOB_ADMIN_PASSWORD: ${XXL_JOB_ADMIN_PASSWORD:?请在 .env 中配置 XXL_JOB_ADMIN_PASSWORD}
+      XXL_JOB_ACCESS_TOKEN: ${XXL_JOB_ACCESS_TOKEN:?请在 .env 中配置 XXL_JOB_ACCESS_TOKEN}
+      XXL_JOB_EXECUTOR_ADDRESS: http://omni-booking:9917/
+      XXL_JOB_EXECUTOR_IP: omni-booking
+      XXL_JOB_EXECUTOR_PORT: "9917"
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      rocketmq-namesrv:
+        condition: service_healthy
+      omni-db-migrator:
+        condition: service_completed_successfully
+      omni-auth:
+        condition: service_healthy
+      omni-workflow:
+        condition: service_healthy
+      omni-flight:
+        condition: service_started
+      omni-pricing:
+        condition: service_started
+    profiles:
+      - full
+      - erp-full
+      - cargo

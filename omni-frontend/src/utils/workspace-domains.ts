@@ -13,6 +13,7 @@
 export type WorkspaceDomainId =
   | 'finance-tax'
   | 'supply-sales'
+  | 'cargo-ops'
   | 'mfg-project'
   | 'hr-org'
   | 'platform-gov'
@@ -51,6 +52,12 @@ export const WORKSPACE_DOMAIN_DEFS: readonly WorkspaceDomainDef[] = [
     titleKey: 'workspace.domains.supplySales',
     icon: 'ShoppingCart',
     moduleCodes: ['crm', 'srm', 'procurement', 'sales', 'inventory'],
+  },
+  {
+    id: 'cargo-ops',
+    titleKey: 'workspace.domains.cargoOps',
+    icon: 'Promotion',
+    moduleCodes: ['booking', 'flight', 'pricing'],
   },
   {
     id: 'mfg-project',

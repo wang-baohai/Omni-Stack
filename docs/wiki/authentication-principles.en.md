@@ -8,6 +8,8 @@ This chapter follows that story: how the system recognizes a person, remembers a
 
 Li submits his account, password, and CAPTCHA. Once the authentication service accepts them, it issues an access credential. Later requests carry that credential through the gateway. Business services then check both the permitted operation and the records Li may access.
 
+![Omni-Stack standard login page: tenant selection, username and password fields, and a one-time graphic captcha](../images/en-US/auth-login.png)
+
 For example, Li may sign in to purchasing without being allowed to approve his own requisition. A manager may approve requests within their department without gaining access to another company's data. Login, functional permissions, and data scope answer different questions.
 
 The public Wiki does not become a different article after login. The account area changes: eligible identities can use it to enter the workspace or console.
@@ -23,6 +25,8 @@ The public Wiki does not become a different article after login. The account are
 Repeatedly entering a password rarely fixes a permission error. Password verification establishes identity; the account's role, organization, and business ownership must satisfy their own conditions.
 
 Menus and visible buttons help people operate the application. The server must still authorize the request. Hiding a button does not protect an API by itself.
+
+![Access denied notice page: signed-in accounts are still blocked by permission guards when accessing unauthorized routes](../images/en-US/platform-access-denied.png)
 
 ## How the system remembers a login
 

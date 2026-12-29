@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-manufacturing",
+  "source": "docs/wiki/usage-manufacturing.md",
+  "source_sha256": "2da42fbaf10be479dbdbf857e2e3c5dc443eb374520d3c2e22739bbf18b06b45",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-manufacturing.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "847d0a85975e200227532957cefde03c5540b88c4795e65453cf80669f783ce7",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized Manufacturing tutorial (Feign/voucherId jargon) into plain business language. Matches docs/wiki/usage-manufacturing.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-manufacturing.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "2b6c132ab29329df39b2184bf2818f070a6bb2d1b48785633fa3433c6777015e",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized Manufacturing tutorial (Feign/voucherId jargon) into plain business language. Matches docs/wiki/usage-manufacturing.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-manufacturing.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-26 22:35:00",
+      "result": "approved",
+      "translation_sha256": "5a928998954ade653de4fe9f99d9fb9fd803867088148cd0af6a5865a2ef1b4e",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified De-jargonized Manufacturing tutorial (Feign/voucherId jargon) into plain business language. Matches docs/wiki/usage-manufacturing.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

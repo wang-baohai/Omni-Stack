@@ -25,6 +25,10 @@ flowchart LR
     LEDGER -. "断点から再開" .-> CTX
 ```
 
+Omni-Stack では、これらのゲートと管理されたツールを compose.tools.yaml のコンテナ化パイプラインに定着させ、すべての変更が再現可能に検証されるようにしています。
+
+![compose.tools.yaml における自動品質ゲートとツールコンテナパイプライン](../images/ja-JP/evidence-harness-quality-gates.png)
+
 ## 実用的な判定基準
 
 Harness の有無は使うモデルではなく、次の三問で判断します。

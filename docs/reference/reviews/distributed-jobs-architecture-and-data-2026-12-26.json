@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "distributed-jobs-architecture-and-data",
+  "source": "docs/wiki/distributed-jobs-architecture-and-data.md",
+  "source_sha256": "08400c759f280f89598bd8e36f32c1fe4da9a2623cd7b5acd9b94073a611f3ff",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/distributed-jobs-architecture-and-data.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "f32032fb412171cb80432fb9c910a673696975f15a2a9065dc115ed3bc20f7ae",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L4-L7 Distributed Jobs 4-layer architecture, cross-service executors and dual-DB consistency in WIKI-13. Matches docs/wiki/distributed-jobs-architecture-and-data.md in en-US.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized en-US screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/distributed-jobs-architecture-and-data.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "0c4a620eec1abfe680f2abc697fbf5b43dfbaf91aa0243372c8ad07e4ae96687",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L4-L7 Distributed Jobs 4-layer architecture, cross-service executors and dual-DB consistency in WIKI-13. Matches docs/wiki/distributed-jobs-architecture-and-data.md in ja-JP.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ja-JP screenshot paths and relative sibling links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/distributed-jobs-architecture-and-data.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-27 16:00:00",
+      "result": "approved",
+      "translation_sha256": "d0cb1ba6dc7c379893d2d407d8ca4924635d4be0dd94e026c8dd3454d066c63a",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified Added L4-L7 Distributed Jobs 4-layer architecture, cross-service executors and dual-DB consistency in WIKI-13. Matches docs/wiki/distributed-jobs-architecture-and-data.md in ko-KR.",
+        "technical_literals": "Verified all identifiers, table/service names, IATA/ERP codes, routes, and real numbers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified RBAC isolation, tenant boundaries, idempotency, and error recovery semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose aligned with Omni-Stack UI terminology and zero source-language leakage.",
+        "images_and_links": "Verified all localized ko-KR screenshot paths and relative sibling links resolve cleanly."
+      }
+    }
+  }
+}

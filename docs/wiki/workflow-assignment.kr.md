@@ -47,7 +47,7 @@ modelVersionId를 지정하면 같은 테넌트의 게시된 버전과 엔진 �
     }
 ```
 
-중복이면 무조건 성공을 반환하는 것은 아닙니다. 업무 식별자·모델 버전·신청자를 비교해 다르면 거부하며, 통제 전용 흐름(지급·휴가·재고실사 차이 처분·거래처/여신 통제)은 동결 스냅샷으로 계산한 **SHA-256 `intentHash`**까지 추가 비교하여 같은 전표 번호로 금액이나 주체를 변조한 재전송을 차단합니다. 일반 흐름은 제목·표시 이름·전체 일반 변수의 다이제스트를 비교하지 않습니다.
+중복이면 무조건 성공을 반환하는 것은 아닙니다. 업무 식별자·모델 버전·신청자를 비교해 다르면 거부하며, 통제 전용 흐름(지급·휴가·재고실사 차이 처분·거래처/여신 통제)은 동결 스냅샷으로 계산한 SHA-256 intentHash까지 추가 비교하여 같은 전표 번호로 금액이나 주체를 변조한 재전송을 차단합니다. 일반 흐름은 제목·표시 이름·전체 일반 변수의 다이제스트를 비교하지 않습니다.
 
 STARTED면 원래 인스턴스와 replayed=true를 반환하며 처리 중이면 409입니다. 같은 requestId의 FAILED는 다시 예약할 수 있습니다. requestId만 바꿔 같은 실패 업무 키를 만나도 재시도 권한이 자동으로 생기지 않습니다. 시간 초과 뒤에는 정식 조회로 상태를 확인하고 같은 의도·같은 requestId로 복구해야 합니다.
 
@@ -81,9 +81,13 @@ STARTED면 원래 인스턴스와 replayed=true를 반환하며 처리 중이면
 
 SAME_UNIT은 같은 조직, UNIT_AND_BELOW는 해당 조직과 하위, CHILDREN_ONLY는 직계 하위입니다. 알 수 없는 scopeMode는 현재 같은 조직 검색으로 돌아갑니다. 후보자 검색용 조직 범위이며 여섯 dataScope 데이터 권한 모드와 같지 않습니다.
 
+![노드 승인 할당 설정 화면(ANY 모드): 역할 코드, 조직 기준점, 적용 범위 및 폴백 전략 설정](../images/ko-KR/workflow-ui-assignment-any.png)
+
+![노드 후보자 미리보기 화면(ALL 모드): 현재 테넌트의 조직 및 역할 규칙으로 승인 후보 집합을 실시간 해석](../images/ko-KR/workflow-ui-assignment-all-preview.png)
+
 ## 사람 목록을 읽기 전에 해석한다
 
-설계 화면은 노드의 start 실행 리스너를 등록하고 **다중 인스턴스가 후보 집합을 읽기 전에** 사람을 찾습니다. ScopedRoleAssignmentListener 원문입니다.
+설계 화면은 노드의 start 실행 리스너를 등록하고 다중 인스턴스가 후보 집합을 읽기 전에 사람을 찾습니다. ScopedRoleAssignmentListener 원문입니다.
 
 <!-- omni:source path="omni-backend/omni-workflow/src/main/java/com/omni/workflow/listener/ScopedRoleAssignmentListener.java" -->
 ```java
@@ -97,7 +101,7 @@ SAME_UNIT은 같은 조직, UNIT_AND_BELOW는 해당 조직과 하위, CHILDREN_
                     delegateExecution, approvalMode, candidateUserIds.size());
 ```
 
-집합 이름은 candidateUserIds, 각 사용자 변수는 userId이며 담당자도 userId를 참조합니다. 현재 활동의 다중 인스턴스 루트에서 집계를 초기화하고 루트 로컬 표식으로 반복 초기화나 이전 노드의 표 혼입을 막습니다. ERP 지급·HR 휴가·재고실사 처분 및 거래처/여신 통제 등 통제 전용 모델에 대해서는 `ScopedRoleAssignmentListener`가 전용 단락 배정 분기를 추가로 제공하여, `AuthInternalClient`와 `PaymentApprovalMasterClient`(`omni-master` 법인 권한 실시간 조회)를 통해 후보자를 해석하고 신청자·실사자 회피를 집행합니다.
+집합 이름은 candidateUserIds, 각 사용자 변수는 userId이며 담당자도 userId를 참조합니다. 현재 활동의 다중 인스턴스 루트에서 집계를 초기화하고 루트 로컬 표식으로 반복 초기화나 이전 노드의 표 혼입을 막습니다. ERP 지급·HR 휴가·재고실사 처분 및 거래처/여신 통제 등 통제 전용 모델에 대해서는 ScopedRoleAssignmentListener가 전용 단락 배정 분기를 추가로 제공하여, AuthInternalClient와 PaymentApprovalMasterClient(omni-master 법인 권한 실시간 조회)를 통해 후보자를 해석하고 신청자·실사자 회피를 집행합니다.
 
 이전 TaskListener 입구는 로그만 남기며 시작 리스너를 대신할 수 없습니다. 호환 집합 표현식은 해석 서비스를 공유하지만 이전 호환 처리기의 오류·대체 처리는 완전히 같지 않습니다. assignment나 roleCode가 없으면 바로 반환할 수도 있으므로 모든 이전 모델의 실패 방식이 같다고 보장하면 안 됩니다.
 

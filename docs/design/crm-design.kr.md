@@ -1,11 +1,11 @@
 # CRM 설계 결정과 확장 경계
 
 > 이 문서는 CRM의 설계 선택, 구현 범위와 확장 전제를 관리합니다. 현재 상태 전이·필드·API·실패 동작은 [CRM 사실](../crm.kr.md), [API 계약](../api-contract.kr.md)과 소스가 관리하며 실행 절차·이미지는 [CRM Wiki](../wiki/usage-crm.kr.md)에서 관리합니다.
-> 원래 날짜 필드는 2026-07-12이며 그날의 구현·검증 상태를 추정하지 않습니다. 이전 전문은 Git의 `3ef2fbc:docs/design/crm-design.kr.md`에 남습니다. 과거 마일스톤은 현재 증거를 대신하지 않습니다. 네 언어 검증은 [승인된 AI_REVIEW](../adr/0003-authorized-ai-translation-review.md)를 따르며 사람의 번역 검토를 필수로 요구하지 않습니다.
+> 원래 날짜 필드는 2026-07-12이며 그날의 구현·검증 상태를 추정하지 않습니다. 이전 전문은 Git의 3ef2fbc:docs/design/crm-design.kr.md에 남습니다. 과거 마일스톤은 현재 증거를 대신하지 않습니다. 네 언어 검증은 [승인된 AI_REVIEW](../adr/0003-authorized-ai-translation-review.md)를 따르며 사람의 번역 검토를 필수로 요구하지 않습니다.
 
 ## 1. 설계 결론
 
-독립 Servlet 서비스 `omni-crm`을 선택하여 영업 전 단계의 데이터, 업무 명령과 배포에 명확한 소유자를 둡니다. Auth는 신원·권한, Base는 공통 기능, Workflow는 엔진을 소유합니다. CRM은 Auth를 DB 간 조회하거나 Flowable을 내장하지 않습니다.
+독립 Servlet 서비스 omni-crm을 선택하여 영업 전 단계의 데이터, 업무 명령과 배포에 명확한 소유자를 둡니다. Auth는 신원·권한, Base는 공통 기능, Workflow는 엔진을 소유합니다. CRM은 Auth를 DB 간 조회하거나 Flowable을 내장하지 않습니다.
 
 | 결정 영역 | 기존 구조와 현재 참조 | 확장 경계 |
 |---|---|---|
@@ -60,29 +60,29 @@ common-service와 필요한 OperLog/Job/MQ 기능을 조합합니다. 전체 의
 
 Lead, Customer/Contact, Opportunity, Activity, Pipeline으로 업무 책임을 나눕니다. 전환·단계·owner 변경은 명령 이력과 관계를 남기며 루트 권한을 우회하는 독립 범용 리소스로 만들지 않습니다.
 
-Activity의 `root_type + root_id`는 다형 관계입니다. 일반 외래키가 전체 업무 가시성을 표현하지 못하므로 Service에서 존재·동일 테넌트·접근을 확인합니다. 연락처·활동 owner 스냅샷은 조회 시 집계 간 의존성을 줄이지만 이전·전환 때 동기 유지가 필요합니다.
+Activity의 root_type + root_id는 다형 관계입니다. 일반 외래키가 전체 업무 가시성을 표현하지 못하므로 Service에서 존재·동일 테넌트·접근을 확인합니다. 연락처·활동 owner 스냅샷은 조회 시 집계 간 의존성을 줄이지만 이전·전환 때 동기 유지가 필요합니다.
 
 ### 4.2 공통 필드와 규칙
 
-테넌트와 업무 owner를 분리합니다. `create_by`는 사용자명 감사이며 SELF 소유가 아닙니다. 새 필드는 현재 소유자·과거 실행자·감사 주체 중 무엇인지 명시하며 BaseEntity만으로 전체 자동 채우기를 추정하지 않습니다.
+테넌트와 업무 owner를 분리합니다. create_by는 사용자명 감사이며 SELF 소유가 아닙니다. 새 필드는 현재 소유자·과거 실행자·감사 주체 중 무엇인지 명시하며 BaseEntity만으로 전체 자동 채우기를 추정하지 않습니다.
 
 금액·통화·날짜는 [현재 CRM 규칙](../crm.kr.md)과 [API 계약](../api-contract.kr.md)이 기준입니다. MVP 단일 통화는 환율 근거 없는 합산을 피합니다. 번호와 유일성은 DB·Service 경계에서 다루고 전화·이메일은 중복 후보에 사용합니다.
 
-일반 편집과 status/owner/stage 명령을 분리하여 version·이력·연동 진입점을 드러냅니다. 전환 유일키는 `(tenant_id, lead_id)`이며 테넌트 전체에서 leadId가 전역 유일하다는 뜻이 아닙니다. 관계 추가 전에 생명주기·삭제·권한 상속을 정합니다.
+일반 편집과 status/owner/stage 명령을 분리하여 version·이력·연동 진입점을 드러냅니다. 전환 유일키는 (tenant_id, lead_id)이며 테넌트 전체에서 leadId가 전역 유일하다는 뜻이 아닙니다. 관계 추가 전에 생명주기·삭제·권한 상속을 정합니다.
 
 ### 4.3 주요 테이블
 
-현재 `crm_*` DDL의 유일한 소유자는 `database/changelog/crm/`입니다. 이 문서는 설계 분류를 유지하며 전체 열·인덱스를 복제하지 않습니다.
+현재 `crm_*` DDL의 유일한 소유자는 database/changelog/crm/입니다. 이 문서는 설계 분류를 유지하며 전체 열·인덱스를 복제하지 않습니다.
 
 | 설계 책임 | 현재 테이블 |
 |---|---|
-| 리드와 전환 | `crm_lead`, `crm_lead_conversion` |
-| 고객과 연락처 | `crm_customer`, `crm_contact` |
-| 영업 기회와 단계 이력 | `crm_opportunity`, `crm_opportunity_stage_history` |
-| 활동과 소유 이력 | `crm_activity`, `crm_owner_change_log` |
-| 파이프라인·단계·테넌트 설정 | `crm_pipeline`, `crm_pipeline_stage`, `crm_tenant_config` |
+| 리드와 전환 | crm_lead, crm_lead_conversion |
+| 고객과 연락처 | crm_customer, crm_contact |
+| 영업 기회와 단계 이력 | crm_opportunity, crm_opportunity_stage_history |
+| 활동과 소유 이력 | crm_activity, crm_owner_change_log |
+| 파이프라인·단계·테넌트 설정 | crm_pipeline, crm_pipeline_stage, crm_tenant_config |
 
-11개 테이블은 tenant_id를 선언하지만 owner/version/deleted 조합이 모두 같지는 않으며 DDL 메타데이터가 실제 DB 설치를 증명하지 않습니다. `crm_approval_request`와 `crm_inbox_event`는 후보로 이번 CRM main/schema/seed 범위에서 구현을 찾지 못했으므로 현재 설치 테이블로 세지 않습니다.
+11개 테이블은 tenant_id를 선언하지만 owner/version/deleted 조합이 모두 같지는 않으며 DDL 메타데이터가 실제 DB 설치를 증명하지 않습니다. crm_approval_request와 crm_inbox_event는 후보로 이번 CRM main/schema/seed 범위에서 구현을 찾지 못했으므로 현재 설치 테이블로 세지 않습니다.
 
 ## 5. 상태 머신과 핵심 플로우
 
@@ -112,17 +112,17 @@ Activity의 `root_type + root_id`는 다형 관계입니다. 일반 외래키가
 
 ### 6.1 신뢰 체인
 
-Gateway가 JWT를 검증하고 서비스는 서명된 신원 assertion을 확인하여 Authentication을 구성합니다. `X-Gateway-Forwarded:true` 자체는 증거가 아닙니다. 현재 서명은 신원·시간을 대상으로 모든 역할·범위·요청 내용을 포함하지 않습니다. 서명과 네트워크 경계는 [아키텍처](../architecture.kr.md)를 참조하세요.
+Gateway가 JWT를 검증하고 서비스는 서명된 신원 assertion을 확인하여 Authentication을 구성합니다. X-Gateway-Forwarded:true 자체는 증거가 아닙니다. 현재 서명은 신원·시간을 대상으로 모든 역할·범위·요청 내용을 포함하지 않습니다. 서명과 네트워크 경계는 [아키텍처](../architecture.kr.md)를 참조하세요.
 
 ### 6.2 권한 트리와 역할
 
 기능 권한·데이터 범위·PII 표시 권한을 따로 판단합니다. CRM ALL도 현재 tenant에 제한됩니다. 메뉴·버튼은 표현이며 서버 권한을 대신하지 않습니다. 실제 역할과 전체 권한 코드는 사실 문서와 정식 Auth 시드가 관리합니다.
 
-공용 풀과 테넌트 간 관리는 별도 설계입니다. `platform:crm:cross-tenant`는 원안의 후보 이름이며 이 페이지에서 납품된 플랫폼 API로 선언하지 않습니다. 로그인 성공으로 기본 USER의 CRM 접근을 추정하지 않습니다.
+공용 풀과 테넌트 간 관리는 별도 설계입니다. platform:crm:cross-tenant는 원안의 후보 이름이며 이 페이지에서 납품된 플랫폼 API로 선언하지 않습니다. 로그인 성공으로 기본 USER의 CRM 접근을 추정하지 않습니다.
 
 ### 6.3 Auth 내부 데이터 범위 계약
 
-현재 Auth 클라이언트는 tenantId와 전체 permissionCode를 명시하고 대상 권한을 부여하는 역할을 병합합니다. `InternalDataScopeDTO`에 securityVersion 지문이 있으나 필드 존재가 전체 캐시·무효화 전파·요청 바인딩 구현을 증명하지 않습니다.
+현재 Auth 클라이언트는 tenantId와 전체 permissionCode를 명시하고 대상 권한을 부여하는 역할을 병합합니다. InternalDataScopeDTO에 securityVersion 지문이 있으나 필드 존재가 전체 캐시·무효화 전파·요청 바인딩 구현을 증명하지 않습니다.
 
 표시 이름은 폴백할 수 있으나 권한 범위는 넓히지 않습니다. 실제 403/503과 조직 배치는 [CRM 연동](../crm.kr.md)이 관리합니다. CRM은 Auth Mapper를 복제하거나 DB 간 업무 테이블을 읽지 않습니다.
 
@@ -130,7 +130,7 @@ Gateway가 JWT를 검증하고 서비스는 서명된 신원 assertion을 확인
 
 common-service 사전 인증·신원 Filter·메서드 DataScope·영속화 조합을 재사용합니다. CRM은 SecurityConfig, CrmTenantTablePolicy와 DataScopeTablePolicy를 구현한 CrmDataPermissionHandler를 제공합니다. 이미 있는 기능을 과거 독립 구성 템플릿의 미구현 항목으로 보지 않습니다.
 
-현재 순서는 `TenantLine → DataPermission → OptimisticLock → Pagination`입니다. scope는 진입점 권한으로 해석하고 finally에서 복구·정리합니다. 테이블 정책과 루트 검사는 도메인 참여가 필요합니다. Advisor/Filter 그림은 실제 proxy·비동기·통합 검증을 대체하지 않습니다.
+현재 순서는 TenantLine → DataPermission → OptimisticLock → Pagination입니다. scope는 진입점 권한으로 해석하고 finally에서 복구·정리합니다. 테이블 정책과 루트 검사는 도메인 참여가 필요합니다. Advisor/Filter 그림은 실제 proxy·비동기·통합 검증을 대체하지 않습니다.
 
 ### 6.5 쓰기 조작의 행 수준 인가
 
@@ -182,7 +182,7 @@ sequenceDiagram
     Note over C,W: 후보 설계이며 대사·취소 계약 필요
 ```
 
-후보 상태는 `PENDING_START/RUNNING/APPROVED/REJECTED/CANCELLED/START_FAILED`, businessKey는 `crm:{aggregateType}:{tenantId}:{aggregateId}:{approvalRequestId}`로 설계할 수 있습니다. CRM이 업무 쓰기를 소유하고 Workflow가 CRM DB를 직접 바꾸지 않습니다.
+후보 상태는 PENDING_START/RUNNING/APPROVED/REJECTED/CANCELLED/START_FAILED, businessKey는 crm:{aggregateType}:{tenantId}:{aggregateId}:{approvalRequestId}로 설계할 수 있습니다. CRM이 업무 쓰기를 소유하고 Workflow가 CRM DB를 직접 바꾸지 않습니다.
 
 ### 8.4 XXL-JOB
 
@@ -190,10 +190,10 @@ sequenceDiagram
 
 | 후보 Handler | 후보 주기 | 설계 책임 |
 |---|---|---|
-| `crmFollowupReminderHandler` | 매분 | 기한 도달 후속 조치 알림 이벤트 |
-| `crmLeadSlaHandler` | 5분마다 | 시간 내 미연락 리드 처리 |
-| `crmOpportunityStaleHandler` | 매시간 또는 매일 | 장기 미활동 영업 기회 식별 |
-| `crmApprovalReconcileHandler` | 10분마다 | 향후 승인 투영 대사 |
+| crmFollowupReminderHandler | 매분 | 기한 도달 후속 조치 알림 이벤트 |
+| crmLeadSlaHandler | 5분마다 | 시간 내 미연락 리드 처리 |
+| crmOpportunityStaleHandler | 매시간 또는 매일 | 장기 미활동 영업 기회 식별 |
+| crmApprovalReconcileHandler | 10분마다 | 향후 승인 투영 대사 |
 
 기록 종류별로 스캔하며 후속 조치마다 스케줄러 작업을 만들지 않습니다. 구현 시 tenant 열거, system context finally 정리, 원자 인수·재진입·중복 제거를 정의합니다. 이중 어노테이션·실행 전제는 [스케줄링](../scheduling.kr.md)에서 관리합니다.
 

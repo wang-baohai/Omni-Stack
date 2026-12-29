@@ -57,7 +57,7 @@ export function sha256(buf) {
   return createHash('sha256').update(buf).digest('hex')
 }
 
-const RAW_I18N_KEY_RE = /\b(?:common|workspace|masterPage|inventory|finance|salesPage|manufacturingPage|projectPage|hrPage|assetLedger|procurement)\.[A-Za-z][A-Za-z0-9_.]+\b/
+const RAW_I18N_KEY_RE = /\b(?:common|workspace|master|masterPage|inventory|warehouseStocktake|stocktakeResolution|finance|financePage|financeTax|financeBank|financePayroll|financeStatements|financeCredit|partnerMdm|stockPosting|sales|salesPage|manufacturingPage|projectPage|hrPage|payrollInputs|assetLedger|procurement|cargo)\.[A-Za-z][A-Za-z0-9_.]+\b/
 
 /**
  * 在真实 Docker Playwright 中执行四语场景采集。

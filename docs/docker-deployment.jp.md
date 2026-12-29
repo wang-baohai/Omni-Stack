@@ -27,19 +27,23 @@
 
 ソース: [compose.yaml](../compose.yaml)、[compose.apps.yaml](../compose.apps.yaml)、[compose.infra.yaml](../compose.infra.yaml).
 
+標準の omni-stack プロジェクトでフルスタックを起動しヘルスチェックを通過した後のコンテナ稼働状態は以下のとおりです。
+
+![標準 Docker Compose プロジェクトにおける各コンテナのヘルス状態出力](images/ja-JP/evidence-docker-compose-ps.png)
+
 ## 2. コンテナネットワークトポロジ
 
-標準プロジェクトは `omni-stack`、既定ネットワークは `omni-stack_default` です。コンテナ間は Compose サービス名と内部ポートを使い、ホストのマッピングとは区別します。Frontend/Gateway はホスト IP を明示しないマッピングで、その他の業務診断・基盤ポートは `127.0.0.1` にバインドします。管理ポートはホストへ公開しません。実際の公開範囲は Docker の状態で確認し、ローカル構成を本番 HTTPS、隔離、高可用性の証明にはしません。
+標準プロジェクトは omni-stack、既定ネットワークは omni-stack_default です。コンテナ間は Compose サービス名と内部ポートを使い、ホストのマッピングとは区別します。Frontend/Gateway はホスト IP を明示しないマッピングで、その他の業務診断・基盤ポートは 127.0.0.1 にバインドします。管理ポートはホストへ公開しません。実際の公開範囲は Docker の状態で確認し、ローカル構成を本番 HTTPS、隔離、高可用性の証明にはしません。
 
 ソース: [compose.apps.yaml](../compose.apps.yaml)、[compose.infra.yaml](../compose.infra.yaml).
 
 ## 3. 起動チェーンとヘルスチェック
 
-各サービスの `depends_on` とプローブが起動条件を決めます。running、正常プローブ、移行完了、業務機能の利用可能性は別の状態です。完全な項目は現在の Compose とイメージ設定が管理します。
+各サービスの depends_on とプローブが起動条件を決めます。running、正常プローブ、移行完了、業務機能の利用可能性は別の状態です。完全な項目は現在の Compose とイメージ設定が管理します。
 
 ### 3.1 レイヤー起動順序
 
-MySQL の正常判定後に移行ツールが起動します。Nacos、XXL-JOB、バックエンドの移行ゲートは `service_completed_successfully` を要求します。Gateway が明示的に待つのは移行ツール、Redis、Auth であり、全下流サービスではありません。Frontend に Compose の `depends_on` はなく、動的 DNS プロキシは Gateway の準備前に起動でき、その間の要求は失敗する場合があります。以下は現在の Gateway/Frontend 依存関係の抜粋です。
+MySQL の正常判定後に移行ツールが起動します。Nacos、XXL-JOB、バックエンドの移行ゲートは service_completed_successfully を要求します。Gateway が明示的に待つのは移行ツール、Redis、Auth であり、全下流サービスではありません。Frontend に Compose の depends_on はなく、動的 DNS プロキシは Gateway の準備前に起動でき、その間の要求は失敗する場合があります。以下は現在の Gateway/Frontend 依存関係の抜粋です。
 
 ```mermaid
 flowchart LR
@@ -62,25 +66,25 @@ flowchart LR
 
 ### 3.2 ヘルスチェック設定一覧
 
-バックエンドのプローブは `MANAGEMENT_SERVER_PORT` を使います。正式 Compose は 15 サービスに管理ポート `19900`–`19914`（auth 19900、base 19901、gateway 19902、workflow 19903、crm 19904、srm 19905、procurement 19906、asset 19907、master 19908、inventory 19909、finance 19910、sales 19911、manufacturing 19912、project 19913、hr 19914）を設定し、ホストへは公開しません。Dockerfile の `8080` フォールバックはアプリ YAML の管理ポートを読み取りません。単独イメージ実行では明示的に一致させます。起動猶予はプローブ設定であり、コールドスタート時間の保証ではありません。Frontend 専用のプローブはリポジトリで追加していません。
+バックエンドのプローブは MANAGEMENT_SERVER_PORT を使います。正式 Compose は 15 サービスに管理ポート 19900–19914（auth 19900、base 19901、gateway 19902、workflow 19903、crm 19904、srm 19905、procurement 19906、asset 19907、master 19908、inventory 19909、finance 19910、sales 19911、manufacturing 19912、project 19913、hr 19914）を設定し、ホストへは公開しません。Dockerfile の 8080 フォールバックはアプリ YAML の管理ポートを読み取りません。単独イメージ実行では明示的に一致させます。起動猶予はプローブ設定であり、コールドスタート時間の保証ではありません。Frontend 専用のプローブはリポジトリで追加していません。
 
 | サービス | プローブ | 間隔 / タイムアウト / 再試行 / 起動猶予 |
 | --- | --- | --- |
-| `mysql` | `CMD-SHELL` / `mysqladmin ping` | `10s / 5s / 5 / 30s` |
-| `redis` | `CMD-SHELL` / `REDISCLI_AUTH / redis-cli ping` | `10s / 5s / 5 / 10s` |
-| `nacos` | `CMD` / `http://localhost:8848/nacos/` | `15s / 5s / 5 / 60s` |
+| mysql | CMD-SHELL / mysqladmin ping | 10s / 5s / 5 / 30s |
+| redis | CMD-SHELL / REDISCLI_AUTH / redis-cli ping | 10s / 5s / 5 / 10s |
+| nacos | CMD / `http://localhost:8848/nacos/` | 15s / 5s / 5 / 60s |
 
 <!-- omni:modules:rocketmq -->
 | サービス | プローブ | 間隔 / タイムアウト / 再試行 / 起動猶予 |
 | --- | --- | --- |
-| `rocketmq-namesrv` | `CMD-SHELL` / `/dev/tcp/127.0.0.1/9876` | `10s / 5s / 5 / 30s` |
-| `rocketmq-broker` | `CMD-SHELL` / `/dev/tcp/127.0.0.1/10911` | `15s / 5s / 5 / 60s` |
+| rocketmq-namesrv | CMD-SHELL / /dev/tcp/127.0.0.1/9876 | 10s / 5s / 5 / 30s |
+| rocketmq-broker | CMD-SHELL / /dev/tcp/127.0.0.1/10911 | 15s / 5s / 5 / 60s |
 <!-- omni:modules:end -->
 
 <!-- omni:modules:xxl-job -->
 | サービス | プローブ | 間隔 / タイムアウト / 再試行 / 起動猶予 |
 | --- | --- | --- |
-| `xxl-job-admin` | `CMD-SHELL` / `/dev/tcp/localhost/8080` | `15s / 5s / 5 / 60s` |
+| xxl-job-admin | CMD-SHELL / /dev/tcp/localhost/8080 | 15s / 5s / 5 / 60s |
 <!-- omni:modules:end -->
 
 ソース: [Dockerfile](../docker/backend/Dockerfile)、[compose.apps.yaml](../compose.apps.yaml)、[compose.infra.yaml](../compose.infra.yaml).
@@ -91,7 +95,7 @@ flowchart LR
 
 ### 4.1 バックエンドマイクロサービスビルド
 
-バックエンドのビルダーは JDK 25 を提供し、Maven Wrapper を実行します。`dependency:go-offline` は失敗を許容する事前取得ですが、実際の `package -pl '!omni-db-migrator'` ゲートは省略できません。`SERVICE_NAME` は最終 JAR を選び、この段階の reactor のビルド対象を絞り込みません。移行ツールの別イメージでそのモジュールのテストを行います。`-DskipTests` は指定しませんが、条件付きテストはスキップされ得るため報告を確認します。以下は実際のビルドと入口の抜粋です。
+バックエンドのビルダーは JDK 25 を提供し、Maven Wrapper を実行します。dependency:go-offline は失敗を許容する事前取得ですが、実際の package -pl '!omni-db-migrator' ゲートは省略できません。SERVICE_NAME は最終 JAR を選び、この段階の reactor のビルド対象を絞り込みません。移行ツールの別イメージでそのモジュールのテストを行います。-DskipTests は指定しませんが、条件付きテストはスキップされ得るため報告を確認します。以下は実際のビルドと入口の抜粋です。
 
 ```dockerfile
 FROM maven:3.9-eclipse-temurin-25-alpine AS build
@@ -107,7 +111,7 @@ ENTRYPOINT ["/bin/bash", "-c", "exec java --enable-native-access=ALL-UNNAMED $JA
 
 ### 4.2 フロントエンドビルド
 
-フロントエンドは `node:22-alpine` で、ロックファイル、BuildKit npm cache、再試行設定を使って `npm ci` を実行し、production build を作成します。実行段階は `nginx:1.28-alpine` で dist と正式 Nginx 設定をコピーし、3000 で待ち受けます。この手順だけでは lint、ブラウザー、業務検証を証明しません。
+フロントエンドは node:22-alpine で、ロックファイル、BuildKit npm cache、再試行設定を使って npm ci を実行し、production build を作成します。実行段階は nginx:1.28-alpine で dist と正式 Nginx 設定をコピーし、3000 で待ち受けます。この手順だけでは lint、ブラウザー、業務検証を証明しません。
 
 ```dockerfile
 FROM node:22-alpine AS build
@@ -125,25 +129,25 @@ EXPOSE 3000
 
 ## 5. Compose レイヤー別設定解説
 
-`compose.yaml` は `compose.infra.yaml`、`compose.apps.yaml`、`compose.observability.yaml` を include し、profiles でサービスを組み合わせます。標準業務モデルと任意の観測モデルを区別し、同じサービスの正式定義は一か所に置きます。本書は境界を説明し、完全な起動操作は Wiki が管理します。
+compose.yaml は compose.infra.yaml、compose.apps.yaml、compose.observability.yaml を include し、profiles でサービスを組み合わせます。標準業務モデルと任意の観測モデルを区別し、同じサービスの正式定義は一か所に置きます。本書は境界を説明し、完全な起動操作は Wiki が管理します。
 
 ソース: [compose.yaml](../compose.yaml)、[compose.observability.yaml](../compose.observability.yaml).
 
 ### 5.1 MySQL 8.4
 
-MySQL 8.4 は明示的な名前付きデータボリュームを使い、標準名は `omni-stack_omni-mysql-data` です。entrypoint に集約 SQL はマウントしません。移行管理者が DB を作成・移行し、各アプリは専用の `omni_<service>_app`（自 Schema のみ）を使用します。切替後は共有 `omni_app` のクロス Schema 権限を撤回します。Nacos/XXL-JOB の現在のベンダー DB 接続は root を使用するため、基盤全体が最小権限とは言えません。業務表があり Liquibase 履歴がない既存 DB は直接 migrate を拒否します。
+MySQL 8.4 は明示的な名前付きデータボリュームを使い、標準名は omni-stack_omni-mysql-data です。entrypoint に集約 SQL はマウントしません。移行管理者が DB を作成・移行し、各アプリは専用の `omni_<service>_app`（自 Schema のみ）を使用します。切替後は共有 omni_app のクロス Schema 権限を撤回します。Nacos/XXL-JOB の現在のベンダー DB 接続は root を使用するため、基盤全体が最小権限とは言えません。業務表があり Liquibase 履歴がない既存 DB は直接 migrate を拒否します。
 
 ソース: [compose.infra.yaml](../compose.infra.yaml)、[LiquibaseMigrationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/LiquibaseMigrationService.java).
 
 ### 5.2 Redis 7.4
 
-Redis 7.4 の正式設定はパスワードと名前付きボリューム（標準 `omni-stack_omni-redis-data`）を宣言しますが、AOF を明示的に有効化していません。実際の永続化方式と保存状態はイメージ/実行設定と結果で確認します。ボリューム保持は全キーの保存や再起動後の復元を意味しません。プローブは設定認証を使い、TCP/running だけではセッション、キャッシュ、JWK を証明しません。実パスワードは非公開設定/ログの範囲で扱います。
+Redis 7.4 の正式設定はパスワードと名前付きボリューム（標準 omni-stack_omni-redis-data）を宣言しますが、AOF を明示的に有効化していません。実際の永続化方式と保存状態はイメージ/実行設定と結果で確認します。ボリューム保持は全キーの保存や再起動後の復元を意味しません。プローブは設定認証を使い、TCP/running だけではセッション、キャッシュ、JWK を証明しません。実パスワードは非公開設定/ログの範囲で扱います。
 
 ソース: [compose.infra.yaml](../compose.infra.yaml).
 
 ### 5.3 Nacos v3.1.1
 
-Nacos v3.1.1 は standalone で MySQL のベンダー DB を使用します。8080、8848、9848 はコンソール、HTTP API、クライアント gRPC で、正式ホストマッピングはループバックです。`NACOS_AUTH_TOKEN` やノード identity はコンソール認証情報と異なります。クライアントは `NACOS_USERNAME=nacos` と非公開パスワードを共用します。移行後は公開 seed の BCrypt ハッシュに一致する場合だけ更新し、変更済みアカウントを保持します。
+Nacos v3.1.1 は standalone で MySQL のベンダー DB を使用します。8080、8848、9848 はコンソール、HTTP API、クライアント gRPC で、正式ホストマッピングはループバックです。NACOS_AUTH_TOKEN やノード identity はコンソール認証情報と異なります。クライアントは NACOS_USERNAME=nacos と非公開パスワードを共用します。移行後は公開 seed の BCrypt ハッシュに一致する場合だけ更新し、変更済みアカウントを保持します。
 
 ソース: [compose.infra.yaml](../compose.infra.yaml)、[NacosAdminBootstrap.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/NacosAdminBootstrap.java).
 
@@ -152,7 +156,7 @@ Nacos v3.1.1 は standalone で MySQL のベンダー DB を使用します。80
 この機能が含まれるかはプロジェクトのプリセット依存閉包で決まります。以下の実装説明は該当モジュールが含まれる場合だけ適用します。
 
 <!-- omni:modules:rocketmq -->
-NameServer の内部ポートは 9876、既定ホストポートは 19876 です。全 Windows 機が同じ範囲を予約する意味ではありません。Broker は公式 5.3.2 を基にしたリポジトリのイメージを使い、uid 3000 で名前付きボリュームのディレクトリを準備します。標準ボリュームは `omni-stack_omni-rocketmq-data` です。公開するのは 10909、10911、10912 で、10910 は含みません。TCP プローブはメッセージの確実な配信を証明しません。
+NameServer の内部ポートは 9876、既定ホストポートは 19876 です。全 Windows 機が同じ範囲を予約する意味ではありません。Broker は公式 5.3.2 を基にしたリポジトリのイメージを使い、uid 3000 で名前付きボリュームのディレクトリを準備します。標準ボリュームは omni-stack_omni-rocketmq-data です。公開するのは 10909、10911、10912 で、10910 は含みません。TCP プローブはメッセージの確実な配信を証明しません。
 
 ソース: [Dockerfile](../docker/rocketmq/Dockerfile)、[broker-docker.conf](../docker/rocketmq/broker-docker.conf)、[compose.infra.yaml](../compose.infra.yaml).
 <!-- omni:modules:end -->
@@ -162,7 +166,7 @@ NameServer の内部ポートは 9876、既定ホストポートは 19876 です
 この機能が含まれるかはプロジェクトのプリセット依存閉包で決まります。以下の実装説明は該当モジュールが含まれる場合だけ適用します。
 
 <!-- omni:modules:xxl-job -->
-XXL-JOB Admin v3.3.1 の PARAMS は DB と空でない accessToken を設定し、ログイン変更の `xxl.job.login.username/password` は使いません。migrate 後、固定 admin が公開 seed ハッシュに一致する場合だけ、非公開パスワードの SHA-256 を書き込み、変更済み値は保持します。executor の accessToken は Admin と一致させます。既存の Admin ログインパスワードを変更する場合は DB と非公開設定を同時に調整します。`.env.example` はこのパスワードを 14–20 文字と定めます。
+XXL-JOB Admin v3.3.1 の PARAMS は DB と空でない accessToken を設定し、ログイン変更の xxl.job.login.username/password は使いません。migrate 後、固定 admin が公開 seed ハッシュに一致する場合だけ、非公開パスワードの SHA-256 を書き込み、変更済み値は保持します。executor の accessToken は Admin と一致させます。既存の Admin ログインパスワードを変更する場合は DB と非公開設定を同時に調整します。.env.example はこのパスワードを 14–20 文字と定めます。
 
 ソース: [compose.infra.yaml](../compose.infra.yaml)、[XxlJobAdminBootstrap.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/XxlJobAdminBootstrap.java).
 <!-- omni:modules:end -->
@@ -171,25 +175,25 @@ XXL-JOB Admin v3.3.1 の PARAMS は DB と空でない accessToken を設定し�
 
 メインリポジトリの対照は Auth、Base、Workflow、CRM、SRM、Procurement、Asset、Gateway、Master、Inventory、Finance、Sales、Manufacturing、Project、HR です。業務内部ポートは 8080、管理ポートは別で、アプリ DB はモジュール別です。生成プロジェクトは保持した設定と冒頭のプリセット範囲を使います。見出しの 15 サービスはメイン基準で、生成プロジェクトの現在の稼働数ではありません。表は正式アプリ設定の投影です。
 
-| サービス | `database` | 現在の正規情報源 |
+| サービス | database | 現在の正規情報源 |
 | --- | --- | --- |
-| `omni-auth` | `omni_auth` | [application.yml](../omni-backend/omni-auth/src/main/resources/application.yml) |
-| `omni-base` | `omni_base` | [application.yml](../omni-backend/omni-base/src/main/resources/application.yml) |
-| `omni-workflow` | `omni_workflow` | [application.yml](../omni-backend/omni-workflow/src/main/resources/application.yml) |
-| `omni-crm` | `omni_crm` | [application.yml](../omni-backend/omni-crm/src/main/resources/application.yml) |
-| `omni-srm` | `omni_srm` | [application.yml](../omni-backend/omni-srm/src/main/resources/application.yml) |
-| `omni-procurement` | `omni_procurement` | [application.yml](../omni-backend/omni-procurement/src/main/resources/application.yml) |
-| `omni-asset` | `omni_asset` | [application.yml](../omni-backend/omni-asset/src/main/resources/application.yml) |
-| `omni-gateway` | `—` | [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) |
-| `omni-master` | `omni_master` | [application.yml](../omni-backend/omni-master/src/main/resources/application.yml) |
-| `omni-inventory` | `omni_inventory` | [application.yml](../omni-backend/omni-inventory/src/main/resources/application.yml) |
-| `omni-finance` | `omni_finance` | [application.yml](../omni-backend/omni-finance/src/main/resources/application.yml) |
-| `omni-sales` | `omni_sales` | [application.yml](../omni-backend/omni-sales/src/main/resources/application.yml) |
-| `omni-manufacturing` | `omni_manufacturing` | [application.yml](../omni-backend/omni-manufacturing/src/main/resources/application.yml) |
-| `omni-project` | `omni_project` | [application.yml](../omni-backend/omni-project/src/main/resources/application.yml) |
-| `omni-hr` | `omni_hr` | [application.yml](../omni-backend/omni-hr/src/main/resources/application.yml) |
+| omni-auth | omni_auth | [application.yml](../omni-backend/omni-auth/src/main/resources/application.yml) |
+| omni-base | omni_base | [application.yml](../omni-backend/omni-base/src/main/resources/application.yml) |
+| omni-workflow | omni_workflow | [application.yml](../omni-backend/omni-workflow/src/main/resources/application.yml) |
+| omni-crm | omni_crm | [application.yml](../omni-backend/omni-crm/src/main/resources/application.yml) |
+| omni-srm | omni_srm | [application.yml](../omni-backend/omni-srm/src/main/resources/application.yml) |
+| omni-procurement | omni_procurement | [application.yml](../omni-backend/omni-procurement/src/main/resources/application.yml) |
+| omni-asset | omni_asset | [application.yml](../omni-backend/omni-asset/src/main/resources/application.yml) |
+| omni-gateway | — | [application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml) |
+| omni-master | omni_master | [application.yml](../omni-backend/omni-master/src/main/resources/application.yml) |
+| omni-inventory | omni_inventory | [application.yml](../omni-backend/omni-inventory/src/main/resources/application.yml) |
+| omni-finance | omni_finance | [application.yml](../omni-backend/omni-finance/src/main/resources/application.yml) |
+| omni-sales | omni_sales | [application.yml](../omni-backend/omni-sales/src/main/resources/application.yml) |
+| omni-manufacturing | omni_manufacturing | [application.yml](../omni-backend/omni-manufacturing/src/main/resources/application.yml) |
+| omni-project | omni_project | [application.yml](../omni-backend/omni-project/src/main/resources/application.yml) |
+| omni-hr | omni_hr | [application.yml](../omni-backend/omni-hr/src/main/resources/application.yml) |
 
-業務ポートは上表と同じ順で 8100–8114 です（gateway は 8102 で業務 DB なし）。Compose 内のアプリコンテナはいずれも 8080 です。`compose.apps.yaml` の `erp-full` profile は全アプリを含み、`full` と `supply-chain` は現在 CRM/SRM/Procurement/Asset/Master の組合せを保持するため `erp-full` とは同一ではありません。具体的な配布閉包は catalog とプリセット文書を基準とします。
+業務ポートは上表と同じ順で 8100–8114 です（gateway は 8102 で業務 DB なし）。Compose 内のアプリコンテナはいずれも 8080 です。compose.apps.yaml の erp-full profile は全アプリを含み、full と supply-chain は現在 CRM/SRM/Procurement/Asset/Master の組合せを保持するため erp-full とは同一ではありません。具体的な配布閉包は catalog とプリセット文書を基準とします。
 
 ### 5.7 フロントエンド
 
@@ -203,19 +207,19 @@ XXL-JOB Admin v3.3.1 の PARAMS は DB と空でない accessToken を設定し�
 
 ### 6.1 変換ルール
 
-`SERVER_PORT` は業務ポート、`MANAGEMENT_SERVER_PORT` と `MANAGEMENT_PORT` は管理設定とプローブ規約に関わります。Auth/Base/Workflow の Compose は `SPRING_CLOUD_NACOS_*_SERVER_ADDR`、CRM/Gateway/SRM 等は YAML 用の `NACOS_SERVER_ADDR` も宣言します。サービスごとに確認し、すべてのハイフンを機械的にアンダースコアへ変える汎用規則は本書で管理しません。
+SERVER_PORT は業務ポート、MANAGEMENT_SERVER_PORT と MANAGEMENT_PORT は管理設定とプローブ規約に関わります。Auth/Base/Workflow の Compose は `SPRING_CLOUD_NACOS_*_SERVER_ADDR`、CRM/Gateway/SRM 等は YAML 用の NACOS_SERVER_ADDR も宣言します。サービスごとに確認し、すべてのハイフンを機械的にアンダースコアへ変える汎用規則は本書で管理しません。
 
 ソース: [compose.apps.yaml](../compose.apps.yaml)、[application.yml](../omni-backend/omni-auth/src/main/resources/application.yml)、[application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml).
 
 ### 6.2 優先順位（高→低）
 
-コマンドライン、環境、profile ファイル、import が最終値に関わります。現在の複数サービスには `optional:nacos:...` import があり、Nacos を常に最低優先順位にはできません。実際の profile、import、キーの出所を確認し、公開するのは非秘密のキー名と秘匿化した結論だけです。
+コマンドライン、環境、profile ファイル、import が最終値に関わります。現在の複数サービスには optional:nacos:... import があり、Nacos を常に最低優先順位にはできません。実際の profile、import、キーの出所を確認し、公開するのは非秘密のキー名と秘匿化した結論だけです。
 
 ソース: [application.yml](../omni-backend/omni-auth/src/main/resources/application.yml)、[application.yml](../omni-backend/omni-gateway/src/main/resources/application.yml).
 
 ### 6.3 Docker デプロイメントでの典型的なオーバーライド
 
-Compose 内の DB、Redis、Nacos、NameServer はサービス名を使い、ブラウザーのコールバックはブラウザーから到達できる入口を使います。Auth YAML の OAuth フォールバックは 8100 ですが、正式 Compose の `AUTH_OAUTH2_*_REDIRECT_URI` は Gateway 8102 へ上書きします。三社の経路は実設定の抜粋に示します。外部登録は完全一致させますが、設定だけで外部 OAuth のコールバックの成功は証明しません。 現 Auth Compose は `host.docker.internal:7897` 経由の HTTP/HTTPS proxy と内部 NO_PROXY も宣言します。これはソース上のアドレスであり、外部接続や proxy の可用性は実際に確認する必要があります。
+Compose 内の DB、Redis、Nacos、NameServer はサービス名を使い、ブラウザーのコールバックはブラウザーから到達できる入口を使います。Auth YAML の OAuth フォールバックは 8100 ですが、正式 Compose の `AUTH_OAUTH2_*_REDIRECT_URI` は Gateway 8102 へ上書きします。三社の経路は実設定の抜粋に示します。外部登録は完全一致させますが、設定だけで外部 OAuth のコールバックの成功は証明しません。 現 Auth Compose は host.docker.internal:7897 経由の HTTP/HTTPS proxy と内部 NO_PROXY も宣言します。これはソース上のアドレスであり、外部接続や proxy の可用性は実際に確認する必要があります。
 
 ```yaml
 AUTH_FRONTEND_BASE_URL: http://localhost:3000
@@ -231,15 +235,15 @@ NO_PROXY: localhost,127.0.0.1,mysql,redis,nacos
 
 ## 7. Nginx リバースプロキシ設定
 
-正式 Compose の Servlet サービスは Spring Boot の `server.max-http-request-header-size` に対応する環境変数 `SERVER_MAXHTTPREQUESTHEADERSIZE` を使用します。共有バックエンドイメージも 32 KiB を設定し、ゲートウェイが完全な ERP 権限範囲を転送できるようにします。
+正式 Compose の Servlet サービスは Spring Boot の server.max-http-request-header-size に対応する環境変数 SERVER_MAXHTTPREQUESTHEADERSIZE を使用します。共有バックエンドイメージも 32 KiB を設定し、ゲートウェイが完全な ERP 権限範囲を転送できるようにします。
 
-正式ファイルは `docker/frontend/nginx.conf` です。内部プロキシは Gateway 8080 を指します。現行規則には Docker DNS、ヘッダーバッファー、安全ヘッダー、キャッシュもあり、単純な静的 proxy_pass 例は完全な現行設定ではありません。
+正式ファイルは docker/frontend/nginx.conf です。内部プロキシは Gateway 8080 を指します。現行規則には Docker DNS、ヘッダーバッファー、安全ヘッダー、キャッシュもあり、単純な静的 proxy_pass 例は完全な現行設定ではありません。
 
 ソース: [nginx.conf](../docker/frontend/nginx.conf).
 
 ### 7.1 設定解説
 
-`resolver 127.0.0.11 valid=10s ipv6=off` と変数 upstream を使い、起動時だけ古いコンテナ IP を解決する問題を避けます。`/api/`、`/oauth2/`、`/.well-known/` を Gateway に転送し、SPA は index.html にフォールバックします。HTML はキャッシュせず、内容ハッシュ付き assets は長期キャッシュします。location で必要な安全ヘッダーを再宣言して基準を保持します。抜粋は動的転送部分のみで、ファイル全体の置換には使えません。
+resolver 127.0.0.11 valid=10s ipv6=off と変数 upstream を使い、起動時だけ古いコンテナ IP を解決する問題を避けます。/api/、/oauth2/、/.well-known/ を Gateway に転送し、SPA は index.html にフォールバックします。HTML はキャッシュせず、内容ハッシュ付き assets は長期キャッシュします。location で必要な安全ヘッダーを再宣言して基準を保持します。抜粋は動的転送部分のみで、ファイル全体の置換には使えません。
 
 ```nginx
 resolver 127.0.0.11 valid=10s ipv6=off;
@@ -257,23 +261,27 @@ location /api/ {
 
 ### 7.2 よくある間違い：proxy_pass ポート
 
-Docker 内では `omni-gateway:8080` を使います。8102 はホストマッピングで、コンテナ localhost は自分自身です。`host.docker.internal` 経由は正式な転送経路ではなく、到達性や未測定の性能を仮定しません。Gateway の管理ヘルスポートは 19902 で、業務ポートの actuator 404 は停止を意味しません。
+Docker 内では omni-gateway:8080 を使います。8102 はホストマッピングで、コンテナ localhost は自分自身です。host.docker.internal 経由は正式な転送経路ではなく、到達性や未測定の性能を仮定しません。Gateway の管理ヘルスポートは 19902 で、業務ポートの actuator 404 は停止を意味しません。
 
 ## 8. データ初期化と永続化
 
-スキーマは `database/changelog/`、正式 DML は `scripts/sql/seed/`、入力と assertion は `database/seed/manifest.yaml` が管理します。旧手動 init/migrate スクリプトは実行入口ではありません。移行、既存 DB の引き受け、通常起動は副作用と検証範囲が異なります。
+スキーマは database/changelog/、正式 DML は scripts/sql/seed/、入力と assertion は database/seed/manifest.yaml が管理します。旧手動 init/migrate スクリプトは実行入口ではありません。移行、既存 DB の引き受け、通常起動は副作用と検証範囲が異なります。
 
 ### 8.1 データベース初期化チェーン
 
-メインリポジトリの移行ディレクトリは 14 の業務対象と 2 のベンダー対象を宣言します。seed manifest `1.0.3-erp-repair` は 33 のソースと 44 の assertion を登録します。生成プロジェクトは自身の manifest を使います。正式移行ツールは独立した管理者アカウントでプラットフォーム DB 作成、構造と seed 移行、XXL-JOB/Nacos 条件付き初期化と seed 検証を行います。業務表があり Liquibase 履歴がなければ直接 migrate は拒否します。adopt-current は構造指紋、seed、バックアップ復元証拠を検証し、本報告と完全一致する `ADOPT:<sha256>` の二段階確認後に baseline を同期します。移行ツールは seed-accept-ids で承認済みの assertion 差異を記録できます。正式 Compose は既定でこの上書きを宣言せず、修復計画の正式 seed 検証は `acceptedOverrides=0` を基準とします。
+メインリポジトリの移行ディレクトリは 14 の業務対象と 2 のベンダー対象を宣言します。seed manifest 1.0.3-erp-repair は 33 のソースと 44 の assertion を登録します。生成プロジェクトは自身の manifest を使います。正式移行ツールは独立した管理者アカウントでプラットフォーム DB 作成、構造と seed 移行、XXL-JOB/Nacos 条件付き初期化と seed 検証を行います。業務表があり Liquibase 履歴がなければ直接 migrate は拒否します。adopt-current は構造指紋、seed、バックアップ復元証拠を検証し、本報告と完全一致する `ADOPT:<sha256>` の二段階確認後に baseline を同期します。移行ツールは seed-accept-ids で承認済みの assertion 差異を記録できます。正式 Compose は既定でこの上書きを宣言せず、修復計画の正式 seed 検証は acceptedOverrides=0 を基準とします。
 
-管理対象の `omni_<service>_app` アカウントは自サービス専用の Schema を使い、実行権限は SELECT、INSERT、UPDATE、DELETE です。移行ツールはまずアカウントのスコープを確認し、リテラル Schema の権限を補完してから、同一名範囲の旧認可を撤回します。MySQL が `partial_revokes` を無効にしている場合はエスケープしたアンダースコアで Schema を限定します。独立したベンダーアカウントは元の初期化パスで動作します。グローバル、クロス Schema、テーブルレベルまたはロール認可は正式移行前に帰属を確認する必要があります。Workflow は正式移行ツールが作成した Flowable テーブルを使用し、実行時は `database-schema-update: false` です。
+管理対象の `omni_<service>_app` アカウントは自サービス専用の Schema を使い、実行権限は SELECT、INSERT、UPDATE、DELETE です。移行ツールはまずアカウントのスコープを確認し、リテラル Schema の権限を補完してから、同一名範囲の旧認可を撤回します。MySQL が partial_revokes を無効にしている場合はエスケープしたアンダースコアで Schema を限定します。独立したベンダーアカウントは元の初期化パスで動作します。グローバル、クロス Schema、テーブルレベルまたはロール認可は正式移行前に帰属を確認する必要があります。Workflow は正式移行ツールが作成した Flowable テーブルを使用し、実行時は database-schema-update: false です。
 
 ソース: [MigrationTargetCatalog.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/migration/MigrationTargetCatalog.java)、[MigrationCommandRunner.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/command/MigrationCommandRunner.java)、[AdoptionService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/AdoptionService.java)、[BackupEvidenceService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/BackupEvidenceService.java)、[SeedVerificationService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/seed/SeedVerificationService.java)、[manifest.yaml](../database/seed/manifest.yaml).
 
+下図は、MigrationTargetCatalog に登録されたデータベースマイグレーション対象と各業務 DB の Outbox トポロジ関係を示しています。
+
+![MigrationTargetCatalog データベース対象と Outbox 連携トポロジ](images/ja-JP/evidence-erp-outbox-topology.png)
+
 ### 8.2 データ永続化戦略
 
-標準 MySQL、Redis、Broker の業務ボリュームはコンテナ再作成後も保持し、通常 down はデータ削除操作ではありません。`down -v` は業務データを削除し得るため通常復旧には使いません。バックアップハッシュ、元/復元サーバー ID、鮮度、実復元結果を照合します。ファイルの存在は復元検証ではなく、本番バックアップと高可用性は別途設計します。
+標準 MySQL、Redis、Broker の業務ボリュームはコンテナ再作成後も保持し、通常 down はデータ削除操作ではありません。down -v は業務データを削除し得るため通常復旧には使いません。バックアップハッシュ、元/復元サーバー ID、鮮度、実復元結果を照合します。ファイルの存在は復元検証ではなく、本番バックアップと高可用性は別途設計します。
 
 ソース: [compose.infra.yaml](../compose.infra.yaml)、[BackupEvidenceService.java](../omni-backend/omni-db-migrator/src/main/java/com/omni/dbmigrator/adoption/BackupEvidenceService.java).
 
@@ -287,7 +295,7 @@ Docker 内では `omni-gateway:8080` を使います。8102 はホストマッ�
 
 ### 9.2 Maven 依存関係の高速化
 
-バックエンドと移行 Dockerfile は `omni-backend/docker-settings.xml` を使い、Aliyun mirror は `mirrorOf=central` だけを宣言します。事前取得も package も Wrapper と正式 settings を使います。事前取得の失敗許容は本ビルドの失敗許容ではなく、cache/retry 設定は現在の取得成功を保証しません。
+バックエンドと移行 Dockerfile は omni-backend/docker-settings.xml を使い、Aliyun mirror は mirrorOf=central だけを宣言します。事前取得も package も Wrapper と正式 settings を使います。事前取得の失敗許容は本ビルドの失敗許容ではなく、cache/retry 設定は現在の取得成功を保証しません。
 
 ```xml
 <mirror>
@@ -302,7 +310,7 @@ Docker 内では `omni-gateway:8080` を使います。8102 はホストマッ�
 
 ### 9.3 npm 依存関係の高速化
 
-正式フロントエンド Dockerfile は BuildKit npm cache、lockfile、fetch retry を使い、`npm config set registry https://registry.npmmirror.com` は組み込みません。任意ミラー例を現行設定にせず、registry/proxy 変更と lockfile を独立に検証します。全キャッシュ削除を診断の代わりにはしません。
+正式フロントエンド Dockerfile は BuildKit npm cache、lockfile、fetch retry を使い、npm config set registry https://registry.npmmirror.com は組み込みません。任意ミラー例を現行設定にせず、registry/proxy 変更と lockfile を独立に検証します。全キャッシュ削除を診断の代わりにはしません。
 
 ソース: [Dockerfile](../docker/frontend/Dockerfile).
 
@@ -329,7 +337,7 @@ netsh interface ipv4 show excludedportrange protocol=tcp
 
 ## 11. Nacos v3.1.1 ヘルスチェックエンドポイント変更
 
-本リポジトリは Nacos v3.1.1 に HTTP `GET /nacos/` プローブを設定します。これで全 Nacos バージョンのエンドポイント履歴は推測しません。コンソール/API 応答は全アプリの登録を証明しません。
+本リポジトリは Nacos v3.1.1 に HTTP GET /nacos/ プローブを設定します。これで全 Nacos バージョンのエンドポイント履歴は推測しません。コンソール/API 応答は全アプリの登録を証明しません。
 
 ### 11.1 変更内容
 
@@ -375,7 +383,7 @@ Broker が通知するアドレスはクライアントのネットワークか�
 この機能が含まれるかはプロジェクトのプリセット依存閉包で決まります。以下の実装説明は該当モジュールが含まれる場合だけ適用します。
 
 <!-- omni:modules:rocketmq -->
-正式 `docker/rocketmq/broker-docker.conf` は `brokerIP1=rocketmq-broker`、単一 Broker、ASYNC_MASTER/ASYNC_FLUSH を宣言します。Compose は設定と名前付きデータボリュームをマウントし、--enable-proxy で起動します。メインの単一ノード構成はクラスタや他ネットワークからの接続検証ではありません。
+正式 docker/rocketmq/broker-docker.conf は brokerIP1=rocketmq-broker、単一 Broker、ASYNC_MASTER/ASYNC_FLUSH を宣言します。Compose は設定と名前付きデータボリュームをマウントし、--enable-proxy で起動します。メインの単一ノード構成はクラスタや他ネットワークからの接続検証ではありません。
 
 ```properties
 brokerClusterName = DefaultCluster
@@ -394,7 +402,7 @@ brokerIP1 = rocketmq-broker
 この機能が含まれるかはプロジェクトのプリセット依存閉包で決まります。以下の実装説明は該当モジュールが含まれる場合だけ適用します。
 
 <!-- omni:modules:rocketmq -->
-現在のアプリは内部 `rocketmq-namesrv:9876` を使用し、正確な環境キーはサービスごとに確認します。Outbox 挿入、Relay ジョブ、Broker 受信、業務コミットは別段階です。設定や TCP 成功を配信成功へまとめません。
+現在のアプリは内部 rocketmq-namesrv:9876 を使用し、正確な環境キーはサービスごとに確認します。Outbox 挿入、Relay ジョブ、Broker 受信、業務コミットは別段階です。設定や TCP 成功を配信成功へまとめません。
 
 ```yaml
 ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
@@ -405,7 +413,7 @@ ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
 
 ## 13. スケーリングガイド
 
-リポジトリはローカル単一インスタンス構成を配布し、正式 `compose.scale.yaml` はありません。サービス検出コードだけでは固定ポートモデルの直接拡張や本番容量を証明できません。
+リポジトリはローカル単一インスタンス構成を配布し、正式 compose.scale.yaml はありません。サービス検出コードだけでは固定ポートモデルの直接拡張や本番容量を証明できません。
 
 ### 13.1 バックエンドサービスの水平スケーリング
 
@@ -498,39 +506,39 @@ running と healthy は異なり、移行ツールの exit 0 は正常完了の�
 
 ### 16.1 サービスポートマッピング一覧表
 
-以下はメインリポジトリの正式既定マッピングの投影で、明示公開したポートだけを列挙します。15 個の `19900`–`19914` 管理ポートにホストマッピングはありません。生成プロジェクトは保持した自身の設定を使い、実バインドと正常性は実行時に確認します。
+以下はメインリポジトリの正式既定マッピングの投影で、明示公開したポートだけを列挙します。15 個の 19900–19914 管理ポートにホストマッピングはありません。生成プロジェクトは保持した自身の設定を使い、実バインドと正常性は実行時に確認します。
 
 | サービス | 正式な既定ポートマッピング |
 | --- | --- |
-| `omni-auth` | `127.0.0.1:8100:8080` |
-| `omni-base` | `127.0.0.1:8101:8080` |
-| `omni-workflow` | `127.0.0.1:8103:8080` |
-| `omni-crm` | `127.0.0.1:8104:8080` |
-| `omni-srm` | `127.0.0.1:8105:8080` |
-| `omni-procurement` | `127.0.0.1:8106:8080` |
-| `omni-asset` | `127.0.0.1:8107:8080` |
-| `omni-gateway` | `8102:8080` |
-| `omni-frontend` | `3000:3000` |
-| `mysql` | `127.0.0.1:3306:3306` |
-| `redis` | `127.0.0.1:6379:6379` |
-| `nacos` | `127.0.0.1:8080:8080`<br>`127.0.0.1:8848:8848`<br>`127.0.0.1:9848:9848` |
+| omni-auth | 127.0.0.1:8100:8080 |
+| omni-base | 127.0.0.1:8101:8080 |
+| omni-workflow | 127.0.0.1:8103:8080 |
+| omni-crm | 127.0.0.1:8104:8080 |
+| omni-srm | 127.0.0.1:8105:8080 |
+| omni-procurement | 127.0.0.1:8106:8080 |
+| omni-asset | 127.0.0.1:8107:8080 |
+| omni-gateway | 8102:8080 |
+| omni-frontend | 3000:3000 |
+| mysql | 127.0.0.1:3306:3306 |
+| redis | 127.0.0.1:6379:6379 |
+| nacos | 127.0.0.1:8080:8080<br>127.0.0.1:8848:8848<br>127.0.0.1:9848:9848 |
 
 <!-- omni:modules:rocketmq -->
 | サービス | 正式な既定ポートマッピング |
 | --- | --- |
-| `rocketmq-namesrv` | `127.0.0.1:19876:9876` |
-| `rocketmq-broker` | `127.0.0.1:10909:10909`<br>`127.0.0.1:10911:10911`<br>`127.0.0.1:10912:10912` |
+| rocketmq-namesrv | 127.0.0.1:19876:9876 |
+| rocketmq-broker | 127.0.0.1:10909:10909<br>127.0.0.1:10911:10911<br>127.0.0.1:10912:10912 |
 <!-- omni:modules:end -->
 
 <!-- omni:modules:xxl-job -->
 | サービス | 正式な既定ポートマッピング |
 | --- | --- |
-| `xxl-job-admin` | `127.0.0.1:18080:8080` |
+| xxl-job-admin | 127.0.0.1:18080:8080 |
 <!-- omni:modules:end -->
 
 ### 16.2 ローカル初期化アカウントとシークレット供給源
 
-実 Secret は非公開 .env に保持します。`:?` は欠落/空値を拒否するだけで、仮置き値の置換、強度、認証成功を証明しません。doctor は replace-with と山括弧の値を未設定とし、キー名だけを報告します。start は doctor を自動実行しません。アプリの初期アカウント、テナント、Portal ロール、パスワード規則は認証/業務の事実と Wiki が管理し、admin の文字列だけでログイン成功を仮定しません。
+実 Secret は非公開 .env に保持します。:? は欠落/空値を拒否するだけで、仮置き値の置換、強度、認証成功を証明しません。doctor は replace-with と山括弧の値を未設定とし、キー名だけを報告します。start は doctor を自動実行しません。アプリの初期アカウント、テナント、Portal ロール、パスワード規則は認証/業務の事実と Wiki が管理し、admin の文字列だけでログイン成功を仮定しません。
 
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run dev -- dev doctor
@@ -573,6 +581,6 @@ docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm run de
 
 ## 付録：ビルド成果物サイズ参考
 
-測定時刻、イメージ ID、プラットフォーム、ビルド範囲がない MB 推定は掲載しません。イメージ名は `OMNI_IMAGE_NAMESPACE`（既定 omni）を使います。有効な容量証拠には実イメージ ID が必要で、ソースのタグだけではローカル使用量を証明できません。資産一覧と整理は所有者、参照、バックアップ、復元可能性を先に確認します。
+測定時刻、イメージ ID、プラットフォーム、ビルド範囲がない MB 推定は掲載しません。イメージ名は OMNI_IMAGE_NAMESPACE（既定 omni）を使います。有効な容量証拠には実イメージ ID が必要で、ソースのタグだけではローカル使用量を証明できません。資産一覧と整理は所有者、参照、バックアップ、復元可能性を先に確認します。
 
 ソース: [compose.apps.yaml](../compose.apps.yaml)、[compose.infra.yaml](../compose.infra.yaml).

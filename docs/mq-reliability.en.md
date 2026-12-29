@@ -4,12 +4,16 @@ This reference defines current enqueue, delivery, administration and consumption
 
 ## 1. Architecture
 
-`ReliableMessageRelay` is defined in common-core; common-mqlog implements the local Outbox, XXL-JOB relay and send strategies. The Base administration aggregate currently covers Base and CRM only, so it cannot be assumed that other services' Outboxes appear on the unified page. A direct dependency on `omni-common-mqlog` appears in 11 services, but whether each service declares a Stream binding, enables the relay and has specific business consumers should be checked in the catalog and runtime configuration; the dependency count does not equal the number of active producers.
+ReliableMessageRelay is defined in common-core; common-mqlog implements the local Outbox, XXL-JOB relay and send strategies. The Base administration aggregate currently covers Base and CRM only, so it cannot be assumed that other services' Outboxes appear on the unified page. A direct dependency on omni-common-mqlog appears in 11 services, but whether each service declares a Stream binding, enables the relay and has specific business consumers should be checked in the catalog and runtime configuration; the dependency count does not equal the number of active producers.
 
 - Enqueue creates a unique msgId, serializes payload, validates a positive tenantId and inserts into the service's sys_mq_message. broker_type is currently fixed to rocketmq.
 - The four-argument send uses REQUIRED. Atomic business/Outbox commit requires the same datasource and an effective local transaction. Controller @OperLog post-processing does not establish atomicity with a business transaction that has already ended.
 - The template currently stores bindingName in topic. The Stream binding selects the actual RocketMQ destination; Base maps operlog-out-0 to operlog-topic.
 - Delivery targets at least once. A crash after sending but before marking SENT can cause a duplicate; consumers must be idempotent. Backoff, backlog, downtime and dead-letter handling affect latency; there is no universal ten-second maximum.
+
+The screenshot below verifies the ReliableMessageRelay send interface and the sole authoritative sys_mq_message DDL definition in database/changelog/common/0001-mq-schema.yaml:
+
+![Evidence of ReliableMessageRelay and 0001-mq-schema.yaml Outbox table schema](images/en-US/evidence-common-mqlog-outbox.png)
 
 ## 2. Lifecycle
 
@@ -26,10 +30,14 @@ Each batch selects at most 100 records in creation order: due PENDING/FAILED and
 
 The database atomically increments the failure count. Default max_retry=3 means the third failure dead-letters the message: failure 1 schedules 20 seconds, failure 2 schedules 40 seconds, and failure 3 clears next_retry_time without an 80-second wait. Unknown broker_type follows the same state machine. Actual execution also depends on scheduler polling.
 
-- `POST /api/base/mq-message/{msgId}/resend`: FAILED/DEAD_LETTER only; CAS resets PENDING, retry_count=0 and clears backoff/error. Requires base:mqmessage:resend and enabled asynchronous delivery.
-- `POST /api/base/mq-message/{msgId}/skip`: DEAD_LETTER → SKIPPED only; requires base:mqmessage:skip.
+- POST /api/base/mq-message/{msgId}/resend: FAILED/DEAD_LETTER only; CAS resets PENDING, retry_count=0 and clears backoff/error. Requires base:mqmessage:resend and enabled asynchronous delivery.
+- POST /api/base/mq-message/{msgId}/skip: DEAD_LETTER → SKIPPED only; requires base:mqmessage:skip.
 - Changed state or repeated terminal actions return HTTP200/business400; missing permission returns HTTP403/business403. A confirmation dialog or submitted-request toast does not prove delivery completion.
 - mqRelayHandler requires @XxlJob + @SystemJobMeta. The registrar creates and starts it after readiness with default cron `0/10 * * * * ?`, retrying registration every 10 seconds up to 12 times. Each service has its own executor AppName.
+
+Administrators can search delivery statuses and error details by tenant in the platform's unified MQ message management interface, and manually resend or skip dead letters:
+
+![Platform unified MQ message monitoring and dead-letter handling interface](images/en-US/platform-mq-messages.png)
 
 ## 3. Tenant isolation
 

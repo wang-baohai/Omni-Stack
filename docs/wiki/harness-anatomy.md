@@ -6,19 +6,19 @@ Harness 不是单一组件。把同一个任务——给采购申请单增加“
 
 上下文不是把整个仓库塞给模型，而是给出与当前任务相关的当前事实：
 
-- 表结构：采购申请单在 `proc_*` 表，租户字段由拦截器处理。
-- 模块边界：审批运行在 `omni-workflow`，采购服务不引入 Flowable。
+- 表结构：采购申请单在 proc_* 表，租户字段由拦截器处理。
+- 模块边界：审批运行在 omni-workflow，采购服务不引入 Flowable。
 - 现有接口：请求/响应遵循 `R<T>`，分页使用 `R<PageResult<T>>`。
 - 错误语义：权限不足、参数错误和数据范围拒绝分别对应什么状态。
 
-在 Omni-Stack 中，这些事实由 `AGENTS.md`、`docs/architecture.md`、`docs/api-contract.md` 和对应模块文档承载。上下文的质量取决于“是否当前”，而不是“是否很多”。过时的事实比没有事实更危险。
+在 Omni-Stack 中，这些事实由 AGENTS.md、docs/architecture.md、docs/api-contract.md 和对应模块文档承载。上下文的质量取决于“是否当前”，而不是“是否很多”。过时的事实比没有事实更危险。
 
 ## 二、工具：让动作真的发生
 
 模型需要能执行工程动作，而不是只输出文本：
 
-- 构建与测试：Maven Wrapper、前端 `npm run build` / `npm run lint`。
-- 生成器：`tools/omni-cli` 生成服务、CRUD 和裁剪预设工程。
+- 构建与测试：Maven Wrapper、前端 npm run build / npm run lint。
+- 生成器：tools/omni-cli 生成服务、CRUD 和裁剪预设工程。
 - 数据库：Liquibase 迁移与受控种子。
 - 运行环境：本机 Docker 中的服务、浏览器和日志。
 
@@ -28,8 +28,8 @@ Harness 不是单一组件。把同一个任务——给采购申请单增加“
 
 约束是写在仓库里、能被人和模型共同读取的规则：
 
-- 写操作必须声明 `resource:action` 权限码，并同步种子和前端 `v-permission`。
-- 租户拦截只作用于本模块表，`sys_mq_message` 保持全局可扫描。
+- 写操作必须声明 resource:action 权限码，并同步种子和前端 v-permission。
+- 租户拦截只作用于本模块表，sys_mq_message 保持全局可扫描。
 - 金额字段使用十进制字符串，不能以 JSON 数字传输。
 - 数据权限拦截器必须先于分页拦截器注册。
 
@@ -48,6 +48,10 @@ Harness 不是单一组件。把同一个任务——给采购申请单增加“
 | 交付 | 生成工程自身的构建与裁剪 | 只在本仓库可用的隐式依赖 |
 
 验证不是“跑一个最方便的命令”。同一变更至少要在受影响的最高层验证；只在低层通过，不能推出高层正确。
+
+下图展示了 Omni-Stack 在 compose.tools.yaml 与 CLI 中落地的分层验证与质量门禁入口：
+
+![Omni-Stack 容器化质量门禁与分层验证流水线](../images/zh-CN/evidence-harness-quality-gates.png)
 
 ## 五、反馈与断点：让下一次能继续
 

@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "usage-cargo",
+  "source": "docs/wiki/usage-cargo.md",
+  "source_sha256": "aa16b7330e9f195d6971cbdfa5ddbe04eafdaf081dfaeff8f551aa227b9580af",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/usage-cargo.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "c111d1523bc4229393f3741a7cdcb714fd3cc0539a1b6866ddcbb4458ad99c80",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified reorganized 3-domain map (Capacity 8 views, Pricing 8 views, Space Control 14 views + /agent-portal) and 5-step tutorial navigation order match docs/wiki/usage-cargo.md in en-US.",
+        "technical_literals": "Verified all domain codes (flight, pricing, booking, cargo-ops), routes (/agent-portal), table/permission totals (144 tables + 5 views, 114 permissions), and sample AWB/booking IDs match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified CARGO_CONTROLLER vs CARGO_AGENT isolation and safety terminology remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US prose with zero unintended source-language leakage and consistent air cargo UI terminology.",
+        "images_and_links": "Verified localized en-US screenshot path exists on disk and all 5 sibling tutorial links plus engineering reference links resolve cleanly."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/usage-cargo.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "3e1963ab0eba5c7246246d705c6f757fb81e4330e19c458ea508b3b21a02fcfa",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified reorganized 3-domain map (Capacity 8 views, Pricing 8 views, Space Control 14 views + /agent-portal) and 5-step tutorial navigation order match docs/wiki/usage-cargo.md in ja-JP.",
+        "technical_literals": "Verified all domain codes (flight, pricing, booking, cargo-ops), routes (/agent-portal), table/permission totals (144 tables + 5 views, 114 permissions), and sample AWB/booking IDs match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified CARGO_CONTROLLER vs CARGO_AGENT isolation and safety terminology remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP prose with zero unintended source-language leakage and consistent air cargo UI terminology.",
+        "images_and_links": "Verified localized ja-JP screenshot path exists on disk and all 5 sibling tutorial links plus engineering reference links resolve cleanly."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/usage-cargo.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-29 11:15:00",
+      "result": "approved",
+      "translation_sha256": "01866489f6da864bcb7e34963d81a61008a926f9acf18e2da68e3833025e369d",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified reorganized 3-domain map (Capacity 8 views, Pricing 8 views, Space Control 14 views + /agent-portal) and 5-step tutorial navigation order match docs/wiki/usage-cargo.md in ko-KR.",
+        "technical_literals": "Verified all domain codes (flight, pricing, booking, cargo-ops), routes (/agent-portal), table/permission totals (144 tables + 5 views, 114 permissions), and sample AWB/booking IDs match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified CARGO_CONTROLLER vs CARGO_AGENT isolation and safety terminology remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR prose with zero unintended source-language leakage and consistent air cargo UI terminology.",
+        "images_and_links": "Verified localized ko-KR screenshot path exists on disk and all 5 sibling tutorial links plus engineering reference links resolve cleanly."
+      }
+    }
+  }
+}

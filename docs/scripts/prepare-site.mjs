@@ -7,24 +7,23 @@ import { copyReferencedUpstreamAssets, upstreamAssetRoute } from './publish-upst
 
 export const locales = ['zh-CN', 'en-US', 'ja-JP', 'ko-KR']
 
-/** 章节标识保持稳定；WIKI-14..16 为 ERP 业财闭环、主数据治理与工作台 IA 专题。 */
-export const WIKI_SECTIONS = ['WIKI-01', 'WIKI-02', 'WIKI-03', 'WIKI-04', 'WIKI-05', 'WIKI-06', 'WIKI-07', 'WIKI-08', 'WIKI-10', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16']
+/** 章节标识保持稳定；WIKI-14..17 为 ERP 业财闭环、主数据治理、工作台 IA 与航空货运订舱架构专题。 */
+export const WIKI_SECTIONS = ['WIKI-01', 'WIKI-02', 'WIKI-03', 'WIKI-04', 'WIKI-05', 'WIKI-06', 'WIKI-07', 'WIKI-08', 'WIKI-10', 'WIKI-11', 'WIKI-12', 'WIKI-13', 'WIKI-14', 'WIKI-15', 'WIKI-16', 'WIKI-17']
 
 /**
- * 阅读顺序按 5 大频道递进：
- * 1. 快速开始（WIKI-01, WIKI-04）
- * 2. 使用教程（WIKI-03，内含 4 个业务域子组）
- * 3. 架构与专题（WIKI-14..16 业务架构置顶，随后 WIKI-05/06/07/12/13/11/10/08 按依赖递进）
- * 4. 二次开发与 Harness（WIKI-02；原 WIKI-09 已退役，不再分配新文章）
- * 5. 工程事实（engineering，内含 平台核心事实 / 业务域工程事实 2 个子组）
+ * 阅读顺序严格按 14 个顶层菜单递进（WIKI-04 与 WIKI-16 已分别归并至 WIKI-01 与 WIKI-05，原 WIKI-09 已退役）：
+ * 1. 项目介绍（WIKI-01，唯一介绍入口：总览 + 预设选型 + Docker 快速部署）
+ * 2. 全功能图文使用教程（WIKI-03，紧跟项目介绍直接进入，仅含纯图文 usage-*）
+ * 3~14. 12 大专题（精确顺序）：
+ *   主数据(WIKI-15) → 认证授权与控制台(WIKI-05) → 多租户(WIKI-06) → 工作审批流(WIKI-07)
+ *   → 可靠异步消息(WIKI-12) → 分布式定时任务(WIKI-13) → 统一日志(WIKI-11) → 可观测(WIKI-10)
+ *   → Common 能力(WIKI-08) → Harness+AI+工程事实(WIKI-02) → ERP 专题(WIKI-14) → 航空货运专题(WIKI-17)
+ * 兜底：任何未标章节的工程事实仍落入 engineering（实际站点全部已归口至 WIKI-02）。
  */
 export const WIKI_DISPLAY_ORDER = [
   'WIKI-01',
-  'WIKI-04',
   'WIKI-03',
-  'WIKI-14',
   'WIKI-15',
-  'WIKI-16',
   'WIKI-05',
   'WIKI-06',
   'WIKI-07',
@@ -34,30 +33,163 @@ export const WIKI_DISPLAY_ORDER = [
   'WIKI-10',
   'WIKI-08',
   'WIKI-02',
+  'WIKI-14',
+  'WIKI-17',
+  'WIKI-04',
+  'WIKI-16',
   'engineering',
 ]
 
-/** 使用教程按业务域拆分的二级分组映射（仅在提供对应多语言标签且存在条目时启用）。 */
+/** 项目介绍（WIKI-01）二级子分组：项目总览与快速启动 / 预设选型与组合。 */
+const INTRO_SUBGROUPS = [
+  { key: 'overview', ids: ['project-readme', 'wiki-index', 'docker-deployment'] },
+  {
+    key: 'presets',
+    ids: [
+      'presets-overview',
+      'preset-quick-selection',
+      'preset-dependency-matrix',
+      'preset-core',
+      'preset-workflow',
+      'preset-crm',
+      'preset-supply-chain',
+      'preset-full',
+      'preset-erp-full',
+    ],
+  },
+]
+
+/** 全功能图文使用教程（WIKI-03）按业务域拆分的二级分组映射（仅包含纯图文 usage-* 文章）。 */
 const USAGE_SUBGROUPS = [
-  { key: 'platform', ids: ['usage-platform'] },
+  { key: 'platform', ids: ['usage-platform', 'usage-workflow', 'usage-ops-monitor'] },
   { key: 'crmSupplyChain', ids: ['usage-crm', 'usage-srm', 'usage-procurement', 'usage-asset'] },
+  { key: 'cargoOps', ids: ['usage-cargo', 'usage-cargo-flight-capacity', 'usage-cargo-capacity-pricing', 'usage-cargo-booking-approve', 'usage-cargo-change-cba-pull', 'usage-cargo-portal-rules'] },
   { key: 'erpCore', ids: ['usage-master', 'usage-sales', 'usage-inventory', 'usage-manufacturing', 'usage-finance'] },
   { key: 'projectHr', ids: ['usage-project', 'usage-hr'] },
 ]
 
-/** 工程事实按平台核心与业务领域拆分的二级分组映射。 */
+/** 认证授权专题（统一认证+控制台，WIKI-05）二级子分组。 */
+const AUTH_CONSOLE_SUBGROUPS = [
+  {
+    key: 'authCenter',
+    ids: [
+      'authentication-principles',
+      'authentication-design',
+      'auth-console-architecture-and-data',
+      'authentication-framework',
+      'authentication-password',
+      'authentication-oauth2',
+      'authentication-device-social',
+      'authentication-security',
+    ],
+  },
+  {
+    key: 'consoleWorkspace',
+    ids: [
+      'console-rbac-and-governance',
+      'workspace-ia-evolution',
+      'workspace-navigation-and-perf',
+      'workspace-signal-governance-telemetry',
+    ],
+  },
+]
+
+/** Harness + AI + 工程事实专题（WIKI-02）四级子分组。 */
+const HARNESS_TRUTH_SUBGROUPS = [
+  {
+    key: 'harnessAi',
+    ids: [
+      'harness-what-and-why',
+      'harness-anatomy',
+      'harness-ai-architecture-and-facts',
+      'harness-industry-practice',
+      'harness-omni-stack-practice',
+      'harness-fact-maintenance',
+      'harness-improvement',
+      'harness-secondary-development',
+    ],
+  },
+  {
+    key: 'scaffoldPresets',
+    ids: ['guide-scaffold-development', 'custom-preset-tutorial', 'preset-upgrade-guide', 'preset-maintenance'],
+  },
+  {
+    key: 'platformFacts',
+    ids: [
+      'architecture', 'api-contract', 'core-flows', 'backend-patterns', 'frontend-patterns',
+      'workflow', 'scheduling', 'mq-reliability', 'observability', 'source-map', 'repository-governance',
+      'adr-0001-scaffold-upgrade-foundations', 'adr-wiki-ai-assets',
+      'adr-0003-authorized-ai-translation-review', 'adr-0004-authorized-workbuddy-translation-review',
+      'adr-0005-authorized-antigravity-translation-review', 'adr-0006-native-alertmanager-localization',
+    ],
+  },
+  {
+    key: 'domainFacts',
+    ids: [
+      'crm', 'srm', 'procurement', 'asset', 'cargo-booking',
+      'crm-design', 'srm-design', 'procurement-design', 'asset-design',
+      'service-master', 'service-inventory', 'service-finance', 'service-sales',
+      'service-manufacturing', 'service-project', 'service-hr',
+      'partner-mdm-architecture', 'mdm-governance', 'workspace-ia',
+    ],
+  },
+]
+
+/** ERP 专题（WIKI-14）按 7 层递进与业务域拆分的二级子分组。 */
+const ERP_TOPIC_SUBGROUPS = [
+  { key: 'fundamentals', ids: ['erp-fundamentals-basics', 'erp-fundamentals-mechanics', 'erp-fundamentals-evolution'] },
+  { key: 'panorama', ids: ['erp-architecture-panorama'] },
+  {
+    key: 'crmSupplyChain',
+    ids: ['erp-crm-pipeline-and-security', 'erp-srm-lifecycle-and-portal-saga', 'erp-procurement-p2p-boundaries', 'erp-asset-lifecycle-and-occupancy'],
+  },
+  {
+    key: 'coreFinanceOps',
+    ids: [
+      'erp-sales-o2c-credit',
+      'erp-inventory-valuation',
+      'erp-manufacturing-mrp-wip',
+      'erp-auto-posting-closing',
+      'erp-finance-apar-treasury',
+      'erp-project-profitability',
+      'erp-hr-privacy-payroll',
+    ],
+  },
+]
+
+/** Common 能力专题（WIKI-08）二级子分组。 */
+const COMMON_SUBGROUPS = [
+  { key: 'overview', ids: ['common-overview-and-architecture'] },
+  {
+    key: 'libraries',
+    ids: [
+      'common-core', 'common', 'common-mybatis', 'common-redis', 'common-redis-reactive',
+      'common-service', 'common-operlog', 'common-job', 'common-mqlog', 'common-workflow',
+    ],
+  },
+]
+
+/** 航空货运专题（WIKI-17）按 7 层递进与职责拆分的二级子菜单映射。 */
+const CARGO_ARCH_SUBGROUPS = [
+  { key: 'fundamentals', ids: ['cargo-fundamentals-basics', 'cargo-fundamentals-mechanics', 'cargo-fundamentals-evolution'] },
+  { key: 'foundationPricing', ids: ['cargo-four-layer-architecture', 'cargo-architecture-three-services', 'cargo-validation-and-pricing-engine'] },
+  { key: 'approvalFulfillment', ids: ['cargo-approval-allocation-and-change', 'cargo-cba-fbl-and-pull-goods'] },
+  { key: 'ecosystemGovernance', ids: ['cargo-portal-openapi-and-flags', 'cargo-capacity-season-scr-and-gantt'] },
+]
+
+/** 工程事实兜底分组（供未标章节的工程事实保持兼容）。 */
 const ENGINEERING_SUBGROUPS = [
   { key: 'platform', ids: ['architecture', 'api-contract', 'core-flows', 'backend-patterns', 'frontend-patterns', 'workflow', 'scheduling', 'mq-reliability', 'observability', 'source-map', 'preset-maintenance', 'repository-governance', 'adr-0001-scaffold-upgrade-foundations', 'adr-wiki-ai-assets', 'adr-0003-authorized-ai-translation-review', 'adr-0004-authorized-workbuddy-translation-review', 'adr-0005-authorized-antigravity-translation-review', 'adr-0006-native-alertmanager-localization'] },
-  { key: 'domains', ids: ['crm', 'srm', 'procurement', 'asset', 'crm-design', 'srm-design', 'procurement-design', 'asset-design', 'service-master', 'service-inventory', 'service-finance', 'service-sales', 'service-manufacturing', 'service-project', 'service-hr', 'partner-mdm-architecture', 'mdm-governance', 'workspace-ia'] },
+  { key: 'domains', ids: ['crm', 'srm', 'procurement', 'asset', 'cargo-booking', 'crm-design', 'srm-design', 'procurement-design', 'asset-design', 'service-master', 'service-inventory', 'service-finance', 'service-sales', 'service-manufacturing', 'service-project', 'service-hr', 'partner-mdm-architecture', 'mdm-governance', 'workspace-ia'] },
 ]
 
 /** 顶部 5 大频道导航候选入口；按当前工程已发布页面动态解析，确保任意裁剪预设均无死链。 */
 const NAV_CHANNELS = [
-  { key: 'gettingStarted', fallbackRoute: 'wiki/index', ids: ['wiki-index', 'presets-overview', 'project-readme'] },
+  { key: 'gettingStarted', fallbackRoute: 'wiki/index', ids: ['wiki-index', 'project-readme', 'presets-overview'] },
   { key: 'tutorials', ids: ['usage-platform', 'usage-crm', 'usage-master', 'usage-srm'] },
-  { key: 'architecture', ids: ['erp-architecture-panorama', 'mdm-why-hub-and-spoke', 'workspace-ia-evolution', 'authentication-principles', 'tenancy-principles', 'common-core'] },
-  { key: 'development', ids: ['harness-what-and-why', 'harness-secondary-development', 'guide-scaffold-development'] },
-  { key: 'reference', ids: ['architecture', 'api-contract', 'backend-patterns', 'core-flows'] },
+  { key: 'architecture', ids: ['mdm-fundamentals-and-flows', 'mdm-why-hub-and-spoke', 'authentication-principles', 'tenancy-principles', 'workflow-principles', 'common-core'] },
+  { key: 'development', ids: ['harness-what-and-why', 'architecture', 'guide-scaffold-development'] },
+  { key: 'reference', ids: ['erp-fundamentals-basics', 'cargo-fundamentals-basics', 'erp-architecture-panorama', 'cargo-architecture-three-services', 'architecture'] },
 ]
 
 /** 校验登记的章节元数据；工程事实可以不标章节。 */
@@ -124,22 +256,139 @@ export function buildWikiNav(entries, text, locale) {
   return items.length > 0 ? items : [{ text: text.wiki, link: `/${locale}/wiki/index` }]
 }
 
-/** VitePress 侧边栏：默认折叠非首章分组，并对长章节启用业务域/平台子分组。 */
-export function buildWikiSidebar(entries, text) {
+/** 将正整数（1..99）转换为中文数字（一、二、…、十、十一、…、二十一）。 */
+export function toChineseNumber(value) {
+  const digits = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']
+  if (value <= 0 || !Number.isInteger(value)) return String(value)
+  if (value < 10) return digits[value]
+  if (value < 20) return `十${digits[value - 10]}`
+  if (value < 100) {
+    const tens = Math.floor(value / 10)
+    const ones = value % 10
+    return `${digits[tens]}十${digits[ones]}`
+  }
+  return String(value)
+}
+
+/** 剥离旧标题前置的 "0. " / "1. " / "10. " 等阿拉伯数字序号，避免与层级序号重复。 */
+export function stripLeadingIndex(title) {
+  if (typeof title !== 'string') return ''
+  return title.replace(/^\s*\d+\.\s+/, '').trim()
+}
+
+/** 生成三层级（章 / 节 / 小点）本地化序号前缀。 */
+export function formatHierarchyPrefix(level, index, locale) {
+  if (locale === 'zh-CN') {
+    const num = toChineseNumber(index)
+    if (level === 1) return `第${num}章`
+    if (level === 2) return `第${num}节`
+    return `第${num}小点`
+  }
+  if (locale === 'ja-JP') {
+    if (level === 1) return `第${index}章`
+    if (level === 2) return `第${index}節`
+    return `第${index}項`
+  }
+  if (locale === 'ko-KR') {
+    if (level === 1) return `제${index}장`
+    if (level === 2) return `제${index}절`
+    return `제${index}항`
+  }
+  if (level === 1) return `Chapter ${index}`
+  if (level === 2) return `Section ${index}`
+  return `Item ${index}`
+}
+
+function resolveSidebarLocale(text, explicitLocale) {
+  if (explicitLocale) return explicitLocale
+  const label = text?.label
+  if (label === '简体中文') return 'zh-CN'
+  if (label === 'English') return 'en-US'
+  if (label === '日本語') return 'ja-JP'
+  if (label === '한국어') return 'ko-KR'
+  return null
+}
+
+/** VitePress 侧边栏：默认仅展开首章「项目介绍」，并为全站启用「章 → 节 → 小点」统一三级序号。 */
+export function buildWikiSidebar(entries, text, explicitLocale) {
   const { chapters, engineering } = groupWikiSections(entries, text.chapters)
-  const groups = new Map(chapters.map(group => [group.id, {
-    text: group.text,
-    collapsed: group.id !== 'WIKI-01',
-    items: group.id === 'WIKI-03'
-      ? partitionSubgroups(group.items, USAGE_SUBGROUPS, text.subgroups?.usage)
-      : group.items,
-  }]))
+  const subgroupMap = {
+    'WIKI-01': [INTRO_SUBGROUPS, text.subgroups?.intro],
+    'WIKI-03': [USAGE_SUBGROUPS, text.subgroups?.usage],
+    'WIKI-05': [AUTH_CONSOLE_SUBGROUPS, text.subgroups?.authConsole],
+    'WIKI-08': [COMMON_SUBGROUPS, text.subgroups?.common],
+    'WIKI-02': [HARNESS_TRUTH_SUBGROUPS, text.subgroups?.harnessTruth],
+    'WIKI-14': [ERP_TOPIC_SUBGROUPS, text.subgroups?.erpTopic],
+    'WIKI-17': [CARGO_ARCH_SUBGROUPS, text.subgroups?.cargoArch],
+  }
+  const groups = new Map(chapters.map(group => {
+    const sub = subgroupMap[group.id]
+    return [group.id, {
+      text: group.text,
+      collapsed: group.id !== 'WIKI-01',
+      items: sub ? partitionSubgroups(group.items, sub[0], sub[1]) : group.items,
+    }]
+  }))
   groups.set('engineering', {
     text: text.truth,
     collapsed: true,
     items: partitionSubgroups(engineering, ENGINEERING_SUBGROUPS, text.subgroups?.engineering),
   })
-  return WIKI_DISPLAY_ORDER.map(id => groups.get(id)).filter(group => group?.items.length > 0)
+  const ordered = WIKI_DISPLAY_ORDER.map(id => groups.get(id)).filter(group => group?.items.length > 0)
+  const locale = resolveSidebarLocale(text, explicitLocale)
+  if (!locale) return ordered
+  return ordered.map((group, chapterIdx) => {
+    const chapterPrefix = formatHierarchyPrefix(1, chapterIdx + 1, locale)
+    return {
+      ...group,
+      text: `${chapterPrefix} ${stripLeadingIndex(group.text)}`,
+      items: group.items.map((child, sectionIdx) => {
+        const sectionPrefix = formatHierarchyPrefix(2, sectionIdx + 1, locale)
+        if (Array.isArray(child.items)) {
+          return {
+            ...child,
+            text: `${sectionPrefix} ${stripLeadingIndex(child.text)}`,
+            items: child.items.map((leaf, itemIdx) => {
+              const itemPrefix = formatHierarchyPrefix(3, itemIdx + 1, locale)
+              return {
+                ...leaf,
+                hierarchyPrefix: itemPrefix,
+                text: `${itemPrefix} ${stripLeadingIndex(leaf.text)}`,
+              }
+            }),
+          }
+        }
+        return {
+          ...child,
+          hierarchyPrefix: sectionPrefix,
+          text: `${sectionPrefix} ${stripLeadingIndex(child.text)}`,
+        }
+      }),
+    }
+  })
+}
+
+/** 将侧边栏层级映射为按页面 ID 索引的序号前缀（供投影正文 H1 对齐侧边栏）。 */
+function collectPageHierarchyPrefixes(sidebarGroups) {
+  const prefixes = new Map()
+  for (const group of sidebarGroups) {
+    for (const child of group.items || []) {
+      if (Array.isArray(child.items)) {
+        for (const leaf of child.items) {
+          if (leaf.id && leaf.hierarchyPrefix) prefixes.set(leaf.id, leaf.hierarchyPrefix)
+        }
+      } else if (child.id && child.hierarchyPrefix) {
+        prefixes.set(child.id, child.hierarchyPrefix)
+      }
+    }
+  }
+  return prefixes
+}
+
+/** 仅在站点投影阶段规范化首个 H1 标题，剥离旧数字前缀并补齐层级序号（不修改仓库源文件与锚点正文）。 */
+function applyHierarchyToHeading(body, prefix) {
+  if (!prefix) return body
+  return body.replace(/^(#\s+)(.+)$/m, (_, hashes, heading) => `${hashes}${prefix} ${stripLeadingIndex(heading)}`)
 }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -242,6 +491,9 @@ export function prepareSite(repositoryRoot = root) {
     'ko-KR': '번역 검토가 완료되지 않았습니다. 이 브랜치는 검토용이며 사이트 빌드 성공이 릴리스 승인을 의미하지 않습니다.',
   }
   const navigation = Object.fromEntries(locales.map((locale) => [locale, []]))
+  const interfaceCopyByLocale = Object.fromEntries(locales.map((locale) =>
+    [locale, JSON.parse(readFileSync(resolve(docs, `.vitepress/locales/${locale}.json`), 'utf8'))]))
+  const pendingWrites = []
   for (const page of pages) {
     const path = resolve(repositoryRoot, page.source)
     if (!existsSync(path)) throw new Error(`missing source: ${page.source}`)
@@ -258,7 +510,7 @@ export function prepareSite(repositoryRoot = root) {
     })
     const banner = pending ? `> ${reviewText[page.locale]}\n\n` : ''
     // Vue 模板分隔符在规范文档中也可能表示协议字段，用 v-pre 保留原文。
-    const interfaceCopy = JSON.parse(readFileSync(resolve(docs, `.vitepress/locales/${page.locale}.json`), 'utf8'))
+    const interfaceCopy = interfaceCopyByLocale[page.locale]
     const navTitle = interfaceCopy.navTitles?.[page.document.id]
       || (typeof page.document.nav_title === 'string' ? page.document.nav_title : page.document.nav_title?.[page.locale])
       || title
@@ -266,8 +518,19 @@ export function prepareSite(repositoryRoot = root) {
     const body = page.sourceOnly
       ? `# ${interfaceCopy.sourceOnlyTitle}: ${title}\n\n${interfaceCopy.sourceOnlyNotice}\n\n[${interfaceCopy.sourceOnlyLink}](/${originalRoute}.md)\n`
       : rewriteLinks(content, page.source, pages, repositoryUrl.replace(/\/$/, ''), { repositoryRoot, sourceRef })
-    writeFileSync(destination, `---\noutline: [2, 3]\n---\n\n${banner}<div v-pre>\n\n${body}\n\n</div>\n`)
+    pendingWrites.push({ page, destination, banner, body })
     if (!page.sourceOnly) navigation[page.locale].push({ text: navTitle, link: `/${page.route}`, type: page.document.type, id: page.document.id, section: page.section, order: page.order })
+  }
+  const hierarchyByLocale = Object.fromEntries(locales.map((locale) => [
+    locale,
+    collectPageHierarchyPrefixes(buildWikiSidebar(navigation[locale], interfaceCopyByLocale[locale], locale)),
+  ]))
+  for (const { page, destination, banner, body } of pendingWrites) {
+    const prefix = page.document.id === 'wiki-index' || page.sourceOnly
+      ? null
+      : hierarchyByLocale[page.locale]?.get(page.document.id)
+    const renderedBody = applyHierarchyToHeading(body, prefix)
+    writeFileSync(destination, `---\noutline: [2, 3]\n---\n\n${banner}<div v-pre>\n\n${renderedBody}\n\n</div>\n`)
   }
   if (existsSync(resolve(docs, 'images'))) cpSync(resolve(docs, 'images'), resolve(output, 'public/images'), { recursive: true })
   copyReferencedUpstreamAssets(repositoryRoot, output, pages)

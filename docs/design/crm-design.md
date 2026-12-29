@@ -1,11 +1,11 @@
 # CRM 设计决策与演进边界
 
 > 本页维护 CRM 的设计取舍、实现范围与演进前提。当前状态机、字段、接口和失败行为由 [CRM 事实](../crm.md)、[API 契约](../api-contract.md)与源码维护；操作与截图由 [CRM Wiki](../wiki/usage-crm.md)维护。
-> 原设计日期字段为 2026-07-12，不据此推定当日实现或验收状态。此前完整设计文本保留在 Git 的 `3ef2fbc:docs/design/crm-design.md`；旧阶段结论不能替代当前证据。四语验收遵循[授权 AI_REVIEW](../adr/0003-authorized-ai-translation-review.md)，无需人工翻译复核。
+> 原设计日期字段为 2026-07-12，不据此推定当日实现或验收状态。此前完整设计文本保留在 Git 的 3ef2fbc:docs/design/crm-design.md；旧阶段结论不能替代当前证据。四语验收遵循[授权 AI_REVIEW](../adr/0003-authorized-ai-translation-review.md)，无需人工翻译复核。
 
 ## 1. 设计结论
 
-选择独立 Servlet 服务 `omni-crm`，使售前数据、业务命令和部署边界有明确所有者。Auth 管理身份与授权，Base 提供公共能力，Workflow 拥有流程引擎；CRM 不跨库读 Auth，也不把 Flowable 嵌入自身。
+选择独立 Servlet 服务 omni-crm，使售前数据、业务命令和部署边界有明确所有者。Auth 管理身份与授权，Base 提供公共能力，Workflow 拥有流程引擎；CRM 不跨库读 Auth，也不把 Flowable 嵌入自身。
 
 | 决策领域 | 已有结构与当前入口 | 后续边界 |
 |---|---|---|
@@ -60,29 +60,29 @@ CRM 是业务写入方；Auth 提供用户/组织/权限范围，Base 汇聚通�
 
 以 Lead、Customer/Contact、Opportunity、Activity、Pipeline 划分业务责任。转换、阶段变化和 owner 变化保留独立记录，用于命令追溯与关联，而不是独立绕开根对象授权的通用资源。
 
-Activity 的 `root_type + root_id` 是多态关联，普通外键不能表达全部业务可见性，Service 需确认目标存在、同租户且可访问。联系人、活动的 owner 快照减少查询时的跨聚合依赖，代价是转移/转换时必须同步维护。
+Activity 的 root_type + root_id 是多态关联，普通外键不能表达全部业务可见性，Service 需确认目标存在、同租户且可访问。联系人、活动的 owner 快照减少查询时的跨聚合依赖，代价是转移/转换时必须同步维护。
 
 ### 4.2 通用字段与规则
 
-租户字段与业务 owner 分开；`create_by` 是用户名审计，不作为 SELF 归属。新增字段需说明它属于当前 owner、历史执行人还是审计人，不因通用 BaseEntity 就假定全部字段自动填充。
+租户字段与业务 owner 分开；create_by 是用户名审计，不作为 SELF 归属。新增字段需说明它属于当前 owner、历史执行人还是审计人，不因通用 BaseEntity 就假定全部字段自动填充。
 
 金额、币种和日期采用[当前 CRM 规则](../crm.md)与[API 契约](../api-contract.md)。MVP 的单币种约束避免无汇率来源的跨币种求和；号码生成与唯一约束由数据库/服务边界承担，手机号和邮箱只提供重复候选。
 
-普通编辑与状态、owner、stage 命令分离，使版本检查、历史和联动有明确入口。转换唯一键为 `(tenant_id, lead_id)`；不能写成 leadId 跨租户全局唯一。新增关联先决定生命周期、删除和授权继承，再修改表结构。
+普通编辑与状态、owner、stage 命令分离，使版本检查、历史和联动有明确入口。转换唯一键为 (tenant_id, lead_id)；不能写成 leadId 跨租户全局唯一。新增关联先决定生命周期、删除和授权继承，再修改表结构。
 
 ### 4.3 主要表
 
-当前 `crm_*` 结构在 `database/changelog/crm/` 中拥有唯一 DDL；本页保留设计分类，不重复完整列与索引清单。
+当前 crm_* 结构在 database/changelog/crm/ 中拥有唯一 DDL；本页保留设计分类，不重复完整列与索引清单。
 
 | 设计职责 | 当前表 |
 |---|---|
-| 线索与转换 | `crm_lead`、`crm_lead_conversion` |
-| 客户与联系人 | `crm_customer`、`crm_contact` |
-| 商机与阶段历史 | `crm_opportunity`、`crm_opportunity_stage_history` |
-| 活动与归属历史 | `crm_activity`、`crm_owner_change_log` |
-| 管道、阶段、租户设置 | `crm_pipeline`、`crm_pipeline_stage`、`crm_tenant_config` |
+| 线索与转换 | crm_lead、crm_lead_conversion |
+| 客户与联系人 | crm_customer、crm_contact |
+| 商机与阶段历史 | crm_opportunity、crm_opportunity_stage_history |
+| 活动与归属历史 | crm_activity、crm_owner_change_log |
+| 管道、阶段、租户设置 | crm_pipeline、crm_pipeline_stage、crm_tenant_config |
 
-这 11 张表均声明 tenant_id；不代表每表都有 owner/version/deleted 的相同组合，也不证明数据库已实际迁移。`crm_approval_request` 与 `crm_inbox_event` 是后续候选，在本次 CRM main/schema/seed 范围中未找到其实现，不能列入当前已落库清单。
+这 11 张表均声明 tenant_id；不代表每表都有 owner/version/deleted 的相同组合，也不证明数据库已实际迁移。crm_approval_request 与 crm_inbox_event 是后续候选，在本次 CRM main/schema/seed 范围中未找到其实现，不能列入当前已落库清单。
 
 ## 5. 状态机与核心流程
 
@@ -112,17 +112,17 @@ Activity 的 `root_type + root_id` 是多态关联，普通外键不能表达全
 
 ### 6.1 信任链
 
-Gateway 校验 JWT，服务验证已签名的身份断言后建立 Authentication。`X-Gateway-Forwarded:true` 本身不是证明；当前签名覆盖身份/时间，不覆盖全部角色、范围或请求内容。网络隔离与签名分别承担边界，详见[架构](../architecture.md)。
+Gateway 校验 JWT，服务验证已签名的身份断言后建立 Authentication。X-Gateway-Forwarded:true 本身不是证明；当前签名覆盖身份/时间，不覆盖全部角色、范围或请求内容。网络隔离与签名分别承担边界，详见[架构](../architecture.md)。
 
 ### 6.2 权限树与角色
 
 功能权限、数据范围、PII 展示权分别判断。CRM 的 ALL 仍受当前 tenant 限制；前端菜单和按钮只作呈现，不能替代后端授权。现有角色/完整权限码由事实文档及正式 Auth seed 管理，不在设计页重复另一份清单。
 
-公海池和跨租户管理需要独立设计。`platform:crm:cross-tenant` 是原方案中的候选权限名，不是本页声明已交付的平台接口。默认 USER 的 CRM 访问不得由“登录成功”推导。
+公海池和跨租户管理需要独立设计。platform:crm:cross-tenant 是原方案中的候选权限名，不是本页声明已交付的平台接口。默认 USER 的 CRM 访问不得由“登录成功”推导。
 
 ### 6.3 Auth 内部数据范围契约
 
-当前 Auth 内部客户端已显式传 tenantId 和完整 permissionCode；角色只按授予目标权限的集合解析。`InternalDataScopeDTO` 包含 securityVersion 指纹，但字段存在不证明缓存、失效传播或请求绑定已全面实现。
+当前 Auth 内部客户端已显式传 tenantId 和完整 permissionCode；角色只按授予目标权限的集合解析。InternalDataScopeDTO 包含 securityVersion 指纹，但字段存在不证明缓存、失效传播或请求绑定已全面实现。
 
 显示名称可降级，授权范围不可扩大；当前 403/503 与组织批量增强行为由 [CRM 集成](../crm.md)维护。CRM 不复制 Auth Mapper，也不跨库查询其业务表。
 
@@ -130,7 +130,7 @@ Gateway 校验 JWT，服务验证已签名的身份断言后建立 Authenticatio
 
 复用 common-service 的预认证、身份 Filter、方法 DataScope 与持久化组合；CRM 提供 SecurityConfig、CrmTenantTablePolicy 和实现 DataScopeTablePolicy 的 CrmDataPermissionHandler。其能力不是仍待创建的旧独立配置模板。
 
-现有组合顺序是 `TenantLine → DataPermission → OptimisticLock → Pagination`。范围按端点权限解析并在 finally 恢复/清理，SQL 表策略与根对象检查仍需领域参与。Advisor/Filter 图只说明设计关系，不替代实际代理、异步和集成验证。
+现有组合顺序是 TenantLine → DataPermission → OptimisticLock → Pagination。范围按端点权限解析并在 finally 恢复/清理，SQL 表策略与根对象检查仍需领域参与。Advisor/Filter 图只说明设计关系，不替代实际代理、异步和集成验证。
 
 ### 6.5 写操作行级授权
 
@@ -182,7 +182,7 @@ sequenceDiagram
     Note over C,W: 候选方案；需对账与取消契约
 ```
 
-候选 approvalRequest 状态保留 `PENDING_START/RUNNING/APPROVED/REJECTED/CANCELLED/START_FAILED`，businessKey 可按 `crm:{aggregateType}:{tenantId}:{aggregateId}:{approvalRequestId}` 设计。CRM 保持唯一业务写入方；Workflow 不直接改 CRM 数据库。
+候选 approvalRequest 状态保留 PENDING_START/RUNNING/APPROVED/REJECTED/CANCELLED/START_FAILED，businessKey 可按 crm:{aggregateType}:{tenantId}:{aggregateId}:{approvalRequestId} 设计。CRM 保持唯一业务写入方；Workflow 不直接改 CRM 数据库。
 
 ### 8.4 XXL-JOB
 
@@ -190,10 +190,10 @@ sequenceDiagram
 
 | 候选 Handler | 候选频率 | 设计职责 |
 |---|---|---|
-| `crmFollowupReminderHandler` | 每分钟 | 到期跟进提醒事件 |
-| `crmLeadSlaHandler` | 每 5 分钟 | 超时未联系线索处理 |
-| `crmOpportunityStaleHandler` | 每小时或每天 | 长期无跟进商机识别 |
-| `crmApprovalReconcileHandler` | 每 10 分钟 | 未来审批投影对账 |
+| crmFollowupReminderHandler | 每分钟 | 到期跟进提醒事件 |
+| crmLeadSlaHandler | 每 5 分钟 | 超时未联系线索处理 |
+| crmOpportunityStaleHandler | 每小时或每天 | 长期无跟进商机识别 |
+| crmApprovalReconcileHandler | 每 10 分钟 | 未来审批投影对账 |
 
 按记录类别扫描而非每条跟进创建调度任务；实现时定义 tenant 枚举、系统上下文 finally 清理、原子领取、重入和去重。系统任务双注解与运行前提由[调度文档](../scheduling.md)维护。
 

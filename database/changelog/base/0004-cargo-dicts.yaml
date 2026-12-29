@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: base-0004-cargo-dicts
+      author: omni-stack
+      context: base
+      labels: adoption-upgrade
+      comment: 新增航空货运订舱核心业务字典与工作流分类
+      changes:
+        - sqlFile:
+            path: scripts/sql/seed/cargo-dicts.sql
+            encoding: UTF-8
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            sql: SELECT 1;

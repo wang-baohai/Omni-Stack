@@ -101,6 +101,8 @@ DataPermissionInterceptor は別の責任です。現在の複数表用分岐で
 
 common-service は TenantLine、DataPermission、OptimisticLock、Pagination の順です。先に会社と行範囲を処理してからページ分割することで、記録と総数に制限を反映します。独自設定のサービスは別に読みます。
 
+![MyBatis-Plus インターセプタチェーン構造：TenantLine と DataPermission がページング処理より先にクエリを書き換える](../images/ja-JP/evidence-common-mybatis-chain.png)
+
 最後の二つは、記録の版で他人の直前の変更を古い更新が上書きしないようにすることと、一覧を分割して返すこと、と理解できます。実際の有効性にはエンティティー、版の列、クエリーの接続が必要です。
 
 ## この原文から考えること

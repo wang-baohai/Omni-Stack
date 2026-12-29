@@ -78,7 +78,7 @@ This excerpt shows the three foundational services. It stops at Gateway; other t
           - omni-gateway:19902
 ```
 
-Prometheus periodically visits container management endpoints (`prometheus.yml` currently registers 15 application targets in total, `19900–19914`). The source template sets scraping and rule evaluation to fifteen seconds. These are not instantaneous, per-click event records.
+Prometheus periodically visits container management endpoints (prometheus.yml currently registers 15 application targets in total, 19900–19914). The source template sets scraping and rule evaluation to fifteen seconds. These are not instantaneous, per-click event records.
 
 For subset deliveries, compare generated configuration with deployed modules. An undeployed service is not automatically a fault, and all DOWN targets cannot be ignored either. First determine which services should exist in this deployment.
 
@@ -123,7 +123,7 @@ The current chart legend mainly displays service names, so one service can appea
 | Outbox | State counts, oldest wait, enqueue and delivery results |
 | Scheduling | Registration and user-job execution outcomes |
 | When Workflow applies | Starts, approvals, backlog, operation and whole-process duration |
-| When business modules apply | Procurement start retries / returns / independent quality inspection; handling outcomes across 6 services (SRM, Procurement, Asset, Master Data, Inventory, Finance) and `InboxMetrics`; and business metrics for stocktake, tax, banking, payment, payroll, leave, manufacturing operation costing, and project profitability across the 20-panel Service RED and 5-panel MQ Outbox dashboards |
+| When business modules apply | Procurement start retries / returns / independent quality inspection; handling outcomes across 6 services (SRM, Procurement, Asset, Master Data, Inventory, Finance) and InboxMetrics; and business metrics for stocktake, tax, banking, payment, payroll, leave, manufacturing operation costing, and project profitability across the 20-panel Service RED and 5-panel MQ Outbox dashboards |
 | Database migration | One-shot outcome, duration and controlled schema version |
 
 Approval operation duration and time from process creation to completion measure different intervals. The former can be short while the latter includes human waiting. Pending messages are also not automatically a count of failed business transactions.

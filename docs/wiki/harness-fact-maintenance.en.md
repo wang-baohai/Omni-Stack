@@ -6,10 +6,10 @@
 
 Take "purchase requisitions use `proc_*` tables and tenants are handled by an interceptor." A maintainable record should include:
 
-1. **Scope**: which module, tables and identities it applies to.
-2. **Current behavior**: what the code actually does, not what it should do.
-3. **Evidence entry**: source, migration, test or run record.
-4. **Invalidation condition**: what change makes it false, such as a table name, interceptor range or permission-code change.
+1. Scope: which module, tables and identities it applies to.
+2. Current behavior: what the code actually does, not what it should do.
+3. Evidence entry: source, migration, test or run record.
+4. Invalidation condition: what change makes it false, such as a table name, interceptor range or permission-code change.
 
 Without any one of these, readers can only guess. The invalidation condition is especially important: it tells the next change who must update the fact.
 
@@ -21,22 +21,22 @@ Without any one of these, readers can only guess. The invalidation condition is 
 | Documentation manifest | Source, translations, review status, evidence | Source change triggers digest refresh and pending review |
 | Tests and checks | Constraints that can be judged automatically | Failure is feedback, not memory |
 
-The three cannot replace one another. Good prose does not make manifest status true; a `synchronized` status does not prove the text still matches source; passing tests do not prove every fact is covered.
+The three cannot replace one another. Good prose does not make manifest status true; a synchronized status does not prove the text still matches source; passing tests do not prove every fact is covered.
 
 ## What happens after a source change
 
-`refresh-source-digests.mjs` computes the SHA-256 of a Chinese fact source and compares it with the value in `docs/docs-manifest.yaml`. On drift it:
+refresh-source-digests.mjs computes the SHA-256 of a Chinese fact source and compares it with the value in docs/docs-manifest.yaml. On drift it:
 
 1. updates the source digest;
-2. sets affected translations back to `present-unverified`;
+2. sets affected translations back to present-unverified;
 3. removes the old reviewed source digest while preserving historical review records;
-4. lets `docs-review-queue.mjs` regenerate the review queue.
+4. lets docs-review-queue.mjs regenerate the review queue.
 
-This means editing Chinese text cannot silently reuse an old translation sign-off. A real example: during this change, edits to the README and `docs/wiki/index.md` triggered two source-digest drifts; after refresh, the three introduction-chapter translations joined other affected entries in the review queue, which at that moment showed 9 pending, 129 complete and 3 Chinese-only (later chapters then changed the pending count again). Nothing was flipped directly to `synchronized`.
+This means editing Chinese text cannot silently reuse an old translation sign-off. A real example: during this change, edits to the README and docs/wiki/index.md triggered two source-digest drifts; after refresh, the three introduction-chapter translations joined other affected entries in the review queue, which at that moment showed 9 pending, 129 complete and 3 Chinese-only (later chapters then changed the pending count again). Nothing was flipped directly to synchronized.
 
 ## Why source excerpts are checked
 
-Principle articles often quote Java or TypeScript. If code is only copied into Markdown, a source change leaves the article unaware. `docs/scripts/source-excerpts.test.mjs` recursively finds principle pages with `omni:source` markers and compares local excerpts with the actual repository files. For upstream excerpts, it checks a `repository@commit` provenance marker. That marker check does not download or compare upstream source; its contents still need a separate review.
+Principle articles often quote Java or TypeScript. If code is only copied into Markdown, a source change leaves the article unaware. docs/scripts/source-excerpts.test.mjs recursively finds principle pages with omni:source markers and compares local excerpts with the actual repository files. For upstream excerpts, it checks a repository@commit provenance marker. That marker check does not download or compare upstream source; its contents still need a separate review.
 
 The test fails when:
 
@@ -71,6 +71,10 @@ A complete fact-maintenance pass includes:
 6. keep designated review pending when required, without fabricating sign-off.
 
 If step 3 invalidates many translations, do not mark them synchronized in bulk to "clean the queue." The queue exists to keep unfinished review visible.
+
+The entire maintenance closed loop relies on the repository's containerized quality gate scripts to trigger checks uniformly, preventing missed digest refreshes, broken links, or stale source snippet checks:
+
+![Evidence of repository documentation fact verification and quality gate pipeline](../images/en-US/evidence-harness-quality-gates.png)
 
 ## What still needs human judgement
 

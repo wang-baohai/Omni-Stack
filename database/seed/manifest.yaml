@@ -273,6 +273,34 @@ sources:
     module: auth
     resource: scripts/sql/seed/erp-menu-ia-normalization.sql
     sha256: "1fd6c1a13106ebff3519b8590247948de3c2addafae0208f8f68ab8478826ca2"
+  - id: auth-cargo-permissions
+    module: auth
+    resource: scripts/sql/seed/cargo-permissions.sql
+    sha256: "aee61f7bf2a6b60ae41be8c73fba542a3c39e1b83fdf2ca1f38cedc0212135ff"
+  - id: auth-cargo-pricing-enhanced-permissions
+    module: auth
+    resource: scripts/sql/seed/cargo-pricing-enhanced-permissions.sql
+    sha256: "034e2c297f55027ff0cc651b75811d42a76237821b209cd76934e7ac6e3c9a04"
+  - id: auth-cargo-capacity-space-permissions
+    module: auth
+    resource: scripts/sql/seed/cargo-capacity-space-permissions.sql
+    sha256: "29944336607e84b8ea8e417343a6f5a9b70d93c7088b0a18216d7eb3d8470794"
+  - id: base-cargo-dicts
+    module: base
+    resource: scripts/sql/seed/cargo-dicts.sql
+    sha256: "22307dbeb1e3c009b48f02800d1c409fb309bfd3ab92620710e3915fa8ffbe4e"
+  - id: base-cargo-capacity-space-dicts
+    module: base
+    resource: scripts/sql/seed/cargo-capacity-space-dicts.sql
+    sha256: "752416bc277e48afb98c8aa4b229526d17ca69175a99beed4f9f9311e324fa3d"
+  - id: workflow-cargo-booking-change
+    module: workflow
+    resource: scripts/sql/seed/workflow-booking-change.sql
+    sha256: "c7c356fbbd40be360e9b98e5100d3f743f006e135a78ad81ca4086c93768c046"
+  - id: workflow-cargo-pricing-agreement
+    module: workflow
+    resource: scripts/sql/seed/workflow-pricing-agreement.sql
+    sha256: "4b5952ae434c7a90be925d10a7e676bb264c41e959db4dd127eddeefa9671b1c"
 
 # 兼容期模块 ID 镜像；scaffold/catalog/modules.yaml 是依赖和 provisioning 声明的单一事实来源，
 # ModuleCatalogContractTest 强制两份 ID 与全部 provisioningSeedIds 一致。
@@ -375,8 +403,8 @@ assertions:
     database: omni_base
     query: >-
       SELECT CONCAT_WS('|', 'type', type_code) AS seed_key FROM sys_dict_type WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default') UNION ALL SELECT CONCAT_WS('|', 'data', type_code, dict_value) FROM sys_dict_data WHERE tenant_id = (SELECT id FROM omni_auth.sys_tenant WHERE tenant_code = 'default')
-    expectedRows: 108
-    expectedSha256: "6be82e009d13fabaf9ba6808f26a6f2cec57d9f2f643cea4c055fbc41786eefe"
+    expectedRows: 145
+    expectedSha256: "a247b43afd9e4e7a29baf36892ec86d4d67b7faa64797580a94a56226a62d3d9"
 
   - id: base-job-type-catalog
     module: base

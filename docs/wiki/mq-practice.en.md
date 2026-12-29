@@ -54,6 +54,10 @@ deliveryEnabled depends on both relay and executor switches. OUTBOX_ONLY still p
 
 Only FAILED/DEAD_LETTER can be resent, with resend permission and asynchronous delivery enabled. Resend resets the record to PENDING and clears counters/backoff; it is not immediate delivery. Only DEAD_LETTER can be skipped, with skip permission. Skipping accepts non-delivery, so assess the business impact first.
 
+![Manual dead-letter resend confirmation dialog: verifies status, resend permission, and delivery toggle before resetting to PENDING](../images/en-US/mq-teaching-resend-confirm.png)
+
+![Manual dead-letter skip confirmation dialog: transitions the message into the irreversible SKIPPED terminal state after confirming business impact](../images/en-US/mq-teaching-skip-confirm.png)
+
 Check msgId, source, error, and current state before one justified action. If another executor changed the state, CAS rejects overwriting it and the page needs refreshing. Do not keep clicking for a green state or edit the database to manufacture SENT. These tutorial captures performed no writes.
 
 Next, learn [integration and verification](mq-extension.en.md).

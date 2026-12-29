@@ -14,6 +14,8 @@ Li being able to sign in does not open every approval, cross-department record, 
 
 Even after the gateway identifies Li, an approval API may deny access to another person's record. A manager's action permission still needs record-scope restrictions. Menus and buttons belong to the UI; they do not replace these checks.
 
+![Role permission assignment dialog: select exact backend resource-action permission codes for a target role](../images/en-US/system-role-permission-dialog.png)
+
 A client-written identity header cannot choose the client's tenant or administrator identity. The gateway handles incoming identity headers, and downstream services validate its assertion rather than trusting arbitrary external text.
 
 ## Token fields useful for investigation
@@ -50,9 +52,9 @@ The gateway's JwkKeyProvider obtains and caches an RSA public key from Auth's JW
     }
 ```
 
-A valid cache is returned immediately; otherwise it fetches the key set. Configuration controls the cache duration. Signature validation on each request does not imply a new network download every time. On the `omni-auth` side, the RSA key pair is encrypted and persisted to Redis via `RedisKeyStoreLoader` using `JWK_ENCRYPT_KEY` (a 32-character AES-256-GCM key), ensuring key consistency across restarts and multiple instances; OAuth2 token issuance and revocation events are written uniformly to the security audit log by `OAuth2TokenEventListener`; and serialized security contexts comply with the Jackson 3 PTV allowlist constraint.
+A valid cache is returned immediately; otherwise it fetches the key set. Configuration controls the cache duration. Signature validation on each request does not imply a new network download every time. On the omni-auth side, the RSA key pair is encrypted and persisted to Redis via RedisKeyStoreLoader using JWK_ENCRYPT_KEY (a 32-character AES-256-GCM key), ensuring key consistency across restarts and multiple instances; OAuth2 token issuance and revocation events are written uniformly to the security audit log by OAuth2TokenEventListener; and serialized security contexts comply with the Jackson 3 PTV allowlist constraint.
 
-In addition, `omni-auth` exposes 4 groups of internal controllers protected by `X-Internal-Token` for internal services: `InternalUserController`, `InternalWorkflowIdentityController` (13 workflow identity/candidate endpoints), `InternalSecuritySettingsController` (XSS and security configuration origin queries), and `InternalDataScopeController` (authoritative data-scope resolution). Through migration `0052`, the role system covers platform administration, CRM/SRM/Procurement/Asset, all 7 ERP suites, and dedicated BP-MDM-2026 business-partner/credit-control approval roles.
+In addition, omni-auth exposes 4 groups of internal controllers protected by X-Internal-Token for internal services: InternalUserController, InternalWorkflowIdentityController (13 workflow identity/candidate endpoints), InternalSecuritySettingsController (XSS and security configuration origin queries), and InternalDataScopeController (authoritative data-scope resolution). Through migration 0052, the role system covers platform administration, CRM/SRM/Procurement/Asset, all 7 ERP suites, and dedicated BP-MDM-2026 business-partner/credit-control approval roles.
 
 This excerpt does not prove seamless handling of every key-rotation scenario. Check addresses, caching, signing keys, and old-token compatibility against configuration and tests.
 
@@ -60,11 +62,15 @@ After validation, the gateway forwards X-User-Id, X-Tenant-Id, X-User-Name, role
 
 Do not paste full tokens, passwords, or Cookies into issue reports, tutorial images, or public decoder sites. Start with time, entry, error text, and redacted request correlation data.
 
+![Security audit log screen: centrally tracks logins, forced sign-outs, token events, and security configuration changes](../images/en-US/platform-audit.png)
+
 ## Local logout, administrative kick, and protocol revocation differ
 
 Project-menu logout clears frontend token/permission state and dynamic routes. It does not call a project /api/auth/logout to immediately invalidate all ordinary JWTs already issued. “My browser shows login again” and “the server revoked that old credential” are separate facts.
 
 After authorization checks, an administrator kick removes the corresponding online record and blacklists that session's jti for 24 hours. Protected requests using that credential encounter the blacklist check. This does not revoke every credential for that user across all devices and systems.
+
+![Online users management screen: administrators inspect active sessions and force-kick users to invalidate the corresponding jti](../images/en-US/platform-online.png)
 
 Spring's authorization server also supports OAuth2/OIDC protocol revocation and logout with its own authorization-record and session boundaries. Those endpoints do not constitute global logout for ordinary password JWTs.
 

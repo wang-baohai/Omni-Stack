@@ -28,6 +28,9 @@
 | manufacturing | business | platform, auth, base, master, inventory, procurement | finance, sales | None | omni-manufacturing | omni-manufacturing | manufacturing |
 | project | business | platform, auth, base | None | None | omni-project | omni-project | project |
 | hr | business | platform, auth, base, workflow | finance | None | omni-hr | omni-hr | hr |
+| flight | business | platform, auth, base | rocketmq, xxl-job | None | omni-flight | omni-flight | flight |
+| pricing | business | platform, auth, base, master | rocketmq, xxl-job | None | omni-pricing | omni-pricing | pricing |
+| booking | business | platform, auth, base, workflow, crm, master, flight, pricing | rocketmq, xxl-job | None | omni-booking | omni-booking | booking |
 
 ## Preset
 

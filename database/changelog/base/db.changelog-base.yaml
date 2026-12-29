@@ -7,3 +7,7 @@ databaseChangeLog:
       file: database/changelog/base/0002-base-seed.yaml
   - include:
       file: database/changelog/base/0003-md-sku-category-dict.yaml
+  - include:
+      file: database/changelog/base/0004-cargo-dicts.yaml
+  - include:
+      file: database/changelog/base/0005-cargo-capacity-space-dicts.yaml

@@ -61,6 +61,8 @@ The Spring executor scans methods carrying @XxlJob and registers each method wit
 
 Registering a handler and registering an executor address are different operations. If the service is online but a handler is missing, check its deployed name rather than repeatedly changing Cron.
 
+![Handler mapping in the system jobs list: verify registered handler names and default scheduling expressions](../images/en-US/platform-system-jobs.png)
+
 ## Step 4: invoke the business method
 
 A BEAN handler eventually invokes the registered method through reflection. With no parameters it calls directly; otherwise it supplies an array of the required length. This is not automatic conversion of the job JSON into your DTO. The project explicitly reads and parses its arguments.
@@ -101,6 +103,8 @@ Results enter a callback queue. A separate thread collects them and sends them t
 ```
 
 This explains the separate dispatch and execution results in the UI. When dispatch succeeds but completion is pending, neither business success nor business failure is established. Inspect execution logs and callbacks first.
+
+![Scheduled periodic trigger success record: shows dispatch time, execution duration, and result status reported by the executor](../images/en-US/scheduling-ui-scheduled-success.png)
 
 ## Provenance and next article
 

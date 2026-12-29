@@ -1,0 +1,193 @@
+databaseChangeLog:
+  - changeSet:
+      id: booking-0009-cba-exceed-truck
+      author: omni-stack
+      labels: database:booking,capacity-space-wp06
+      runInTransaction: false
+      comment: WP-06 CBA全模态扩展、拉货跨板审计、超限货物与包车调度 6 张新表与增量扩列
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: false
+            sql: |
+              -- 1. 增量扩表
+              ALTER TABLE `bkg_cba_publish`
+                ADD COLUMN `operate_id` bigint DEFAULT NULL COMMENT '关联 bkg_cba_flight_operation.id' AFTER `overload_warning`;
+
+              ALTER TABLE `bkg_cba_publish_content`
+                ADD COLUMN `is_root` tinyint NOT NULL DEFAULT 1 COMMENT '是否顶层节点(父单/独立单=1,子单=0)' AFTER `segment_id`,
+                ADD COLUMN `has_detail_res` tinyint NOT NULL DEFAULT 0 COMMENT '是否挂接子票明细' AFTER `is_root`,
+                ADD COLUMN `assemble_segment_id` bigint DEFAULT NULL COMMENT '拼板主航段ID' AFTER `has_detail_res`,
+                ADD COLUMN `group_agent` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `own_participant_code`,
+                ADD COLUMN `booking_class` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `group_agent`,
+                ADD COLUMN `rating_score` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `rating_result`,
+                ADD COLUMN `hcount` int DEFAULT 0 AFTER `spl_uld`,
+                ADD COLUMN `mcount` int DEFAULT 0 AFTER `hcount`,
+                ADD COLUMN `lcount` int DEFAULT 0 AFTER `mcount`,
+                ADD COLUMN `ccount` int DEFAULT 0 AFTER `lcount`,
+                ADD COLUMN `dims_desc` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `cargo_desc`,
+                ADD COLUMN `commodity_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `dims_desc`,
+                ADD COLUMN `uld_remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `rating_score`,
+                ADD COLUMN `load_remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `uld_remark`,
+                ADD COLUMN `arr_pieces` int DEFAULT 0 AFTER `cfm_pieces`;
+
+              ALTER TABLE `bkg_cba_flight_remark`
+                ADD COLUMN `remark_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'AIRPORT' COMMENT 'AIRPORT航站级/LEG航段级' AFTER `dest`;
+
+              ALTER TABLE `bkg_cba_msg_log`
+                ADD COLUMN `cba_type` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `message_type`,
+                ADD COLUMN `operate_type` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'PUB/RESEND/PRELOAD' AFTER `cba_type`,
+                ADD COLUMN `accept_host` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `operate_type`,
+                ADD COLUMN `leg_dep_airport` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `airport_code`,
+                ADD COLUMN `leg_arr_airport` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `leg_dep_airport`;
+
+              ALTER TABLE `bkg_attachment`
+                ADD COLUMN `rec_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'BOOKING' COMMENT 'BOOKING/EXCEED_GOODS' AFTER `res_id`,
+                ADD COLUMN `rec_id` bigint DEFAULT NULL COMMENT '统一业务主记录ID' AFTER `rec_type`,
+                ADD KEY `idx_bkg_att_rec` (`tenant_id`, `rec_type`, `rec_id`, `deleted`);
+
+              UPDATE `bkg_attachment` SET `rec_id` = `res_id` WHERE `rec_id` IS NULL AND `res_id` IS NOT NULL;
+
+              ALTER TABLE `bkg_pull_goods_item`
+                ADD COLUMN `res_id` bigint DEFAULT NULL COMMENT '关联原订舱ID' AFTER `board_no`,
+                ADD COLUMN `pieces` int DEFAULT NULL COMMENT '库存原始件数' AFTER `arr_airport_code`,
+                ADD COLUMN `weight` decimal(19,3) DEFAULT NULL COMMENT '库存原始重量' AFTER `pieces`,
+                ADD COLUMN `dw_time` datetime DEFAULT NULL COMMENT '入库/操作时间' AFTER `fee`;
+
+              -- 2. CBA 操作台账
+              CREATE TABLE `bkg_cba_flight_operation` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_date` date NOT NULL,
+                `airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `cba_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'INT',
+                `operate_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'PUB/PRT/CRT/SAV/SOR',
+                `operate_count` int NOT NULL DEFAULT 1,
+                `operator_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `operate_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_cba_op_flt` (`tenant_id`, `carrier_code`, `flight_no`, `flight_date`, `airport_code`, `operate_type`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CBA装机计划操作台账';
+
+              -- 3. CBA 备注变更审计日志
+              CREATE TABLE `bkg_cba_flight_remark_log` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `remark_id` bigint NOT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_date` date NOT NULL,
+                `origin` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `dest` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `remark_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'AIRPORT',
+                `old_remark` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `new_remark` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `operator_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `operate_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_cba_rmk_log` (`tenant_id`, `carrier_code`, `flight_no`, `flight_date`, `origin`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='CBA备注变更审计日志';
+
+              -- 4. 超限货物管理表
+              CREATE TABLE `bkg_exceed_goods` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `awb_prefix` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `awb_no` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `res_id` bigint DEFAULT NULL,
+                `origin` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `transfer1` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `transfer2` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `transfer3` varchar(3) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `dest` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_date` date NOT NULL,
+                `actype` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `dims_desc` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `single_max_weight` decimal(19,3) DEFAULT NULL,
+                `length_cm` decimal(10,2) DEFAULT NULL,
+                `width_cm` decimal(10,2) DEFAULT NULL,
+                `height_cm` decimal(10,2) DEFAULT NULL,
+                `door_check_passed` tinyint NOT NULL DEFAULT 1 COMMENT '舱门尺寸校验结果(1通过/0超限)',
+                `door_check_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `if_open` tinyint NOT NULL DEFAULT 0 COMMENT '是否需要开舱门特殊装机',
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'UNDO' COMMENT 'UNDO待确认/DONE已完成',
+                `remark` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_exceed_awb` (`tenant_id`, `awb_prefix`, `awb_no`, `deleted`),
+                KEY `idx_bkg_exceed_flt` (`tenant_id`, `carrier_code`, `flight_no`, `flight_date`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='超限大件货物管理表';
+
+              -- 5. 包车调度头表 + 车型数量明细 + 关联运单
+              CREATE TABLE `bkg_truck` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `truck_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `carrier_code` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_no` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `flight_date` date NOT NULL,
+                `dep_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `arr_airport_code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `truck_total` int NOT NULL DEFAULT 0,
+                `dispatch_time` datetime DEFAULT NULL,
+                `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SCHEDULED' COMMENT 'SCHEDULED/DISPATCHED/COMPLETED/CANCELLED',
+                `remark` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_bkg_truck_no` (`tenant_id`, `truck_no`, `deleted`),
+                KEY `idx_bkg_truck_flt` (`tenant_id`, `carrier_code`, `flight_no`, `flight_date`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='卡车包车调度主表';
+
+              CREATE TABLE `bkg_truck_detail` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `truck_id` bigint NOT NULL,
+                `truck_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '车型如 5T/10T/17.5M_FLAT',
+                `truck_num` int NOT NULL DEFAULT 1,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_truck_dtl_tid` (`tenant_id`, `truck_id`, `deleted`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='包车车型数量明细表';
+
+              CREATE TABLE `bkg_truck_waybill` (
+                `id` bigint NOT NULL AUTO_INCREMENT,
+                `tenant_id` bigint NOT NULL,
+                `truck_id` bigint NOT NULL,
+                `awb_prefix` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `awb_no` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
+                `res_id` bigint DEFAULT NULL,
+                `awb_update_time` datetime DEFAULT CURRENT_TIMESTAMP,
+                `deleted` tinyint NOT NULL DEFAULT 0,
+                `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_bkg_truck_wb_tid` (`tenant_id`, `truck_id`, `deleted`),
+                KEY `idx_bkg_truck_wb_awb` (`tenant_id`, `awb_prefix`, `awb_no`)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='包车调度关联运单表';
