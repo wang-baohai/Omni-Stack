@@ -1,0 +1,952 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack inventory API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-inventory",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/internal/inventory/balances": {
+      "get": {
+        "operationId": "InternalInventoryController.balance",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryViews.BalanceVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryViews.BalanceVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/customer-returns": {
+      "post": {
+        "operationId": "InternalInventoryController.customerReturn",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryRequests.CustomerReturnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.ReturnVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.ReturnVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/issues": {
+      "post": {
+        "operationId": "InternalInventoryController.issue",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryRequests.IssueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.IssueVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.IssueVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/movements": {
+      "get": {
+        "operationId": "InternalInventoryController.movements",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<InventoryViews.MovementVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<InventoryViews.MovementVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/openings": {
+      "get": {
+        "operationId": "InternalInventoryController.openingReceipt",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryOpeningContracts.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOpeningContracts.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      },
+      "post": {
+        "operationId": "InternalInventoryController.importOpening",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryOpeningContracts.Command"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOpeningContracts.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOpeningContracts.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/production-issues": {
+      "post": {
+        "operationId": "InternalInventoryController.productionIssue",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryRequests.ProductionIssueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.IssueVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.IssueVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/production-receipts": {
+      "post": {
+        "operationId": "InternalInventoryController.productionReceipt",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryRequests.ProductionReceiptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.ProductionReceiptVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.ProductionReceiptVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/production-returns": {
+      "post": {
+        "operationId": "InternalInventoryController.productionReturn",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryRequests.ProductionReturnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.ReturnVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.ReturnVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/receipt-status": {
+      "get": {
+        "operationId": "InternalInventoryController.receiptStatus",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryViews.ReceiptStatusVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryViews.ReceiptStatusVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/reservations": {
+      "post": {
+        "operationId": "InternalInventoryController.reserve",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryRequests.ReserveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/reservations/{id}/release": {
+      "post": {
+        "operationId": "InternalInventoryController.releaseReservation",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/stocktakes": {
+      "post": {
+        "operationId": "InternalInventoryController.stocktake",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryRequests.StocktakeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.StocktakeVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.StocktakeVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/transfers": {
+      "post": {
+        "operationId": "InternalInventoryController.transfer",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryRequests.TransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.TransferVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.TransferVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/valuation": {
+      "get": {
+        "operationId": "InternalInventoryController.valuation",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryViews.ValuationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryViews.ValuationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/warehouse/batches": {
+      "get": {
+        "operationId": "InternalInventoryController.batches",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<InventoryWarehouseDtos.BatchView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<InventoryWarehouseDtos.BatchView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      },
+      "post": {
+        "operationId": "InternalInventoryController.receiveBatch",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryWarehouseDtos.BatchReceiveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryWarehouseDtos.BatchView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryWarehouseDtos.BatchView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/warehouse/batches/{id}/release": {
+      "post": {
+        "operationId": "InternalInventoryController.releaseBatch",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryWarehouseDtos.BatchView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryWarehouseDtos.BatchView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/warehouse/replenishment": {
+      "get": {
+        "operationId": "InternalInventoryController.replenishment",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryWarehouseDtos.ReplenishmentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryWarehouseDtos.ReplenishmentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/warehouse/replenishment/policies": {
+      "post": {
+        "operationId": "InternalInventoryController.savePolicy",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryWarehouseDtos.PolicyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryWarehouseDtos.ReplenishmentLine>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryWarehouseDtos.ReplenishmentLine>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/warehouse/transfers/{id}/receive": {
+      "post": {
+        "operationId": "InternalInventoryController.receiveTransfer",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryWarehouseDtos.TransferView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryWarehouseDtos.TransferView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/inventory/warehouse/transfers/ship": {
+      "post": {
+        "operationId": "InternalInventoryController.shipTransfer",
+        "tags": [
+          "InternalInventoryController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryWarehouseDtos.TransferShipRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryWarehouseDtos.TransferView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryWarehouseDtos.TransferView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/inventory/balances": {
+      "get": {
+        "operationId": "InventoryController.balance",
+        "tags": [
+          "InventoryController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryViews.BalanceVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryViews.BalanceVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:balance:list')"
+      }
+    },
+    "/api/inventory/receipt-status": {
+      "get": {
+        "operationId": "InventoryController.receiptStatus",
+        "tags": [
+          "InventoryController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryViews.ReceiptStatusVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryViews.ReceiptStatusVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:receipt:status')"
+      }
+    },
+    "/api/inventory/status": {
+      "get": {
+        "operationId": "ModuleInfoController.status",
+        "tags": [
+          "ModuleInfoController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:read')"
+      }
+    },
+    "/api/inventory/stocktakes": {
+      "get": {
+        "operationId": "InventoryStocktakeController.list",
+        "tags": [
+          "InventoryStocktakeController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<InventoryOperationViews.StocktakeVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<InventoryOperationViews.StocktakeVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:stocktake:list')"
+      },
+      "post": {
+        "operationId": "InventoryStocktakeController.confirm",
+        "tags": [
+          "InventoryStocktakeController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InventoryRequests.StocktakeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InventoryOperationViews.StocktakeVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOperationViews.StocktakeVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:stocktake:confirm')"
+      }
+    },
+    "/api/inventory/warehouses": {
+      "get": {
+        "operationId": "WarehouseController.list",
+        "tags": [
+          "WarehouseController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<WarehouseDtos.WarehouseView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<WarehouseDtos.WarehouseView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:warehouse:list')"
+      },
+      "post": {
+        "operationId": "WarehouseController.create",
+        "tags": [
+          "WarehouseController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "WarehouseDtos.CreateWarehouseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<WarehouseDtos.WarehouseView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<WarehouseDtos.WarehouseView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:warehouse:manage')"
+      }
+    },
+    "/api/inventory/warehouses/{id}": {
+      "put": {
+        "operationId": "WarehouseController.update",
+        "tags": [
+          "WarehouseController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "WarehouseDtos.UpdateWarehouseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<WarehouseDtos.WarehouseView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<WarehouseDtos.WarehouseView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:warehouse:manage')"
+      }
+    },
+    "/api/inventory/warehouses/{warehouseId}/locations": {
+      "get": {
+        "operationId": "WarehouseController.locations",
+        "tags": [
+          "WarehouseController"
+        ],
+        "parameters": [
+          {
+            "name": "warehouseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<WarehouseDtos.LocationView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<WarehouseDtos.LocationView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:warehouse:list')"
+      },
+      "post": {
+        "operationId": "WarehouseController.createLocation",
+        "tags": [
+          "WarehouseController"
+        ],
+        "parameters": [
+          {
+            "name": "warehouseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "WarehouseDtos.CreateLocationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<WarehouseDtos.LocationView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<WarehouseDtos.LocationView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('inventory:warehouse:manage')"
+      }
+    }
+  }
+}

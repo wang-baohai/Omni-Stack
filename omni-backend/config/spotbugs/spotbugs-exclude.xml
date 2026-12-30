@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Omni-Stack SpotBugs 排除规则（WP-H02-S01）。
+  仅排除 Lombok/MyBatis/Spring DTO 中高噪音的内部引用暴露误报（EI_EXPOSE_REP / MS_EXPOSE_REP）
+  以及 Spring 依赖注入的构造器存储模式，保留全部高置信度空指针、资源泄漏、并发与安全缺陷检测。
+-->
+<FindBugsFilter>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,MS_EXPOSE_REP,EI_EXPOSE_STATIC_REP2"/>
+    </Match>
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+    <!-- MySQL CREATE/ALTER/REVOKE USER DDL 语法不支持占位符绑定，标识符已由白名单目录与正则校验 -->
+    <Match>
+        <Class name="com.omni.dbmigrator.migration.LiquibaseMigrationService"/>
+        <Method name="~ensureApplicationAccount|revokeSharedAccount"/>
+        <Bug pattern="SQL_NONCONSTANT_STRING_PASSED_TO_EXECUTE"/>
+    </Match>
+</FindBugsFilter>

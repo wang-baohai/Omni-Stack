@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "wiki-site-interface-copy",
+  "source": "docs/.vitepress/locales/zh-CN.json",
+  "source_sha256": "f4a0233d9e8cc0801ecb6da4b09024591bb96a52f3f7ebb2d883a8139b677616",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/.vitepress/locales/en-US.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:45:00",
+      "result": "approved",
+      "translation_sha256": "a4ca61929188e84927558eb40df7952245c4f9116ca6da471bdb114e3bc66234",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified new sidebar label harness-guardrails-and-tooling and renumbered Harness items 6-9 match zh-CN.json in en-US.json.",
+        "technical_literals": "Verified all JSON keys, chapter IDs, and document IDs match zh-CN.json verbatim in en-US.json.",
+        "security_and_failure_semantics": "Verified site interface labels preserve accurate review status and navigation semantics in en-US.json.",
+        "language_and_terminology": "Verified concise natural en-US sidebar copy without source-language leakage.",
+        "images_and_links": "Verified valid JSON structure and navigation paths in en-US.json."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/.vitepress/locales/ja-JP.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:45:00",
+      "result": "approved",
+      "translation_sha256": "4612a073896e9a4a19ce4473aa1c71149034fd2a1d89bf9d91ff25453dd22355",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified new sidebar label harness-guardrails-and-tooling and renumbered Harness items 6-9 match zh-CN.json in ja-JP.json.",
+        "technical_literals": "Verified all JSON keys, chapter IDs, and document IDs match zh-CN.json verbatim in ja-JP.json.",
+        "security_and_failure_semantics": "Verified site interface labels preserve accurate review status and navigation semantics in ja-JP.json.",
+        "language_and_terminology": "Verified concise natural ja-JP sidebar copy without source-language leakage.",
+        "images_and_links": "Verified valid JSON structure and navigation paths in ja-JP.json."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/.vitepress/locales/ko-KR.json",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:45:00",
+      "result": "approved",
+      "translation_sha256": "447be19b42a8761c3337dbc1056ffd01553d0832b1d5455d9f8dd2e2dc238ca5",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified new sidebar label harness-guardrails-and-tooling and renumbered Harness items 6-9 match zh-CN.json in ko-KR.json.",
+        "technical_literals": "Verified all JSON keys, chapter IDs, and document IDs match zh-CN.json verbatim in ko-KR.json.",
+        "security_and_failure_semantics": "Verified site interface labels preserve accurate review status and navigation semantics in ko-KR.json.",
+        "language_and_terminology": "Verified concise natural ko-KR sidebar copy without source-language leakage.",
+        "images_and_links": "Verified valid JSON structure and navigation paths in ko-KR.json."
+      }
+    }
+  }
+}

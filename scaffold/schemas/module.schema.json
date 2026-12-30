@@ -91,6 +91,19 @@
         "notes": { "$ref": "#/definitions/stringList" }
       }
     },
+    "crudTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["javaPackage", "entityPrefix"],
+      "properties": {
+        "javaPackage": { "type": "string", "pattern": "^[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)+$" },
+        "entityPrefix": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+        "tenantEntity": { "type": "string", "minLength": 1 },
+        "pageQuery": { "type": "string", "minLength": 1 },
+        "auditSupport": { "type": "string", "minLength": 1 },
+        "dataScopeHandler": { "type": "string", "minLength": 1 }
+      }
+    },
     "module": {
       "type": "object",
       "additionalProperties": false,
@@ -127,7 +140,8 @@
         "docs": { "$ref": "#/definitions/stringList" },
         "resourceHints": { "$ref": "#/definitions/resourceHints" },
         "deprecation": { "$ref": "#/definitions/deprecation" },
-        "compatibility": { "$ref": "#/definitions/compatibility" }
+        "compatibility": { "$ref": "#/definitions/compatibility" },
+        "crudTarget": { "$ref": "#/definitions/crudTarget" }
       }
     }
   }

@@ -3,10 +3,10 @@
 > 本文件由 `node tools/omni-cli/scripts/docs-review-queue.mjs --generate` 自动生成，
 > 请勿手工编辑条目；复核人必须在 manifest 中更新 status/reviewed_at 后重新生成本文件。
 
-- 生成时间：2026-12-29
-- 中文事实源：181 篇（Chinese-only 11 篇；需翻译 170 篇）
+- 生成时间：2026-12-30
+- 中文事实源：182 篇（Chinese-only 11 篇；需翻译 171 篇）
 - 译文待复核：0 篇（en-US/ja-JP/ko-KR）
-- 已完成复核：510 篇（HUMAN_REVIEW 0；AI_REVIEW 510）
+- 已完成复核：513 篇（HUMAN_REVIEW 0；AI_REVIEW 513）
 - Chinese-only 文档（不生成译文行）：partner-mdm-architecture, mdm-governance, workspace-ia, repository-governance, adr-wiki-ai-assets, curated-changelog, adr-0001-scaffold-upgrade-foundations, adr-0003-authorized-ai-translation-review, adr-0004-authorized-workbuddy-translation-review, adr-0005-authorized-antigravity-translation-review, adr-0006-native-alertmanager-localization
 
 ## 复核流程
@@ -20,7 +20,7 @@
 
 | 文档 | 中文事实源 | 源摘要(前12) | en-US | ja-JP | ko-KR |
 | --- | --- | --- | --- | --- | --- |
-| architecture | docs/architecture.md | 614de22040a9 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
+| architecture | docs/architecture.md | 4ec43af37c26 | synchronized@2026-12-30 13:25:00 | synchronized@2026-12-30 13:25:00 | synchronized@2026-12-30 13:25:00 |
 | api-contract | docs/api-contract.md | a3053d3d57b1 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | core-flows | docs/core-flows.md | cfbcd6504556 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | asset | docs/asset.md | 577c0f5b166a | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
@@ -47,30 +47,31 @@
 | service-hr | docs/hr.md | 57fd6725cc28 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | cargo-booking | docs/cargo-booking.md | 3586e6adcfaf | synchronized@2026-12-29 10:50:00 | synchronized@2026-12-29 10:50:00 | synchronized@2026-12-29 10:50:00 |
 
-## P2 其他（149 篇 × 3 语言）
+## P2 其他（150 篇 × 3 语言）
 
 | 文档 | 中文事实源 | 源摘要(前12) | en-US | ja-JP | ko-KR |
 | --- | --- | --- | --- | --- | --- |
 | docker-deployment | docs/docker-deployment.md | 00db78a63da2 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
-| observability | docs/observability.md | 1e74c2ea2ba9 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
+| observability | docs/observability.md | 349e4fc3b72f | synchronized@2026-12-30 10:45:00 | synchronized@2026-12-30 10:45:00 | synchronized@2026-12-30 10:45:00 |
 | crm-design | docs/design/crm-design.md | 596cc1758434 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | srm-design | docs/design/srm-design.md | decccd710f34 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | procurement-design | docs/design/procurement-design.md | edba266398bf | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | asset-design | docs/design/asset-design.md | 2cc0b5d4d1f8 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | preset-quick-selection | docs/preset-quick-selection.md | 8f98b2c3629c | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | preset-maintenance | docs/preset-maintenance.md | 55e43b10cc9c | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
-| preset-dependency-matrix | docs/preset-dependency-matrix.md | 81ed2e328014 | synchronized@2026-12-24 15:30:00 | synchronized@2026-12-24 15:30:00 | synchronized@2026-12-24 15:30:00 |
+| preset-dependency-matrix | docs/preset-dependency-matrix.md | 0d2fca3139d6 | synchronized@2026-12-30 11:40:00 | synchronized@2026-12-30 11:40:00 | synchronized@2026-12-30 11:40:00 |
 | custom-preset-tutorial | docs/custom-preset-tutorial.md | 1e20c3860417 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | preset-upgrade-guide | docs/preset-upgrade-guide.md | 2906cb14ec87 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | wiki-index | docs/wiki/index.md | c1e5cf60f215 | synchronized@2026-12-26 22:15:00 | synchronized@2026-12-26 22:15:00 | synchronized@2026-12-26 22:15:00 |
 | source-map | docs/reference/source-map.md | cd7a042fa80f | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
-| shared-ai-assets | ai/README.md | 0a81adb30b2e | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
+| shared-ai-assets | ai/README.md | 64dd07b09748 | synchronized@2026-12-30 11:40:00 | synchronized@2026-12-30 11:40:00 | synchronized@2026-12-30 11:40:00 |
 | project-readme | README.md | e9fef36ad566 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
-| wiki-site-interface-copy | docs/.vitepress/locales/zh-CN.json | a6b2438d65a8 | synchronized@2026-12-29 11:15:00 | synchronized@2026-12-29 11:15:00 | synchronized@2026-12-29 11:15:00 |
+| wiki-site-interface-copy | docs/.vitepress/locales/zh-CN.json | f4a0233d9e8c | synchronized@2026-12-30 13:45:00 | synchronized@2026-12-30 13:45:00 | synchronized@2026-12-30 13:45:00 |
 | harness-what-and-why | docs/wiki/harness-what-and-why.md | d7c0f0eb373b | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | harness-anatomy | docs/wiki/harness-anatomy.md | c3f1a7a9b9e7 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | harness-industry-practice | docs/wiki/harness-industry-practice.md | 34e32905453d | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
-| harness-omni-stack-practice | docs/wiki/harness-omni-stack-practice.md | dcdc3797c3b8 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
+| harness-omni-stack-practice | docs/wiki/harness-omni-stack-practice.md | e5453d614251 | synchronized@2026-12-30 13:45:00 | synchronized@2026-12-30 13:45:00 | synchronized@2026-12-30 13:45:00 |
+| harness-guardrails-and-tooling | docs/wiki/harness-guardrails-and-tooling.md | 9a89c81d88f7 | synchronized@2026-12-30 13:45:00 | synchronized@2026-12-30 13:45:00 | synchronized@2026-12-30 13:45:00 |
 | harness-fact-maintenance | docs/wiki/harness-fact-maintenance.md | e7af41fccb7d | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | harness-improvement | docs/wiki/harness-improvement.md | a84cf0e19b96 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |
 | harness-secondary-development | docs/wiki/harness-secondary-development.md | 51e348c9ee17 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 | synchronized@2026-12-25 14:25:00 |

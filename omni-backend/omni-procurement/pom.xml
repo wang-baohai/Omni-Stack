@@ -41,6 +41,11 @@
         <!-- R04 fixture 守卫套件的 FixtureGuardRunner 使用 JUnit Platform Launcher API；
              starter-test 不传递 launcher，版本由 junit-bom（Boot 4.0.6 管理 6.0.3）提供。 -->
         <dependency><groupId>org.junit.platform</groupId><artifactId>junit-platform-launcher</artifactId><scope>test</scope></dependency>
+        <dependency>
+            <groupId>com.omni</groupId>
+            <artifactId>omni-common-archunit</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

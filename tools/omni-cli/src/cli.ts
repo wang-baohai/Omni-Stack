@@ -12,7 +12,11 @@ import {
   testModuleDependencies,
 } from './development.js';
 import { CliError } from './errors.js';
+import { checkContracts, exportOpenApiContracts, generateFrontendContractTypes } from './contract.js';
+import { checkHooks, installHooks } from './hooks.js';
+import { formatCliJson } from './json-output.js';
 import { renderCrudGeneration, validateExistingCrud } from './crud-generator.js';
+import { parseVerifyScope, planVerification, runVerification } from './verify.js';
 import { loadCrudSpec } from './crud-spec.js';
 import { listPresetIds, resolvePreset } from './presets.js';
 import { applyPresetGeneration, planPresetGeneration, validateGeneratedPreset } from './preset-generator.js';
@@ -32,17 +36,41 @@ program.name('omni').description('Omni-Stack 项目脚手架 CLI').version(GENER
 program.option('--root <directory>', '工作区根目录');
 
 const catalog = program.command('catalog').description('模块清单命令');
-catalog.command('validate').description('校验模块清单').action(() => {
-  const root = workspaceRoot();
-  const value = loadCatalog(root);
-  validateCatalogResources(root, value);
-  console.log(`catalog valid: version=${value.version}, modules=${value.modules.length}`);
-});
+catalog.command('validate')
+  .description('校验模块清单')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: { json?: boolean }) => {
+    const start = Date.now();
+    const root = workspaceRoot();
+    const value = loadCatalog(root);
+    validateCatalogResources(root, value);
+    const summary = `catalog valid: version=${value.version}, modules=${value.modules.length}`;
+    if (commandOptions.json) {
+      console.log(formatCliJson('catalog validate', true, summary, {
+        durationMs: Date.now() - start,
+        data: { version: value.version, modules: value.modules.length },
+      }));
+      return;
+    }
+    console.log(summary);
+  });
 
 const preset = program.command('preset').description('项目裁剪预设命令');
-preset.command('list').description('列出预设').action(() => {
-  listPresetIds(workspaceRoot()).forEach((id) => console.log(id));
-});
+preset.command('list')
+  .description('列出预设')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: { json?: boolean }) => {
+    const start = Date.now();
+    const ids = listPresetIds(workspaceRoot());
+    if (commandOptions.json) {
+      console.log(formatCliJson('preset list', true, `presets=${ids.length}`, {
+        durationMs: Date.now() - start,
+        data: { presets: ids },
+      }));
+      return;
+    }
+    ids.forEach((id) => console.log(id));
+  });
 preset.command('validate <preset-or-file>').description('校验正式预设或自定义 YAML 及依赖闭包')
   .option('--output <directory>', '同时校验已生成的预设工程')
   .action((presetId: string, commandOptions: { output?: string }) => {
@@ -99,19 +127,33 @@ preset.command('diff <left> <right>').description('比较两个预设').action((
   console.log(`only ${right}: ${onlyRight.join(', ') || '-'}`);
 });
 
-program.command('doctor').description('检查本地开发环境与工作区').action(() => {
-  printDoctorChecks(workspaceRoot());
-});
+program.command('doctor')
+  .description('检查本地开发环境与工作区')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: { json?: boolean }) => {
+    printDoctorChecks(workspaceRoot(), commandOptions.json === true);
+  });
 
 /** 统一的 doctor 输出：只打印变量名与首行脱敏摘要，SKIP 不影响退出码。 */
-function printDoctorChecks(root: string): void {
+function printDoctorChecks(root: string, asJson = false): void {
+  const start = Date.now();
   const checks = runDoctor(root);
+  const exitCode = doctorExitCode(checks);
+  if (asJson) {
+    console.log(formatCliJson('doctor', exitCode === 0, `checks=${checks.length}, exitCode=${exitCode}`, {
+      exitCode,
+      durationMs: Date.now() - start,
+      data: { checks },
+    }));
+    process.exitCode = exitCode;
+    return;
+  }
   for (const check of checks) {
     const marker = check.status === 'skip' ? 'SKIP' : check.passed ? 'PASS' : 'FAIL';
     console.log(`${marker} ${check.name}: ${check.detail}`);
     if (!check.passed && check.hint !== undefined) console.log(`  HINT ${check.hint}`);
   }
-  process.exitCode = doctorExitCode(checks);
+  process.exitCode = exitCode;
 }
 
 function parseTail(value: string): number {
@@ -203,6 +245,170 @@ test.command('deps')
   .requiredOption('--module <module>', '模块 ID')
   .action((commandOptions: { module: string }) => {
     testModuleDependencies(workspaceRoot(), commandOptions.module);
+  });
+
+program.command('verify')
+  .description('按 git 变更自动推导最小受影响集合并在 Docker 工具容器执行增量验证')
+  .option('--changed', '按当前 git 变更与未跟踪文件推导范围（默认启用）')
+  .option('--no-changed', '忽略 git diff，按 --scope 执行全量计划')
+  .option('--base <ref>', '与指定 git ref（如 origin/main）比对变更')
+  .option('--scope <scope>', '验证范围：all|backend|frontend|docs|seed|cli|contract', 'all')
+  .option('--dry-run', '仅输出增量验证计划，不执行容器命令')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: {
+    changed?: boolean; base?: string; scope?: string; dryRun?: boolean; json?: boolean;
+  }) => {
+    const root = workspaceRoot();
+    const scope = parseVerifyScope(commandOptions.scope);
+    const verifyOpts = {
+      scope,
+      changed: commandOptions.changed !== false,
+      dryRun: commandOptions.dryRun === true,
+      ...(commandOptions.base !== undefined ? { base: commandOptions.base } : {}),
+    };
+    const start = Date.now();
+    if (commandOptions.dryRun) {
+      const plan = planVerification(root, verifyOpts);
+      if (commandOptions.json) {
+        console.log(formatCliJson('verify', true, `dry-run steps=${plan.steps.length}`, {
+          durationMs: Date.now() - start,
+          data: { mode: 'dry-run', plan },
+        }));
+        return;
+      }
+      console.log(`DRY-RUN verify (scope=${plan.scope}, changedFiles=${plan.changedFiles.length}, steps=${plan.steps.length})`);
+      for (const step of plan.steps) {
+        console.log(`  [${step.id}] ${step.description}`);
+        console.log(`    $ ${step.command} ${step.args.join(' ')}`);
+      }
+      return;
+    }
+    const run = runVerification(root, verifyOpts);
+    if (commandOptions.json) {
+      console.log(formatCliJson('verify', run.ok, `steps=${run.results.length}, ok=${run.ok}`, {
+        exitCode: run.ok ? 0 : 1,
+        durationMs: Date.now() - start,
+        data: { plan: run.plan, results: run.results },
+      }));
+    } else {
+      for (const r of run.results) {
+        console.log(`${r.ok ? 'PASS' : 'FAIL'} [${r.id}] (${r.durationMs}ms) ${r.detail}`);
+      }
+    }
+    if (!run.ok) process.exitCode = 1;
+  });
+
+const contract = program.command('contract').description('OpenAPI 3.0 契约导出、类型生成与前后端漂移校验');
+contract.command('export')
+  .description('离线导出全部 Servlet 微服务 OpenAPI 3.0.3 快照及清单')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: { json?: boolean }) => {
+    const start = Date.now();
+    const res = exportOpenApiContracts(workspaceRoot());
+    const endpoints = res.snapshots.reduce((sum, s) => sum + s.endpointCount, 0);
+    const summary = `exported OpenAPI contracts: services=${res.snapshots.length}, endpoints=${endpoints}`;
+    if (commandOptions.json) {
+      console.log(formatCliJson('contract export', true, summary, {
+        durationMs: Date.now() - start,
+        data: {
+          services: res.snapshots.map((s) => ({ id: s.serviceId, endpoints: s.endpointCount, sha256: s.sha256 })),
+          manifestPath: res.manifestPath,
+        },
+      }));
+      return;
+    }
+    console.log(summary);
+  });
+contract.command('gen-types')
+  .description('依据 OpenAPI 契约快照生成前端只读 TypeScript 声明')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: { json?: boolean }) => {
+    const start = Date.now();
+    const res = generateFrontendContractTypes(workspaceRoot());
+    const summary = `generated frontend contract types: files=${res.filesWritten}`;
+    if (commandOptions.json) {
+      console.log(formatCliJson('contract gen-types', true, summary, {
+        durationMs: Date.now() - start,
+        data: res,
+      }));
+      return;
+    }
+    console.log(summary);
+  });
+contract.command('check')
+  .description('校验 OpenAPI 快照新鲜度并扫描前端 API 契约漂移')
+  .option('--no-frontend', '仅校验后端 OpenAPI 快照新鲜度，不扫描前端 API')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: { frontend?: boolean; json?: boolean }) => {
+    const start = Date.now();
+    const res = checkContracts(workspaceRoot(), { checkFrontend: commandOptions.frontend !== false });
+    const summary = `contract check: services=${res.services}, endpoints=${res.endpoints}, frontendCalls=${res.frontendCallsScanned}, findings=${res.findings.length}`;
+    if (commandOptions.json) {
+      console.log(formatCliJson('contract check', res.ok, summary, {
+        exitCode: res.ok ? 0 : 1,
+        durationMs: Date.now() - start,
+        data: { services: res.services, endpoints: res.endpoints, frontendCallsScanned: res.frontendCallsScanned },
+        findings: res.findings,
+        nextActions: res.ok ? [] : ['运行 omni contract export 同步契约快照并核对前端 API 路径与 HTTP 方法'],
+      }));
+    } else {
+      console.log(summary);
+      for (const f of res.findings) console.error(`  [${f.code}] ${f.file}: ${f.message}`);
+    }
+    if (!res.ok) process.exitCode = 1;
+  });
+contract.command('diff')
+  .description('输出当前后端源码与已提交 OpenAPI 契约快照的差异摘要')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: { json?: boolean }) => {
+    const start = Date.now();
+    const res = checkContracts(workspaceRoot(), { checkFrontend: false });
+    const summary = `contract diff: services=${res.services}, staleOrMissing=${res.findings.length}`;
+    if (commandOptions.json) {
+      console.log(formatCliJson('contract diff', res.ok, summary, {
+        exitCode: res.ok ? 0 : 1,
+        durationMs: Date.now() - start,
+        findings: res.findings,
+      }));
+    } else {
+      console.log(summary);
+      for (const f of res.findings) console.log(`  [${f.code}] ${f.file}: ${f.message}`);
+    }
+    if (!res.ok) process.exitCode = 1;
+  });
+
+const hooks = program.command('hooks').description('受控 Git Hooks 管理命令');
+hooks.command('check')
+  .description('只读校验 .githooks 与 git core.hooksPath 状态')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: { json?: boolean }) => {
+    const start = Date.now();
+    const status = checkHooks(workspaceRoot());
+    if (commandOptions.json) {
+      console.log(formatCliJson('hooks check', status.active, `hooks active=${status.active}`, {
+        exitCode: status.active ? 0 : 1,
+        durationMs: Date.now() - start,
+        data: status,
+      }));
+    } else {
+      console.log(`hooks active=${status.active} configuredPath=${status.configuredHooksPath ?? '<unset>'}`);
+    }
+    if (!status.active) process.exitCode = 1;
+  });
+hooks.command('install')
+  .description('启用版本受控 .githooks（配置 git core.hooksPath=.githooks）')
+  .option('--json', '输出结构化 JSON 结果')
+  .action((commandOptions: { json?: boolean }) => {
+    const start = Date.now();
+    const status = installHooks(workspaceRoot());
+    if (commandOptions.json) {
+      console.log(formatCliJson('hooks install', status.active, `hooks installed: ${status.configuredHooksPath}`, {
+        durationMs: Date.now() - start,
+        data: status,
+      }));
+    } else {
+      console.log(`hooks installed: core.hooksPath=${status.configuredHooksPath}`);
+    }
   });
 
 const generate = program.command('generate').description('代码生成命令');

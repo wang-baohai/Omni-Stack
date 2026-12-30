@@ -1,13 +1,13 @@
 /**
- * WP-011 S06：黄金测试共用的 lint 基线工具。
+ * WP-H01-S03 收敛：前端零债务 lint 基线工具。
  *
- * 背景：源仓存在未跟踪历史脚本的 lint 债务（WP-010 已登记为历史 FAIL），
- * 生成项目会原样继承这些文件。为不把历史债务误判为本包生成缺陷，也不放宽门禁，
- * 黄金脚本改用分层断言：生成物错误集必须 ⊆ 源仓基线（零新增），并如实记录基线规模。
+ * 历史说明：WP-011 曾因未跟踪旧脚本存在 lint 债务而允许分层基线豁免。
+ * 当前源仓已验证 `eslint . --max-warnings 0` 零错误零警告，
+ * 本模块保留 captureLint / lintFingerprint 签名兼容既有黄金脚本，同时提供严格零债务断言 assertZeroLintDebt。
  */
 import { spawnSync } from 'node:child_process';
 
-/** 捕获 lint 输出（容忍非零退出，历史债务由分层断言处理）。 */
+/** 捕获 lint 输出。 */
 export function captureLint(frontendRoot) {
   const result = spawnSync('npm', ['run', 'lint'], {
     cwd: frontendRoot,
@@ -16,6 +16,16 @@ export function captureLint(frontendRoot) {
     maxBuffer: 32 * 1024 * 1024,
   });
   return `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
+}
+
+/** 严格零债务断言：源仓与生成工程均不得残留任何 ESLint error 或 warning。 */
+export function assertZeroLintDebt(frontendRoot, label = 'frontend') {
+  const output = captureLint(frontendRoot);
+  const fingerprints = lintFingerprint(output, frontendRoot);
+  if (fingerprints.length > 0) {
+    throw new Error(`${label} 存在 ${fingerprints.length} 条 ESLint 违规（零债务门禁拒绝豁免）:\n${fingerprints.join('\n')}`);
+  }
+  return fingerprints;
 }
 
 /**

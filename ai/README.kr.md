@@ -4,10 +4,11 @@ ai/가 기준 원본입니다. 루트 [AGENTS](../AGENTS.md)와 [기술 사실](
 
 ## 내용
 
-- skills/: 기존 grill-me 및 프로젝트 변경 흐름 omni-change.
+- skills/: grill-me, omni-change 및 6개 수직 개발 Skill(omni-add-permission, omni-liquibase-migration, omni-mq-outbox, omni-data-scope, omni-crud-scaffold, omni-docker-debug).
 - prompts/: 변경 검토와 문서 동기화 템플릿.
 - knowledge/: 출처, 날짜, 무효화 조건이 있는 경험이며 또 다른 계약이 아님.
-- adapters/: Codex/Qoder 기본 검색 위치를 생성하고 사용자 편집 덮어쓰기를 방지.
+- mcp/: 읽기 우선 프로젝트 MCP 공개 템플릿(omni-mcp.template.json, 비밀 및 개인 절대 경로 제외).
+- adapters/: Codex, Qoder, Claude Code, Cursor, GitHub Copilot 기본 검색 위치를 생성하고 사용자 편집 덮어쓰기를 방지.
 
 자체 유지보수 플러그인 소스는 발견하지 못했습니다. 외부 도구는 공식 출처만 등록하고 설치 캐시는 복사하지 않습니다. 2026-10-12 Docker의 읽기 전용 Git 검사로 grill-me 파일 전체 SHA-256이 [고정 상위 커밋](https://github.com/mattpocock/skills/blob/694fa30311e02c2639942308513555e61ee84a6f/skills/productivity/grill-me/SKILL.md)과 일치함을 확인하고 해당 [MIT 라이선스](skills/grill-me/LICENSE)를 보존했습니다. 과거 도입 과정은 독립적으로 증명하지 않았습니다. 개인 전역 플러그인, 계정, 메모리는 포함하지 않습니다.
 
@@ -18,11 +19,9 @@ ai/가 기준 원본입니다. 루트 [AGENTS](../AGENTS.md)와 [기술 사실](
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml build cli
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm ci
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex --apply
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=qoder --apply
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex --check
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=qoder --check
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all --apply
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all --check
 ```
 
 미리보기는 쓰지 않습니다. --apply는 `.agents/skills/<name>/SKILL.md` 또는 `.qoder/skills/<name>/SKILL.md`를 생성하며 로컬 편집을 보호합니다. 원본 변경 후 다시 설치하고 생성 파일은 직접 편집하지 않습니다. 검색을 위해 작업 공간 재로딩 또는 새 턴이 필요할 수 있습니다. 디렉터리 검사만으로 실제 도구 로딩을 증명할 수는 없습니다.

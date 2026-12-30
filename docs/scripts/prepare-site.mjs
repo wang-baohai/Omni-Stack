@@ -104,6 +104,7 @@ const HARNESS_TRUTH_SUBGROUPS = [
       'harness-ai-architecture-and-facts',
       'harness-industry-practice',
       'harness-omni-stack-practice',
+      'harness-guardrails-and-tooling',
       'harness-fact-maintenance',
       'harness-improvement',
       'harness-secondary-development',

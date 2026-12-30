@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "harness-guardrails-and-tooling",
+  "source": "docs/wiki/harness-guardrails-and-tooling.md",
+  "source_sha256": "9a89c81d88f73c5bbe2ff197ce9719bd45aa72b470af8af81fdff7b062130a82",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/harness-guardrails-and-tooling.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:45:00",
+      "result": "approved",
+      "translation_sha256": "ab71dfd23efb753c865fb805600985039f1c9ce2bf36d47a4cb031d3572cb8ed",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete parity for the Mermaid closed-loop diagram, 5-minute onboarding steps (hooks, 5-tool bootstrap, 7-tool MCP, daily verify/contract/eval loop), and 9-row guardrail troubleshooting table between docs/wiki/harness-guardrails-and-tooling.md and en-US.",
+        "technical_literals": "Verified all CLI commands, Docker Compose flags, MCP tool names, versions (ArchUnit 1.5.1, Checkstyle 14.6.0, SpotBugs 4.10.5), endpoint counts (17 services / 1,205 endpoints), and rule identifiers match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified non-bypassable guardrail rules, --no-verify prohibition, SHA-256 overwrite protection, and omni.openapi.enabled=false production default remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid published en-US targets and Mermaid labels are properly quoted."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/harness-guardrails-and-tooling.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:45:00",
+      "result": "approved",
+      "translation_sha256": "edfecc4990ae5e4e8affe73f0fb175b1b910e29a7cb68f9f9cc39c161778284d",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete parity for the Mermaid closed-loop diagram, 5-minute onboarding steps (hooks, 5-tool bootstrap, 7-tool MCP, daily verify/contract/eval loop), and 9-row guardrail troubleshooting table between docs/wiki/harness-guardrails-and-tooling.md and ja-JP.",
+        "technical_literals": "Verified all CLI commands, Docker Compose flags, MCP tool names, versions (ArchUnit 1.5.1, Checkstyle 14.6.0, SpotBugs 4.10.5), endpoint counts (17 services / 1,205 endpoints), and rule identifiers match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified non-bypassable guardrail rules, --no-verify prohibition, SHA-256 overwrite protection, and omni.openapi.enabled=false production default remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid published ja-JP targets and Mermaid labels are properly quoted."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/harness-guardrails-and-tooling.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:45:00",
+      "result": "approved",
+      "translation_sha256": "c38dade4763227c2016900653cb28cdca314f587d3e34cf529d3763395fbe75a",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete parity for the Mermaid closed-loop diagram, 5-minute onboarding steps (hooks, 5-tool bootstrap, 7-tool MCP, daily verify/contract/eval loop), and 9-row guardrail troubleshooting table between docs/wiki/harness-guardrails-and-tooling.md and ko-KR.",
+        "technical_literals": "Verified all CLI commands, Docker Compose flags, MCP tool names, versions (ArchUnit 1.5.1, Checkstyle 14.6.0, SpotBugs 4.10.5), endpoint counts (17 services / 1,205 endpoints), and rule identifiers match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified non-bypassable guardrail rules, --no-verify prohibition, SHA-256 overwrite protection, and omni.openapi.enabled=false production default remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid published ko-KR targets and Mermaid labels are properly quoted."
+      }
+    }
+  }
+}

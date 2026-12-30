@@ -1,0 +1,2835 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack master API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-master",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/internal/master/inventory-identity": {
+      "get": {
+        "operationId": "InternalMasterDataController.inventoryIdentity",
+        "tags": [
+          "InternalMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.InventoryIdentityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.InventoryIdentityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/inventory-opening-scope": {
+      "get": {
+        "operationId": "InternalMasterDataController.inventoryOpeningScope",
+        "tags": [
+          "InternalMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InventoryOpeningContracts.MasterScope>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InventoryOpeningContracts.MasterScope>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/legal-entities/{id}/access": {
+      "get": {
+        "operationId": "InternalLegalEntityController.access",
+        "tags": [
+          "InternalLegalEntityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Boolean>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Boolean>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/legal-entities/{id}/summary": {
+      "get": {
+        "operationId": "InternalLegalEntityController.summary",
+        "tags": [
+          "InternalLegalEntityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.LegalEntitySummaryVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.LegalEntitySummaryVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/legal-entities/access-by-code": {
+      "get": {
+        "operationId": "InternalLegalEntityController.accessByCode",
+        "tags": [
+          "InternalLegalEntityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Boolean>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Boolean>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/legal-entities/authorized-codes": {
+      "get": {
+        "operationId": "InternalLegalEntityController.authorizedCodes",
+        "tags": [
+          "InternalLegalEntityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/legal-entities/financial-access": {
+      "get": {
+        "operationId": "InternalLegalEntityController.financialAccess",
+        "tags": [
+          "InternalLegalEntityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.FinancialEntityIdentity>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.FinancialEntityIdentity>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/partner-groups/{groupId}/member-ids": {
+      "get": {
+        "operationId": "InternalMasterDataController.groupMemberIds",
+        "tags": [
+          "InternalMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<Long>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<Long>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/partners/{id}/active-reference-count": {
+      "get": {
+        "operationId": "InternalMasterDataController.partnerActiveReferenceCount",
+        "tags": [
+          "InternalMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Long>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Long>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/partners/{id}/legal-entity-binding": {
+      "get": {
+        "operationId": "InternalMasterDataController.partnerLegalEntityBinding",
+        "tags": [
+          "InternalMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerLegalEntityBindingVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerLegalEntityBindingVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/partners/{id}/summary": {
+      "get": {
+        "operationId": "InternalMasterDataController.partnerSummary",
+        "tags": [
+          "InternalMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/partners/batch-summary": {
+      "post": {
+        "operationId": "InternalMasterDataController.partnerBatchSummary",
+        "tags": [
+          "InternalMasterDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerBatchSummaryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/skus/{id}/summary": {
+      "get": {
+        "operationId": "InternalMasterDataController.skuSummary",
+        "tags": [
+          "InternalMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.SkuVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.SkuVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/master/source-mappings/resolve": {
+      "get": {
+        "operationId": "InternalMasterDataController.resolveSource",
+        "tags": [
+          "InternalMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.SourceMappingVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.SourceMappingVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/master/legal-entities": {
+      "post": {
+        "operationId": "LegalEntityController.create",
+        "tags": [
+          "LegalEntityController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.LegalEntityCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.LegalEntityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.LegalEntityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:legal-entity:create')"
+      }
+    },
+    "/api/master/legal-entities/{id}": {
+      "get": {
+        "operationId": "LegalEntityController.get",
+        "tags": [
+          "LegalEntityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.LegalEntityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.LegalEntityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:legal-entity:list')"
+      },
+      "put": {
+        "operationId": "LegalEntityController.update",
+        "tags": [
+          "LegalEntityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.LegalEntityUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.LegalEntityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.LegalEntityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:legal-entity:update')"
+      }
+    },
+    "/api/master/legal-entities/authorized": {
+      "get": {
+        "operationId": "LegalEntityController.authorized",
+        "tags": [
+          "LegalEntityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.AuthorizedEntityVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.AuthorizedEntityVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:legal-entity:summary')"
+      }
+    },
+    "/api/master/legal-entities/list": {
+      "get": {
+        "operationId": "LegalEntityController.list",
+        "tags": [
+          "LegalEntityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<MasterViews.LegalEntityVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<MasterViews.LegalEntityVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:legal-entity:list')"
+      }
+    },
+    "/api/master/legal-entities/mappings": {
+      "post": {
+        "operationId": "LegalEntityController.mapOrg",
+        "tags": [
+          "LegalEntityController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.OrgMappingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.OrgMappingVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.OrgMappingVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:legal-entity:mapping')"
+      }
+    },
+    "/api/master/partner-changes/{id}": {
+      "get": {
+        "operationId": "PartnerGovernanceController.get",
+        "tags": [
+          "PartnerGovernanceController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerChangeRequestVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerChangeRequestVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:list')"
+      }
+    },
+    "/api/master/partner-changes/{id}/cancel": {
+      "post": {
+        "operationId": "PartnerGovernanceController.cancel",
+        "tags": [
+          "PartnerGovernanceController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerChangeRequestVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerChangeRequestVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:change:submit')"
+      }
+    },
+    "/api/master/partner-changes/{id}/finance-supplement": {
+      "put": {
+        "operationId": "PartnerGovernanceController.financeSupplement",
+        "tags": [
+          "PartnerGovernanceController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerFinanceSupplementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerChangeRequestVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerChangeRequestVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:finance-approve')"
+      }
+    },
+    "/api/master/partner-changes/list": {
+      "get": {
+        "operationId": "PartnerGovernanceController.list",
+        "tags": [
+          "PartnerGovernanceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerChangeRequestVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerChangeRequestVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:list')"
+      }
+    },
+    "/api/master/partner-changes/partners/{partnerId}": {
+      "post": {
+        "operationId": "PartnerGovernanceController.submit",
+        "tags": [
+          "PartnerGovernanceController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerChangeSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerChangeSubmitVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerChangeSubmitVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:change:submit')"
+      }
+    },
+    "/api/master/partner-changes/partners/{partnerId}/change-logs": {
+      "get": {
+        "operationId": "PartnerGovernanceController.listChangeLogs",
+        "tags": [
+          "PartnerGovernanceController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerChangeLogVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerChangeLogVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:list')"
+      }
+    },
+    "/api/master/partner-groups": {
+      "post": {
+        "operationId": "PartnerGroupController.create",
+        "tags": [
+          "PartnerGroupController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerGroupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerGroupVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerGroupVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:group:manage')"
+      }
+    },
+    "/api/master/partner-groups/{id}": {
+      "get": {
+        "operationId": "PartnerGroupController.get",
+        "tags": [
+          "PartnerGroupController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerGroupVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerGroupVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:group:list')"
+      },
+      "put": {
+        "operationId": "PartnerGroupController.update",
+        "tags": [
+          "PartnerGroupController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerGroupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerGroupVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerGroupVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:group:manage')"
+      }
+    },
+    "/api/master/partner-groups/{id}/members": {
+      "post": {
+        "operationId": "PartnerGroupController.addMember",
+        "tags": [
+          "PartnerGroupController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerGroupMemberRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerGroupVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerGroupVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:group:manage')"
+      }
+    },
+    "/api/master/partner-groups/{id}/members/{partnerId}": {
+      "delete": {
+        "operationId": "PartnerGroupController.removeMember",
+        "tags": [
+          "PartnerGroupController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerGroupVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerGroupVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:group:manage')"
+      }
+    },
+    "/api/master/partner-groups/by-partner/{partnerId}": {
+      "get": {
+        "operationId": "PartnerGroupController.listByPartner",
+        "tags": [
+          "PartnerGroupController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerGroupVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerGroupVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:group:list')"
+      }
+    },
+    "/api/master/partner-groups/list": {
+      "get": {
+        "operationId": "PartnerGroupController.list",
+        "tags": [
+          "PartnerGroupController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<MasterViews.PartnerGroupVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<MasterViews.PartnerGroupVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:group:list')"
+      }
+    },
+    "/api/master/partner-policies": {
+      "post": {
+        "operationId": "PartnerPolicyController.create",
+        "tags": [
+          "PartnerPolicyController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerPolicyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerPolicyVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerPolicyVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:policy:manage')"
+      }
+    },
+    "/api/master/partner-policies/{id}": {
+      "put": {
+        "operationId": "PartnerPolicyController.update",
+        "tags": [
+          "PartnerPolicyController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerPolicyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerPolicyVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerPolicyVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:policy:manage')"
+      }
+    },
+    "/api/master/partner-policies/list": {
+      "get": {
+        "operationId": "PartnerPolicyController.list",
+        "tags": [
+          "PartnerPolicyController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerPolicyVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerPolicyVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:policy:list')"
+      }
+    },
+    "/api/master/partners": {
+      "post": {
+        "operationId": "PartnerController.create",
+        "tags": [
+          "PartnerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:create')"
+      }
+    },
+    "/api/master/partners/{id}": {
+      "get": {
+        "operationId": "PartnerController.get",
+        "tags": [
+          "PartnerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:list')"
+      },
+      "put": {
+        "operationId": "PartnerController.update",
+        "tags": [
+          "PartnerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:update')"
+      }
+    },
+    "/api/master/partners/{id}/blacklist": {
+      "post": {
+        "operationId": "PartnerController.blacklist",
+        "tags": [
+          "PartnerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerBlacklistRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:blacklist')"
+      }
+    },
+    "/api/master/partners/{id}/overview": {
+      "get": {
+        "operationId": "PartnerController.overview",
+        "tags": [
+          "PartnerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerOverviewVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerOverviewVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:list')"
+      }
+    },
+    "/api/master/partners/{id}/restore-blacklist": {
+      "post": {
+        "operationId": "PartnerController.restoreBlacklist",
+        "tags": [
+          "PartnerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.VersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:blacklist')"
+      }
+    },
+    "/api/master/partners/{id}/roles": {
+      "post": {
+        "operationId": "PartnerController.addRole",
+        "tags": [
+          "PartnerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerRoleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:role')"
+      }
+    },
+    "/api/master/partners/{partnerId}/addresses": {
+      "get": {
+        "operationId": "PartnerProfileController.listAddresses",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerAddressVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerAddressVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:list')"
+      },
+      "post": {
+        "operationId": "PartnerProfileController.createAddress",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerAddressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerAddressVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerAddressVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/addresses/{id}": {
+      "put": {
+        "operationId": "PartnerProfileController.updateAddress",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerAddressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerAddressVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerAddressVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/addresses/{id}/default": {
+      "post": {
+        "operationId": "PartnerProfileController.setDefaultAddress",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerAddressVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerAddressVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/bank-accounts": {
+      "get": {
+        "operationId": "PartnerProfileController.listBankAccounts",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerBankAccountVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerBankAccountVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:list')"
+      },
+      "post": {
+        "operationId": "PartnerProfileController.createBankAccount",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerBankAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerBankAccountVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerBankAccountVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/bank-accounts/{id}": {
+      "put": {
+        "operationId": "PartnerProfileController.updateBankAccount",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerBankAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerBankAccountVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerBankAccountVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/bank-accounts/{id}/default": {
+      "post": {
+        "operationId": "PartnerProfileController.setDefaultBankAccount",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerBankAccountVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerBankAccountVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/ext-codes": {
+      "get": {
+        "operationId": "PartnerProfileController.listExtCodes",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerExtCodeVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerExtCodeVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:list')"
+      },
+      "post": {
+        "operationId": "PartnerProfileController.createExtCode",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerExtCodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerExtCodeVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerExtCodeVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/ext-codes/{id}": {
+      "put": {
+        "operationId": "PartnerProfileController.updateExtCode",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerExtCodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerExtCodeVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerExtCodeVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/legal-entities": {
+      "get": {
+        "operationId": "PartnerLegalEntityController.list",
+        "tags": [
+          "PartnerLegalEntityController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerLegalEntityVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerLegalEntityVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:legal-entity:list')"
+      },
+      "post": {
+        "operationId": "PartnerLegalEntityController.bind",
+        "tags": [
+          "PartnerLegalEntityController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerLegalEntityBindRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerLegalEntityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerLegalEntityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:legal-entity:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/legal-entities/{bindingId}": {
+      "put": {
+        "operationId": "PartnerLegalEntityController.update",
+        "tags": [
+          "PartnerLegalEntityController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bindingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerLegalEntityUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerLegalEntityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerLegalEntityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:legal-entity:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/legal-entities/{bindingId}/status": {
+      "post": {
+        "operationId": "PartnerLegalEntityController.changeStatus",
+        "tags": [
+          "PartnerLegalEntityController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bindingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerLegalEntityStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerLegalEntityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerLegalEntityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:legal-entity:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/qualifications": {
+      "get": {
+        "operationId": "PartnerProfileController.listQualifications",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerQualificationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerQualificationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:list')"
+      },
+      "post": {
+        "operationId": "PartnerProfileController.createQualification",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerQualificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerQualificationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerQualificationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/qualifications/{id}": {
+      "put": {
+        "operationId": "PartnerProfileController.updateQualification",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerQualificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerQualificationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerQualificationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/tax-profiles": {
+      "get": {
+        "operationId": "PartnerProfileController.listTaxProfiles",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.PartnerTaxProfileVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.PartnerTaxProfileVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:list')"
+      },
+      "post": {
+        "operationId": "PartnerProfileController.createTaxProfile",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerTaxProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerTaxProfileVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerTaxProfileVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/tax-profiles/{id}": {
+      "put": {
+        "operationId": "PartnerProfileController.updateTaxProfile",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerTaxProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerTaxProfileVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerTaxProfileVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/{partnerId}/tax-profiles/{id}/default": {
+      "post": {
+        "operationId": "PartnerProfileController.setDefaultTaxProfile",
+        "tags": [
+          "PartnerProfileController"
+        ],
+        "parameters": [
+          {
+            "name": "partnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerTaxProfileVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerTaxProfileVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:profile:manage')"
+      }
+    },
+    "/api/master/partners/enterprise-suggest": {
+      "get": {
+        "operationId": "PartnerPreflightController.enterpriseSuggest",
+        "tags": [
+          "PartnerPreflightController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<EnterpriseProfile>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<EnterpriseProfile>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:preflight')"
+      }
+    },
+    "/api/master/partners/list": {
+      "get": {
+        "operationId": "PartnerController.list",
+        "tags": [
+          "PartnerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<MasterViews.PartnerVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<MasterViews.PartnerVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:list')"
+      }
+    },
+    "/api/master/partners/preflight-duplicate": {
+      "post": {
+        "operationId": "PartnerPreflightController.preflightDuplicate",
+        "tags": [
+          "PartnerPreflightController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.PartnerPreflightRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.PartnerPreflightResultVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.PartnerPreflightResultVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:preflight')"
+      }
+    },
+    "/api/master/partners/verify": {
+      "get": {
+        "operationId": "PartnerPreflightController.verify",
+        "tags": [
+          "PartnerPreflightController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<EnterpriseProfile>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<EnterpriseProfile>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:partner:preflight')"
+      }
+    },
+    "/api/master/skus": {
+      "post": {
+        "operationId": "SkuController.create",
+        "tags": [
+          "SkuController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.SkuCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.SkuVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.SkuVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:sku:create')"
+      }
+    },
+    "/api/master/skus/{id}": {
+      "get": {
+        "operationId": "SkuController.get",
+        "tags": [
+          "SkuController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.SkuVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.SkuVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:sku:list')"
+      },
+      "put": {
+        "operationId": "SkuController.update",
+        "tags": [
+          "SkuController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.SkuUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.SkuVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.SkuVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:sku:update')"
+      }
+    },
+    "/api/master/skus/{id}/conversions": {
+      "post": {
+        "operationId": "SkuController.addConversion",
+        "tags": [
+          "SkuController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.UnitConversionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.SkuVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.SkuVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:sku:conversion')"
+      }
+    },
+    "/api/master/skus/{id}/disable": {
+      "post": {
+        "operationId": "SkuController.disable",
+        "tags": [
+          "SkuController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.SkuVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.SkuVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:sku:disable')"
+      }
+    },
+    "/api/master/skus/list": {
+      "get": {
+        "operationId": "SkuController.list",
+        "tags": [
+          "SkuController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<MasterViews.SkuVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<MasterViews.SkuVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:sku:list')"
+      }
+    },
+    "/api/master/source-mappings/import": {
+      "post": {
+        "operationId": "SourceMappingController.importSources",
+        "tags": [
+          "SourceMappingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.SourceImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.ImportResultVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.ImportResultVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:mapping:import')"
+      }
+    },
+    "/api/master/source-mappings/resolve": {
+      "get": {
+        "operationId": "SourceMappingController.resolveSource",
+        "tags": [
+          "SourceMappingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.SourceMappingVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.SourceMappingVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:mapping:resolve')"
+      }
+    },
+    "/api/master/source-mappings/reviews": {
+      "get": {
+        "operationId": "SourceMappingController.reviews",
+        "tags": [
+          "SourceMappingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MasterViews.MatchReviewVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MasterViews.MatchReviewVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:mapping:review')"
+      }
+    },
+    "/api/master/source-mappings/reviews/{id}/resolve": {
+      "post": {
+        "operationId": "SourceMappingController.resolve",
+        "tags": [
+          "SourceMappingController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MasterRequests.ReviewResolveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MasterViews.MatchReviewVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MasterViews.MatchReviewVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:mapping:review')"
+      }
+    },
+    "/api/master/status": {
+      "get": {
+        "operationId": "ModuleInfoController.status",
+        "tags": [
+          "ModuleInfoController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('master:read')"
+      }
+    }
+  }
+}

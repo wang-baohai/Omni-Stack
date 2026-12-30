@@ -1,0 +1,1320 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack asset API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-asset",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/asset/asset": {
+      "post": {
+        "operationId": "AssetController.create",
+        "tags": [
+          "AssetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetRequests.CreateAssetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetViews.AssetVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetViews.AssetVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:create')"
+      }
+    },
+    "/api/asset/asset/{id}": {
+      "delete": {
+        "operationId": "AssetController.delete",
+        "tags": [
+          "AssetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:delete')"
+      },
+      "get": {
+        "operationId": "AssetController.get",
+        "tags": [
+          "AssetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<AssetViews.AssetVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetViews.AssetVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:list')"
+      },
+      "put": {
+        "operationId": "AssetController.update",
+        "tags": [
+          "AssetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetRequests.UpdateAssetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetViews.AssetVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetViews.AssetVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:update')"
+      }
+    },
+    "/api/asset/asset/{id}/accept": {
+      "post": {
+        "operationId": "AssetController.accept",
+        "tags": [
+          "AssetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetRequests.VersionCommandRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetViews.AssetVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetViews.AssetVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:accept')"
+      }
+    },
+    "/api/asset/asset/{id}/allocate": {
+      "post": {
+        "operationId": "AssetController.allocate",
+        "tags": [
+          "AssetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetRequests.AllocateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetViews.AssetVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetViews.AssetVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:allocate')"
+      }
+    },
+    "/api/asset/asset/{id}/history": {
+      "get": {
+        "operationId": "AssetController.history",
+        "tags": [
+          "AssetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<AssetViews.HistoryVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<AssetViews.HistoryVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:list')"
+      }
+    },
+    "/api/asset/asset/{id}/maintenance/complete": {
+      "post": {
+        "operationId": "AssetController.completeMaintenance",
+        "tags": [
+          "AssetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetRequests.VersionCommandRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetViews.AssetVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetViews.AssetVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:maintenance')"
+      }
+    },
+    "/api/asset/asset/{id}/maintenance/start": {
+      "post": {
+        "operationId": "AssetController.startMaintenance",
+        "tags": [
+          "AssetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetRequests.VersionCommandRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetViews.AssetVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetViews.AssetVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:maintenance')"
+      }
+    },
+    "/api/asset/asset/{id}/return": {
+      "post": {
+        "operationId": "AssetController.returnAsset",
+        "tags": [
+          "AssetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetRequests.VersionCommandRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetViews.AssetVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetViews.AssetVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:return')"
+      }
+    },
+    "/api/asset/asset/list": {
+      "get": {
+        "operationId": "AssetController.list",
+        "tags": [
+          "AssetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<AssetViews.AssetVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<AssetViews.AssetVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:list')"
+      }
+    },
+    "/api/asset/asset/my": {
+      "get": {
+        "operationId": "AssetController.my",
+        "tags": [
+          "AssetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<AssetViews.AssetVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<AssetViews.AssetVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:self')"
+      }
+    },
+    "/api/asset/asset/opening": {
+      "post": {
+        "operationId": "AssetController.importOpening",
+        "tags": [
+          "AssetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetOpeningDtos.ImportCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetViews.AssetVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetViews.AssetVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:opening')"
+      }
+    },
+    "/api/asset/disposal": {
+      "post": {
+        "operationId": "AssetDisposalController.create",
+        "tags": [
+          "AssetDisposalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetOperationRequests.CreateDisposalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.DisposalVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.DisposalVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:disposal:create')"
+      }
+    },
+    "/api/asset/disposal/{id}": {
+      "get": {
+        "operationId": "AssetDisposalController.get",
+        "tags": [
+          "AssetDisposalController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.DisposalVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.DisposalVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:disposal:list')"
+      }
+    },
+    "/api/asset/disposal/{id}/approval-view": {
+      "get": {
+        "operationId": "AssetDisposalController.approvalView",
+        "tags": [
+          "AssetDisposalController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.DisposalVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.DisposalVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:disposal:approve')"
+      }
+    },
+    "/api/asset/disposal/{id}/cancel": {
+      "post": {
+        "operationId": "AssetDisposalController.cancel",
+        "tags": [
+          "AssetDisposalController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetOperationRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.DisposalVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.DisposalVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:disposal:cancel')"
+      }
+    },
+    "/api/asset/disposal/{id}/complete": {
+      "post": {
+        "operationId": "AssetDisposalController.complete",
+        "tags": [
+          "AssetDisposalController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetOperationRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.DisposalVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.DisposalVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:disposal:complete')"
+      }
+    },
+    "/api/asset/disposal/{id}/retry-start": {
+      "post": {
+        "operationId": "AssetDisposalController.retryStart",
+        "tags": [
+          "AssetDisposalController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetOperationRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.DisposalVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.DisposalVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:disposal:retry')"
+      }
+    },
+    "/api/asset/disposal/list": {
+      "get": {
+        "operationId": "AssetDisposalController.list",
+        "tags": [
+          "AssetDisposalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<AssetOperationViews.DisposalVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<AssetOperationViews.DisposalVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:disposal:list')"
+      }
+    },
+    "/api/asset/options/disposal-assets": {
+      "get": {
+        "operationId": "AssetOptionsController.disposalAssets",
+        "tags": [
+          "AssetOptionsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<AssetViews.AssetOptionVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<AssetViews.AssetOptionVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:disposal:create')"
+      }
+    },
+    "/api/asset/options/suppliers": {
+      "get": {
+        "operationId": "AssetOptionsController.suppliers",
+        "tags": [
+          "AssetOptionsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<AssetViews.SupplierOptionVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<AssetViews.SupplierOptionVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('asset:asset:create','asset:asset:update')"
+      }
+    },
+    "/api/asset/options/transfer-assets": {
+      "get": {
+        "operationId": "AssetOptionsController.transferAssets",
+        "tags": [
+          "AssetOptionsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<AssetViews.AssetOptionVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<AssetViews.AssetOptionVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:transfer:create')"
+      }
+    },
+    "/api/asset/options/users": {
+      "get": {
+        "operationId": "AssetOptionsController.users",
+        "tags": [
+          "AssetOptionsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<AssetViews.UserOptionVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<AssetViews.UserOptionVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/asset/overview/distribution": {
+      "get": {
+        "operationId": "AssetOverviewController.distribution",
+        "tags": [
+          "AssetOverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<AssetOverviewViews.DistributionItem>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<AssetOverviewViews.DistributionItem>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:overview:list')"
+      }
+    },
+    "/api/asset/overview/summary": {
+      "get": {
+        "operationId": "AssetOverviewController.summary",
+        "tags": [
+          "AssetOverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<AssetOverviewViews.Summary>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOverviewViews.Summary>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:overview:list')"
+      }
+    },
+    "/api/asset/stocktake": {
+      "post": {
+        "operationId": "AssetStocktakeController.create",
+        "tags": [
+          "AssetStocktakeController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetStocktakeDtos.CreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetStocktakeDtos.StocktakeView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetStocktakeDtos.StocktakeView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:update')"
+      }
+    },
+    "/api/asset/stocktake/{id}/approve": {
+      "post": {
+        "operationId": "AssetStocktakeController.approve",
+        "tags": [
+          "AssetStocktakeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<AssetStocktakeDtos.StocktakeView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetStocktakeDtos.StocktakeView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:disposal:approve')"
+      }
+    },
+    "/api/asset/stocktake/{id}/confirm": {
+      "post": {
+        "operationId": "AssetStocktakeController.confirm",
+        "tags": [
+          "AssetStocktakeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetStocktakeDtos.ConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetStocktakeDtos.StocktakeView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetStocktakeDtos.StocktakeView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:update')"
+      }
+    },
+    "/api/asset/stocktake/list": {
+      "get": {
+        "operationId": "AssetStocktakeController.list",
+        "tags": [
+          "AssetStocktakeController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<AssetStocktakeDtos.StocktakeView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<AssetStocktakeDtos.StocktakeView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:asset:list')"
+      }
+    },
+    "/api/asset/transfer": {
+      "post": {
+        "operationId": "AssetTransferController.create",
+        "tags": [
+          "AssetTransferController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetOperationRequests.CreateTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.TransferVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.TransferVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:transfer:create')"
+      }
+    },
+    "/api/asset/transfer/{id}": {
+      "get": {
+        "operationId": "AssetTransferController.get",
+        "tags": [
+          "AssetTransferController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.TransferVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.TransferVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:transfer:list')"
+      }
+    },
+    "/api/asset/transfer/{id}/approval-view": {
+      "get": {
+        "operationId": "AssetTransferController.approvalView",
+        "tags": [
+          "AssetTransferController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.TransferVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.TransferVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:transfer:approve')"
+      }
+    },
+    "/api/asset/transfer/{id}/cancel": {
+      "post": {
+        "operationId": "AssetTransferController.cancel",
+        "tags": [
+          "AssetTransferController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetOperationRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.TransferVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.TransferVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:transfer:cancel')"
+      }
+    },
+    "/api/asset/transfer/{id}/complete": {
+      "post": {
+        "operationId": "AssetTransferController.complete",
+        "tags": [
+          "AssetTransferController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetOperationRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.TransferVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.TransferVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:transfer:complete')"
+      }
+    },
+    "/api/asset/transfer/{id}/retry-start": {
+      "post": {
+        "operationId": "AssetTransferController.retryStart",
+        "tags": [
+          "AssetTransferController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AssetOperationRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AssetOperationViews.TransferVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOperationViews.TransferVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:transfer:retry')"
+      }
+    },
+    "/api/asset/transfer/list": {
+      "get": {
+        "operationId": "AssetTransferController.list",
+        "tags": [
+          "AssetTransferController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<AssetOperationViews.TransferVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<AssetOperationViews.TransferVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('asset:transfer:list')"
+      }
+    },
+    "/api/internal/asset/opening-cards/{id}": {
+      "get": {
+        "operationId": "InternalAssetOpeningController.card",
+        "tags": [
+          "InternalAssetOpeningController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<AssetOpeningContracts.Card>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AssetOpeningContracts.Card>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/asset/procurement/backfill": {
+      "post": {
+        "operationId": "InternalProcurementBackfillController.backfill",
+        "tags": [
+          "InternalProcurementBackfillController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ProcurementAssetContracts.BackfillResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProcurementAssetContracts.BackfillResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    }
+  }
+}

@@ -4,10 +4,11 @@ ai/ 是规范源，根 [AGENTS](../AGENTS.md) 和 [工程事实](../docs/archite
 
 ## 内容
 
-- skills/：现有 grill-me 与项目变更工作流 omni-change。
+- skills/：现有 grill-me、omni-change 及 6 项垂直研发 Skill（omni-add-permission、omni-liquibase-migration、omni-mq-outbox、omni-data-scope、omni-crud-scaffold、omni-docker-debug）。
 - prompts/：变更审阅、文档同步模板。
 - knowledge/：有来源、日期和失效条件的项目经验，不是第二套契约。
-- adapters/：为 Codex 和 Qoder 生成原生发现入口，检测用户修改并拒绝覆盖。
+- mcp/：只读优先的项目级 MCP 公开模板（omni-mcp.template.json），不含密钥与个人绝对路径。
+- adapters/：为 Codex、Qoder、Claude Code、Cursor 与 GitHub Copilot 生成原生发现入口，检测用户修改并拒绝覆盖。
 
 项目未发现自维护插件源码；外部工具只登记官方来源，不复制安装缓存。grill-me 在2026-10-12经容器只读 Git 核对，与[固定上游提交](https://github.com/mattpocock/skills/blob/694fa30311e02c2639942308513555e61ee84a6f/skills/productivity/grill-me/SKILL.md)全文 SHA-256 一致，并保留其 [MIT 许可](skills/grill-me/LICENSE)；历史导入过程未独立证实。个人全局插件、账号和记忆不在本目录中。
 
@@ -18,11 +19,9 @@ ai/ 是规范源，根 [AGENTS](../AGENTS.md) 和 [工程事实](../docs/archite
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml build cli
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm ci
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex --apply
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=qoder --apply
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex --check
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=qoder --check
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all --apply
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all --check
 ```
 
 预览不写入；--apply 才派生 .agents/skills/`<name>`/SKILL.md 或 .qoder/skills/`<name>`/SKILL.md。工具会保护已修改的入口。规范源变化后重新安装并检查；不要编辑派生文件。Codex/Qoder 加载新入口可能需要重新打开工作区或新轮次，目录检查不能代替工具实际加载验证。

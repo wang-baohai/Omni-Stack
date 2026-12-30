@@ -75,6 +75,9 @@ public class SingleApproveTxService {
                 .targetBlnUld(item.getBlnUld())
                 .build();
         bookingValidator.validate(ValidationScenario.APPROVE, ctx, skipRule);
+        if (seg == null) {
+            throw new BusinessException(404, "订舱航段不存在");
+        }
 
         String oldStatus = seg.getStatus();
         String newStatus = item.getTargetStatus().trim().toUpperCase(Locale.ROOT);

@@ -51,3 +51,6 @@ scrape_configs:
           - omni-manufacturing:19912
           - omni-project:19913
           - omni-hr:19914
+          - omni-flight:19915
+          - omni-pricing:19916
+          - omni-booking:19917

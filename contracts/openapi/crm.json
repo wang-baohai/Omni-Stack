@@ -1,0 +1,1991 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack crm API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-crm",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/crm/activity": {
+      "post": {
+        "operationId": "ActivityController.create",
+        "tags": [
+          "ActivityController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.CreateActivityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ActivityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ActivityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:activity:create')"
+      }
+    },
+    "/api/crm/activity/{id}": {
+      "delete": {
+        "operationId": "ActivityController.delete",
+        "tags": [
+          "ActivityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:activity:delete')"
+      },
+      "get": {
+        "operationId": "ActivityController.get",
+        "tags": [
+          "ActivityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ActivityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ActivityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:activity:list')"
+      },
+      "put": {
+        "operationId": "ActivityController.update",
+        "tags": [
+          "ActivityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.UpdateActivityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ActivityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ActivityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:activity:update')"
+      }
+    },
+    "/api/crm/activity/{id}/cancel": {
+      "post": {
+        "operationId": "ActivityController.cancel",
+        "tags": [
+          "ActivityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.CancelActivityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ActivityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ActivityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:activity:cancel')"
+      }
+    },
+    "/api/crm/activity/{id}/complete": {
+      "post": {
+        "operationId": "ActivityController.complete",
+        "tags": [
+          "ActivityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.CompleteActivityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ActivityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ActivityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:activity:complete')"
+      }
+    },
+    "/api/crm/activity/{id}/reschedule": {
+      "post": {
+        "operationId": "ActivityController.reschedule",
+        "tags": [
+          "ActivityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.RescheduleActivityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ActivityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ActivityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:activity:update')"
+      }
+    },
+    "/api/crm/activity/list": {
+      "get": {
+        "operationId": "ActivityController.list",
+        "tags": [
+          "ActivityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<CrmViews.ActivityVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<CrmViews.ActivityVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:activity:list')"
+      }
+    },
+    "/api/crm/activity/timeline": {
+      "get": {
+        "operationId": "ActivityController.timeline",
+        "tags": [
+          "ActivityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.ActivityVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.ActivityVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:activity:list')"
+      }
+    },
+    "/api/crm/contact/{id}": {
+      "delete": {
+        "operationId": "ContactController.delete",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:contact:delete')"
+      },
+      "get": {
+        "operationId": "ContactController.get",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ContactVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ContactVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:contact:list')"
+      },
+      "put": {
+        "operationId": "ContactController.update",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.UpdateContactRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ContactVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ContactVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:contact:update')"
+      }
+    },
+    "/api/crm/contact/{id}/primary": {
+      "post": {
+        "operationId": "ContactController.primary",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.VersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ContactVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ContactVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:contact:update')"
+      }
+    },
+    "/api/crm/contact/list": {
+      "get": {
+        "operationId": "ContactController.list",
+        "tags": [
+          "ContactController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<CrmViews.ContactVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<CrmViews.ContactVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:contact:list')"
+      }
+    },
+    "/api/crm/customer": {
+      "post": {
+        "operationId": "CustomerController.create",
+        "tags": [
+          "CustomerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.CreateCustomerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.CustomerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.CustomerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:create')"
+      }
+    },
+    "/api/crm/customer/{customerId}/contact": {
+      "post": {
+        "operationId": "ContactController.create",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.CreateContactRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ContactVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ContactVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:contact:create')"
+      }
+    },
+    "/api/crm/customer/{customerId}/contact/list": {
+      "get": {
+        "operationId": "ContactController.listByCustomer",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<CrmViews.ContactVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<CrmViews.ContactVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:contact:list')"
+      }
+    },
+    "/api/crm/customer/{id}": {
+      "delete": {
+        "operationId": "CustomerController.delete",
+        "tags": [
+          "CustomerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:delete')"
+      },
+      "get": {
+        "operationId": "CustomerController.get",
+        "tags": [
+          "CustomerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.CustomerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.CustomerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:list')"
+      },
+      "put": {
+        "operationId": "CustomerController.update",
+        "tags": [
+          "CustomerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.UpdateCustomerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.CustomerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.CustomerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:update')"
+      }
+    },
+    "/api/crm/customer/{id}/blacklist": {
+      "post": {
+        "operationId": "CustomerController.blacklist",
+        "tags": [
+          "CustomerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.VersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.CustomerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.CustomerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:blacklist')"
+      }
+    },
+    "/api/crm/customer/{id}/overview": {
+      "get": {
+        "operationId": "CustomerController.overview",
+        "tags": [
+          "CustomerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.CustomerOverviewVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.CustomerOverviewVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:list')"
+      }
+    },
+    "/api/crm/customer/{id}/restore-from-blacklist": {
+      "post": {
+        "operationId": "CustomerController.restore",
+        "tags": [
+          "CustomerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.VersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.CustomerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.CustomerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:blacklist')"
+      }
+    },
+    "/api/crm/customer/{id}/status": {
+      "post": {
+        "operationId": "CustomerController.status",
+        "tags": [
+          "CustomerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.CustomerStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.CustomerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.CustomerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:status')"
+      }
+    },
+    "/api/crm/customer/{id}/transfer": {
+      "post": {
+        "operationId": "CustomerController.transfer",
+        "tags": [
+          "CustomerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.TransferCustomerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.CustomerVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.CustomerVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:transfer')"
+      }
+    },
+    "/api/crm/customer/duplicate-check": {
+      "post": {
+        "operationId": "CustomerController.duplicate",
+        "tags": [
+          "CustomerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.CustomerDuplicateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.DuplicateCandidateVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.DuplicateCandidateVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:list')"
+      }
+    },
+    "/api/crm/customer/list": {
+      "get": {
+        "operationId": "CustomerController.list",
+        "tags": [
+          "CustomerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<CrmViews.CustomerVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<CrmViews.CustomerVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:customer:list')"
+      }
+    },
+    "/api/crm/lead": {
+      "post": {
+        "operationId": "LeadController.create",
+        "tags": [
+          "LeadController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.CreateLeadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.LeadVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.LeadVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:create')"
+      }
+    },
+    "/api/crm/lead/{id}": {
+      "delete": {
+        "operationId": "LeadController.delete",
+        "tags": [
+          "LeadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:delete')"
+      },
+      "get": {
+        "operationId": "LeadController.get",
+        "tags": [
+          "LeadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.LeadVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.LeadVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:list')"
+      },
+      "put": {
+        "operationId": "LeadController.update",
+        "tags": [
+          "LeadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.UpdateLeadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.LeadVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.LeadVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:update')"
+      }
+    },
+    "/api/crm/lead/{id}/assign": {
+      "post": {
+        "operationId": "LeadController.assign",
+        "tags": [
+          "LeadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.AssignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.LeadVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.LeadVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:assign')"
+      }
+    },
+    "/api/crm/lead/{id}/convert": {
+      "post": {
+        "operationId": "LeadController.convert",
+        "tags": [
+          "LeadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.ConvertLeadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.ConversionResultVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.ConversionResultVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:convert')"
+      }
+    },
+    "/api/crm/lead/{id}/disqualify": {
+      "post": {
+        "operationId": "LeadController.disqualify",
+        "tags": [
+          "LeadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.DisqualifyLeadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.LeadVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.LeadVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:disqualify')"
+      }
+    },
+    "/api/crm/lead/{id}/qualify": {
+      "post": {
+        "operationId": "LeadController.qualify",
+        "tags": [
+          "LeadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.VersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.LeadVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.LeadVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:update')"
+      }
+    },
+    "/api/crm/lead/{id}/reopen": {
+      "post": {
+        "operationId": "LeadController.reopen",
+        "tags": [
+          "LeadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.VersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.LeadVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.LeadVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:update')"
+      }
+    },
+    "/api/crm/lead/batch-assign": {
+      "post": {
+        "operationId": "LeadController.batchAssign",
+        "tags": [
+          "LeadController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.BatchAssignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.LeadVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.LeadVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:assign')"
+      }
+    },
+    "/api/crm/lead/duplicate-check": {
+      "post": {
+        "operationId": "LeadController.duplicate",
+        "tags": [
+          "LeadController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.LeadDuplicateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.DuplicateCandidateVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.DuplicateCandidateVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:list')"
+      }
+    },
+    "/api/crm/lead/list": {
+      "get": {
+        "operationId": "LeadController.list",
+        "tags": [
+          "LeadController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<CrmViews.LeadVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<CrmViews.LeadVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:lead:list')"
+      }
+    },
+    "/api/crm/opportunity": {
+      "post": {
+        "operationId": "OpportunityController.create",
+        "tags": [
+          "OpportunityController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.CreateOpportunityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.OpportunityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.OpportunityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:create')"
+      }
+    },
+    "/api/crm/opportunity/{id}": {
+      "delete": {
+        "operationId": "OpportunityController.delete",
+        "tags": [
+          "OpportunityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:delete')"
+      },
+      "get": {
+        "operationId": "OpportunityController.get",
+        "tags": [
+          "OpportunityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.OpportunityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.OpportunityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:list')"
+      },
+      "put": {
+        "operationId": "OpportunityController.update",
+        "tags": [
+          "OpportunityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.UpdateOpportunityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.OpportunityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.OpportunityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:update')"
+      }
+    },
+    "/api/crm/opportunity/{id}/assign": {
+      "post": {
+        "operationId": "OpportunityController.assign",
+        "tags": [
+          "OpportunityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.AssignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.OpportunityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.OpportunityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:assign')"
+      }
+    },
+    "/api/crm/opportunity/{id}/reopen": {
+      "post": {
+        "operationId": "OpportunityController.reopen",
+        "tags": [
+          "OpportunityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.VersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.OpportunityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.OpportunityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:reopen')"
+      }
+    },
+    "/api/crm/opportunity/{id}/stage": {
+      "post": {
+        "operationId": "OpportunityController.stage",
+        "tags": [
+          "OpportunityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CrmRequests.OpportunityStageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.OpportunityVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.OpportunityVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:stage')"
+      }
+    },
+    "/api/crm/opportunity/{id}/stage-history": {
+      "get": {
+        "operationId": "OpportunityController.history",
+        "tags": [
+          "OpportunityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.StageHistoryVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.StageHistoryVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:list')"
+      }
+    },
+    "/api/crm/opportunity/board": {
+      "get": {
+        "operationId": "OpportunityController.board",
+        "tags": [
+          "OpportunityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.OpportunityBoardVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.OpportunityBoardVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:list')"
+      }
+    },
+    "/api/crm/opportunity/list": {
+      "get": {
+        "operationId": "OpportunityController.list",
+        "tags": [
+          "OpportunityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<CrmViews.OpportunityVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<CrmViews.OpportunityVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:list')"
+      }
+    },
+    "/api/crm/options/owners": {
+      "get": {
+        "operationId": "OptionsController.owners",
+        "tags": [
+          "OptionsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.OwnerOptionVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.OwnerOptionVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:owner:list')"
+      }
+    },
+    "/api/crm/overview/follow-ups": {
+      "get": {
+        "operationId": "OverviewController.followups",
+        "tags": [
+          "OverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.FollowupVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.FollowupVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:overview:list')"
+      }
+    },
+    "/api/crm/overview/funnel": {
+      "get": {
+        "operationId": "OverviewController.funnel",
+        "tags": [
+          "OverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.FunnelItemVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.FunnelItemVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:overview:list')"
+      }
+    },
+    "/api/crm/overview/summary": {
+      "get": {
+        "operationId": "OverviewController.summary",
+        "tags": [
+          "OverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CrmViews.OverviewSummaryVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmViews.OverviewSummaryVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:overview:list')"
+      }
+    },
+    "/api/crm/pipeline/{id}/stages": {
+      "get": {
+        "operationId": "PipelineController.stages",
+        "tags": [
+          "PipelineController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.PipelineStageVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.PipelineStageVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:list')"
+      }
+    },
+    "/api/crm/pipeline/list": {
+      "get": {
+        "operationId": "PipelineController.list",
+        "tags": [
+          "PipelineController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CrmViews.PipelineVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CrmViews.PipelineVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('crm:opportunity:list')"
+      }
+    },
+    "/api/internal/crm/customer-rating/query": {
+      "get": {
+        "operationId": "InternalCrmRatingController.queryRating",
+        "tags": [
+          "InternalCrmRatingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CrmCustomerRatingService.RatingResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CrmCustomerRatingService.RatingResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/crm/opportunities/{id}": {
+      "get": {
+        "operationId": "InternalOpportunityController.get",
+        "tags": [
+          "InternalOpportunityController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OpportunityInternalSummary>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpportunityInternalSummary>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    }
+  }
+}

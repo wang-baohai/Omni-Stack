@@ -4,10 +4,11 @@ ai/ が正規ソースです。ルート [AGENTS](../AGENTS.md) と[技術的事
 
 ## 内容
 
-- skills/：既存 grill-me とプロジェクト変更手順 omni-change。
+- skills/：grill-me、omni-change と 6 つの垂直開発 Skill（omni-add-permission、omni-liquibase-migration、omni-mq-outbox、omni-data-scope、omni-crud-scaffold、omni-docker-debug）。
 - prompts/：変更レビューと文書同期のテンプレート。
 - knowledge/：出所、日付、失効条件を持つ経験。第二の契約ではありません。
-- adapters/：Codex/Qoder の検出入口を生成し、ユーザー変更の上書きを拒否します。
+- mcp/：読み取り優先のプロジェクト MCP 公開テンプレート（omni-mcp.template.json）。秘密情報や個人絶対パスを含みません。
+- adapters/：Codex、Qoder、Claude Code、Cursor、GitHub Copilot の検出入口を生成し、ユーザー変更の上書きを拒否します。
 
 自作プラグインのソースは見つかりませんでした。外部ツールは公式出所だけを登録し、インストール済みキャッシュをコピーしません。2026-10-12、Docker 内の読み取り専用 Git 検証で grill-me のファイル全体 SHA-256 が[固定上流コミット](https://github.com/mattpocock/skills/blob/694fa30311e02c2639942308513555e61ee84a6f/skills/productivity/grill-me/SKILL.md)と一致することを確認し、その [MIT ライセンス](skills/grill-me/LICENSE)を保存しました。過去の導入過程は独立して証明していません。個人のグローバルプラグイン、アカウント、記憶は含みません。
 
@@ -18,11 +19,9 @@ ai/ が正規ソースです。ルート [AGENTS](../AGENTS.md) と[技術的事
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml build cli
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm ci
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex --apply
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=qoder --apply
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex --check
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=qoder --check
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all --apply
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all --check
 ```
 
 プレビューは書き込みません。--apply は `.agents/skills/<name>/SKILL.md` または `.qoder/skills/<name>/SKILL.md` を派生し、ローカル変更を保護します。正規ソースの変更後に再インストールし、派生ファイルは直接変更しません。検出にはワークスペース再読込や新しいターンが必要な場合があります。ディレクトリ検証だけでは実際のロードを証明できません。

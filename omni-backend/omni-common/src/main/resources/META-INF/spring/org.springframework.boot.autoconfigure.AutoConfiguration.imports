@@ -5,3 +5,4 @@ com.omni.common.result.GlobalExceptionHandler
 com.omni.common.security.xss.XssAutoConfiguration
 com.omni.common.web.TraceIdAutoConfiguration
 com.omni.common.observability.OtlpTracingExporterAutoConfiguration
+com.omni.common.openapi.OmniOpenApiAutoConfiguration

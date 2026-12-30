@@ -12,8 +12,8 @@ const cells = (line) => line.split('|').slice(1, -1).map((cell) => cell.trim().r
 test('architecture module map follows Maven modules, backend ports, databases and Outbox includes', () => {
   const architecture = read('docs/architecture.md')
   const modules = [...read('omni-backend/pom.xml').matchAll(/<module>([^<]+)<\/module>/g)].map((match) => match[1])
-  assert.equal(modules.length, 29, '父 POM 子模块数量变化时必须同步架构与 AGENTS')
-  assert.ok(architecture.includes('父 reactor 含 29 个子模块'))
+  assert.equal(modules.length, 30, '父 POM 子模块数量变化时必须同步架构与 AGENTS')
+  assert.ok(architecture.includes('父 reactor 含 30 个子模块'))
   const backend = modules.filter((name) => name !== 'omni-db-migrator' && !/^omni-common(?:-|$)/.test(name))
   assert.equal(backend.length, 18)
   const rows = architecture.split('\n').filter((line) => /^\| `?omni-[a-z-]+`? \| 81\d\d \|/.test(line)).map(cells)

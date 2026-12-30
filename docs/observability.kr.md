@@ -15,7 +15,7 @@
 
 X-Trace-Id 는 레거시 클라이언트와 로그 검색을 위한 호환 응답 헤더일 뿐입니다. 트레이싱 활성화 시 현재 Micrometer/OTel traceId 와 같으며; 서비스 간 전파는 W3C traceparent 를 기준으로 합니다. Gateway 는 클라이언트가 위조한 신원 헤더를 계속 덮어쓰지만, 표준 Trace 컨텍스트는 파괴하지 않습니다.
 
-관리 엔드포인트는 Gateway 를 거치지 않습니다. Compose 에서 업무 애플리케이션 포트는 컨테이너 내 8080 으로 통일되지만, Actuator 는 독립적인 관리 포트 MANAGEMENT_SERVER_PORT(15 개 서비스에 19900~19914 할당, auth/base/gateway/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr 에 대응)를 사용하며 두 포트는 공유되지 않습니다. 관리 포트는 내부 Compose 네트워크를 통해 Prometheus 만 스크레이프하며(observability/prometheus/prometheus.yml 에 총 15 개 앱 대상 정의) 호스트에 매핑되지 않습니다. Gateway 비즈니스 포트를 제외하면 서비스 호스트 포트는 모두 127.0.0.1 에 바인딩됩니다. 프로덕션에서는 네트워크 격리를 계속 적용하고 Actuator 인증을 활성화해야 합니다.
+관리 엔드포인트는 Gateway 를 거치지 않습니다. Compose 에서 업무 애플리케이션 포트는 컨테이너 내 8080 으로 통일되지만, Actuator 는 독립적인 관리 포트 MANAGEMENT_SERVER_PORT(18 개 서비스에 19900~19917 할당, auth/base/gateway/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr/flight/pricing/booking 에 대응)를 사용하며 두 포트는 공유되지 않습니다. 관리 포트는 내부 Compose 네트워크를 통해 Prometheus 만 스크레이프하며(observability/prometheus/prometheus.yml 에 총 18 개 앱 대상 정의) 호스트에 매핑되지 않습니다. Gateway 비즈니스 포트를 제외하면 서비스 호스트 포트는 모두 127.0.0.1 에 바인딩됩니다. 프로덕션에서는 네트워크 격리를 계속 적용하고 Actuator 인증을 활성화해야 합니다.
 
 ## 2. 시작과 중지
 

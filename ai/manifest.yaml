@@ -1,4 +1,4 @@
-version: 1
+version: 2
 canonical_root: ai
 license: Apache-2.0
 assets:
@@ -14,7 +14,7 @@ assets:
     content_sha256: 74147eb6010a65957efef2b9e0f0b3ff935c1def7fc117697151b1d0f3610556
     verified_at: 2026-10-12
     provenance_note: 原资产由 fc165e3 的 .qoder/skills/grill-me/SKILL.md 迁移；本次容器只读 Git 核对与固定上游提交全文字节一致，并保留该提交 MIT 许可。历史导入过程未独立证实，不据此编造来源历史。
-    tools: [codex, qoder]
+    tools: [codex, qoder, claude, cursor, copilot]
     dependencies: []
   - id: omni-change
     kind: skill
@@ -23,7 +23,61 @@ assets:
     module: platform
     source: project engineering rules and repository-governance at fc165e3
     license: Apache-2.0
-    tools: [codex, qoder]
+    tools: [codex, qoder, claude, cursor, copilot]
+    dependencies: [local-docker]
+  - id: omni-add-permission
+    kind: skill
+    path: ai/skills/omni-add-permission/SKILL.md
+    version: 1.0.0
+    module: auth
+    source: AI-HARNESS-2026 WP-H05-S03
+    license: Apache-2.0
+    tools: [codex, qoder, claude, cursor, copilot]
+    dependencies: [local-docker]
+  - id: omni-liquibase-migration
+    kind: skill
+    path: ai/skills/omni-liquibase-migration/SKILL.md
+    version: 1.0.0
+    module: platform
+    source: AI-HARNESS-2026 WP-H05-S03
+    license: Apache-2.0
+    tools: [codex, qoder, claude, cursor, copilot]
+    dependencies: [local-docker]
+  - id: omni-mq-outbox
+    kind: skill
+    path: ai/skills/omni-mq-outbox/SKILL.md
+    version: 1.0.0
+    module: platform
+    source: AI-HARNESS-2026 WP-H05-S03
+    license: Apache-2.0
+    tools: [codex, qoder, claude, cursor, copilot]
+    dependencies: [local-docker]
+  - id: omni-data-scope
+    kind: skill
+    path: ai/skills/omni-data-scope/SKILL.md
+    version: 1.0.0
+    module: platform
+    source: AI-HARNESS-2026 WP-H05-S03
+    license: Apache-2.0
+    tools: [codex, qoder, claude, cursor, copilot]
+    dependencies: [local-docker]
+  - id: omni-crud-scaffold
+    kind: skill
+    path: ai/skills/omni-crud-scaffold/SKILL.md
+    version: 1.0.0
+    module: platform
+    source: AI-HARNESS-2026 WP-H05-S03
+    license: Apache-2.0
+    tools: [codex, qoder, claude, cursor, copilot]
+    dependencies: [local-docker]
+  - id: omni-docker-debug
+    kind: skill
+    path: ai/skills/omni-docker-debug/SKILL.md
+    version: 1.0.0
+    module: platform
+    source: AI-HARNESS-2026 WP-H05-S03
+    license: Apache-2.0
+    tools: [codex, qoder, claude, cursor, copilot]
     dependencies: [local-docker]
   - id: change-review
     kind: prompt
@@ -32,7 +86,7 @@ assets:
     module: platform
     source: project engineering rules
     license: Apache-2.0
-    tools: [codex, qoder]
+    tools: [codex, qoder, claude, cursor, copilot]
     dependencies: []
   - id: documentation
     kind: prompt
@@ -41,7 +95,7 @@ assets:
     module: platform
     source: repository Wiki and review policy
     license: Apache-2.0
-    tools: [codex, qoder]
+    tools: [codex, qoder, claude, cursor, copilot]
     dependencies: [local-docker]
   - id: docker-verification
     kind: knowledge
@@ -50,12 +104,21 @@ assets:
     module: platform
     source: current local verification and governance
     license: Apache-2.0
-    tools: [codex, qoder]
+    tools: [codex, qoder, claude, cursor, copilot]
+    dependencies: [local-docker]
+  - id: omni-mcp-template
+    kind: mcp-template
+    path: ai/mcp/omni-mcp.template.json
+    version: 1.0.0
+    module: platform
+    source: AI-HARNESS-2026 WP-H06-S03
+    license: Apache-2.0
+    tools: [codex, qoder, claude, cursor, copilot]
     dependencies: [local-docker]
 external_tools:
   - id: codex
     source: https://developers.openai.com/codex/skills
-    installation: 使用官方 Codex；本目录不携带账号、自动化身份、全局配置或插件缓存。
+    installation: 使用官方 Codex；通过 ai/adapters/bootstrap.mjs --tool=codex --apply 派生 .agents/skills。
   - id: qoder
     source: https://docs.qoder.com/cli/Skills
     installation: 使用 Qoder 的项目 skills 入口；通过 adapters 安装规范源。
@@ -63,8 +126,17 @@ external_tools:
     validated_at: 2026-10-18
     validation_scope: official npm CLI project-skill discovery; five generated presets; zero model requests
     validation_record: docs/reference/evidence/qoder-native-skill-discovery-2026-10-18.json
+  - id: claude
+    source: https://docs.anthropic.com/en/docs/claude-code/skills
+    installation: 通过 ai/adapters/bootstrap.mjs --tool=claude --apply 派生 .claude/skills 与薄指针 CLAUDE.md。
+  - id: cursor
+    source: https://docs.cursor.com/context/rules
+    installation: 通过 ai/adapters/bootstrap.mjs --tool=cursor --apply 派生 .cursor/rules/omni-*.mdc。
+  - id: copilot
+    source: https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot
+    installation: 通过 ai/adapters/bootstrap.mjs --tool=copilot --apply 派生 .github/copilot-instructions.md。
   - id: skill-creator
     source: https://github.com/openai/skills/tree/main/skills/.system/skill-creator
     installation: 使用 Codex 系统提供版本；只登记来源，不复制系统安装缓存。
 self_maintained_plugins: []
-plugin_note: 共享清单登记 grill-me 与 omni-change 两项 Skill；项目自维护插件条目仍为空。个人全局插件不复制到项目中。
+plugin_note: 共享清单登记 8 项 Skill（grill-me、omni-change 与 6 项垂直研发 Skill）及 5 工具适配入口；个人全局插件与凭据绝不入库。

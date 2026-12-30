@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "preset-dependency-matrix",
+  "source": "docs/preset-dependency-matrix.md",
+  "source_sha256": "0d2fca3139d666dfb91322c9722e9b0c4401a1aa4dfc76d0ec8f07f564d48eb7",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/preset-dependency-matrix.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 11:40:00",
+      "result": "approved",
+      "translation_sha256": "e612c2ffd4e114fa4fad072210e20e34b6fb9dafc4b2120e41a1cfd3acfa60a9",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete regenerated preset matrix parity including platform module omni-common-archunit and pricing->workflow dependency between docs/preset-dependency-matrix.md and docs/preset-dependency-matrix.en.md.",
+        "technical_literals": "Verified all module IDs, ports, backend module lists, preset names, and dependency relationships match docs/preset-dependency-matrix.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified module dependency closure and preset boundary semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified consistent en-US headings and table labels without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid en-US targets."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/preset-dependency-matrix.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 11:40:00",
+      "result": "approved",
+      "translation_sha256": "91c5f4931b9860a59e4c5d95d7921efa0d62b5aeeaab27c78ca93701a70a1dc2",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete regenerated preset matrix parity including platform module omni-common-archunit and pricing->workflow dependency between docs/preset-dependency-matrix.md and docs/preset-dependency-matrix.jp.md.",
+        "technical_literals": "Verified all module IDs, ports, backend module lists, preset names, and dependency relationships match docs/preset-dependency-matrix.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified module dependency closure and preset boundary semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified consistent ja-JP headings and table labels without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid ja-JP targets."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/preset-dependency-matrix.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 11:40:00",
+      "result": "approved",
+      "translation_sha256": "c401682b8a75e96fa6c9d0e2f8ef5f3cddba4f9e8d221645c26aa37e7808ed1c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete regenerated preset matrix parity including platform module omni-common-archunit and pricing->workflow dependency between docs/preset-dependency-matrix.md and docs/preset-dependency-matrix.kr.md.",
+        "technical_literals": "Verified all module IDs, ports, backend module lists, preset names, and dependency relationships match docs/preset-dependency-matrix.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified module dependency closure and preset boundary semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified consistent ko-KR headings and table labels without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid ko-KR targets."
+      }
+    }
+  }
+}

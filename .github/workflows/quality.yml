@@ -52,6 +52,19 @@ jobs:
       - name: Run CLI unit and quality-gate tests
         run: docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm test
 
+  security-and-hygiene:
+    name: Security scan, fact-drift and manifest integrity (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the local CLI tool image
+        run: docker compose -p omni-stack-tools -f compose.tools.yaml build cli
+      - name: Run fact-drift, catalog, AI manifest and secret hygiene gates
+        run: >-
+          docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli sh -c
+          'npm run fact:drift:check && npm run dev -- catalog validate && node scripts/secret-scan.mjs --staged'
+
   runtime-outage:
     name: Runtime E2E and G2 outage drill (Docker)
     if: github.event_name == 'workflow_dispatch'

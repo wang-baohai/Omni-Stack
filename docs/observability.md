@@ -15,7 +15,7 @@
 
 X-Trace-Id 仅作为旧客户端和日志检索的兼容响应头。开启追踪时它等于当前 Micrometer/OTel traceId；跨服务传播以 W3C traceparent 为准。网关仍会覆盖客户端伪造的身份头，但不会破坏标准 Trace 上下文。
 
-管理端点不经过 Gateway。Compose 中业务应用端口在容器内统一为 8080，而 Actuator 使用独立的管理端口 MANAGEMENT_SERVER_PORT（按 15 个服务分配 19900–19914，对应 auth/base/gateway/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr），二者不共用；管理端口仅在内部 Compose 网络由 Prometheus 抓取（observability/prometheus/prometheus.yml 共 15 个应用目标），不映射到宿主机。除 Gateway 业务端口外，服务宿主端口均绑定 127.0.0.1。生产环境应继续网络隔离并启用 Actuator 认证。
+管理端点不经过 Gateway。Compose 中业务应用端口在容器内统一为 8080，而 Actuator 使用独立的管理端口 MANAGEMENT_SERVER_PORT（按 18 个服务分配 19900–19917，对应 auth/base/gateway/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr/flight/pricing/booking），二者不共用；管理端口仅在内部 Compose 网络由 Prometheus 抓取（observability/prometheus/prometheus.yml 共 18 个应用目标），不映射到宿主机。除 Gateway 业务端口外，服务宿主端口均绑定 127.0.0.1。生产环境应继续网络隔离并启用 Actuator 认证。
 
 ## 2. 启动与停止
 

@@ -1,0 +1,564 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack hr API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-hr",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/hr/attendance": {
+      "get": {
+        "operationId": "HrController.attendance",
+        "tags": [
+          "HrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<HrDtos.AttendanceView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<HrDtos.AttendanceView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:read')"
+      },
+      "post": {
+        "operationId": "HrController.recordAttendance",
+        "tags": [
+          "HrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "HrDtos.AttendanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.AttendanceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.AttendanceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('hr:attendance:self','hr:attendance:manage')"
+      }
+    },
+    "/api/hr/employees": {
+      "get": {
+        "operationId": "HrController.employees",
+        "tags": [
+          "HrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<HrDtos.EmployeeView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<HrDtos.EmployeeView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:read')"
+      },
+      "post": {
+        "operationId": "HrController.createEmployee",
+        "tags": [
+          "HrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "HrDtos.EmployeeCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.EmployeeView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.EmployeeView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:employee:create')"
+      }
+    },
+    "/api/hr/employees/{id}": {
+      "get": {
+        "operationId": "HrController.employee",
+        "tags": [
+          "HrController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.EmployeeView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.EmployeeView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:read')"
+      }
+    },
+    "/api/hr/leave-balances": {
+      "get": {
+        "operationId": "HrController.balances",
+        "tags": [
+          "HrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<HrDtos.BalanceView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<HrDtos.BalanceView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('hr:leave:self','hr:read')"
+      },
+      "post": {
+        "operationId": "HrController.initializeBalance",
+        "tags": [
+          "HrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "HrDtos.BalanceInitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.BalanceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.BalanceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:leave:balance:manage')"
+      }
+    },
+    "/api/hr/leaves": {
+      "get": {
+        "operationId": "HrController.leaves",
+        "tags": [
+          "HrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<HrDtos.LeaveView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<HrDtos.LeaveView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('hr:leave:self','hr:read')"
+      },
+      "post": {
+        "operationId": "HrController.submitLeave",
+        "tags": [
+          "HrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "HrDtos.LeaveSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.LeaveView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.LeaveView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('hr:leave:self','hr:leave:balance:manage')"
+      }
+    },
+    "/api/hr/leaves/{id}/retry-approval": {
+      "post": {
+        "operationId": "HrController.retryLeaveApproval",
+        "tags": [
+          "HrController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.LeaveView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.LeaveView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('hr:leave:self','hr:leave:balance:manage')"
+      }
+    },
+    "/api/hr/payroll-batches": {
+      "get": {
+        "operationId": "HrController.payrollBatches",
+        "tags": [
+          "HrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<HrDtos.PayrollBatchView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<HrDtos.PayrollBatchView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:payroll:manage')"
+      },
+      "post": {
+        "operationId": "HrController.importPayroll",
+        "tags": [
+          "HrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "HrDtos.PayrollImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.PayrollBatchView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.PayrollBatchView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:payroll:manage')"
+      }
+    },
+    "/api/hr/payroll-batches/{id}/approve": {
+      "post": {
+        "operationId": "HrController.approvePayroll",
+        "tags": [
+          "HrController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.PayrollBatchView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.PayrollBatchView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:payroll:manage')"
+      }
+    },
+    "/api/hr/payroll-batches/{id}/handoff": {
+      "post": {
+        "operationId": "HrController.handoffPayroll",
+        "tags": [
+          "HrController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "HrDtos.PayrollHandoffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.PayrollHandoffView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.PayrollHandoffView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:payroll:manage')"
+      }
+    },
+    "/api/hr/payroll-batches/{id}/payment-status": {
+      "get": {
+        "operationId": "HrController.payrollPaymentStatus",
+        "tags": [
+          "HrController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<HrDtos.PayrollPaymentStatus>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<HrDtos.PayrollPaymentStatus>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:payroll:manage')"
+      }
+    },
+    "/api/hr/payroll-inputs": {
+      "get": {
+        "operationId": "PayrollInputController.batches",
+        "tags": [
+          "PayrollInputController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PayrollInputDtos.Batch>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PayrollInputDtos.Batch>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:payroll:manage')"
+      },
+      "post": {
+        "operationId": "PayrollInputController.freeze",
+        "tags": [
+          "PayrollInputController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PayrollInputDtos.Freeze"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PayrollInputDtos.Batch>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PayrollInputDtos.Batch>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:payroll:manage')"
+      }
+    },
+    "/api/hr/payroll-inputs/preview": {
+      "get": {
+        "operationId": "PayrollInputController.preview",
+        "tags": [
+          "PayrollInputController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PayrollInputDtos.Summary>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PayrollInputDtos.Summary>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:payroll:manage')"
+      }
+    },
+    "/api/hr/status": {
+      "get": {
+        "operationId": "ModuleInfoController.status",
+        "tags": [
+          "ModuleInfoController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('hr:read')"
+      }
+    }
+  }
+}

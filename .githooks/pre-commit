@@ -1,0 +1,25 @@
+#!/bin/sh
+# Omni-Stack 受控 pre-commit 钩子（WP-H03-S02）
+# 1. 强制执行 fail-closed 敏感信息扫描（git 暂存区）；
+# 2. 若暂存涉及种子、Compose、Prometheus 或父 POM，校验事实一致性与种子 SHA-256。
+set -eu
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "[omni pre-commit] ERROR: 未找到 node，无法执行敏感信息与事实校验（fail-closed）。" >&2
+  exit 2
+fi
+
+echo "[omni pre-commit] 运行敏感信息扫描..."
+node tools/omni-cli/scripts/secret-scan.mjs --staged
+
+STAGED="$(git diff --cached --name-only)"
+
+if printf '%s\n' "$STAGED" | grep -Eq '^(scripts/sql/seed/|database/seed/manifest\.yaml|compose\.apps\.yaml|observability/prometheus/prometheus\.yml|omni-backend/pom\.xml|docs/architecture\.md|docs/observability\.md)'; then
+  echo "[omni pre-commit] 检测到受控事实/种子变更，运行 fact-drift-check..."
+  node tools/omni-cli/scripts/fact-drift-check.mjs
+fi
+
+echo "[omni pre-commit] PASS"

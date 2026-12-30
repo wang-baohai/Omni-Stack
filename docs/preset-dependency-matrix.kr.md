@@ -7,7 +7,7 @@
 
 | 모듈 | 유형 | 필수 의존성 | 선택 모듈 | 충돌 | 백엔드 모듈 | Compose 서비스 | 권한 루트 |
 |---|---|---|---|---|---|---|---|
-| platform | foundation | 없음 | 없음 | 없음 | omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-redis-reactive, omni-common-operlog, omni-common-job, omni-common-mqlog, omni-common-service, omni-db-migrator | omni-db-migrator, omni-frontend | 없음 |
+| platform | foundation | 없음 | 없음 | 없음 | omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-redis-reactive, omni-common-operlog, omni-common-job, omni-common-mqlog, omni-common-service, omni-common-archunit, omni-db-migrator | omni-db-migrator, omni-frontend | 없음 |
 | auth | foundation | platform | rocketmq, xxl-job | 없음 | omni-auth | omni-auth | system |
 | base | foundation | auth | rocketmq, xxl-job, crm | 없음 | omni-base | omni-base | base, dict, job, monitor |
 | workflow | capability | base | rocketmq, xxl-job, master | 없음 | omni-common-workflow, omni-workflow | omni-workflow | workflow |
@@ -29,7 +29,7 @@
 | project | business | platform, auth, base | 없음 | 없음 | omni-project | omni-project | project |
 | hr | business | platform, auth, base, workflow | finance | 없음 | omni-hr | omni-hr | hr |
 | flight | business | platform, auth, base | rocketmq, xxl-job | 없음 | omni-flight | omni-flight | flight |
-| pricing | business | platform, auth, base, master | rocketmq, xxl-job | 없음 | omni-pricing | omni-pricing | pricing |
+| pricing | business | platform, auth, base, workflow, master | rocketmq, xxl-job | 없음 | omni-pricing | omni-pricing | pricing |
 | booking | business | platform, auth, base, workflow, crm, master, flight, pricing | rocketmq, xxl-job | 없음 | omni-booking | omni-booking | booking |
 
 ## 프리셋

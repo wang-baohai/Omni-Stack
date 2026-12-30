@@ -1,0 +1,5544 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack booking API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-booking",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/booking/allocate/batch": {
+      "post": {
+        "operationId": "BookingAllocateController.batchAllocate",
+        "tags": [
+          "BookingAllocateController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingWorkbenchDtos.BatchAllocateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingWorkbenchDtos.BatchAllocateResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingWorkbenchDtos.BatchAllocateResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:allocate:execute')"
+      }
+    },
+    "/api/booking/allocate/pre-allocates/{resId}": {
+      "get": {
+        "operationId": "BookingAllocateController.preAllocates",
+        "tags": [
+          "BookingAllocateController"
+        ],
+        "parameters": [
+          {
+            "name": "resId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingWorkbenchDtos.AllocateSummaryVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingWorkbenchDtos.AllocateSummaryVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:allocate:list')"
+      }
+    },
+    "/api/booking/allocate/pre-check": {
+      "post": {
+        "operationId": "BookingAllocateController.preCheck",
+        "tags": [
+          "BookingAllocateController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingWorkbenchDtos.BatchAllocateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<BookingWorkbenchDtos.AllocateRowResult>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingWorkbenchDtos.AllocateRowResult>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:allocate:list')"
+      }
+    },
+    "/api/booking/approve/batch": {
+      "post": {
+        "operationId": "BookingApproveController.approveBatch",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingWorkbenchDtos.BatchApproveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<BookingWorkbenchDtos.ApproveItemResult>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingWorkbenchDtos.ApproveItemResult>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('booking:approve:confirm', 'booking:approve:reject')"
+      }
+    },
+    "/api/booking/approve/export-bln-diff": {
+      "get": {
+        "operationId": "BookingApproveController.exportBlnDiff",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "responses": {
+          "200": {
+            "description": "ResponseEntity<byte[]>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "ResponseEntity<byte[]>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:list')"
+      }
+    },
+    "/api/booking/approve/five-panel": {
+      "get": {
+        "operationId": "BookingApproveController.getFivePanel",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingWorkbenchDtos.ApproveFivePanelVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingWorkbenchDtos.ApproveFivePanelVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:list')"
+      }
+    },
+    "/api/booking/approve/flight-quota": {
+      "get": {
+        "operationId": "BookingApproveController.getFlightQuota",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingWorkbenchDtos.ApproveFlightQuotaSummaryVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingWorkbenchDtos.ApproveFlightQuotaSummaryVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:list')"
+      }
+    },
+    "/api/booking/approve/flight-revenue": {
+      "get": {
+        "operationId": "BookingApproveController.getFlightRevenue",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BookingWorkbenchDtos.FlightRevenueItemVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingWorkbenchDtos.FlightRevenueItemVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:list')"
+      }
+    },
+    "/api/booking/approve/is-departed": {
+      "get": {
+        "operationId": "BookingApproveController.isDeparted",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Boolean>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Boolean>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:list')"
+      }
+    },
+    "/api/booking/approve/pre-check-rfs": {
+      "post": {
+        "operationId": "BookingApproveController.preCheckRfs",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "List<Long>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.RfsAttachmentPreCheckVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.RfsAttachmentPreCheckVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:list')"
+      }
+    },
+    "/api/booking/approve/remarks": {
+      "post": {
+        "operationId": "BookingApproveController.saveRemarks",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "List<BookingWorkbenchDtos.SegmentRemarkUpdateItem>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:edit-remarks')"
+      }
+    },
+    "/api/booking/approve/segments": {
+      "get": {
+        "operationId": "BookingApproveController.listFlightSegments",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BookingCoreDtos.SegmentVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingCoreDtos.SegmentVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:list')"
+      }
+    },
+    "/api/booking/approve/transfer": {
+      "post": {
+        "operationId": "BookingApproveController.transferFlights",
+        "tags": [
+          "BookingApproveController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingWorkbenchDtos.FlightTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingWorkbenchDtos.FlightTransferResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingWorkbenchDtos.FlightTransferResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:transfer')"
+      }
+    },
+    "/api/booking/attachments/{uploadId}/download": {
+      "get": {
+        "operationId": "BookingAttachmentController.download",
+        "tags": [
+          "BookingAttachmentController"
+        ],
+        "parameters": [
+          {
+            "name": "uploadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ResponseEntity<Resource>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "ResponseEntity<Resource>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('booking:reservation:list', 'booking:approve:list', 'booking:portal:access')"
+      }
+    },
+    "/api/booking/attachments/pre-check": {
+      "post": {
+        "operationId": "BookingAttachmentController.preCheck",
+        "tags": [
+          "BookingAttachmentController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "List<Long>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.RfsAttachmentPreCheckVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.RfsAttachmentPreCheckVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('booking:reservation:list', 'booking:approve:list', 'booking:portal:access')"
+      }
+    },
+    "/api/booking/attachments/upload": {
+      "post": {
+        "operationId": "BookingAttachmentController.upload",
+        "tags": [
+          "BookingAttachmentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.AttachmentVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.AttachmentVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('booking:reservation:create', 'booking:reservation:update', 'booking:portal:access')"
+      }
+    },
+    "/api/booking/availability/active-flights": {
+      "post": {
+        "operationId": "RouteAvailabilityController.listActiveFlights",
+        "tags": [
+          "RouteAvailabilityController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.ActiveFlightQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<BookingSpaceDtos.DailyFlightQuotaVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingSpaceDtos.DailyFlightQuotaVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:list')"
+      }
+    },
+    "/api/booking/availability/page": {
+      "get": {
+        "operationId": "RouteAvailabilityController.pageAvailability",
+        "tags": [
+          "RouteAvailabilityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingSpaceEnhanceDtos.RoutingAvailabilityVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingSpaceEnhanceDtos.RoutingAvailabilityVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:list')"
+      }
+    },
+    "/api/booking/availability/sales-policies": {
+      "post": {
+        "operationId": "RouteAvailabilityController.selectSalesPolicies",
+        "tags": [
+          "RouteAvailabilityController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.RouteSalesPolicyQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:list')"
+      }
+    },
+    "/api/booking/availability/sp-booked": {
+      "get": {
+        "operationId": "RouteAvailabilityController.listSpBooked",
+        "tags": [
+          "RouteAvailabilityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BookingSpaceEnhanceDtos.SpBookedSummaryRow>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingSpaceEnhanceDtos.SpBookedSummaryRow>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:list')"
+      }
+    },
+    "/api/booking/cba/{pubId}/export-csv": {
+      "get": {
+        "operationId": "CbaPublishController.exportCsv",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "parameters": [
+          {
+            "name": "pubId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ResponseEntity<byte[]>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "ResponseEntity<byte[]>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:list')"
+      }
+    },
+    "/api/booking/cba/{pubId}/logs": {
+      "get": {
+        "operationId": "CbaPublishController.logs",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "parameters": [
+          {
+            "name": "pubId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BookingDownstreamDtos.CbaMsgLogVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingDownstreamDtos.CbaMsgLogVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:list')"
+      }
+    },
+    "/api/booking/cba/{pubId}/print-pdf": {
+      "get": {
+        "operationId": "CbaPublishController.exportPdf",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "parameters": [
+          {
+            "name": "pubId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ResponseEntity<byte[]>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "ResponseEntity<byte[]>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:list')"
+      }
+    },
+    "/api/booking/cba/{pubId}/resend-fbl": {
+      "post": {
+        "operationId": "CbaPublishController.resendFbl",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "parameters": [
+          {
+            "name": "pubId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingDownstreamDtos.CbaMsgLogVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingDownstreamDtos.CbaMsgLogVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:send-fbl')"
+      }
+    },
+    "/api/booking/cba/flight-remark": {
+      "put": {
+        "operationId": "CbaPublishController.saveFlightRemark",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingDownstreamDtos.CbaFlightRemarkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:publish')"
+      }
+    },
+    "/api/booking/cba/history": {
+      "get": {
+        "operationId": "CbaPublishController.history",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingDownstreamDtos.CbaPublishVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingDownstreamDtos.CbaPublishVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:list')"
+      }
+    },
+    "/api/booking/cba/msg-logs": {
+      "get": {
+        "operationId": "CbaPublishController.pageMsgLogs",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingDownstreamDtos.CbaMsgLogVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingDownstreamDtos.CbaMsgLogVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:list')"
+      }
+    },
+    "/api/booking/cba/operations": {
+      "get": {
+        "operationId": "CbaPublishController.listOperations",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgCbaFlightOperation>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgCbaFlightOperation>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:list')"
+      }
+    },
+    "/api/booking/cba/preview": {
+      "get": {
+        "operationId": "CbaPublishController.preview",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingDownstreamDtos.CbaPreviewVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingDownstreamDtos.CbaPreviewVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:list')"
+      }
+    },
+    "/api/booking/cba/priorities": {
+      "put": {
+        "operationId": "CbaPublishController.savePriorities",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "List<BookingDownstreamDtos.CbaPriorityItem>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:publish')"
+      }
+    },
+    "/api/booking/cba/publish": {
+      "post": {
+        "operationId": "CbaPublishController.publish",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingDownstreamDtos.CbaPublishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingDownstreamDtos.CbaPublishVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingDownstreamDtos.CbaPublishVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:publish')"
+      }
+    },
+    "/api/booking/cba/remark-logs": {
+      "get": {
+        "operationId": "CbaPublishController.listRemarkLogs",
+        "tags": [
+          "CbaPublishController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgCbaFlightRemarkLog>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgCbaFlightRemarkLog>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:cba:list')"
+      }
+    },
+    "/api/booking/changes": {
+      "get": {
+        "operationId": "BookingChangeController.page",
+        "tags": [
+          "BookingChangeController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingChangeDtos.ChangeRequestVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingChangeDtos.ChangeRequestVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:change:list')"
+      }
+    },
+    "/api/booking/changes/{id}": {
+      "get": {
+        "operationId": "BookingChangeController.detail",
+        "tags": [
+          "BookingChangeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingChangeDtos.ChangeRequestVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingChangeDtos.ChangeRequestVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:change:list')"
+      }
+    },
+    "/api/booking/changes/{id}/retry-start": {
+      "post": {
+        "operationId": "BookingChangeController.retryStart",
+        "tags": [
+          "BookingChangeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingChangeDtos.ChangeRequestVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingChangeDtos.ChangeRequestVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:change:retry')"
+      }
+    },
+    "/api/booking/changes/approval-view": {
+      "get": {
+        "operationId": "BookingChangeController.approvalView",
+        "tags": [
+          "BookingChangeController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingChangeDtos.ChangeRequestVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingChangeDtos.ChangeRequestVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:change:approve')"
+      }
+    },
+    "/api/booking/changes/latest/{resId}": {
+      "get": {
+        "operationId": "BookingChangeController.latest",
+        "tags": [
+          "BookingChangeController"
+        ],
+        "parameters": [
+          {
+            "name": "resId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BookingChangeDtos.ChangeRequestVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingChangeDtos.ChangeRequestVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:change:list')"
+      }
+    },
+    "/api/booking/changes/submit": {
+      "post": {
+        "operationId": "BookingChangeController.submit",
+        "tags": [
+          "BookingChangeController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingChangeDtos.SubmitChangeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingChangeDtos.SubmitChangeResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingChangeDtos.SubmitChangeResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:change:submit')"
+      }
+    },
+    "/api/booking/charter-approve/batch": {
+      "post": {
+        "operationId": "CharterCabinApproveController.approveCharterBatch",
+        "tags": [
+          "CharterCabinApproveController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingWorkbenchDtos.BatchApproveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<BookingWorkbenchDtos.ApproveItemResult>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingWorkbenchDtos.ApproveItemResult>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('booking:approve:confirm', 'booking:approve:reject')"
+      }
+    },
+    "/api/booking/charter-approve/five-panel": {
+      "get": {
+        "operationId": "CharterCabinApproveController.getCharterFivePanel",
+        "tags": [
+          "CharterCabinApproveController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingWorkbenchDtos.ApproveFivePanelVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingWorkbenchDtos.ApproveFivePanelVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:list')"
+      }
+    },
+    "/api/booking/charter-approve/remarks": {
+      "post": {
+        "operationId": "CharterCabinApproveController.saveCharterRemarks",
+        "tags": [
+          "CharterCabinApproveController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "List<BookingWorkbenchDtos.SegmentRemarkUpdateItem>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:edit-remarks')"
+      }
+    },
+    "/api/booking/charter-approve/segments": {
+      "get": {
+        "operationId": "CharterCabinApproveController.listCharterSegments",
+        "tags": [
+          "CharterCabinApproveController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BookingCoreDtos.SegmentVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingCoreDtos.SegmentVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:approve:list')"
+      }
+    },
+    "/api/booking/exceed-goods": {
+      "get": {
+        "operationId": "ExceedGoodsController.page",
+        "tags": [
+          "ExceedGoodsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingExecutionDtos.ExceedGoodsVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingExecutionDtos.ExceedGoodsVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:exceed:list')"
+      },
+      "post": {
+        "operationId": "ExceedGoodsController.create",
+        "tags": [
+          "ExceedGoodsController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingExecutionDtos.ExceedGoodsSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingExecutionDtos.ExceedGoodsVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingExecutionDtos.ExceedGoodsVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:exceed:write')"
+      }
+    },
+    "/api/booking/exceed-goods/{id}": {
+      "delete": {
+        "operationId": "ExceedGoodsController.delete",
+        "tags": [
+          "ExceedGoodsController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:exceed:write')"
+      },
+      "put": {
+        "operationId": "ExceedGoodsController.update",
+        "tags": [
+          "ExceedGoodsController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingExecutionDtos.ExceedGoodsSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingExecutionDtos.ExceedGoodsVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingExecutionDtos.ExceedGoodsVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:exceed:write')"
+      }
+    },
+    "/api/booking/exceed-goods/{id}/pdf": {
+      "get": {
+        "operationId": "ExceedGoodsController.exportPdf",
+        "tags": [
+          "ExceedGoodsController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ResponseEntity<byte[]>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "ResponseEntity<byte[]>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:exceed:list')"
+      }
+    },
+    "/api/booking/exceed-goods/by-flight": {
+      "get": {
+        "operationId": "ExceedGoodsController.byFlight",
+        "tags": [
+          "ExceedGoodsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BookingExecutionDtos.ExceedGoodsVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingExecutionDtos.ExceedGoodsVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:exceed:list')"
+      }
+    },
+    "/api/booking/exceed-goods/load-init": {
+      "get": {
+        "operationId": "ExceedGoodsController.loadInit",
+        "tags": [
+          "ExceedGoodsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingExecutionDtos.ExceedGoodsInitVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingExecutionDtos.ExceedGoodsInitVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:exceed:list')"
+      }
+    },
+    "/api/booking/master-configs/actype-ulds": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listActypeUlds",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgActypeUld>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgActypeUld>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createActypeUld",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.ActypeUldSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgActypeUld>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgActypeUld>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/actype-ulds/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteActypeUld",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateActypeUld",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.ActypeUldSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgActypeUld>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgActypeUld>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/air-route-controls": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listAirRouteControls",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgAirRouteControl>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgAirRouteControl>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createAirRouteControl",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.AirRouteControlSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgAirRouteControl>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgAirRouteControl>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/air-route-controls/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteAirRouteControl",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateAirRouteControl",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.AirRouteControlSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgAirRouteControl>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgAirRouteControl>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/cfg-units": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listCfgUnits",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgCfgUnit>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgCfgUnit>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createCfgUnit",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.CfgUnitSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgCfgUnit>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgCfgUnit>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/cfg-units/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteCfgUnit",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateCfgUnit",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.CfgUnitSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgCfgUnit>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgCfgUnit>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/charter-companies": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listCharterCompanies",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgCharterCompany>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgCharterCompany>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createCharterCompany",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.CharterCompanySaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgCharterCompany>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgCharterCompany>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/charter-companies/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteCharterCompany",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateCharterCompany",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.CharterCompanySaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgCharterCompany>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgCharterCompany>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/charter-companies/users": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listCharterCompanyUsers",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgCharterCompanyUser>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgCharterCompanyUser>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.bindCharterCompanyUser",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.CharterCompanyUserBindRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgCharterCompanyUser>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgCharterCompanyUser>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/charter-companies/users/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.unbindCharterCompanyUser",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/data-permissions": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listDataPermissions",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgDataPermission>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgDataPermission>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createDataPermission",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.DataPermissionSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgDataPermission>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgDataPermission>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      }
+    },
+    "/api/booking/master-configs/data-permissions/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteDataPermission",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateDataPermission",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.DataPermissionSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgDataPermission>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgDataPermission>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      }
+    },
+    "/api/booking/master-configs/embargo-airports": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listEmbargoAirports",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgEmbargoAirport>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgEmbargoAirport>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createEmbargoAirport",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.EmbargoAirportSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgEmbargoAirport>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgEmbargoAirport>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/embargo-airports/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteEmbargoAirport",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateEmbargoAirport",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.EmbargoAirportSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgEmbargoAirport>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgEmbargoAirport>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/foreign-flights": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listForeignFlights",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgPreForeignFlight>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgPreForeignFlight>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createForeignFlight",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.PreForeignFlightSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgPreForeignFlight>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgPreForeignFlight>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/foreign-flights/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteForeignFlight",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateForeignFlight",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.PreForeignFlightSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgPreForeignFlight>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgPreForeignFlight>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/license-agreements": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listLicenseAgreements",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgLicenseAgreement>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgLicenseAgreement>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createLicenseAgreement",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.LicenseAgreementSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgLicenseAgreement>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgLicenseAgreement>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/license-agreements/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteLicenseAgreement",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateLicenseAgreement",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.LicenseAgreementSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgLicenseAgreement>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgLicenseAgreement>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/marketing-depts": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listMarketingDepts",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgMarketingDept>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgMarketingDept>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createMarketingDept",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.MarketingDeptSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgMarketingDept>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgMarketingDept>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      }
+    },
+    "/api/booking/master-configs/marketing-depts/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteMarketingDept",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateMarketingDept",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.MarketingDeptSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgMarketingDept>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgMarketingDept>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      }
+    },
+    "/api/booking/master-configs/marketing-offices": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listMarketingOffices",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgMarketingOffice>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgMarketingOffice>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createMarketingOffice",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.MarketingOfficeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgMarketingOffice>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgMarketingOffice>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      }
+    },
+    "/api/booking/master-configs/marketing-offices/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteMarketingOffice",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateMarketingOffice",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.MarketingOfficeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgMarketingOffice>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgMarketingOffice>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      }
+    },
+    "/api/booking/master-configs/participant-vips": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listParticipantVips",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgParticipantVip>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgParticipantVip>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createParticipantVip",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.ParticipantVipSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgParticipantVip>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgParticipantVip>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/participant-vips/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteParticipantVip",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateParticipantVip",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.ParticipantVipSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgParticipantVip>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgParticipantVip>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/spl-groups": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listSplGroups",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgSplGroup>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgSplGroup>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.createSplGroup",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.SplGroupSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgSplGroup>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgSplGroup>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/spl-groups/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteSplGroup",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateSplGroup",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.SplGroupSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgSplGroup>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgSplGroup>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/master-configs/user-settings": {
+      "get": {
+        "operationId": "BookingMasterConfigController.listUserSettings",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgUserSetting>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgUserSetting>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:list')"
+      },
+      "post": {
+        "operationId": "BookingMasterConfigController.saveUserSetting",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.UserSettingSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgUserSetting>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgUserSetting>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      }
+    },
+    "/api/booking/master-configs/user-settings/{id}": {
+      "delete": {
+        "operationId": "BookingMasterConfigController.deleteUserSetting",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      },
+      "put": {
+        "operationId": "BookingMasterConfigController.updateUserSetting",
+        "tags": [
+          "BookingMasterConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceEnhanceDtos.UserSettingSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgUserSetting>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgUserSetting>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:marketing:write')"
+      }
+    },
+    "/api/booking/open/{resId}": {
+      "delete": {
+        "operationId": "BookingOpenApiController.delete",
+        "tags": [
+          "BookingOpenApiController"
+        ],
+        "parameters": [
+          {
+            "name": "resId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:open:write')"
+      },
+      "get": {
+        "operationId": "BookingOpenApiController.getById",
+        "tags": [
+          "BookingOpenApiController"
+        ],
+        "parameters": [
+          {
+            "name": "resId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:open:read')"
+      }
+    },
+    "/api/booking/open/allocate": {
+      "post": {
+        "operationId": "BookingOpenApiController.allocate",
+        "tags": [
+          "BookingOpenApiController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingWorkbenchDtos.BatchAllocateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingWorkbenchDtos.BatchAllocateResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingWorkbenchDtos.BatchAllocateResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:open:write')"
+      }
+    },
+    "/api/booking/open/apply": {
+      "post": {
+        "operationId": "BookingOpenApiController.apply",
+        "tags": [
+          "BookingOpenApiController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingCoreDtos.BookingSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:open:write')"
+      }
+    },
+    "/api/booking/open/availability": {
+      "post": {
+        "operationId": "BookingOpenApiController.availability",
+        "tags": [
+          "BookingOpenApiController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingDownstreamDtos.OpenApiAvailabilityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingSpaceDtos.DailyFlightQuotaVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingSpaceDtos.DailyFlightQuotaVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:open:read')"
+      }
+    },
+    "/api/booking/open/by-awb": {
+      "get": {
+        "operationId": "BookingOpenApiController.getByAwb",
+        "tags": [
+          "BookingOpenApiController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:open:read')"
+      }
+    },
+    "/api/booking/open/list": {
+      "post": {
+        "operationId": "BookingOpenApiController.list",
+        "tags": [
+          "BookingOpenApiController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingDownstreamDtos.OpenApiListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingCoreDtos.ReservationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingCoreDtos.ReservationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:open:read')"
+      }
+    },
+    "/api/booking/open/sales-policies": {
+      "post": {
+        "operationId": "BookingOpenApiController.salesPolicies",
+        "tags": [
+          "BookingOpenApiController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.RouteSalesPolicyQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:open:read')"
+      }
+    },
+    "/api/booking/overview": {
+      "get": {
+        "operationId": "BookingOverviewController.overview",
+        "tags": [
+          "BookingOverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingDownstreamDtos.BookingOverviewVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingDownstreamDtos.BookingOverviewVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:overview:view')"
+      }
+    },
+    "/api/booking/portal/allocate/batch": {
+      "post": {
+        "operationId": "BookingPortalController.batchAllocate",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingWorkbenchDtos.BatchAllocateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingWorkbenchDtos.BatchAllocateResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingWorkbenchDtos.BatchAllocateResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/portal/allocate/pre-check": {
+      "post": {
+        "operationId": "BookingPortalController.preCheckAllocate",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingWorkbenchDtos.BatchAllocateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<BookingWorkbenchDtos.AllocateRowResult>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingWorkbenchDtos.AllocateRowResult>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/portal/changes": {
+      "get": {
+        "operationId": "BookingPortalController.pageChanges",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingChangeDtos.ChangeRequestVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingChangeDtos.ChangeRequestVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/portal/changes/submit": {
+      "post": {
+        "operationId": "BookingPortalController.submitChange",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingChangeDtos.SubmitChangeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingChangeDtos.SubmitChangeResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingChangeDtos.SubmitChangeResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/portal/notifications": {
+      "get": {
+        "operationId": "BookingPortalController.pageNotifications",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingDownstreamDtos.PortalNotificationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingDownstreamDtos.PortalNotificationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/portal/notifications/{id}/read": {
+      "put": {
+        "operationId": "BookingPortalController.markRead",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/portal/profile": {
+      "get": {
+        "operationId": "BookingPortalController.profile",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingDownstreamDtos.AgentPortalProfileVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingDownstreamDtos.AgentPortalProfileVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/portal/rates/simulate": {
+      "post": {
+        "operationId": "BookingPortalController.simulateRate",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InternalServiceContracts.RateCalcQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InternalServiceContracts.RateCalcResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InternalServiceContracts.RateCalcResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/portal/reservations": {
+      "get": {
+        "operationId": "BookingPortalController.pageReservations",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingCoreDtos.ReservationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingCoreDtos.ReservationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      },
+      "post": {
+        "operationId": "BookingPortalController.createReservation",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingCoreDtos.BookingSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/portal/reservations/{id}": {
+      "delete": {
+        "operationId": "BookingPortalController.deleteReservation",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      },
+      "get": {
+        "operationId": "BookingPortalController.getReservation",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      },
+      "put": {
+        "operationId": "BookingPortalController.updateReservation",
+        "tags": [
+          "BookingPortalController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingCoreDtos.BookingSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:portal:access')"
+      }
+    },
+    "/api/booking/pull-goods": {
+      "get": {
+        "operationId": "PullGoodsController.pagePullGoods",
+        "tags": [
+          "PullGoodsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingDownstreamDtos.PullGoodsItemVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingDownstreamDtos.PullGoodsItemVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:pull-goods:list')"
+      },
+      "post": {
+        "operationId": "PullGoodsController.savePullGoods",
+        "tags": [
+          "PullGoodsController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingDownstreamDtos.SavePullGoodsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<BookingDownstreamDtos.PullGoodsItemVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingDownstreamDtos.PullGoodsItemVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:pull-goods:save')"
+      }
+    },
+    "/api/booking/pull-goods/{id}": {
+      "delete": {
+        "operationId": "PullGoodsController.deletePullGoods",
+        "tags": [
+          "PullGoodsController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:pull-goods:delete')"
+      }
+    },
+    "/api/booking/pull-goods/by-board/{boardNo}": {
+      "delete": {
+        "operationId": "PullGoodsController.deleteByBoardNo",
+        "tags": [
+          "PullGoodsController"
+        ],
+        "parameters": [
+          {
+            "name": "boardNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Integer>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Integer>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:pull-goods:delete')"
+      }
+    },
+    "/api/booking/pull-goods/by-uld": {
+      "get": {
+        "operationId": "PullGoodsController.listGroupedByUld",
+        "tags": [
+          "PullGoodsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BookingExecutionDtos.PullGoodsUldGroupVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingExecutionDtos.PullGoodsUldGroupVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:pull-goods:list')"
+      }
+    },
+    "/api/booking/pull-goods/by-uld-awb": {
+      "delete": {
+        "operationId": "PullGoodsController.deleteByUldAndAwb",
+        "tags": [
+          "PullGoodsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Integer>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Integer>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:pull-goods:delete')"
+      }
+    },
+    "/api/booking/reservations": {
+      "get": {
+        "operationId": "BookingController.page",
+        "tags": [
+          "BookingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingCoreDtos.ReservationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingCoreDtos.ReservationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:reservation:list')"
+      },
+      "post": {
+        "operationId": "BookingController.create",
+        "tags": [
+          "BookingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingCoreDtos.BookingSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:reservation:create')"
+      }
+    },
+    "/api/booking/reservations/{id}": {
+      "delete": {
+        "operationId": "BookingController.delete",
+        "tags": [
+          "BookingController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:reservation:delete')"
+      },
+      "get": {
+        "operationId": "BookingController.detail",
+        "tags": [
+          "BookingController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:reservation:list')"
+      },
+      "put": {
+        "operationId": "BookingController.update",
+        "tags": [
+          "BookingController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingCoreDtos.BookingSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:reservation:update')"
+      }
+    },
+    "/api/booking/reservations/est-pull-weight": {
+      "post": {
+        "operationId": "BookingController.updateEstPullWeight",
+        "tags": [
+          "BookingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingCoreDtos.EstPullWeightRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:reservation:update')"
+      }
+    },
+    "/api/booking/reservations/flight-times": {
+      "get": {
+        "operationId": "BookingController.getFlightTimes",
+        "tags": [
+          "BookingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<Map<String, Object>>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<Map<String, Object>>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:reservation:list')"
+      }
+    },
+    "/api/booking/reservations/pre-create": {
+      "get": {
+        "operationId": "BookingController.preCreate",
+        "tags": [
+          "BookingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, Object>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, Object>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:reservation:list')"
+      }
+    },
+    "/api/booking/rules/approve-rules": {
+      "get": {
+        "operationId": "BookingRuleConfigController.listApproveRules",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgApproveRule>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgApproveRule>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingRuleConfigController.createApproveRule",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.ApproveRuleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgApproveRule>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgApproveRule>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/rules/approve-rules/{id}": {
+      "delete": {
+        "operationId": "BookingRuleConfigController.deleteApproveRule",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingRuleConfigController.updateApproveRule",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.ApproveRuleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgApproveRule>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgApproveRule>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/rules/auto-confirm-rules": {
+      "get": {
+        "operationId": "BookingRuleConfigController.listAutoConfirmRules",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgAutoConfirmRule>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgAutoConfirmRule>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingRuleConfigController.createAutoConfirmRule",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.AutoConfirmRuleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgAutoConfirmRule>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgAutoConfirmRule>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/rules/auto-confirm-rules/{id}": {
+      "delete": {
+        "operationId": "BookingRuleConfigController.deleteAutoConfirmRule",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingRuleConfigController.updateAutoConfirmRule",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.AutoConfirmRuleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgAutoConfirmRule>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgAutoConfirmRule>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/rules/charter-cabins": {
+      "get": {
+        "operationId": "BookingRuleConfigController.listCharterCabins",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgCharterCabin>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgCharterCabin>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingRuleConfigController.createCharterCabin",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.CharterCabinSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgCharterCabin>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgCharterCabin>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/rules/charter-cabins/{id}": {
+      "delete": {
+        "operationId": "BookingRuleConfigController.deleteCharterCabin",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingRuleConfigController.updateCharterCabin",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.CharterCabinSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgCharterCabin>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgCharterCabin>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/rules/embargoes": {
+      "get": {
+        "operationId": "BookingRuleConfigController.listEmbargoes",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgEmbargoRule>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgEmbargoRule>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "post": {
+        "operationId": "BookingRuleConfigController.createEmbargo",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.EmbargoRuleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgEmbargoRule>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgEmbargoRule>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/rules/embargoes/{id}": {
+      "delete": {
+        "operationId": "BookingRuleConfigController.deleteEmbargo",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      },
+      "put": {
+        "operationId": "BookingRuleConfigController.updateEmbargo",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.EmbargoRuleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgEmbargoRule>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgEmbargoRule>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/rules/flags": {
+      "get": {
+        "operationId": "BookingRuleConfigController.listFlags",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgConfigFlag>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgConfigFlag>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:list')"
+      },
+      "put": {
+        "operationId": "BookingRuleConfigController.toggleFlag",
+        "tags": [
+          "BookingRuleConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.ConfigFlagToggleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BkgConfigFlag>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BkgConfigFlag>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:rule:write')"
+      }
+    },
+    "/api/booking/space/auto-init": {
+      "post": {
+        "operationId": "SpacePresetController.triggerAutoInit",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingSpaceDtos.FlightInitResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingSpaceDtos.FlightInitResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:rebuild')"
+      }
+    },
+    "/api/booking/space/daily-flights": {
+      "get": {
+        "operationId": "SpacePresetController.pageDailyFlights",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingSpaceDtos.DailyFlightQuotaVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingSpaceDtos.DailyFlightQuotaVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:list')"
+      }
+    },
+    "/api/booking/space/init-logs": {
+      "get": {
+        "operationId": "SpacePresetController.listInitLogs",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BkgFlightInitLog>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BkgFlightInitLog>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:list')"
+      }
+    },
+    "/api/booking/space/preset-switches": {
+      "get": {
+        "operationId": "SpacePresetController.listPresets",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BookingSpaceDtos.PresetSpSwitchVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BookingSpaceDtos.PresetSpSwitchVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:list')"
+      },
+      "post": {
+        "operationId": "SpacePresetController.createPreset",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.PresetSpSwitchSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingSpaceDtos.PresetSpSwitchVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingSpaceDtos.PresetSpSwitchVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:preset-save')"
+      }
+    },
+    "/api/booking/space/preset-switches/{id}": {
+      "delete": {
+        "operationId": "SpacePresetController.deletePreset",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:preset-save')"
+      },
+      "put": {
+        "operationId": "SpacePresetController.updatePreset",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.PresetSpSwitchSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingSpaceDtos.PresetSpSwitchVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingSpaceDtos.PresetSpSwitchVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:preset-save')"
+      }
+    },
+    "/api/booking/space/preset-switches/{id}/submit": {
+      "post": {
+        "operationId": "SpacePresetController.submitPresetApproval",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingSpaceDtos.PresetSpSwitchVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingSpaceDtos.PresetSpSwitchVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:preset-save')"
+      }
+    },
+    "/api/booking/space/quota-logs": {
+      "get": {
+        "operationId": "SpacePresetController.pageQuotaLogs",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BkgFlightQuotaLog>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BkgFlightQuotaLog>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:list')"
+      }
+    },
+    "/api/booking/space/rebuild-airport": {
+      "post": {
+        "operationId": "SpacePresetController.rebuildAirport",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.ManualRebuildAirportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingSpaceDtos.FlightInitResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingSpaceDtos.FlightInitResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:rebuild')"
+      }
+    },
+    "/api/booking/space/rebuild-flight": {
+      "post": {
+        "operationId": "SpacePresetController.rebuildFlight",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.ManualRebuildFlightRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingSpaceDtos.FlightInitResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingSpaceDtos.FlightInitResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:rebuild')"
+      }
+    },
+    "/api/booking/space/sales-policies": {
+      "post": {
+        "operationId": "SpacePresetController.selectSalesPolicies",
+        "tags": [
+          "SpacePresetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingSpaceDtos.RouteSalesPolicyQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:space:list')"
+      }
+    },
+    "/api/booking/stock/simulate-from-booking": {
+      "post": {
+        "operationId": "PullGoodsController.simulateFromBooking",
+        "tags": [
+          "PullGoodsController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingDownstreamDtos.SimulatePullFromBookingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingDownstreamDtos.CargoStockUldVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingDownstreamDtos.CargoStockUldVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:pull-goods:save')"
+      }
+    },
+    "/api/booking/stock/ulds": {
+      "get": {
+        "operationId": "PullGoodsController.pageStock",
+        "tags": [
+          "PullGoodsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingDownstreamDtos.CargoStockUldVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingDownstreamDtos.CargoStockUldVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:pull-goods:list')"
+      },
+      "post": {
+        "operationId": "PullGoodsController.createStock",
+        "tags": [
+          "PullGoodsController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingDownstreamDtos.CreateCargoStockRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingDownstreamDtos.CargoStockUldVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingDownstreamDtos.CargoStockUldVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:pull-goods:save')"
+      }
+    },
+    "/api/booking/trucks": {
+      "get": {
+        "operationId": "TruckController.page",
+        "tags": [
+          "TruckController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingExecutionDtos.TruckVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingExecutionDtos.TruckVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:truck:list')"
+      },
+      "post": {
+        "operationId": "TruckController.create",
+        "tags": [
+          "TruckController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingExecutionDtos.TruckSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingExecutionDtos.TruckVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingExecutionDtos.TruckVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:truck:write')"
+      }
+    },
+    "/api/booking/trucks/{id}": {
+      "delete": {
+        "operationId": "TruckController.delete",
+        "tags": [
+          "TruckController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:truck:write')"
+      },
+      "get": {
+        "operationId": "TruckController.detail",
+        "tags": [
+          "TruckController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BookingExecutionDtos.TruckVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingExecutionDtos.TruckVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:truck:list')"
+      },
+      "put": {
+        "operationId": "TruckController.update",
+        "tags": [
+          "TruckController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingExecutionDtos.TruckSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingExecutionDtos.TruckVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingExecutionDtos.TruckVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:truck:write')"
+      }
+    },
+    "/api/booking/uld-transfer": {
+      "get": {
+        "operationId": "BookingUldTransferController.page",
+        "tags": [
+          "BookingUldTransferController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<BookingCoreDtos.ReservationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<BookingCoreDtos.ReservationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:uld-transfer:list')"
+      },
+      "post": {
+        "operationId": "BookingUldTransferController.create",
+        "tags": [
+          "BookingUldTransferController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BookingCoreDtos.BookingSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BookingCoreDtos.ReservationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BookingCoreDtos.ReservationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('booking:uld-transfer:write')"
+      }
+    }
+  }
+}

@@ -1,0 +1,2272 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack procurement API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-procurement",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/internal/procurement/goods-receipt/asset-candidates": {
+      "get": {
+        "operationId": "InternalAssetCandidateController.assetCandidates",
+        "tags": [
+          "InternalAssetCandidateController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<GoodsReceiptViews.AssetCandidate>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<GoodsReceiptViews.AssetCandidate>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/procurement/purchase-orders/{id}/match-context": {
+      "get": {
+        "operationId": "InternalPurchaseOrderController.matchContext",
+        "tags": [
+          "InternalPurchaseOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PurchaseReturnViews.MatchContextVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseReturnViews.MatchContextVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/procurement/purchase-orders/closing-stock-actions": {
+      "get": {
+        "operationId": "InternalPurchaseOrderController.closingStockActions",
+        "tags": [
+          "InternalPurchaseOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<StockClosingContracts.Summary>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<StockClosingContracts.Summary>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/procurement/purchase-orders/opening-receipts": {
+      "get": {
+        "operationId": "InternalPurchaseOrderController.openingReceipts",
+        "tags": [
+          "InternalPurchaseOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<OrderOpeningDtos.CutoverReceipt>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<OrderOpeningDtos.CutoverReceipt>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/procurement/purchase-orders/return-match-context": {
+      "get": {
+        "operationId": "InternalPurchaseOrderController.returnMatchContext",
+        "tags": [
+          "InternalPurchaseOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PurchaseReturnViews.ReturnMatchContext>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseReturnViews.ReturnMatchContext>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/procurement/rfq/{rfqId}/invitation": {
+      "get": {
+        "operationId": "InternalRfqInvitationController.get",
+        "tags": [
+          "InternalRfqInvitationController"
+        ],
+        "parameters": [
+          {
+            "name": "rfqId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<RfqViews.InternalInvitationDetail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RfqViews.InternalInvitationDetail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/procurement/rfq/invitations": {
+      "get": {
+        "operationId": "InternalRfqInvitationController.list",
+        "tags": [
+          "InternalRfqInvitationController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<RfqViews.InternalInvitationSummary>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<RfqViews.InternalInvitationSummary>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/procurement/suppliers/{supplierId}/performance": {
+      "get": {
+        "operationId": "InternalSupplierPerformanceController.performance",
+        "tags": [
+          "InternalSupplierPerformanceController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ContractDtos.PerformanceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ContractDtos.PerformanceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/procurement/approval-route": {
+      "post": {
+        "operationId": "ApprovalRouteController.create",
+        "tags": [
+          "ApprovalRouteController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ApprovalRouteRequests.CreateRouteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ApprovalRouteViews.RouteVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ApprovalRouteViews.RouteVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:approval-route:create')"
+      }
+    },
+    "/api/procurement/approval-route/{id}": {
+      "delete": {
+        "operationId": "ApprovalRouteController.delete",
+        "tags": [
+          "ApprovalRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:approval-route:delete')"
+      },
+      "put": {
+        "operationId": "ApprovalRouteController.update",
+        "tags": [
+          "ApprovalRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ApprovalRouteRequests.UpdateRouteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ApprovalRouteViews.RouteVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ApprovalRouteViews.RouteVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:approval-route:update')"
+      }
+    },
+    "/api/procurement/approval-route/coverage": {
+      "get": {
+        "operationId": "ApprovalRouteController.coverage",
+        "tags": [
+          "ApprovalRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ApprovalRouteInsightViews.CoverageReport>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ApprovalRouteInsightViews.CoverageReport>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:approval-route:list')"
+      }
+    },
+    "/api/procurement/approval-route/impact": {
+      "get": {
+        "operationId": "ApprovalRouteController.impact",
+        "tags": [
+          "ApprovalRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ApprovalRouteInsightViews.ImpactReport>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ApprovalRouteInsightViews.ImpactReport>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:approval-route:list')"
+      }
+    },
+    "/api/procurement/approval-route/list": {
+      "get": {
+        "operationId": "ApprovalRouteController.list",
+        "tags": [
+          "ApprovalRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<ApprovalRouteViews.RouteVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<ApprovalRouteViews.RouteVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:approval-route:list')"
+      }
+    },
+    "/api/procurement/approval-route/match-preview": {
+      "post": {
+        "operationId": "ApprovalRouteController.matchPreview",
+        "tags": [
+          "ApprovalRouteController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ApprovalRouteInsightRequests.MatchPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ApprovalRouteInsightViews.MatchPreview>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ApprovalRouteInsightViews.MatchPreview>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:approval-route:list')"
+      }
+    },
+    "/api/procurement/approval-route/workflow-options": {
+      "get": {
+        "operationId": "ApprovalRouteController.workflowOptions",
+        "tags": [
+          "ApprovalRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ApprovalRouteInsightViews.WorkflowOption>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ApprovalRouteInsightViews.WorkflowOption>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:approval-route:list')"
+      }
+    },
+    "/api/procurement/contract": {
+      "post": {
+        "operationId": "ContractController.create",
+        "tags": [
+          "ContractController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ContractDtos.CreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ContractDtos.ContractView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ContractDtos.ContractView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:create')"
+      }
+    },
+    "/api/procurement/contract/{id}": {
+      "get": {
+        "operationId": "ContractController.get",
+        "tags": [
+          "ContractController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ContractDtos.ContractView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ContractDtos.ContractView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:list')"
+      }
+    },
+    "/api/procurement/contract/list": {
+      "get": {
+        "operationId": "ContractController.list",
+        "tags": [
+          "ContractController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ContractDtos.ContractView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ContractDtos.ContractView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:list')"
+      }
+    },
+    "/api/procurement/goods-receipt": {
+      "post": {
+        "operationId": "GoodsReceiptController.create",
+        "tags": [
+          "GoodsReceiptController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "GoodsReceiptRequests.CreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<GoodsReceiptViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<GoodsReceiptViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:goods-receipt:create')"
+      }
+    },
+    "/api/procurement/goods-receipt/{id}": {
+      "get": {
+        "operationId": "GoodsReceiptController.get",
+        "tags": [
+          "GoodsReceiptController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<GoodsReceiptViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<GoodsReceiptViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:goods-receipt:list')"
+      }
+    },
+    "/api/procurement/goods-receipt/{id}/confirm": {
+      "post": {
+        "operationId": "GoodsReceiptController.confirm",
+        "tags": [
+          "GoodsReceiptController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "GoodsReceiptRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<GoodsReceiptViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<GoodsReceiptViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:goods-receipt:confirm')"
+      }
+    },
+    "/api/procurement/goods-receipt/{id}/quality-result": {
+      "post": {
+        "operationId": "GoodsReceiptController.qualityResult",
+        "tags": [
+          "GoodsReceiptController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "GoodsReceiptRequests.QualityResultCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<GoodsReceiptViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<GoodsReceiptViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('procurement:goods-receipt:quality', 'procurement:goods-receipt:confirm')"
+      }
+    },
+    "/api/procurement/goods-receipt/list": {
+      "get": {
+        "operationId": "GoodsReceiptController.list",
+        "tags": [
+          "GoodsReceiptController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<GoodsReceiptViews.Summary>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<GoodsReceiptViews.Summary>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:goods-receipt:list')"
+      }
+    },
+    "/api/procurement/goods-receipt/quality-separation": {
+      "get": {
+        "operationId": "GoodsReceiptController.qualitySeparation",
+        "tags": [
+          "GoodsReceiptController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Boolean>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Boolean>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/procurement/material": {
+      "post": {
+        "operationId": "MaterialController.create",
+        "tags": [
+          "MaterialController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MaterialRequests.CreateMaterialRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MaterialViews.MaterialVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MaterialViews.MaterialVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:material:create')"
+      }
+    },
+    "/api/procurement/material/{id}": {
+      "delete": {
+        "operationId": "MaterialController.delete",
+        "tags": [
+          "MaterialController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:material:delete')"
+      },
+      "get": {
+        "operationId": "MaterialController.get",
+        "tags": [
+          "MaterialController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MaterialViews.MaterialVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MaterialViews.MaterialVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:material:list')"
+      },
+      "put": {
+        "operationId": "MaterialController.update",
+        "tags": [
+          "MaterialController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MaterialRequests.UpdateMaterialRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MaterialViews.MaterialVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MaterialViews.MaterialVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:material:update')"
+      }
+    },
+    "/api/procurement/material/category": {
+      "post": {
+        "operationId": "MaterialController.createCategory",
+        "tags": [
+          "MaterialController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MaterialRequests.CreateCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MaterialViews.CategoryVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MaterialViews.CategoryVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:material:create')"
+      }
+    },
+    "/api/procurement/material/category/{id}": {
+      "delete": {
+        "operationId": "MaterialController.deleteCategory",
+        "tags": [
+          "MaterialController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:material:delete')"
+      },
+      "put": {
+        "operationId": "MaterialController.updateCategory",
+        "tags": [
+          "MaterialController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MaterialRequests.UpdateCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MaterialViews.CategoryVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MaterialViews.CategoryVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:material:update')"
+      }
+    },
+    "/api/procurement/material/category/list": {
+      "get": {
+        "operationId": "MaterialController.listCategories",
+        "tags": [
+          "MaterialController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MaterialViews.CategoryVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MaterialViews.CategoryVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:material:list')"
+      }
+    },
+    "/api/procurement/material/list": {
+      "get": {
+        "operationId": "MaterialController.list",
+        "tags": [
+          "MaterialController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<MaterialViews.MaterialVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<MaterialViews.MaterialVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:material:list')"
+      }
+    },
+    "/api/procurement/overview/spend-analysis": {
+      "get": {
+        "operationId": "OverviewController.spendAnalysis",
+        "tags": [
+          "OverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<OverviewViews.SpendItem>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<OverviewViews.SpendItem>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:overview:list')"
+      }
+    },
+    "/api/procurement/overview/summary": {
+      "get": {
+        "operationId": "OverviewController.summary",
+        "tags": [
+          "OverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OverviewViews.Summary>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OverviewViews.Summary>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:overview:list')"
+      }
+    },
+    "/api/procurement/purchase-order/{id}": {
+      "delete": {
+        "operationId": "PurchaseOrderController.delete",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:delete')"
+      },
+      "get": {
+        "operationId": "PurchaseOrderController.get",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PurchaseOrderViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseOrderViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:list')"
+      },
+      "put": {
+        "operationId": "PurchaseOrderController.update",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PurchaseOrderRequests.UpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PurchaseOrderViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseOrderViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:update')"
+      }
+    },
+    "/api/procurement/purchase-order/{id}/cancel": {
+      "post": {
+        "operationId": "PurchaseOrderController.cancel",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PurchaseOrderRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PurchaseOrderViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseOrderViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:cancel')"
+      }
+    },
+    "/api/procurement/purchase-order/{id}/close": {
+      "post": {
+        "operationId": "PurchaseOrderController.close",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PurchaseOrderRequests.CloseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PurchaseOrderViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseOrderViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:close')"
+      }
+    },
+    "/api/procurement/purchase-order/{id}/confirm": {
+      "post": {
+        "operationId": "PurchaseOrderController.confirm",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PurchaseOrderRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PurchaseOrderViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseOrderViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:confirm')"
+      }
+    },
+    "/api/procurement/purchase-order/{id}/quantities": {
+      "get": {
+        "operationId": "PurchaseOrderController.quantities",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<com.omni.procurement.dto.PurchaseReturnViews.MatchContextVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<com.omni.procurement.dto.PurchaseReturnViews.MatchContextVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:list')"
+      }
+    },
+    "/api/procurement/purchase-order/{id}/send": {
+      "post": {
+        "operationId": "PurchaseOrderController.send",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PurchaseOrderRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PurchaseOrderViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseOrderViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:send')"
+      }
+    },
+    "/api/procurement/purchase-order/direct": {
+      "post": {
+        "operationId": "PurchaseOrderController.createDirect",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PurchaseOrderRequests.DirectCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PurchaseOrderViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseOrderViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:create')"
+      }
+    },
+    "/api/procurement/purchase-order/list": {
+      "get": {
+        "operationId": "PurchaseOrderController.list",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PurchaseOrderViews.Summary>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PurchaseOrderViews.Summary>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:list')"
+      }
+    },
+    "/api/procurement/purchase-order/opening": {
+      "get": {
+        "operationId": "PurchaseOrderController.openingReceipt",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OrderOpeningDtos.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OrderOpeningDtos.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:opening')"
+      },
+      "post": {
+        "operationId": "PurchaseOrderController.importOpening",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OrderOpeningDtos.Batch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<OrderOpeningDtos.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OrderOpeningDtos.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-order:opening')"
+      }
+    },
+    "/api/procurement/purchase-order/tax-configurations": {
+      "get": {
+        "operationId": "PurchaseOrderController.taxConfigurations",
+        "tags": [
+          "PurchaseOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<TaxConfigurationContracts.Version>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<TaxConfigurationContracts.Version>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('procurement:purchase-order:create','procurement:purchase-order:update')"
+      }
+    },
+    "/api/procurement/purchase-return": {
+      "post": {
+        "operationId": "PurchaseReturnController.create",
+        "tags": [
+          "PurchaseReturnController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PurchaseReturnRequests.CreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PurchaseReturnViews.ReturnVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PurchaseReturnViews.ReturnVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-return:create')"
+      }
+    },
+    "/api/procurement/purchase-return/list": {
+      "get": {
+        "operationId": "PurchaseReturnController.list",
+        "tags": [
+          "PurchaseReturnController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PurchaseReturnViews.ReturnVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PurchaseReturnViews.ReturnVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:purchase-return:list')"
+      }
+    },
+    "/api/procurement/requisition": {
+      "post": {
+        "operationId": "RequisitionController.create",
+        "tags": [
+          "RequisitionController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RequisitionRequests.CreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RequisitionViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RequisitionViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:requisition:create')"
+      }
+    },
+    "/api/procurement/requisition/{id}": {
+      "delete": {
+        "operationId": "RequisitionController.delete",
+        "tags": [
+          "RequisitionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:requisition:delete')"
+      },
+      "get": {
+        "operationId": "RequisitionController.get",
+        "tags": [
+          "RequisitionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<RequisitionViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RequisitionViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:requisition:list')"
+      },
+      "put": {
+        "operationId": "RequisitionController.update",
+        "tags": [
+          "RequisitionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RequisitionRequests.UpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RequisitionViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RequisitionViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:requisition:update')"
+      }
+    },
+    "/api/procurement/requisition/{id}/approval-view": {
+      "get": {
+        "operationId": "RequisitionController.approvalView",
+        "tags": [
+          "RequisitionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<RequisitionViews.ApprovalView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RequisitionViews.ApprovalView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:requisition:approve')"
+      }
+    },
+    "/api/procurement/requisition/{id}/cancel": {
+      "post": {
+        "operationId": "RequisitionController.cancel",
+        "tags": [
+          "RequisitionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RequisitionRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RequisitionViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RequisitionViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:requisition:cancel')"
+      }
+    },
+    "/api/procurement/requisition/{id}/retry-start": {
+      "post": {
+        "operationId": "RequisitionController.retryStart",
+        "tags": [
+          "RequisitionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RequisitionRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RequisitionViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RequisitionViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:requisition:submit')"
+      }
+    },
+    "/api/procurement/requisition/{id}/submit": {
+      "post": {
+        "operationId": "RequisitionController.submit",
+        "tags": [
+          "RequisitionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RequisitionRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RequisitionViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RequisitionViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:requisition:submit')"
+      }
+    },
+    "/api/procurement/requisition/list": {
+      "get": {
+        "operationId": "RequisitionController.list",
+        "tags": [
+          "RequisitionController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<RequisitionViews.Summary>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<RequisitionViews.Summary>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:requisition:list')"
+      }
+    },
+    "/api/procurement/rfq": {
+      "post": {
+        "operationId": "RfqController.create",
+        "tags": [
+          "RfqController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RfqRequests.CreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RfqViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RfqViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:rfq:create')"
+      }
+    },
+    "/api/procurement/rfq/{id}": {
+      "delete": {
+        "operationId": "RfqController.delete",
+        "tags": [
+          "RfqController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:rfq:delete')"
+      },
+      "get": {
+        "operationId": "RfqController.get",
+        "tags": [
+          "RfqController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<RfqViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RfqViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:rfq:list')"
+      },
+      "put": {
+        "operationId": "RfqController.update",
+        "tags": [
+          "RfqController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RfqRequests.UpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RfqViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RfqViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:rfq:update')"
+      }
+    },
+    "/api/procurement/rfq/{id}/award": {
+      "post": {
+        "operationId": "RfqController.award",
+        "tags": [
+          "RfqController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RfqRequests.AwardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RfqViews.AwardResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RfqViews.AwardResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:rfq:award')"
+      }
+    },
+    "/api/procurement/rfq/{id}/cancel": {
+      "post": {
+        "operationId": "RfqController.cancel",
+        "tags": [
+          "RfqController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RfqRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RfqViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RfqViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:rfq:cancel')"
+      }
+    },
+    "/api/procurement/rfq/{id}/comparison": {
+      "get": {
+        "operationId": "RfqController.comparison",
+        "tags": [
+          "RfqController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PurchaseOrderContracts.QuotationSnapshot>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PurchaseOrderContracts.QuotationSnapshot>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:rfq:list')"
+      }
+    },
+    "/api/procurement/rfq/{id}/send": {
+      "post": {
+        "operationId": "RfqController.send",
+        "tags": [
+          "RfqController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RfqRequests.VersionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<RfqViews.Detail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<RfqViews.Detail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:rfq:send')"
+      }
+    },
+    "/api/procurement/rfq/list": {
+      "get": {
+        "operationId": "RfqController.list",
+        "tags": [
+          "RfqController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<RfqViews.Summary>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<RfqViews.Summary>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('procurement:rfq:list')"
+      }
+    },
+    "/api/procurement/rfq/supplier-options": {
+      "get": {
+        "operationId": "RfqController.supplierOptions",
+        "tags": [
+          "RfqController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<RfqViews.SupplierOption>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<RfqViews.SupplierOption>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('procurement:rfq:create', 'procurement:rfq:list')"
+      }
+    }
+  }
+}

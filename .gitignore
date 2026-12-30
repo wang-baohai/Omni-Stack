@@ -72,7 +72,11 @@ playwright-report/
 .qoder/**/main-stack-mysqldump*.sql
 .qoder/**/*.sql.gz
 
-# 本地 AI 工具目录统一排除（共享 AI 资产均维护于 /ai 目录）
+# 本地 AI 工具派生目录统一排除（共享 AI 资产均维护于 /ai 目录）
 .workbuddy-ai/
 .qoder/
 .agents/
+.claude/
+.cursor/
+CLAUDE.md
+.github/copilot-instructions.md

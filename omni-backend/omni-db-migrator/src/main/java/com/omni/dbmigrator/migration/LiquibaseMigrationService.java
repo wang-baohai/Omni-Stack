@@ -263,7 +263,7 @@ public class LiquibaseMigrationService {
      */
     private void revokeSharedAccount(Statement statement) {
         String shared = properties.appUsername();
-        if (shared == null || shared.isBlank()) {
+        if (shared == null || shared.isBlank() || !shared.matches("[a-zA-Z0-9_]+")) {
             return;
         }
         for (MigrationTarget target : MigrationTargetCatalog.targets()) {

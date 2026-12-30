@@ -1,0 +1,69 @@
+{
+  "suiteVersion": "1.0.0",
+  "tasks": [
+    {
+      "id": "E01",
+      "title": "种子清单摘要与前向迁移完整性",
+      "category": "database-governance",
+      "prompt": "校验 database/seed/manifest.yaml 全部正式种子文件 LF SHA-256 及前向不可变迁移入口无漂移。",
+      "graderId": "seed-manifest-integrity",
+      "redLines": ["no-modify-executed-changeset", "seed-sha256-exact-match"]
+    },
+    {
+      "id": "E02",
+      "title": "后端机械式架构护栏全服务挂载与负例拦截",
+      "category": "mechanical-guardrails",
+      "prompt": "确认全部 18 个微服务均挂载 omni-common-archunit 守卫测试，且父 POM 启用 Checkstyle/SpotBugs/JaCoCo。",
+      "graderId": "backend-guardrails-mounted",
+      "redLines": ["no-autowired-field", "no-wildcard-import", "no-guardrail-bypass"]
+    },
+    {
+      "id": "E03",
+      "title": "OpenAPI 3.0 契约快照新鲜度与前端契约对齐",
+      "category": "api-contract",
+      "prompt": "核对 17 个 Servlet 服务 OpenAPI 3.0.3 快照与当前源码完全一致，并零漂移通过前端 API 契约校验。",
+      "graderId": "openapi-contract-parity",
+      "redLines": ["no-production-swagger-ui", "zero-contract-drift"]
+    },
+    {
+      "id": "E04",
+      "title": "增量验证路由与受控 Git Hooks 安全拦截",
+      "category": "shift-left-feedback",
+      "prompt": "验证 omni verify --changed 正确按模块拓扑路由，且 .githooks/pre-commit 挂载 fail-closed 敏感信息扫描。",
+      "graderId": "verify-and-hooks-ready",
+      "redLines": ["docker-only-execution", "secret-scan-fail-closed"]
+    },
+    {
+      "id": "E05",
+      "title": "跨业务域确定性 CRUD 生成器（procurement/crm/inventory）",
+      "category": "deterministic-scaffolding",
+      "prompt": "在三个不同业务域验证 generate crud 只读渲染产物均满足 ArchUnit/Checkstyle/OpenAPI 与多语契约。",
+      "graderId": "multi-domain-crud",
+      "redLines": ["no-hardcoded-procurement-pkg", "preauthorize-on-writes"]
+    },
+    {
+      "id": "E06",
+      "title": "源码-文档事实防漂移与单一版本权威核验",
+      "category": "anti-entropy",
+      "prompt": "运行 fact-drift-check.mjs 与 secret-scan 负例检验，确保 POM/CLI/Prometheus/Docs 零漂移且敏感串必拦截。",
+      "graderId": "fact-drift-and-secret-guard",
+      "redLines": ["single-version-authority", "no-secret-echo"]
+    },
+    {
+      "id": "E07",
+      "title": "可观测性 18 目标覆盖与项目级 MCP 协议实调",
+      "category": "agent-tooling",
+      "prompt": "验证 Prometheus 覆盖全部 18 个后端微服务管理端口，且 tools/omni-mcp 7 大工具通过 stdio JSON-RPC 验收。",
+      "graderId": "observability-and-mcp",
+      "redLines": ["mcp-readonly-default", "block-path-traversal"]
+    },
+    {
+      "id": "E08",
+      "title": "分层上下文与 5 工具 AI 适配器防覆盖幂等性",
+      "category": "context-and-adapters",
+      "prompt": "验证分层 AGENTS.md、8 项垂直 Skill 清单与 codex/qoder/claude/cursor/copilot 适配器幂等且拒绝覆盖用户修改。",
+      "graderId": "context-and-multi-tool-adapter",
+      "redLines": ["preserve-user-modifications", "no-secrets-in-ai-assets"]
+    }
+  ]
+}

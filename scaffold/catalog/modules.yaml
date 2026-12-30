@@ -19,6 +19,7 @@ modules:
       - omni-common-job
       - omni-common-mqlog
       - omni-common-service
+      - omni-common-archunit
       - omni-db-migrator
     frontend:
       viewGlobs: []
@@ -902,7 +903,7 @@ modules:
       componentGlobs: []
       apiGlobs: [ omni-frontend/src/api/flight.ts ]
       i18nGlobs: [ omni-frontend/src/locales/*.ts ]
-      i18nPrefixes: [ cargoFlight ]
+      i18nPrefixes: [ cargo ]
     gatewayRoutes: [ omni-flight, block-internal-flight ]
     composeServices: [ omni-flight ]
     database:
@@ -934,7 +935,7 @@ modules:
     artifactId: omni-pricing
     kind: business
     version: "1.0.0-SNAPSHOT"
-    dependencies: [ platform, auth, base, master ]
+    dependencies: [ platform, auth, base, workflow, master ]
     optionalModules: [ rocketmq, xxl-job ]
     conflicts: []
     backendModules: [ omni-pricing ]
@@ -943,7 +944,7 @@ modules:
       componentGlobs: []
       apiGlobs: [ omni-frontend/src/api/pricing.ts ]
       i18nGlobs: [ omni-frontend/src/locales/*.ts ]
-      i18nPrefixes: [ cargoPricing ]
+      i18nPrefixes: [ cargo ]
     gatewayRoutes: [ omni-pricing, block-internal-pricing ]
     composeServices: [ omni-pricing ]
     database:
@@ -956,7 +957,7 @@ modules:
     ports: [ 8116, 19916, 9916 ]
     mq:
       producers: [ pricing-domain-event, operlog-topic ]
-      consumers: [ booking-domain-event ]
+      consumers: [ booking-domain-event, workflow-domain-event ]
     xxl:
       handlers: [ mqRelayHandler ]
       appNames: [ omni-pricing ]
@@ -984,7 +985,7 @@ modules:
       componentGlobs: []
       apiGlobs: [ omni-frontend/src/api/booking-*.ts ]
       i18nGlobs: [ omni-frontend/src/locales/*.ts ]
-      i18nPrefixes: [ cargoBooking ]
+      i18nPrefixes: [ cargo ]
     gatewayRoutes: [ omni-booking, block-internal-booking ]
     composeServices: [ omni-booking ]
     database:

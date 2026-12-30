@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  Omni-Stack 机械式静态护栏 Checkstyle 配置（WP-H02-S01）。
+  严格映射 AGENTS.md 后端硬约束：
+  1. 禁止通配符导入（仅放行 org.springframework.web.bind.annotation.*）；
+  2. 禁止代码调用 System.out / System.err / printStackTrace()；
+  3. TODO 注释必须声明 // TODO: [module] 前缀；
+  4. 禁止 sun.* 非法内部 API 导入。
+-->
+<module name="Checker">
+    <property name="charset" value="UTF-8"/>
+    <property name="severity" value="error"/>
+    <property name="fileExtensions" value="java"/>
+
+    <module name="RegexpSingleline">
+        <property name="format" value="//\s*TODO(?!:\s*\[[a-z0-9-]+\]\s+)"/>
+        <property name="message" value="TODO 必须遵循格式 // TODO: [module] description。"/>
+    </module>
+
+    <module name="TreeWalker">
+        <module name="AvoidStarImport">
+            <property name="excludes" value="org.springframework.web.bind.annotation"/>
+        </module>
+        <module name="IllegalImport"/>
+        <module name="RegexpSinglelineJava">
+            <property name="format" value="\bSystem\.(out|err)\.(print|println|printf)\s*\("/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="禁止使用 System.out/System.err，请改用 @Slf4j 参数化日志。"/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="format" value="\.printStackTrace\s*\("/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="禁止使用 printStackTrace()，请改用 @Slf4j 记录异常日志。"/>
+        </module>
+    </module>
+</module>

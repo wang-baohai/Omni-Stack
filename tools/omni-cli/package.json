@@ -29,8 +29,9 @@
     "ui:i18n:check": "node scripts/ui-i18n-audit.mjs --check",
     "docs:quality": "node scripts/docs-quality.mjs",
     "docs:sensitive:check": "node scripts/docs-quality.mjs --scope=sensitive",
+    "fact:drift:check": "node scripts/fact-drift-check.mjs",
     "secret:scan": "node scripts/secret-scan.mjs",
-    "test:quality-gates": "node scripts/docs-quality.mjs --scope=links && node scripts/docs-quality.mjs --scope=i18n && node scripts/docs-quality.mjs --scope=screenshots && node scripts/docs-quality.mjs --scope=sensitive && node scripts/docs-quality.mjs --scope=readme && node scripts/docs-review-queue.mjs",
+    "test:quality-gates": "node scripts/docs-quality.mjs --scope=links && node scripts/docs-quality.mjs --scope=i18n && node scripts/docs-quality.mjs --scope=screenshots && node scripts/docs-quality.mjs --scope=sensitive && node scripts/docs-quality.mjs --scope=readme && node scripts/fact-drift-check.mjs && node scripts/docs-review-queue.mjs",
     "test:quality-runtime": "node scripts/quality-runtime-runner.mjs",
     "dev": "tsx src/cli.ts",
     "docs:source-digests:refresh": "node scripts/refresh-source-digests.mjs"

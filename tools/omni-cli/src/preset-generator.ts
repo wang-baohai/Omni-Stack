@@ -33,7 +33,7 @@ const SOURCE_VERSION = '1.0.0-SNAPSHOT';
 const DIGEST_PATTERN = /^[0-9a-f]{64}$/;
 // WP-011 S15 修正：.candidate-worktrees 是仓内嵌套的历史候选快照（内含整仓副本与本机绝对路径证据），
 // 不得进入生成物；否则生成项目体积膨胀且携带与本交付无关的旧证据路径。
-const IGNORED_SEGMENTS = new Set(['.git', '.qoder', '.agents', '.codex', '.idea', '.candidate-worktrees', '.artifacts', '.work', 'node_modules', 'target', 'dist']);
+const IGNORED_SEGMENTS = new Set(['.git', '.qoder', '.agents', '.codex', '.claude', '.cursor', '.idea', '.candidate-worktrees', '.artifacts', '.work', 'node_modules', 'target', 'dist']);
 
 // WP-011 R03 返修：排除历史 WP 专用调试脚本与旧 E2E 工具，避免生成项目携带本机绝对路径与旧栈引用。
 // 命中项：scripts/wp008-f/、scripts/wp009/、scripts/wp010/（WP-008/009/010 一次性调试工具，含旧 project 名）；
@@ -62,7 +62,7 @@ const GENERATED_SUBPATH_EXCLUDES = [
  * 绝对路径与旧栈容器名。生成项目只拿下列正式交付入口，AC16“不依赖/不透传源仓库本机资源”才有意义。
  */
 const DELIVERABLE_ROOT_DIRS = new Set([
-  'ai', 'database', 'docker', 'docs', 'observability', 'omni-backend', 'omni-frontend', 'scaffold', 'scripts', 'tools',
+  '.githooks', 'ai', 'contracts', 'database', 'docker', 'docs', 'observability', 'omni-backend', 'omni-frontend', 'scaffold', 'scripts', 'tools',
 ]);
 const DELIVERABLE_ROOT_FILES = new Set([
   '.dockerignore', '.env.example', '.gitignore', 'AGENTS.md', 'LICENSE', 'CHANGELOG.md',

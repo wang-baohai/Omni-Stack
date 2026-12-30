@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { parseDocument } from 'yaml';
+import { loadCatalog } from './catalog.js';
 import { CliError } from './errors.js';
 import { loadCrudSpec } from './crud-spec.js';
 import type {
@@ -15,10 +16,10 @@ import type {
   RenderedCrudGeneration,
 } from './types.js';
 
-export const CRUD_GENERATOR_VERSION = '0.1.0';
-export const CRUD_TEMPLATE_VERSION = '1.1.1';
+export const CRUD_GENERATOR_VERSION = '0.2.0';
+export const CRUD_TEMPLATE_VERSION = '1.2.0';
 
-const SUPPORTED_MODULES = {
+const DEFAULT_CONVENTIONS: Record<string, ModuleConvention> = {
   procurement: {
     artifactId: 'omni-procurement',
     javaPackage: 'com.omni.procurement',
@@ -26,16 +27,20 @@ const SUPPORTED_MODULES = {
     tenantEntity: 'ProcTenantEntity',
     pageQuery: 'ProcPageQuery',
     auditSupport: 'ProcAuditSupport',
+    dataScopeHandler: 'ProcDataPermissionHandler',
+    standaloneBase: false,
   },
-} as const;
+};
 
 interface ModuleConvention {
   artifactId: string;
   javaPackage: string;
   entityPrefix: string;
-  tenantEntity: string;
-  pageQuery: string;
-  auditSupport: string;
+  tenantEntity?: string;
+  pageQuery?: string;
+  auditSupport?: string;
+  dataScopeHandler?: string;
+  standaloneBase: boolean;
 }
 
 interface CrudContext {
@@ -87,9 +92,9 @@ export function renderCrudGeneration(workspaceRoot: string, specFile: string): R
     (content) => insertLocale(content, context, 'ja-JP'));
   addRegistration(changes, registrations, root, 'omni-frontend/src/locales/ko-KR.ts',
     (content) => insertLocale(content, context, 'ko-KR'));
-  if (spec.dataScope) {
+  if (spec.dataScope && convention.dataScopeHandler) {
     addRegistration(changes, registrations, root,
-      `omni-backend/${convention.artifactId}/src/main/java/${context.packagePath}/security/ProcDataPermissionHandler.java`,
+      `omni-backend/${convention.artifactId}/src/main/java/${context.packagePath}/security/${convention.dataScopeHandler}.java`,
       (content) => registerProcurementDataScope(content, context));
   }
 
@@ -113,10 +118,39 @@ export function validateExistingCrud(workspaceRoot: string, specFile: string): C
 }
 
 function resolveConvention(workspaceRoot: string, spec: CrudSpec): ModuleConvention {
-  const convention = SUPPORTED_MODULES[spec.moduleId as keyof typeof SUPPORTED_MODULES];
-  if (convention === undefined) {
-    throw new CliError(`CRUD 生成器尚未验证模块 ${spec.moduleId} 的实体基类和审计约定；当前仅支持 procurement`);
+  const catalog = loadCatalog(workspaceRoot);
+  const mod = catalog.modules.find((item) => item.id === spec.moduleId);
+  if (!mod) throw new CliError(`未知模块：${spec.moduleId}`);
+
+  const presetConv = DEFAULT_CONVENTIONS[spec.moduleId];
+  let convention: ModuleConvention;
+  if (mod.crudTarget) {
+    convention = {
+      artifactId: mod.artifactId,
+      javaPackage: mod.crudTarget.javaPackage,
+      entityPrefix: mod.crudTarget.entityPrefix,
+      ...(mod.crudTarget.tenantEntity ? { tenantEntity: mod.crudTarget.tenantEntity } : {}),
+      ...(mod.crudTarget.pageQuery ? { pageQuery: mod.crudTarget.pageQuery } : {}),
+      ...(mod.crudTarget.auditSupport ? { auditSupport: mod.crudTarget.auditSupport } : {}),
+      ...(mod.crudTarget.dataScopeHandler ? { dataScopeHandler: mod.crudTarget.dataScopeHandler } : {}),
+      standaloneBase: !mod.crudTarget.tenantEntity,
+    };
+  } else if (presetConv) {
+    convention = presetConv;
+  } else {
+    const pomPath = resolve(workspaceRoot, 'omni-backend', mod.artifactId, 'pom.xml');
+    if (!existsSync(pomPath) || !readFileSync(pomPath, 'utf8').includes('omni-common-service')) {
+      throw new CliError(`模块 ${spec.moduleId} 未接入 omni-common-service，无法使用标准 CRUD 生成器`);
+    }
+    const entityPrefix = mod.id.split('-').map((p) => upperFirst(p)).join('');
+    convention = {
+      artifactId: mod.artifactId,
+      javaPackage: `com.omni.${mod.id.replaceAll('-', '.')}`,
+      entityPrefix,
+      standaloneBase: true,
+    };
   }
+
   const moduleRoot = resolve(workspaceRoot, 'omni-backend', convention.artifactId);
   if (!existsSync(moduleRoot) || !statSync(moduleRoot).isDirectory()) {
     throw new CliError(`目标后端模块不存在：${convention.artifactId}`);
@@ -169,9 +203,15 @@ function renderGeneratedFiles(context: CrudContext): GeneratedFile[] {
 }
 
 function renderEntity(context: CrudContext): string {
+  const superClass = context.convention.standaloneBase
+    ? 'BaseEntity'
+    : context.convention.tenantEntity!;
+  const superImport = context.convention.standaloneBase
+    ? 'com.omni.common.core.entity.BaseEntity'
+    : `${context.convention.javaPackage}.entity.${context.convention.tenantEntity}`;
   const imports = new Set<string>([
     'com.baomidou.mybatisplus.annotation.TableName',
-    `${context.convention.javaPackage}.entity.${context.convention.tenantEntity}`,
+    superImport,
     'lombok.Data',
     'lombok.EqualsAndHashCode',
     'java.io.Serial',
@@ -179,10 +219,14 @@ function renderEntity(context: CrudContext): string {
   if (context.spec.optimisticLock) imports.add('com.baomidou.mybatisplus.annotation.Version');
   if (context.spec.logicalDelete) imports.add('com.baomidou.mybatisplus.annotation.TableLogic');
   addJavaTypeImports(imports, context.spec.fields);
-  const fields = context.spec.fields.map((field) => [
+  const fields: string[] = [];
+  if (context.convention.standaloneBase && context.spec.tenant) {
+    fields.push('    /** 租户 ID。 */\n    private Long tenantId;');
+  }
+  fields.push(...context.spec.fields.map((field) => [
     `    /** ${field.comment}。 */`,
     `    private ${field.javaType} ${field.name};`,
-  ].join('\n'));
+  ].join('\n')));
   if (context.spec.owner === 'user' || context.spec.owner === 'user-and-unit') {
     fields.push('    /** 数据负责人用户 ID。 */\n    private Long ownerUserId;');
   }
@@ -191,25 +235,35 @@ function renderEntity(context: CrudContext): string {
   }
   if (context.spec.optimisticLock) fields.push('    /** 乐观锁版本。 */\n    @Version\n    private Integer version;');
   if (context.spec.logicalDelete) fields.push('    /** 逻辑删除标记。 */\n    @TableLogic\n    private Integer deleted;');
-  return `package ${context.convention.javaPackage}.entity;\n\n${javaImports(imports)}\n\n/**\n * ${context.spec.displayName}实体。\n *\n * @generated @omni-stack/cli ${CRUD_GENERATOR_VERSION}，禁止直接修改；修改声明后重新生成。\n */\n@Data\n@EqualsAndHashCode(callSuper = true)\n@TableName("${context.spec.tableName}")\npublic class ${context.entityName} extends ${context.convention.tenantEntity} {\n\n    @Serial\n    private static final long serialVersionUID = 1L;\n\n${fields.join('\n\n')}\n}\n`;
+  return `package ${context.convention.javaPackage}.entity;\n\n${javaImports(imports)}\n\n/**\n * ${context.spec.displayName}实体。\n *\n * @generated @omni-stack/cli ${CRUD_GENERATOR_VERSION}，禁止直接修改；修改声明后重新生成。\n */\n@Data\n@EqualsAndHashCode(callSuper = true)\n@TableName("${context.spec.tableName}")\npublic class ${context.entityName} extends ${superClass} {\n\n    @Serial\n    private static final long serialVersionUID = 1L;\n\n${fields.join('\n\n')}\n}\n`;
 }
 
 function renderQuery(context: CrudContext): string {
+  const usePageQuery = !context.convention.standaloneBase && Boolean(context.convention.pageQuery);
   const imports = new Set<string>([
-    `${context.convention.javaPackage}.dto.${context.convention.pageQuery}`,
     'lombok.Data',
-    'lombok.EqualsAndHashCode',
     'java.io.Serial',
+    ...(usePageQuery
+      ? [`${context.convention.javaPackage}.dto.${context.convention.pageQuery}`, 'lombok.EqualsAndHashCode']
+      : ['java.io.Serializable', 'jakarta.validation.constraints.Max', 'jakarta.validation.constraints.Min']),
   ]);
   addValidationImports(imports, context.spec.fields.filter((field) => field.query), true);
   addJavaTypeImports(imports, context.spec.fields.filter((field) => field.query));
-  const fields = context.spec.fields.filter((field) => field.query).flatMap((field) => {
+  const fields: string[] = [];
+  if (!usePageQuery) {
+    fields.push('    /** 页码。 */\n    @Min(1)\n    private Integer page = 1;');
+    fields.push('    /** 每页条数。 */\n    @Min(1)\n    @Max(200)\n    private Integer size = 10;');
+  }
+  fields.push(...context.spec.fields.filter((field) => field.query).flatMap((field) => {
     if (field.queryOperator === 'between') {
       return [queryField(field, `${field.name}Start`), queryField(field, `${field.name}End`)];
     }
     return [queryField(field, field.name)];
-  });
-  return `package ${context.convention.javaPackage}.dto;\n\n${javaImports(imports)}\n\n/** ${context.spec.displayName}分页查询。 */\n@Data\n@EqualsAndHashCode(callSuper = true)\npublic class ${context.spec.aggregateName}Query extends ${context.convention.pageQuery} {\n\n    @Serial\n    private static final long serialVersionUID = 1L;\n\n${fields.join('\n\n')}\n}\n`;
+  }));
+  const header = usePageQuery
+    ? `@Data\n@EqualsAndHashCode(callSuper = true)\npublic class ${context.spec.aggregateName}Query extends ${context.convention.pageQuery}`
+    : `@Data\npublic class ${context.spec.aggregateName}Query implements Serializable`;
+  return `package ${context.convention.javaPackage}.dto;\n\n${javaImports(imports)}\n\n/** ${context.spec.displayName}分页查询。 */\n${header} {\n\n    @Serial\n    private static final long serialVersionUID = 1L;\n\n${fields.join('\n\n')}\n}\n`;
 }
 
 function renderRequest(context: CrudContext, update: boolean): string {
@@ -269,7 +323,14 @@ function renderServiceImpl(context: CrudContext): string {
   const sortMethod = spec.defaultSort.direction === 'asc' ? 'orderByAsc' : 'orderByDesc';
   const duplicateImport = spec.uniqueConstraints.length > 0 ? 'import org.springframework.dao.DuplicateKeyException;\n' : '';
   const createTryOpen = spec.uniqueConstraints.length > 0 ? '        try {\n            mapper.insert(entity);\n        } catch (DuplicateKeyException exception) {\n            throw new BusinessException(409, "唯一字段组合已存在");\n        }' : '        mapper.insert(entity);';
-  return `package ${context.convention.javaPackage}.service.impl;\n\nimport com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;\nimport com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;\nimport com.baomidou.mybatisplus.extension.plugins.pagination.Page;\nimport com.omni.common.core.exception.BusinessException;\nimport com.omni.common.core.result.PageResult;\nimport com.omni.common.service.identity.ServiceIdentityContext;\nimport ${context.convention.javaPackage}.dto.Create${name}Request;\nimport ${context.convention.javaPackage}.dto.${name}Query;\nimport ${context.convention.javaPackage}.dto.${name}VO;\nimport ${context.convention.javaPackage}.dto.Update${name}Request;\nimport ${context.convention.javaPackage}.entity.${entity};\nimport ${context.convention.javaPackage}.mapper.${entity}Mapper;\nimport ${context.convention.javaPackage}.service.${name}Service;\nimport ${context.convention.javaPackage}.service.support.${context.convention.auditSupport};\nimport lombok.RequiredArgsConstructor;\n${duplicateImport}import org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\n\n/** ${spec.displayName}服务实现。 */\n@Service\n@RequiredArgsConstructor\npublic class ${name}ServiceImpl implements ${name}Service {\n\n    private final ${entity}Mapper mapper;\n\n    @Override\n    @Transactional(readOnly = true)\n    public PageResult<${name}VO> page(${name}Query query) {\n        Long tenantId = ServiceIdentityContext.requireTenantId();\n        LambdaQueryWrapper<${entity}> wrapper = new LambdaQueryWrapper<${entity}>()\n                .eq(${entity}::getTenantId, tenantId);\n${queryConditions}\n        wrapper.${sortMethod}(${entity}::get${upperFirst(spec.defaultSort.field)})\n                .${sortMethod}(${entity}::getId);\n        Page<${entity}> page = mapper.selectPage(new Page<>(query.getPage(), query.getSize()), wrapper);\n        return new PageResult<>(page.getRecords().stream().map(this::toView).toList(),\n                page.getTotal(), page.getSize(), page.getCurrent());\n    }\n\n    @Override\n    @Transactional(readOnly = true)\n    public ${name}VO get(Long id) {\n        return toView(requireEntity(ServiceIdentityContext.requireTenantId(), id));\n    }\n\n    @Override\n    @Transactional\n    public ${name}VO create(Create${name}Request request) {\n        Long tenantId = ServiceIdentityContext.requireTenantId();\n        ${entity} entity = new ${entity}();\n        entity.setTenantId(tenantId);\n${createAssignments}\n${spec.optimisticLock ? '        entity.setVersion(0);\n' : ''}${spec.logicalDelete ? '        entity.setDeleted(0);\n' : ''}        ${context.convention.auditSupport}.created(entity);\n${createTryOpen}\n        return toView(entity);\n    }\n\n    @Override\n    @Transactional\n    public ${name}VO update(Long id, Update${name}Request request) {\n        Long tenantId = ServiceIdentityContext.requireTenantId();\n        requireEntity(tenantId, id);\n        LambdaUpdateWrapper<${entity}> update = new LambdaUpdateWrapper<${entity}>()\n                .eq(${entity}::getTenantId, tenantId)\n                .eq(${entity}::getId, id)${versionFilter}${deletedFilter}\n${updateAssignments}${versionSet}\n                .set(${entity}::getUpdateBy, ServiceIdentityContext.require().username())\n                .setSql("update_time = CURRENT_TIMESTAMP");\n        requireUpdated(mapper.update(null, update));\n        return get(id);\n    }\n\n    @Override\n    @Transactional\n    public void delete(Long id, ${spec.optimisticLock ? 'Integer version' : ''}) {\n        Long tenantId = ServiceIdentityContext.requireTenantId();\n        requireEntity(tenantId, id);\n        LambdaUpdateWrapper<${entity}> update = new LambdaUpdateWrapper<${entity}>()\n                .eq(${entity}::getTenantId, tenantId)\n                .eq(${entity}::getId, id)${spec.optimisticLock ? `\n                .eq(${entity}::getVersion, version)` : ''}${deletedFilter}${deletedSet}${versionSet}\n                .set(${entity}::getUpdateBy, ServiceIdentityContext.require().username())\n                .setSql("update_time = CURRENT_TIMESTAMP");\n        requireUpdated(mapper.update(null, update));\n    }\n\n    private ${entity} requireEntity(Long tenantId, Long id) {\n        ${entity} entity = mapper.selectOne(new LambdaQueryWrapper<${entity}>()\n                .eq(${entity}::getTenantId, tenantId)\n                .eq(${entity}::getId, id));\n        if (entity == null) {\n            throw new BusinessException(404, "${spec.displayName}不存在");\n        }\n        return entity;\n    }\n\n    private void requireUpdated(int rows) {\n        if (rows != 1) {\n            throw new BusinessException(409, "${spec.displayName}已被其他请求修改");\n        }\n    }\n\n    private ${name}VO toView(${entity} entity) {\n        ${name}VO result = new ${name}VO();\n        result.setId(entity.getId());\n${voAssignments}\n${spec.optimisticLock ? '        result.setVersion(entity.getVersion());\n' : ''}        result.setCreateTime(entity.getCreateTime());\n        result.setUpdateTime(entity.getUpdateTime());\n        return result;\n    }\n}\n`;
+  const useAuditSupport = !context.convention.standaloneBase && Boolean(context.convention.auditSupport);
+  const auditImport = useAuditSupport
+    ? `import ${context.convention.javaPackage}.service.support.${context.convention.auditSupport};\n`
+    : 'import java.time.LocalDateTime;\n';
+  const auditPopulate = useAuditSupport
+    ? `        ${context.convention.auditSupport}.created(entity);`
+    : '        String actor = ServiceIdentityContext.require().username();\n        LocalDateTime now = LocalDateTime.now();\n        entity.setCreateBy(actor);\n        entity.setUpdateBy(actor);\n        entity.setCreateTime(now);\n        entity.setUpdateTime(now);';
+  return `package ${context.convention.javaPackage}.service.impl;\n\nimport com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;\nimport com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;\nimport com.baomidou.mybatisplus.extension.plugins.pagination.Page;\nimport com.omni.common.core.exception.BusinessException;\nimport com.omni.common.core.result.PageResult;\nimport com.omni.common.service.identity.ServiceIdentityContext;\nimport ${context.convention.javaPackage}.dto.Create${name}Request;\nimport ${context.convention.javaPackage}.dto.${name}Query;\nimport ${context.convention.javaPackage}.dto.${name}VO;\nimport ${context.convention.javaPackage}.dto.Update${name}Request;\nimport ${context.convention.javaPackage}.entity.${entity};\nimport ${context.convention.javaPackage}.mapper.${entity}Mapper;\nimport ${context.convention.javaPackage}.service.${name}Service;\n${auditImport}import lombok.RequiredArgsConstructor;\n${duplicateImport}import org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\n\n/** ${spec.displayName}服务实现。 */\n@Service\n@RequiredArgsConstructor\npublic class ${name}ServiceImpl implements ${name}Service {\n\n    private final ${entity}Mapper mapper;\n\n    @Override\n    @Transactional(readOnly = true)\n    public PageResult<${name}VO> page(${name}Query query) {\n        Long tenantId = ServiceIdentityContext.requireTenantId();\n        LambdaQueryWrapper<${entity}> wrapper = new LambdaQueryWrapper<${entity}>()\n                .eq(${entity}::getTenantId, tenantId);\n${queryConditions}\n        wrapper.${sortMethod}(${entity}::get${upperFirst(spec.defaultSort.field)})\n                .${sortMethod}(${entity}::getId);\n        Page<${entity}> page = mapper.selectPage(new Page<>(query.getPage(), query.getSize()), wrapper);\n        return new PageResult<>(page.getRecords().stream().map(this::toView).toList(),\n                page.getTotal(), page.getSize(), page.getCurrent());\n    }\n\n    @Override\n    @Transactional(readOnly = true)\n    public ${name}VO get(Long id) {\n        return toView(requireEntity(ServiceIdentityContext.requireTenantId(), id));\n    }\n\n    @Override\n    @Transactional\n    public ${name}VO create(Create${name}Request request) {\n        Long tenantId = ServiceIdentityContext.requireTenantId();\n        ${entity} entity = new ${entity}();\n        entity.setTenantId(tenantId);\n${createAssignments}\n${spec.optimisticLock ? '        entity.setVersion(0);\n' : ''}${spec.logicalDelete ? '        entity.setDeleted(0);\n' : ''}${auditPopulate}\n${createTryOpen}\n        return toView(entity);\n    }\n\n    @Override\n    @Transactional\n    public ${name}VO update(Long id, Update${name}Request request) {\n        Long tenantId = ServiceIdentityContext.requireTenantId();\n        requireEntity(tenantId, id);\n        LambdaUpdateWrapper<${entity}> update = new LambdaUpdateWrapper<${entity}>()\n                .eq(${entity}::getTenantId, tenantId)\n                .eq(${entity}::getId, id)${versionFilter}${deletedFilter}\n${updateAssignments}${versionSet}\n                .set(${entity}::getUpdateBy, ServiceIdentityContext.require().username())\n                .setSql("update_time = CURRENT_TIMESTAMP");\n        requireUpdated(mapper.update(null, update));\n        return get(id);\n    }\n\n    @Override\n    @Transactional\n    public void delete(Long id, ${spec.optimisticLock ? 'Integer version' : ''}) {\n        Long tenantId = ServiceIdentityContext.requireTenantId();\n        requireEntity(tenantId, id);\n        LambdaUpdateWrapper<${entity}> update = new LambdaUpdateWrapper<${entity}>()\n                .eq(${entity}::getTenantId, tenantId)\n                .eq(${entity}::getId, id)${spec.optimisticLock ? `\n                .eq(${entity}::getVersion, version)` : ''}${deletedFilter}${deletedSet}${versionSet}\n                .set(${entity}::getUpdateBy, ServiceIdentityContext.require().username())\n                .setSql("update_time = CURRENT_TIMESTAMP");\n        requireUpdated(mapper.update(null, update));\n    }\n\n    private ${entity} requireEntity(Long tenantId, Long id) {\n        ${entity} entity = mapper.selectOne(new LambdaQueryWrapper<${entity}>()\n                .eq(${entity}::getTenantId, tenantId)\n                .eq(${entity}::getId, id));\n        if (entity == null) {\n            throw new BusinessException(404, "${spec.displayName}不存在");\n        }\n        return entity;\n    }\n\n    private void requireUpdated(int rows) {\n        if (rows != 1) {\n            throw new BusinessException(409, "${spec.displayName}已被其他请求修改");\n        }\n    }\n\n    private ${name}VO toView(${entity} entity) {\n        ${name}VO result = new ${name}VO();\n        result.setId(entity.getId());\n${voAssignments}\n${spec.optimisticLock ? '        result.setVersion(entity.getVersion());\n' : ''}        result.setCreateTime(entity.getCreateTime());\n        result.setUpdateTime(entity.getUpdateTime());\n        return result;\n    }\n}\n`;
 }
 
 function renderController(context: CrudContext): string {
@@ -281,7 +342,7 @@ function renderController(context: CrudContext): string {
 }
 
 function renderBackendContractTest(context: CrudContext): string {
-  return `package ${context.convention.javaPackage}.generated;\n\nimport ${context.convention.javaPackage}.controller.${context.spec.aggregateName}Controller;\nimport ${context.convention.javaPackage}.entity.${context.entityName};\nimport org.junit.jupiter.api.Test;\nimport org.springframework.security.access.prepost.PreAuthorize;\nimport org.springframework.web.bind.annotation.RequestMapping;\n\nimport static org.assertj.core.api.Assertions.assertThat;\n\n/** 生成 CRUD 的权限与路由契约测试。 */\nclass ${context.spec.aggregateName}GeneratedContractTest {\n\n    @Test\n    void shouldKeepRouteAndWritePermissions() throws Exception {\n        RequestMapping mapping = ${context.spec.aggregateName}Controller.class.getAnnotation(RequestMapping.class);\n        assertThat(mapping.value()).containsExactly("${context.spec.apiPath}");\n        assertThat(${context.spec.aggregateName}Controller.class\n                .getMethod("create", com.omni.procurement.dto.Create${context.spec.aggregateName}Request.class)\n                .getAnnotation(PreAuthorize.class).value()).contains("${context.spec.permissionResource}:create");\n        assertThat(${context.entityName}.class.getDeclaredField("serialVersionUID")).isNotNull();\n    }\n}\n`;
+  return `package ${context.convention.javaPackage}.generated;\n\nimport ${context.convention.javaPackage}.controller.${context.spec.aggregateName}Controller;\nimport ${context.convention.javaPackage}.dto.Create${context.spec.aggregateName}Request;\nimport ${context.convention.javaPackage}.entity.${context.entityName};\nimport org.junit.jupiter.api.Test;\nimport org.springframework.security.access.prepost.PreAuthorize;\nimport org.springframework.web.bind.annotation.RequestMapping;\n\nimport static org.assertj.core.api.Assertions.assertThat;\n\n/** 生成 CRUD 的权限与路由契约测试。 */\nclass ${context.spec.aggregateName}GeneratedContractTest {\n\n    @Test\n    void shouldKeepRouteAndWritePermissions() throws Exception {\n        RequestMapping mapping = ${context.spec.aggregateName}Controller.class.getAnnotation(RequestMapping.class);\n        assertThat(mapping.value()).containsExactly("${context.spec.apiPath}");\n        assertThat(${context.spec.aggregateName}Controller.class\n                .getMethod("create", Create${context.spec.aggregateName}Request.class)\n                .getAnnotation(PreAuthorize.class).value()).contains("${context.spec.permissionResource}:create");\n        assertThat(${context.entityName}.class.getDeclaredField("serialVersionUID")).isNotNull();\n    }\n}\n`;
 }
 
 function renderFrontendApi(context: CrudContext): string {

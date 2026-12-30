@@ -35,6 +35,14 @@ export interface ModuleDefinition {
   resourceHints: { minimumMemoryMb: number; recommendedMemoryMb: number };
   deprecation: { status: 'active' | 'deprecated'; since?: string; replacement?: string };
   compatibility: { java: string; node: string; notes: string[] };
+  crudTarget?: {
+    javaPackage: string;
+    entityPrefix: string;
+    tenantEntity?: string;
+    pageQuery?: string;
+    auditSupport?: string;
+    dataScopeHandler?: string;
+  };
 }
 
 /** 模块清单根对象。 */

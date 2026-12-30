@@ -35,8 +35,8 @@ public class AssetWorkflowModelGuard {
             R<WorkflowContracts.ModelVersionResponse> response =
                     workflowInternalClient.getCurrentPublishedModelVersion(tenantId, businessType);
             WorkflowContracts.ModelVersionResponse data = response == null ? null : response.getData();
-            requireValidResponse(response, data, null, businessType);
-            return data.getId();
+            WorkflowContracts.ModelVersionResponse valid = requireValidResponse(response, data, null, businessType);
+            return valid.getId();
         } catch (FeignException.Forbidden exception) {
             throw new BusinessException(403, "Workflow 拒绝模型版本解析");
         } catch (FeignException exception) {
@@ -68,7 +68,8 @@ public class AssetWorkflowModelGuard {
         }
     }
 
-    private void requireValidResponse(R<WorkflowContracts.ModelVersionResponse> response,
+    private WorkflowContracts.ModelVersionResponse requireValidResponse(
+                                      R<WorkflowContracts.ModelVersionResponse> response,
                                       WorkflowContracts.ModelVersionResponse data,
                                       Long expectedId, String businessType) {
         if (response == null || response.getCode() != 200 || data == null) {
@@ -86,5 +87,6 @@ public class AssetWorkflowModelGuard {
         if (!businessType.equals(data.getCategory())) {
             throw new BusinessException(409, "Workflow 模型分类与资产审批业务类型不匹配");
         }
+        return data;
     }
 }

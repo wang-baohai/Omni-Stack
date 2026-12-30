@@ -114,9 +114,9 @@ The port column shows default host business ports; Spring Boot containers use 80
 | omni-pricing | 8116 | Cargo products, sales policies, tiered live rating, agreement quotas and 112 AWB stock; [Air Cargo Booking facts](cargo-booking.en.md) |
 | omni-booking | 8117 | Space init, 12-step validation, 5-panel approve, 120% allocation, changes, CBA FBL/4 and pull-goods; [Air Cargo Booking facts](cargo-booking.en.md) |
 
-omni-db-migrator is a separate executable module for one-shot database creation, Liquibase, seeds and vendor-component bootstrap. It is not a long-running business microservice. The parent reactor has 29 child modules, or 30 Maven projects including the parent.
+omni-db-migrator is a separate executable module for one-shot database creation, Liquibase, seeds and vendor-component bootstrap. It is not a long-running business microservice. The parent reactor has 30 child modules (including the test-scoped shared architecture guardrail module `omni-common-archunit`), or 31 Maven projects including the parent.
 
-The screenshot below corresponds to the declaration order of all 29 backend child modules in the parent POM omni-backend/pom.xml:
+The screenshot below corresponds to the earlier 29-module baseline declaration order in the parent POM omni-backend/pom.xml:
 
 ![Complete declaration of all 29 backend child modules in the parent POM](images/en-US/evidence-backend-pom-modules.png)
 
@@ -351,7 +351,7 @@ For ordinary Auth requests, DataScopeResolveFilter calls resolution without perm
 
 Auth's MyBatis chain is DataPermission → OptimisticLock → Pagination, without a general TenantLine. Corresponding Mapper/Service statements and checks own tenant conditions. The local handler maps only sys_user/sys_org_unit/sys_role and adds no row conditions for ALL/TENANT or absent context. User SELF uses id, organizations use current/visible units, and role SELF produces a nonmatching condition.
 
-Current common-service can register TenantLine → DataPermission → OptimisticLock → Pagination under enabled configuration; tenant policies intercept only the business tables declared by each domain, excluding sys_mq_message. Request identity and method data scope are established separately and cleared in finally. Domains own aggregate/child mappings, SELF columns, organization mappings and write AccessGuard; this is not universal zero-intrusion SQL protection. Direct dependency on omni-common-service covers 11 business services, which does not mean every service enables DataScope: inventory, sales and manufacturing are false in source configuration, finance protects only its six declared tables, and the remaining modules follow their respective Handlers and fact documents.
+Current common-service can register TenantLine → DataPermission → OptimisticLock → Pagination under enabled configuration; tenant policies intercept only the business tables declared by each domain, excluding sys_mq_message. Request identity and method data scope are established separately and cleared in finally. Domains own aggregate/child mappings, SELF columns, organization mappings and write AccessGuard; this is not universal zero-intrusion SQL protection. Direct dependency on omni-common-service covers 14 business services, which does not mean every service enables DataScope: inventory, sales, manufacturing, flight and pricing are false in source configuration, finance protects only its six declared tables, and the remaining modules follow their respective Handlers and fact documents.
 
 OnlineUserServiceImpl checks online-user scope: ALL can span tenants, while other scopes validate the tenant first. That interface behavior does not imply domain SQL also spans tenants. [Core flows](core-flows.en.md) own detailed request boundaries.
 

@@ -114,9 +114,9 @@ XXL-JOB 3.3.1은 Admin과 실행기를 분리하며 omni-common-job은 라이브
 | omni-pricing | 8116 | 화물 상품, 판매 정책, 구간 요율 산정, 계약 쿼터 및 112 AWB 번호 대역; [항공 화물 부킹 사실](cargo-booking.kr.md) |
 | omni-booking | 8117 | 스페이스 초기화, 12단계 검증, 5패널 승인, 120% 배정, 변경, CBA FBL/4 및 오프로드 보완; [항공 화물 부킹 사실](cargo-booking.kr.md) |
 
-omni-db-migrator는 별도 실행 모듈로 일회성 DB 생성, Liquibase, 시드와 vendor 구성 요소 초기화를 담당합니다. 상주 업무 마이크로서비스가 아닙니다. 부모 reactor는 자식 모듈 29개를 포함하며 부모를 합쳐 총 30개 Maven 프로젝트입니다.
+omni-db-migrator는 별도 실행 모듈로 일회성 DB 생성, Liquibase, 시드와 vendor 구성 요소 초기화를 담당합니다. 상주 업무 마이크로서비스가 아닙니다. 부모 reactor는 자식 모듈 30개(테스트 범위 공용 아키텍처 가드레일 `omni-common-archunit` 포함)를 포함하며 부모를 합쳐 총 31개 Maven 프로젝트입니다.
 
-아래 그림은 부모 POM omni-backend/pom.xml에 선언된 전체 29개 백엔드 하위 모듈 순서를 보여줍니다.
+아래 그림은 이전 29개 모듈 기준선 시점의 부모 POM omni-backend/pom.xml 하위 모듈 선언 순서입니다.
 
 ![부모 POM 내 29개 백엔드 하위 모듈 전체 선언](images/ko-KR/evidence-backend-pom-modules.png)
 
@@ -351,7 +351,7 @@ Auth 일반 요청 DataScopeResolveFilter는 permissionCode 없이 해석하고 
 
 Auth MyBatis 체인은 DataPermission → OptimisticLock → Pagination이며 일반 TenantLine이 없습니다. 테넌트 조건은 해당 Mapper/Service의 실제 문장과 검사가 담당합니다. 로컬 처리기는 sys_user/sys_org_unit/sys_role만 매핑하고 ALL/TENANT나 문맥 부재 시 행 조건을 추가하지 않습니다. 사용자 SELF는 id, 조직은 현재/가시 조직, 역할 SELF는 불일치 조건입니다.
 
-현재 common-service 업무 체인은 활성 설정에 따라 TenantLine → DataPermission → OptimisticLock → Pagination을 등록할 수 있으며, 테넌트 정책은 각 도메인이 선언한 업무 테이블만 인터셉트하고 sys_mq_message는 제외합니다. 요청 신원과 메서드 데이터 범위를 따로 만들고 finally에서 정리합니다. 집계 루트/자식 테이블, SELF 열, 조직 매핑과 쓰기 AccessGuard는 도메인 책임이며 모든 SQL에 무개입 보호를 제공하는 것은 아닙니다. omni-common-service의 직접 의존성은 11개 업무 서비스를 포괄하지만 모든 서비스가 DataScope를 활성화한 것은 아닙니다. inventory, sales, manufacturing은 소스 구성에서 false이고, finance는 선언한 6개 테이블만 보호하며, 나머지 모듈은 각 Handler와 사실 문서에 따릅니다.
+현재 common-service 업무 체인은 활성 설정에 따라 TenantLine → DataPermission → OptimisticLock → Pagination을 등록할 수 있으며, 테넌트 정책은 각 도메인이 선언한 업무 테이블만 인터셉트하고 sys_mq_message는 제외합니다. 요청 신원과 메서드 데이터 범위를 따로 만들고 finally에서 정리합니다. 집계 루트/자식 테이블, SELF 열, 조직 매핑과 쓰기 AccessGuard는 도메인 책임이며 모든 SQL에 무개입 보호를 제공하는 것은 아닙니다. omni-common-service의 직접 의존성은 14개 업무 서비스를 포괄하지만 모든 서비스가 DataScope를 활성화한 것은 아닙니다. inventory, sales, manufacturing, flight, pricing은 소스 구성에서 false이고, finance는 선언한 6개 테이블만 보호하며, 나머지 모듈은 각 Handler와 사실 문서에 따릅니다.
 
 OnlineUserServiceImpl 온라인 사용자 검사는 ALL이면 테넌트를 넘고 나머지는 테넌트를 먼저 확인합니다. 이는 해당 API 사실이며 도메인 SQL도 테넌트를 넘는다는 뜻이 아닙니다. 상세 경계는 [핵심 흐름](core-flows.kr.md)이 관리합니다.
 

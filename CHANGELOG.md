@@ -4,6 +4,12 @@
 
 ## 未发布
 
+- 完成 AI Harness 全能力升级（`AI-HARNESS-2026` / [ADR-0007](docs/adr/0007-ai-harness-guardrails-and-agent-tooling.md)）：
+  - 后端全面接入机械式护栏：`omni-common-archunit`（18 服务全挂载）、Checkstyle 14.6.0、SpotBugs 4.10.5 与 JaCoCo 0.8.16，全 31 模块零违规清零；
+  - 新增 `fact-drift-check.mjs` 源码-文档与全仓版本唯一性防漂移检查，补齐 Prometheus 18 目标（含 `omni-flight`/`omni-pricing`/`omni-booking`）并收敛前端 ESLint 零债务基线；
+  - 新增左移增量验证 `omni verify --changed`、受控 `.githooks/`（`omni hooks install/check`）与 PR 必跑 `security-and-hygiene` CI 门禁；
+  - 落地条件化 OpenAPI 3.0 自动配置（默认关闭生产零暴露）、17 服务 1,205 端点离线契约导出与 `omni contract export/gen-types/check/diff`；
+  - 实施目录级分层 `AGENTS.md`、5 工具适配器（Codex/Qoder/Claude/Cursor/Copilot）、6 项垂直研发 Skill、统一 CLI `--json` 信封、项目级只读优先 stdio MCP Server（`tools/omni-mcp`）、全业务域 CRUD 生成器泛化及 8 任务 AI Harness Eval 基准集（`tools/omni-eval`）。
 - README 调整为定位、能力、启动入口与导航，教学内容进入仓库 Wiki。
 - 新增独立四语言文档站与单一正文投影、本地搜索和 Docker 入口。
 - 文档人工复核绑定中文和译文摘要；源变化使旧签核失效，AI 审校记录与人工签核区分。

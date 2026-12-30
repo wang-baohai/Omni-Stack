@@ -7,7 +7,7 @@
 
 | 模块 | 类型 | 必选依赖 | 可选模块 | 冲突 | 后端模块 | Compose 服务 | 权限根 |
 |---|---|---|---|---|---|---|---|
-| platform | foundation | 无 | 无 | 无 | omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-redis-reactive, omni-common-operlog, omni-common-job, omni-common-mqlog, omni-common-service, omni-db-migrator | omni-db-migrator, omni-frontend | 无 |
+| platform | foundation | 无 | 无 | 无 | omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-redis-reactive, omni-common-operlog, omni-common-job, omni-common-mqlog, omni-common-service, omni-common-archunit, omni-db-migrator | omni-db-migrator, omni-frontend | 无 |
 | auth | foundation | platform | rocketmq, xxl-job | 无 | omni-auth | omni-auth | system |
 | base | foundation | auth | rocketmq, xxl-job, crm | 无 | omni-base | omni-base | base, dict, job, monitor |
 | workflow | capability | base | rocketmq, xxl-job, master | 无 | omni-common-workflow, omni-workflow | omni-workflow | workflow |
@@ -29,7 +29,7 @@
 | project | business | platform, auth, base | 无 | 无 | omni-project | omni-project | project |
 | hr | business | platform, auth, base, workflow | finance | 无 | omni-hr | omni-hr | hr |
 | flight | business | platform, auth, base | rocketmq, xxl-job | 无 | omni-flight | omni-flight | flight |
-| pricing | business | platform, auth, base, master | rocketmq, xxl-job | 无 | omni-pricing | omni-pricing | pricing |
+| pricing | business | platform, auth, base, workflow, master | rocketmq, xxl-job | 无 | omni-pricing | omni-pricing | pricing |
 | booking | business | platform, auth, base, workflow, crm, master, flight, pricing | rocketmq, xxl-job | 无 | omni-booking | omni-booking | booking |
 
 ## 预设

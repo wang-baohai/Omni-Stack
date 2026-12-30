@@ -15,7 +15,7 @@
 
 X-Trace-Id は旧クライアントとログ検索のための互換レスポンスヘッダーにすぎません。トレーシング有効時は現在の Micrometer/OTel traceId に等しく；サービス間伝播は W3C traceparent を正とします。Gateway はクライアントが偽装した身分ヘッダーを引き続き上書きしますが、標準の Trace コンテキストは破壊しません。
 
-管理エンドポイントは Gateway を経由しません。Compose では業務アプリケーションポートはコンテナ内で 8080 に統一されますが、Actuator は独立した管理ポート MANAGEMENT_SERVER_PORT（15 サービスに 19900〜19914 を割り当て、auth/base/gateway/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr に対応）を使用し、両者は共有しません。管理ポートは内部 Compose ネットワーク経由で Prometheus のみがスクレイプし（observability/prometheus/prometheus.yml は合計 15 個のアプリターゲット）、ホストにはマップされません。Gateway のビジネスポートを除き、サービスのホストポートはすべて 127.0.0.1 にバインドされます。本番ではネットワーク分離を引き続き適用し、Actuator 認証を有効化してください。
+管理エンドポイントは Gateway を経由しません。Compose では業務アプリケーションポートはコンテナ内で 8080 に統一されますが、Actuator は独立した管理ポート MANAGEMENT_SERVER_PORT（18 サービスに 19900〜19917 を割り当て、auth/base/gateway/workflow/crm/srm/procurement/asset/master/inventory/finance/sales/manufacturing/project/hr/flight/pricing/booking に対応）を使用し、両者は共有しません。管理ポートは内部 Compose ネットワーク経由で Prometheus のみがスクレイプし（observability/prometheus/prometheus.yml は合計 18 個のアプリターゲット）、ホストにはマップされません。Gateway のビジネスポートを除き、サービスのホストポートはすべて 127.0.0.1 にバインドされます。本番ではネットワーク分離を引き続き適用し、Actuator 認証を有効化してください。
 
 ## 2. 起動と停止
 

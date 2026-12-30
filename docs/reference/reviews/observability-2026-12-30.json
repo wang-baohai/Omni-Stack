@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "observability",
+  "source": "docs/observability.md",
+  "source_sha256": "349e4fc3b72f71508eae790d418dd0384cd457993e367617c31bda7113af6c71",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/observability.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 10:45:00",
+      "result": "approved",
+      "translation_sha256": "463ac7ce55d44143ef963f9b72a54e586c88241471900cc497aad219e71c54f0",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified section 1 update aligning MANAGEMENT_SERVER_PORT range (19900-19917 across 18 services including flight/pricing/booking) and Prometheus target count (18) between zh-CN and en-US.",
+        "technical_literals": "Verified all 18 service names, port range 19900-19917, and prometheus.yml path match compose.apps.yaml and prometheus.yml verbatim.",
+        "security_and_failure_semantics": "Verified internal-only management port isolation and Actuator authentication boundary remain accurate.",
+        "language_and_terminology": "Verified natural en-US phrasing consistent with docs/observability.en.md.",
+        "images_and_links": "Verified all existing images and internal links remain intact."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/observability.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 10:45:00",
+      "result": "approved",
+      "translation_sha256": "9a2fd43f540928fcf176ff817658f2a777146948e5fa9bc949dd2e21e1210c87",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified section 1 update aligning MANAGEMENT_SERVER_PORT range (19900-19917 across 18 services including flight/pricing/booking) and Prometheus target count (18) between zh-CN and ja-JP.",
+        "technical_literals": "Verified all 18 service names, port range 19900-19917, and prometheus.yml path match compose.apps.yaml and prometheus.yml verbatim.",
+        "security_and_failure_semantics": "Verified internal-only management port isolation and Actuator authentication boundary remain accurate.",
+        "language_and_terminology": "Verified natural ja-JP phrasing consistent with docs/observability.jp.md.",
+        "images_and_links": "Verified all existing images and internal links remain intact."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/observability.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 10:45:00",
+      "result": "approved",
+      "translation_sha256": "b1e7de1f32649769d7a910ce08df36864f94e5831589153720b06cbb54f3c364",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified section 1 update aligning MANAGEMENT_SERVER_PORT range (19900-19917 across 18 services including flight/pricing/booking) and Prometheus target count (18) between zh-CN and ko-KR.",
+        "technical_literals": "Verified all 18 service names, port range 19900-19917, and prometheus.yml path match compose.apps.yaml and prometheus.yml verbatim.",
+        "security_and_failure_semantics": "Verified internal-only management port isolation and Actuator authentication boundary remain accurate.",
+        "language_and_terminology": "Verified natural ko-KR phrasing consistent with docs/observability.kr.md.",
+        "images_and_links": "Verified all existing images and internal links remain intact."
+      }
+    }
+  }
+}

@@ -1,0 +1,962 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack manufacturing API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-manufacturing",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/internal/manufacturing/wip-summary": {
+      "get": {
+        "operationId": "ManufacturingInternalController.wipSummary",
+        "tags": [
+          "ManufacturingInternalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.WipSummaryView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.WipSummaryView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/manufacturing/boms": {
+      "get": {
+        "operationId": "ManufacturingEngineeringController.boms",
+        "tags": [
+          "ManufacturingEngineeringController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ManufacturingDtos.BomView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ManufacturingDtos.BomView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      },
+      "post": {
+        "operationId": "ManufacturingEngineeringController.createBom",
+        "tags": [
+          "ManufacturingEngineeringController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingDtos.BomCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingDtos.BomView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingDtos.BomView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:bom:create')"
+      }
+    },
+    "/api/manufacturing/boms/{id}": {
+      "get": {
+        "operationId": "ManufacturingEngineeringController.bom",
+        "tags": [
+          "ManufacturingEngineeringController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingDtos.BomView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingDtos.BomView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      }
+    },
+    "/api/manufacturing/boms/{id}/publish": {
+      "post": {
+        "operationId": "ManufacturingEngineeringController.publish",
+        "tags": [
+          "ManufacturingEngineeringController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingDtos.PublishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingDtos.BomView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingDtos.BomView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:bom:publish')"
+      }
+    },
+    "/api/manufacturing/boms/expand": {
+      "get": {
+        "operationId": "ManufacturingEngineeringController.expand",
+        "tags": [
+          "ManufacturingEngineeringController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingDtos.ExpansionView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingDtos.ExpansionView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      }
+    },
+    "/api/manufacturing/plans": {
+      "get": {
+        "operationId": "ManufacturingPlanController.plans",
+        "tags": [
+          "ManufacturingPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ManufacturingDtos.PlanView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ManufacturingDtos.PlanView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      },
+      "post": {
+        "operationId": "ManufacturingPlanController.run",
+        "tags": [
+          "ManufacturingPlanController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingDtos.PlanRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingDtos.PlanView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingDtos.PlanView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:plan:create')"
+      }
+    },
+    "/api/manufacturing/plans/{id}/confirm": {
+      "post": {
+        "operationId": "ManufacturingPlanController.confirm",
+        "tags": [
+          "ManufacturingPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingDtos.PlanConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingDtos.PlanView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingDtos.PlanView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:plan:create')"
+      }
+    },
+    "/api/manufacturing/status": {
+      "get": {
+        "operationId": "ModuleInfoController.status",
+        "tags": [
+          "ModuleInfoController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      }
+    },
+    "/api/manufacturing/work-center-rates": {
+      "get": {
+        "operationId": "ManufacturingRateController.rates",
+        "tags": [
+          "ManufacturingRateController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ManufacturingExecutionDtos.RateView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ManufacturingExecutionDtos.RateView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      },
+      "post": {
+        "operationId": "ManufacturingRateController.saveRate",
+        "tags": [
+          "ManufacturingRateController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingExecutionDtos.RateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.RateView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.RateView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-center:create')"
+      }
+    },
+    "/api/manufacturing/work-centers": {
+      "get": {
+        "operationId": "ManufacturingEngineeringController.workCenters",
+        "tags": [
+          "ManufacturingEngineeringController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ManufacturingDtos.WorkCenterView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ManufacturingDtos.WorkCenterView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      },
+      "post": {
+        "operationId": "ManufacturingEngineeringController.createWorkCenter",
+        "tags": [
+          "ManufacturingEngineeringController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingDtos.WorkCenterCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingDtos.WorkCenterView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingDtos.WorkCenterView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-center:create')"
+      }
+    },
+    "/api/manufacturing/work-orders": {
+      "get": {
+        "operationId": "ManufacturingExecutionController.workOrders",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ManufacturingExecutionDtos.WorkOrderView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ManufacturingExecutionDtos.WorkOrderView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}": {
+      "get": {
+        "operationId": "ManufacturingExecutionController.workOrder",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.WorkOrderView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.WorkOrderView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/completions": {
+      "post": {
+        "operationId": "ManufacturingExecutionController.complete",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingExecutionDtos.CompletionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.CompletionView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.CompletionView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-order:complete')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/cost-allocations/{allocationId}/retry": {
+      "post": {
+        "operationId": "ManufacturingExecutionController.retryAllocation",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "allocationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.CostAllocationView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.CostAllocationView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-order:complete')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/costs": {
+      "get": {
+        "operationId": "ManufacturingExecutionController.costs",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.CostTraceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.CostTraceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/genealogy": {
+      "get": {
+        "operationId": "ManufacturingExecutionController.genealogy",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ManufacturingExecutionDtos.GenealogyView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ManufacturingExecutionDtos.GenealogyView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/issues": {
+      "post": {
+        "operationId": "ManufacturingExecutionController.issue",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingExecutionDtos.IssueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.WorkOrderView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.WorkOrderView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-order:issue')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/material-actions/{actionId}/retry": {
+      "post": {
+        "operationId": "ManufacturingExecutionController.retryMaterial",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.MaterialActionView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.MaterialActionView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-order:issue')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/operation-costs/{collectionId}/retry": {
+      "post": {
+        "operationId": "ManufacturingExecutionController.retryOperationCost",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.CostCollectionView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.CostCollectionView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-order:confirm-operation')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/operations/{operationId}/confirm": {
+      "post": {
+        "operationId": "ManufacturingExecutionController.confirmOperation",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingExecutionDtos.OperationConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.OperationView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.OperationView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-order:confirm-operation')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/qc-results": {
+      "post": {
+        "operationId": "ManufacturingExecutionController.qc",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingExecutionDtos.QcRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.QcResultView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.QcResultView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:qc:judge')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/release": {
+      "post": {
+        "operationId": "ManufacturingExecutionController.release",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingExecutionDtos.ReleaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.WorkOrderView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.WorkOrderView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-order:release')"
+      }
+    },
+    "/api/manufacturing/work-orders/{id}/returns": {
+      "post": {
+        "operationId": "ManufacturingExecutionController.returnMaterials",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ManufacturingExecutionDtos.ReturnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ManufacturingExecutionDtos.WorkOrderView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ManufacturingExecutionDtos.WorkOrderView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:work-order:return')"
+      }
+    },
+    "/api/manufacturing/work-orders/pending-materials": {
+      "get": {
+        "operationId": "ManufacturingExecutionController.pendingMaterials",
+        "tags": [
+          "ManufacturingExecutionController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ManufacturingExecutionDtos.MaterialActionView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ManufacturingExecutionDtos.MaterialActionView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('manufacturing:read')"
+      }
+    }
+  }
+}

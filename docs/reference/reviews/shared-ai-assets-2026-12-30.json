@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "shared-ai-assets",
+  "source": "ai/README.md",
+  "source_sha256": "64dd07b097487fd6a2cfff575829029db8a01a8617e972a90c041546efbf5cda",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "ai/README.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 11:40:00",
+      "result": "approved",
+      "translation_sha256": "c7f5e1ebb6b86f73fbc55d05854ab4401e386966c5e63c23913cec83377393d7",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete parity for ai/manifest.yaml v2, 6 vertical skills, 5-tool bootstrap adapters (codex/qoder/claude/cursor/copilot), ai/mcp template, and tools/omni-eval references between ai/README.md and ai/README.en.md.",
+        "technical_literals": "Verified all CLI flags (--tool=all, --apply, --check), directory paths, skill IDs, and MCP paths match ai/README.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified SHA-256 overwrite protection, non-storage of secrets/tokens, and canonical source precedence rules remain accurate in en-US.",
+        "language_and_terminology": "Verified natural en-US phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid en-US targets."
+      }
+    },
+    "ja-JP": {
+      "path": "ai/README.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 11:40:00",
+      "result": "approved",
+      "translation_sha256": "cf3b3ceef6ca5ee78340f21a5c817e5289ce62073a7850ae4ec2410d99679d3d",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete parity for ai/manifest.yaml v2, 6 vertical skills, 5-tool bootstrap adapters (codex/qoder/claude/cursor/copilot), ai/mcp template, and tools/omni-eval references between ai/README.md and ai/README.jp.md.",
+        "technical_literals": "Verified all CLI flags (--tool=all, --apply, --check), directory paths, skill IDs, and MCP paths match ai/README.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified SHA-256 overwrite protection, non-storage of secrets/tokens, and canonical source precedence rules remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural ja-JP phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid ja-JP targets."
+      }
+    },
+    "ko-KR": {
+      "path": "ai/README.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 11:40:00",
+      "result": "approved",
+      "translation_sha256": "3b59d92af3be5f486c19cdb41e41afb549dd35b03121e97237b106fcfba7d17c",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete parity for ai/manifest.yaml v2, 6 vertical skills, 5-tool bootstrap adapters (codex/qoder/claude/cursor/copilot), ai/mcp template, and tools/omni-eval references between ai/README.md and ai/README.kr.md.",
+        "technical_literals": "Verified all CLI flags (--tool=all, --apply, --check), directory paths, skill IDs, and MCP paths match ai/README.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified SHA-256 overwrite protection, non-storage of secrets/tokens, and canonical source precedence rules remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural ko-KR phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified all relative links resolve to valid ko-KR targets."
+      }
+    }
+  }
+}

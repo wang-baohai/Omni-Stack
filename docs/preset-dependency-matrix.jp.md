@@ -7,7 +7,7 @@
 
 | モジュール | 種別 | 必須依存 | 任意モジュール | 競合 | バックエンド | Compose サービス | 権限ルート |
 |---|---|---|---|---|---|---|---|
-| platform | foundation | なし | なし | なし | omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-redis-reactive, omni-common-operlog, omni-common-job, omni-common-mqlog, omni-common-service, omni-db-migrator | omni-db-migrator, omni-frontend | なし |
+| platform | foundation | なし | なし | なし | omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-redis-reactive, omni-common-operlog, omni-common-job, omni-common-mqlog, omni-common-service, omni-common-archunit, omni-db-migrator | omni-db-migrator, omni-frontend | なし |
 | auth | foundation | platform | rocketmq, xxl-job | なし | omni-auth | omni-auth | system |
 | base | foundation | auth | rocketmq, xxl-job, crm | なし | omni-base | omni-base | base, dict, job, monitor |
 | workflow | capability | base | rocketmq, xxl-job, master | なし | omni-common-workflow, omni-workflow | omni-workflow | workflow |
@@ -29,7 +29,7 @@
 | project | business | platform, auth, base | なし | なし | omni-project | omni-project | project |
 | hr | business | platform, auth, base, workflow | finance | なし | omni-hr | omni-hr | hr |
 | flight | business | platform, auth, base | rocketmq, xxl-job | なし | omni-flight | omni-flight | flight |
-| pricing | business | platform, auth, base, master | rocketmq, xxl-job | なし | omni-pricing | omni-pricing | pricing |
+| pricing | business | platform, auth, base, workflow, master | rocketmq, xxl-job | なし | omni-pricing | omni-pricing | pricing |
 | booking | business | platform, auth, base, workflow, crm, master, flight, pricing | rocketmq, xxl-job | なし | omni-booking | omni-booking | booking |
 
 ## プリセット

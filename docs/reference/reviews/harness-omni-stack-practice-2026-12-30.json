@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "harness-omni-stack-practice",
+  "source": "docs/wiki/harness-omni-stack-practice.md",
+  "source_sha256": "e5453d614251896bf0f039d56ab25421bca42dea7d73241b79808ce340e682ea",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/wiki/harness-omni-stack-practice.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:45:00",
+      "result": "approved",
+      "translation_sha256": "8624fdad1ac80e4220583a331c4ea69323dd960371cc5f07ae88bbe6b4591a66",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section parity and the newly added cross-link to harness-guardrails-and-tooling.en.md between docs/wiki/harness-omni-stack-practice.md and en-US.",
+        "technical_literals": "Verified all versions, module counts (30 child modules), endpoint counts (17 Servlet services / 1,205 endpoints), CLI commands, tool paths, and ADR-0007 references match verbatim in en-US.",
+        "security_and_failure_semantics": "Verified pre-commit secret blocking, SHA-256 user-edit protection, non-claim of runtime verification from unit tests, and negative-trap evaluation semantics remain accurate in en-US.",
+        "language_and_terminology": "Verified natural human-authored en-US phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified locale-matched en-US screenshot paths and all published internal markdown links including harness-guardrails-and-tooling.en.md."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/wiki/harness-omni-stack-practice.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:45:00",
+      "result": "approved",
+      "translation_sha256": "4f8983b2159e0c2eb1cedd854a18eb301284215a671c33cb174a2667e7bddb53",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section parity and the newly added cross-link to harness-guardrails-and-tooling.jp.md between docs/wiki/harness-omni-stack-practice.md and ja-JP.",
+        "technical_literals": "Verified all versions, module counts (30 child modules), endpoint counts (17 Servlet services / 1,205 endpoints), CLI commands, tool paths, and ADR-0007 references match verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified pre-commit secret blocking, SHA-256 user-edit protection, non-claim of runtime verification from unit tests, and negative-trap evaluation semantics remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural human-authored ja-JP phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified locale-matched ja-JP screenshot paths and all published internal markdown links including harness-guardrails-and-tooling.jp.md."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/wiki/harness-omni-stack-practice.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:45:00",
+      "result": "approved",
+      "translation_sha256": "bc515e7c9f175fc52082666d0971009cd53c58a3cebfe5978ca33ee6d8125a67",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete section parity and the newly added cross-link to harness-guardrails-and-tooling.kr.md between docs/wiki/harness-omni-stack-practice.md and ko-KR.",
+        "technical_literals": "Verified all versions, module counts (30 child modules), endpoint counts (17 Servlet services / 1,205 endpoints), CLI commands, tool paths, and ADR-0007 references match verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified pre-commit secret blocking, SHA-256 user-edit protection, non-claim of runtime verification from unit tests, and negative-trap evaluation semantics remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural human-authored ko-KR phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified locale-matched ko-KR screenshot paths and all published internal markdown links including harness-guardrails-and-tooling.kr.md."
+      }
+    }
+  }
+}

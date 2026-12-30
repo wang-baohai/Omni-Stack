@@ -1,0 +1,3974 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack flight API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-flight",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/flight/actypes": {
+      "get": {
+        "operationId": "FlightActypeController.pageActypes",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<FltActype>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<FltActype>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      },
+      "post": {
+        "operationId": "FlightActypeController.createActype",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.ActypeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltActype>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltActype>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/actypes/{actypeId}/cabins": {
+      "get": {
+        "operationId": "FlightActypeController.listCabins",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "parameters": [
+          {
+            "name": "actypeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FlightSeasonScrDtos.ActypeCabinVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FlightSeasonScrDtos.ActypeCabinVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      }
+    },
+    "/api/flight/actypes/{id}": {
+      "delete": {
+        "operationId": "FlightActypeController.deleteActype",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      },
+      "put": {
+        "operationId": "FlightActypeController.updateActype",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.ActypeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltActype>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltActype>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/actypes/cabins": {
+      "post": {
+        "operationId": "FlightActypeController.createCabin",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.ActypeCabinSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSeasonScrDtos.ActypeCabinVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSeasonScrDtos.ActypeCabinVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/actypes/cabins/{cabinId}": {
+      "delete": {
+        "operationId": "FlightActypeController.deleteCabin",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "parameters": [
+          {
+            "name": "cabinId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      },
+      "put": {
+        "operationId": "FlightActypeController.updateCabin",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "parameters": [
+          {
+            "name": "cabinId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.ActypeCabinSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSeasonScrDtos.ActypeCabinVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSeasonScrDtos.ActypeCabinVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/actypes/code/{actypeCode}/constraints": {
+      "get": {
+        "operationId": "FlightActypeController.getConstraints",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "parameters": [
+          {
+            "name": "actypeCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightSeasonScrDtos.ActypeConstraintVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSeasonScrDtos.ActypeConstraintVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      }
+    },
+    "/api/flight/actypes/work-configs": {
+      "get": {
+        "operationId": "FlightActypeController.listWorkConfigs",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltAirportWorkConfig>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltAirportWorkConfig>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      },
+      "post": {
+        "operationId": "FlightActypeController.createWorkConfig",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.AirportWorkConfigSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAirportWorkConfig>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAirportWorkConfig>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/actypes/work-configs/{id}": {
+      "delete": {
+        "operationId": "FlightActypeController.deleteWorkConfig",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      },
+      "put": {
+        "operationId": "FlightActypeController.updateWorkConfig",
+        "tags": [
+          "FlightActypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.AirportWorkConfigSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAirportWorkConfig>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAirportWorkConfig>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/airports": {
+      "get": {
+        "operationId": "FlightAirportRouteController.pageAirports",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<FltAirport>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<FltAirport>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      },
+      "post": {
+        "operationId": "FlightAirportRouteController.createAirport",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.AirportSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAirport>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAirport>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/airports/{id}": {
+      "delete": {
+        "operationId": "FlightAirportRouteController.deleteAirport",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      },
+      "put": {
+        "operationId": "FlightAirportRouteController.updateAirport",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.AirportSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAirport>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAirport>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/capacity-plans": {
+      "get": {
+        "operationId": "FlightCapacityPlanController.pagePlans",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<FltCapacityPlan>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<FltCapacityPlan>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:list')"
+      }
+    },
+    "/api/flight/capacity-plans/{planId}/export": {
+      "get": {
+        "operationId": "FlightCapacityPlanController.exportPlanZip",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ResponseEntity<byte[]>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "ResponseEntity<byte[]>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:export')"
+      }
+    },
+    "/api/flight/capacity-plans/{planId}/flights": {
+      "get": {
+        "operationId": "FlightCapacityPlanController.listPlanFlights",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltCapacityPlanFlight>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltCapacityPlanFlight>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:list')"
+      }
+    },
+    "/api/flight/capacity-plans/{planId}/publish": {
+      "post": {
+        "operationId": "FlightCapacityPlanController.publishPlan",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightPlanningDtos.CapacityPlanPublishResultVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightPlanningDtos.CapacityPlanPublishResultVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:publish')"
+      }
+    },
+    "/api/flight/capacity-plans/aircrafts": {
+      "get": {
+        "operationId": "FlightCapacityPlanController.listAircrafts",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltCapacityAircraft>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltCapacityAircraft>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:list')"
+      },
+      "post": {
+        "operationId": "FlightCapacityPlanController.createAircraft",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.CapacityAircraftSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltCapacityAircraft>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltCapacityAircraft>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:plan')"
+      }
+    },
+    "/api/flight/capacity-plans/aircrafts/{id}": {
+      "delete": {
+        "operationId": "FlightCapacityPlanController.deleteAircraft",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:plan')"
+      },
+      "put": {
+        "operationId": "FlightCapacityPlanController.updateAircraft",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.CapacityAircraftSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltCapacityAircraft>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltCapacityAircraft>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:plan')"
+      }
+    },
+    "/api/flight/capacity-plans/draft": {
+      "post": {
+        "operationId": "FlightCapacityPlanController.savePlanDraft",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.CapacityPlanSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltCapacityPlan>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltCapacityPlan>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:plan')"
+      }
+    },
+    "/api/flight/capacity-plans/drag-validate": {
+      "post": {
+        "operationId": "FlightCapacityPlanController.validateDrag",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.DragValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightPlanningDtos.DragValidateResultVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightPlanningDtos.DragValidateResultVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:plan')"
+      }
+    },
+    "/api/flight/capacity-plans/income-versions": {
+      "get": {
+        "operationId": "FlightCapacityPlanController.listIncomeVersions",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltCapacityIncomeVersion>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltCapacityIncomeVersion>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:list')"
+      }
+    },
+    "/api/flight/capacity-plans/maintenances": {
+      "get": {
+        "operationId": "FlightCapacityPlanController.listMaintenances",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltAircraftMaintenance>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltAircraftMaintenance>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:list')"
+      },
+      "post": {
+        "operationId": "FlightCapacityPlanController.createMaintenance",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.AircraftMaintenanceSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAircraftMaintenance>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAircraftMaintenance>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:plan')"
+      }
+    },
+    "/api/flight/capacity-plans/maintenances/{id}": {
+      "delete": {
+        "operationId": "FlightCapacityPlanController.deleteMaintenance",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:plan')"
+      },
+      "put": {
+        "operationId": "FlightCapacityPlanController.updateMaintenance",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.AircraftMaintenanceSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAircraftMaintenance>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAircraftMaintenance>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:plan')"
+      }
+    },
+    "/api/flight/capacity-plans/published-flights": {
+      "get": {
+        "operationId": "FlightCapacityPlanController.pagePublishedFlights",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<FltCapacityPublishFlight>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<FltCapacityPublishFlight>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:list')"
+      }
+    },
+    "/api/flight/capacity-plans/schedule": {
+      "post": {
+        "operationId": "FlightCapacityPlanController.runAutoSchedule",
+        "tags": [
+          "FlightCapacityPlanController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.CapacityScheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightPlanningDtos.CapacityScheduleResultVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightPlanningDtos.CapacityScheduleResultVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:capacity:plan')"
+      }
+    },
+    "/api/flight/code-shares": {
+      "get": {
+        "operationId": "FlightCodeShareController.page",
+        "tags": [
+          "FlightCodeShareController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<FltCodeShareConfig>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<FltCodeShareConfig>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      },
+      "post": {
+        "operationId": "FlightCodeShareController.create",
+        "tags": [
+          "FlightCodeShareController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSsotDtos.CodeShareSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltCodeShareConfig>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltCodeShareConfig>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/code-shares/{id}": {
+      "delete": {
+        "operationId": "FlightCodeShareController.delete",
+        "tags": [
+          "FlightCodeShareController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      },
+      "put": {
+        "operationId": "FlightCodeShareController.update",
+        "tags": [
+          "FlightCodeShareController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSsotDtos.CodeShareSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltCodeShareConfig>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltCodeShareConfig>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/code-shares/{id}/toggle": {
+      "post": {
+        "operationId": "FlightCodeShareController.toggle",
+        "tags": [
+          "FlightCodeShareController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FltCodeShareConfig>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltCodeShareConfig>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/dynamics": {
+      "post": {
+        "operationId": "FlightDynamicController.create",
+        "tags": [
+          "FlightDynamicController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.DynamicLegSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.DynamicLegVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.DynamicLegVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:create')"
+      }
+    },
+    "/api/flight/dynamics/{legId}": {
+      "delete": {
+        "operationId": "FlightDynamicController.delete",
+        "tags": [
+          "FlightDynamicController"
+        ],
+        "parameters": [
+          {
+            "name": "legId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      },
+      "get": {
+        "operationId": "FlightDynamicController.getById",
+        "tags": [
+          "FlightDynamicController"
+        ],
+        "parameters": [
+          {
+            "name": "legId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.DynamicLegVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.DynamicLegVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      },
+      "put": {
+        "operationId": "FlightDynamicController.update",
+        "tags": [
+          "FlightDynamicController"
+        ],
+        "parameters": [
+          {
+            "name": "legId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.DynamicLegSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.DynamicLegVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.DynamicLegVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/dynamics/{legId}/change-logs": {
+      "get": {
+        "operationId": "FlightDynamicController.listChangeLogs",
+        "tags": [
+          "FlightDynamicController"
+        ],
+        "parameters": [
+          {
+            "name": "legId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltDynamicChangeLog>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltDynamicChangeLog>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      }
+    },
+    "/api/flight/dynamics/{legId}/lock": {
+      "post": {
+        "operationId": "FlightDynamicController.toggleLock",
+        "tags": [
+          "FlightDynamicController"
+        ],
+        "parameters": [
+          {
+            "name": "legId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.DynamicLegVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.DynamicLegVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/dynamics/{legId}/status": {
+      "post": {
+        "operationId": "FlightDynamicController.transitionStatus",
+        "tags": [
+          "FlightDynamicController"
+        ],
+        "parameters": [
+          {
+            "name": "legId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.DynamicLegStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.DynamicLegVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.DynamicLegVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/dynamics/flights": {
+      "post": {
+        "operationId": "FlightDynamicController.upsertFlight",
+        "tags": [
+          "FlightDynamicController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSsotDtos.DynamicFlightUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSsotDtos.DynamicFlightDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSsotDtos.DynamicFlightDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:create')"
+      }
+    },
+    "/api/flight/dynamics/generate-schedule": {
+      "post": {
+        "operationId": "FlightDynamicController.generateSchedule",
+        "tags": [
+          "FlightDynamicController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.GenerateScheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.GenerateScheduleResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.GenerateScheduleResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:generate')"
+      }
+    },
+    "/api/flight/execution-rate/query": {
+      "post": {
+        "operationId": "FlightExecutionRateController.query",
+        "tags": [
+          "FlightExecutionRateController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.ExecutionRateQueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSeasonScrDtos.ExecutionRateResultVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSeasonScrDtos.ExecutionRateResultVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      }
+    },
+    "/api/flight/ingest/logs": {
+      "get": {
+        "operationId": "FlightIngestController.pageLogs",
+        "tags": [
+          "FlightIngestController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<FltIngestLog>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<FltIngestLog>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      }
+    },
+    "/api/flight/ingest/segment": {
+      "post": {
+        "operationId": "FlightIngestController.ingestSegment",
+        "tags": [
+          "FlightIngestController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSsotDtos.StandardFlightSegmentDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSsotDtos.IngestResultVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSsotDtos.IngestResultVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/ingest/segments": {
+      "post": {
+        "operationId": "FlightIngestController.ingestBatch",
+        "tags": [
+          "FlightIngestController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "List<FlightSsotDtos.StandardFlightSegmentDTO>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<FlightSsotDtos.IngestResultVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FlightSsotDtos.IngestResultVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/overview": {
+      "get": {
+        "operationId": "FlightOverviewController.overview",
+        "tags": [
+          "FlightOverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.FlightOverviewVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.FlightOverviewVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:overview:view')"
+      }
+    },
+    "/api/flight/payloads": {
+      "post": {
+        "operationId": "FlightPayloadController.savePayload",
+        "tags": [
+          "FlightPayloadController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.PayloadSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltPayload>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltPayload>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/payloads/resolve/{dynamicLegId}": {
+      "get": {
+        "operationId": "FlightPayloadController.resolvePayload",
+        "tags": [
+          "FlightPayloadController"
+        ],
+        "parameters": [
+          {
+            "name": "dynamicLegId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.PayloadResolveVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.PayloadResolveVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      }
+    },
+    "/api/flight/payloads/templates": {
+      "get": {
+        "operationId": "FlightPayloadController.listTemplates",
+        "tags": [
+          "FlightPayloadController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltAircraftPayloadTemplate>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltAircraftPayloadTemplate>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      },
+      "post": {
+        "operationId": "FlightPayloadController.createTemplate",
+        "tags": [
+          "FlightPayloadController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.PayloadTemplateSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAircraftPayloadTemplate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAircraftPayloadTemplate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/payloads/templates/{id}": {
+      "delete": {
+        "operationId": "FlightPayloadController.deleteTemplate",
+        "tags": [
+          "FlightPayloadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      },
+      "put": {
+        "operationId": "FlightPayloadController.updateTemplate",
+        "tags": [
+          "FlightPayloadController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.PayloadTemplateSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAircraftPayloadTemplate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAircraftPayloadTemplate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/pool-plans": {
+      "get": {
+        "operationId": "FlightPoolPlanController.listPoolPlans",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltSeasonPoolPlan>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltSeasonPoolPlan>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:list')"
+      },
+      "post": {
+        "operationId": "FlightPoolPlanController.createPoolPlan",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.PoolPlanSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltSeasonPoolPlan>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltSeasonPoolPlan>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:create')"
+      }
+    },
+    "/api/flight/pool-plans/{id}": {
+      "delete": {
+        "operationId": "FlightPoolPlanController.deletePoolPlan",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:delete')"
+      },
+      "put": {
+        "operationId": "FlightPoolPlanController.updatePoolPlan",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.PoolPlanSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltSeasonPoolPlan>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltSeasonPoolPlan>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:update')"
+      }
+    },
+    "/api/flight/pool-plans/{id}/generate": {
+      "post": {
+        "operationId": "FlightPoolPlanController.generatePool",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Integer>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Integer>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:update')"
+      }
+    },
+    "/api/flight/pool-plans/daily-pools": {
+      "get": {
+        "operationId": "FlightPoolPlanController.listDailyPools",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltSeasonPool>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltSeasonPool>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:list')"
+      }
+    },
+    "/api/flight/pool-plans/loop-routes": {
+      "get": {
+        "operationId": "FlightPoolPlanController.listLoopRoutes",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltLoopRoute>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltLoopRoute>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:list')"
+      },
+      "post": {
+        "operationId": "FlightPoolPlanController.createLoopRoute",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.LoopRouteSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltLoopRoute>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltLoopRoute>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:create')"
+      }
+    },
+    "/api/flight/pool-plans/loop-routes/{id}": {
+      "delete": {
+        "operationId": "FlightPoolPlanController.deleteLoopRoute",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:delete')"
+      },
+      "put": {
+        "operationId": "FlightPoolPlanController.updateLoopRoute",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.LoopRouteSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltLoopRoute>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltLoopRoute>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:update')"
+      }
+    },
+    "/api/flight/pool-plans/loop-routes/copy": {
+      "post": {
+        "operationId": "FlightPoolPlanController.copyLoopRoutes",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Integer>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Integer>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:create')"
+      }
+    },
+    "/api/flight/pool-plans/split": {
+      "post": {
+        "operationId": "FlightPoolPlanController.splitPoolPlan",
+        "tags": [
+          "FlightPoolPlanController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightPlanningDtos.PoolPlanSplitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<FltSeasonPoolPlan>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltSeasonPoolPlan>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:pool:update')"
+      }
+    },
+    "/api/flight/rfs-routes": {
+      "get": {
+        "operationId": "FlightAirportRouteController.listRfsRoutes",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltRfsRoute>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltRfsRoute>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      },
+      "post": {
+        "operationId": "FlightAirportRouteController.createRfsRoute",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.RfsRouteSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltRfsRoute>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltRfsRoute>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/rfs-routes/{id}": {
+      "delete": {
+        "operationId": "FlightAirportRouteController.deleteRfsRoute",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      },
+      "put": {
+        "operationId": "FlightAirportRouteController.updateRfsRoute",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.RfsRouteSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltRfsRoute>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltRfsRoute>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/schedules": {
+      "get": {
+        "operationId": "FlightScheduleController.page",
+        "tags": [
+          "FlightScheduleController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<FlightSsotDtos.ScheduleVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<FlightSsotDtos.ScheduleVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      },
+      "post": {
+        "operationId": "FlightScheduleController.create",
+        "tags": [
+          "FlightScheduleController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSsotDtos.ScheduleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSsotDtos.ScheduleVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSsotDtos.ScheduleVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:create')"
+      }
+    },
+    "/api/flight/schedules/{id}": {
+      "delete": {
+        "operationId": "FlightScheduleController.delete",
+        "tags": [
+          "FlightScheduleController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      },
+      "get": {
+        "operationId": "FlightScheduleController.get",
+        "tags": [
+          "FlightScheduleController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightSsotDtos.ScheduleVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSsotDtos.ScheduleVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      },
+      "put": {
+        "operationId": "FlightScheduleController.update",
+        "tags": [
+          "FlightScheduleController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSsotDtos.ScheduleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSsotDtos.ScheduleVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSsotDtos.ScheduleVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/schedules/{id}/logs": {
+      "get": {
+        "operationId": "FlightScheduleController.listLogs",
+        "tags": [
+          "FlightScheduleController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltScheduleLog>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltScheduleLog>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      }
+    },
+    "/api/flight/schedules/{id}/toggle": {
+      "post": {
+        "operationId": "FlightScheduleController.toggle",
+        "tags": [
+          "FlightScheduleController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightSsotDtos.ScheduleVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSsotDtos.ScheduleVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/schedules/execute": {
+      "post": {
+        "operationId": "FlightScheduleController.execute",
+        "tags": [
+          "FlightScheduleController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSsotDtos.ScheduleExecuteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSsotDtos.ScheduleExecuteResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSsotDtos.ScheduleExecuteResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:generate')"
+      }
+    },
+    "/api/flight/season-scr/applies": {
+      "get": {
+        "operationId": "FlightSeasonScrController.listApplies",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltSeasonApply>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltSeasonApply>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      },
+      "post": {
+        "operationId": "FlightSeasonScrController.createApply",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.SeasonApplySaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltSeasonApply>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltSeasonApply>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:create')"
+      }
+    },
+    "/api/flight/season-scr/applies/{id}": {
+      "delete": {
+        "operationId": "FlightSeasonScrController.deleteApply",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/season-scr/domestic-times": {
+      "get": {
+        "operationId": "FlightSeasonScrController.listDomesticTimes",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltSeasonFlightTime>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltSeasonFlightTime>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      },
+      "post": {
+        "operationId": "FlightSeasonScrController.saveDomesticTime",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.DomesticFlightTimeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltSeasonFlightTime>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltSeasonFlightTime>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:create')"
+      }
+    },
+    "/api/flight/season-scr/domestic-times/confirm": {
+      "post": {
+        "operationId": "FlightSeasonScrController.confirmDomestic",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Integer>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Integer>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/season-scr/logs": {
+      "get": {
+        "operationId": "FlightSeasonScrController.listLogs",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltScrLog>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltScrLog>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      }
+    },
+    "/api/flight/season-scr/scr": {
+      "get": {
+        "operationId": "FlightSeasonScrController.pageScr",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<FlightSeasonScrDtos.AirportScrVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<FlightSeasonScrDtos.AirportScrVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      },
+      "post": {
+        "operationId": "FlightSeasonScrController.createScr",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.AirportScrSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSeasonScrDtos.AirportScrVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSeasonScrDtos.AirportScrVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:create')"
+      }
+    },
+    "/api/flight/season-scr/scr/{id}": {
+      "delete": {
+        "operationId": "FlightSeasonScrController.deleteScr",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      },
+      "put": {
+        "operationId": "FlightSeasonScrController.updateScr",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.AirportScrSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightSeasonScrDtos.AirportScrVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSeasonScrDtos.AirportScrVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/season-scr/scr/{id}/split-flight": {
+      "post": {
+        "operationId": "FlightSeasonScrController.splitByFlight",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FlightSeasonScrDtos.AirportScrVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FlightSeasonScrDtos.AirportScrVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/season-scr/scr/parse": {
+      "post": {
+        "operationId": "FlightSeasonScrController.parseScr",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.ScrParseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SsimScrMessage>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SsimScrMessage>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:create')"
+      }
+    },
+    "/api/flight/season-scr/scr/preview": {
+      "post": {
+        "operationId": "FlightSeasonScrController.previewScr",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.ScrSendRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<String>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<String>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      }
+    },
+    "/api/flight/season-scr/scr/send": {
+      "post": {
+        "operationId": "FlightSeasonScrController.sendScr",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.ScrSendRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<String>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<String>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/season-scr/scr/split-week": {
+      "post": {
+        "operationId": "FlightSeasonScrController.splitByWeek",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.ScrSplitWeekRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<FlightSeasonScrDtos.AirportScrVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FlightSeasonScrDtos.AirportScrVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/season-scr/scr/stage/{action}": {
+      "post": {
+        "operationId": "FlightSeasonScrController.stageTransition",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Integer>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Integer>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/season-scr/scr/versions": {
+      "get": {
+        "operationId": "FlightSeasonScrController.listVersions",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltSeasonAirportScrVersion>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltSeasonAirportScrVersion>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      }
+    },
+    "/api/flight/season-scr/scr/versions/{versionId}/import": {
+      "post": {
+        "operationId": "FlightSeasonScrController.importVersion",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "parameters": [
+          {
+            "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Integer>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Integer>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/season-scr/scr/versions/confirm": {
+      "post": {
+        "operationId": "FlightSeasonScrController.confirmVersion",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FltSeasonAirportScrVersion>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltSeasonAirportScrVersion>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:update')"
+      }
+    },
+    "/api/flight/season-scr/seasons": {
+      "get": {
+        "operationId": "FlightSeasonScrController.listSeasons",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltSeason>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltSeason>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:list')"
+      },
+      "post": {
+        "operationId": "FlightSeasonScrController.createSeason",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightSeasonScrDtos.SeasonSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltSeason>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltSeason>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:create')"
+      }
+    },
+    "/api/flight/season-scr/seasons/auto-generate": {
+      "post": {
+        "operationId": "FlightSeasonScrController.autoGenerateSeasons",
+        "tags": [
+          "FlightSeasonScrController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Integer>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Integer>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:schedule:generate')"
+      }
+    },
+    "/api/flight/share-configs": {
+      "get": {
+        "operationId": "FlightAirportRouteController.listShareConfigs",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltAirportShareConfig>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltAirportShareConfig>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      },
+      "post": {
+        "operationId": "FlightAirportRouteController.createShareConfig",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.ShareConfigSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAirportShareConfig>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAirportShareConfig>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/share-configs/{id}": {
+      "delete": {
+        "operationId": "FlightAirportRouteController.deleteShareConfig",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      },
+      "put": {
+        "operationId": "FlightAirportRouteController.updateShareConfig",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.ShareConfigSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltAirportShareConfig>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltAirportShareConfig>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/single-routes": {
+      "get": {
+        "operationId": "FlightSingleRouteController.page",
+        "tags": [
+          "FlightSingleRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<FltSingleRoute>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<FltSingleRoute>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      }
+    },
+    "/api/flight/single-routes/refresh": {
+      "post": {
+        "operationId": "FlightSingleRouteController.refresh",
+        "tags": [
+          "FlightSingleRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightSsotDtos.SingleRouteRefreshResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSsotDtos.SingleRouteRefreshResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/transit-rules": {
+      "get": {
+        "operationId": "FlightAirportRouteController.listTransitRules",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FltTransitConnectRule>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FltTransitConnectRule>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:list')"
+      },
+      "post": {
+        "operationId": "FlightAirportRouteController.createTransitRule",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.TransitRuleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltTransitConnectRule>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltTransitConnectRule>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/flight/transit-rules/{id}": {
+      "delete": {
+        "operationId": "FlightAirportRouteController.deleteTransitRule",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      },
+      "put": {
+        "operationId": "FlightAirportRouteController.updateTransitRule",
+        "tags": [
+          "FlightAirportRouteController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.TransitRuleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FltTransitConnectRule>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FltTransitConnectRule>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('flight:airport:write')"
+      }
+    },
+    "/api/internal/flight/actypes/{actypeCode}/constraints": {
+      "get": {
+        "operationId": "InternalFlightController.getActypeConstraints",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "parameters": [
+          {
+            "name": "actypeCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightSeasonScrDtos.ActypeConstraintVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightSeasonScrDtos.ActypeConstraintVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/flight/airports/{code}": {
+      "get": {
+        "operationId": "InternalFlightController.getAirportByCode",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.AirportVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.AirportVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/flight/airports/batch": {
+      "post": {
+        "operationId": "InternalFlightController.batchGetAirports",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.AirportBatchQueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Map<String, FlightDtos.AirportVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, FlightDtos.AirportVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/flight/dynamics/{legId}": {
+      "get": {
+        "operationId": "InternalFlightController.getDynamicById",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "parameters": [
+          {
+            "name": "legId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.DynamicLegVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.DynamicLegVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/flight/dynamics/active-rfs": {
+      "post": {
+        "operationId": "InternalFlightController.listActiveRfs",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.ActiveRfsQueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<FlightDtos.DynamicLegVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FlightDtos.DynamicLegVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/flight/dynamics/by-key": {
+      "get": {
+        "operationId": "InternalFlightController.getDynamicByKey",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.DynamicLegVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.DynamicLegVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/flight/dynamics/date-range": {
+      "get": {
+        "operationId": "InternalFlightController.listDynamicsByDateRange",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FlightDtos.DynamicLegVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FlightDtos.DynamicLegVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/flight/payloads/resolve": {
+      "get": {
+        "operationId": "InternalFlightController.resolvePayload",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.PayloadResolveVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.PayloadResolveVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/flight/rfs-routes/match": {
+      "get": {
+        "operationId": "InternalFlightController.matchRfsRoute",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.RfsRouteVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.RfsRouteVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/flight/transit/validate": {
+      "post": {
+        "operationId": "InternalFlightController.validateTransit",
+        "tags": [
+          "InternalFlightController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FlightDtos.TransitValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FlightDtos.TransitValidateResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FlightDtos.TransitValidateResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    }
+  }
+}

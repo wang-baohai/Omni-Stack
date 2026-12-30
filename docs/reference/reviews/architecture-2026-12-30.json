@@ -1,0 +1,55 @@
+{
+  "review_type": "AI_REVIEW",
+  "document_id": "architecture",
+  "source": "docs/architecture.md",
+  "source_sha256": "4ec43af37c2646e83310a219cd3ad5bf4706f4b539dc0fbdc9e9c86c7e9b3d78",
+  "authorization_reference": "docs/adr/0005-authorized-antigravity-translation-review.md",
+  "authorization_sha256": "0ac4a451bf8d8b7a9195d4e95dbfbf61ac97485e0fc806204c50b3fb6700e6b5",
+  "translations": {
+    "en-US": {
+      "path": "docs/architecture.en.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:25:00",
+      "result": "approved",
+      "translation_sha256": "1a8eaa121f6031697fa2a2ef0672963c9629ec769ed911dfa3259ba2f05c2715",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete parity for 30 backend child modules (including omni-common-archunit), 14 omni-common-service modules, and explicit DataScope false list between docs/architecture.md and docs/architecture.en.md.",
+        "technical_literals": "Verified all module names, ports, reactor counts (30 child / 31 total), and service lists match docs/architecture.md verbatim in en-US.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, and shared guardrail module scope remain accurate in en-US.",
+        "language_and_terminology": "Verified natural en-US technical phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified locale-matched en-US screenshot paths and valid internal links."
+      }
+    },
+    "ja-JP": {
+      "path": "docs/architecture.jp.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:25:00",
+      "result": "approved",
+      "translation_sha256": "c99157f2b4bd09a22d94646f0a860474992ea4e7344ceccf8244fcc39fd39e5e",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete parity for 30 backend child modules (including omni-common-archunit), 14 omni-common-service modules, and explicit DataScope false list between docs/architecture.md and docs/architecture.jp.md.",
+        "technical_literals": "Verified all module names, ports, reactor counts (30 child / 31 total), and service lists match docs/architecture.md verbatim in ja-JP.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, and shared guardrail module scope remain accurate in ja-JP.",
+        "language_and_terminology": "Verified natural ja-JP technical phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified locale-matched ja-JP screenshot paths and valid internal links."
+      }
+    },
+    "ko-KR": {
+      "path": "docs/architecture.kr.md",
+      "reviewer": "Antigravity",
+      "reviewed_at": "2026-12-30 13:25:00",
+      "result": "approved",
+      "translation_sha256": "7cec1e1f49d2ae23749af8ac8ab603a9bba6d403867bfd4831d5d754ed72c90d",
+      "findings": [],
+      "checks": {
+        "coverage_and_meaning": "Verified complete parity for 30 backend child modules (including omni-common-archunit), 14 omni-common-service modules, and explicit DataScope false list between docs/architecture.md and docs/architecture.kr.md.",
+        "technical_literals": "Verified all module names, ports, reactor counts (30 child / 31 total), and service lists match docs/architecture.md verbatim in ko-KR.",
+        "security_and_failure_semantics": "Verified tenant isolation, DataScope boundaries, and shared guardrail module scope remain accurate in ko-KR.",
+        "language_and_terminology": "Verified natural ko-KR technical phrasing aligned with Omni-Stack terminology without source-language leakage.",
+        "images_and_links": "Verified locale-matched ko-KR screenshot paths and valid internal links."
+      }
+    }
+  }
+}

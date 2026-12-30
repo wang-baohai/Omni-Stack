@@ -67,7 +67,7 @@ public class CcNotifyDelegate implements JavaDelegate {
             Long tenantId;
             try {
                 tenantId = execution.getTenantId() != null
-                        ? Long.valueOf(execution.getTenantId()) : 1L;
+                        ? Long.parseLong(execution.getTenantId()) : 1L;
             } catch (NumberFormatException e) {
                 tenantId = 1L;
             }
@@ -159,7 +159,7 @@ public class CcNotifyDelegate implements JavaDelegate {
         Long tenantId;
         try {
             tenantId = execution.getTenantId() != null
-                    ? Long.valueOf(execution.getTenantId()) : 1L;
+                    ? Long.parseLong(execution.getTenantId()) : 1L;
         } catch (NumberFormatException e) {
             tenantId = 1L;
         }

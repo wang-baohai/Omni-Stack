@@ -114,9 +114,9 @@ XXL-JOB 3.3.1 は Admin とエグゼキューターを分離し、omni-common-jo
 | omni-pricing | 8116 | 貨物プロダクト、販売ポリシー、段階運賃算定、契約クォータ、112 AWB 番号帯。[航空貨物ブッキング事実](cargo-booking.jp.md) |
 | omni-booking | 8117 | スペース初期化、12 段階検証、5 パネル承認、120% 割当、変更、CBA FBL/4、オフロード補填。[航空貨物ブッキング事実](cargo-booking.jp.md) |
 
-omni-db-migrator は別の実行モジュールで、一度限りのデータベース作成、Liquibase、シード、vendor コンポーネントの初期化を担当します。常駐業務マイクロサービスではありません。親 reactor は 29 個の子モジュールを含み、親を含めて合計 30 個の Maven プロジェクトです。
+omni-db-migrator は別の実行モジュールで、一度限りのデータベース作成、Liquibase、シード、vendor コンポーネントの初期化を担当します。常駐業務マイクロサービスではありません。親 reactor は 30 個の子モジュール（テスト用共通アーキテクチャガードレール `omni-common-archunit` を含む）を含み、親を含めて合計 31 個の Maven プロジェクトです。
 
-下図は、親 POM omni-backend/pom.xml における全 29 バックエンド子モジュールの宣言順です。
+下図は、従来の 29 モジュール基準時点における親 POM omni-backend/pom.xml の子モジュール宣言順です。
 
 ![親 POM における 29 バックエンド子モジュールの完全宣言](images/ja-JP/evidence-backend-pom-modules.png)
 
@@ -351,7 +351,7 @@ Auth 通常要求の DataScopeResolveFilter は permissionCode なしで解析�
 
 Auth の MyBatis は DataPermission → OptimisticLock → Pagination で、一般 TenantLine はありません。テナント条件は各 Mapper/Service の実文と検証が担当します。局所ハンドラーは sys_user/sys_org_unit/sys_role だけに対応し、ALL/TENANT または文脈なしでは行条件を追加しません。ユーザー SELF は id、組織は現/可視組織、ロール SELF は不一致条件です。
 
-現在の common-service 業務チェーンは有効設定に応じて TenantLine → DataPermission → OptimisticLock → Pagination を登録でき、テナント方針は各ドメインが宣言した業務テーブルだけをインターセプトし、sys_mq_message は対象外とします。要求 ID とメソッドデータ範囲は別に作成し、finally で解放します。集約ルート/子表、SELF 列、組織対応、更新 AccessGuard はドメインが担当し、全 SQL に侵入なしで適用するものではありません。omni-common-service の直接依存は 11 の業務サービスをカバーしますが、すべてのサービスで DataScope が有効なわけではありません。inventory、sales、manufacturing はソース設定で false、finance は宣言した 6 テーブルだけを保護し、残りのモジュールは各 Handler と事実文書に従います。
+現在の common-service 業務チェーンは有効設定に応じて TenantLine → DataPermission → OptimisticLock → Pagination を登録でき、テナント方針は各ドメインが宣言した業務テーブルだけをインターセプトし、sys_mq_message は対象外とします。要求 ID とメソッドデータ範囲は別に作成し、finally で解放します。集約ルート/子表、SELF 列、組織対応、更新 AccessGuard はドメインが担当し、全 SQL に侵入なしで適用するものではありません。omni-common-service の直接依存は 14 の業務サービスをカバーしますが、すべてのサービスで DataScope が有効なわけではありません。inventory、sales、manufacturing、flight、pricing はソース設定で false、finance は宣言した 6 テーブルだけを保護し、残りのモジュールは各 Handler と事実文書に従います。
 
 OnlineUserServiceImpl のオンラインユーザー判定は ALL でテナント横断、他は先にテナントを検証します。これは当該 API の事実で、ドメイン SQL も横断できる意味ではありません。詳細境界は[主要フロー](core-flows.jp.md)を参照してください。
 

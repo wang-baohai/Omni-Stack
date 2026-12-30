@@ -423,6 +423,8 @@ public class GatewayPreAuthFilter extends OncePerRequestFilter {
      */
     private static final class GatewayAssertionRejectException extends Exception {
 
+        private static final long serialVersionUID = 1L;
+
         private GatewayAssertionRejectException(String message) {
             super(message);
         }

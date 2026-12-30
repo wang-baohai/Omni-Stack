@@ -26,7 +26,7 @@ describe('preset generator', () => {
     const target = resolve(temporaryRoot, 'core-project');
     const plan = planPresetGeneration(workspaceRoot, 'core', target);
 
-    assert.deepEqual(plan.omittedModules, ['workflow', 'crm', 'srm', 'master', 'procurement', 'asset', 'xxl-job', 'rocketmq', 'inventory', 'finance', 'sales', 'manufacturing', 'project', 'hr']);
+    assert.deepEqual(plan.omittedModules, ['workflow', 'crm', 'srm', 'master', 'procurement', 'asset', 'xxl-job', 'rocketmq', 'inventory', 'finance', 'sales', 'manufacturing', 'project', 'hr', 'flight', 'pricing', 'booking']);
     const transientDirectory = resolve(workspaceRoot, 'docs/.vitepress/.temp');
     const transientFile = resolve(transientDirectory, `preset-test-${process.pid}.txt`);
     mkdirSync(transientDirectory, { recursive: true });
@@ -97,8 +97,8 @@ describe('preset generator', () => {
     const authorizationDigest = createHash('sha256').update(authorizationBytes.toString('utf8').replace(/\r\n?/g, '\n'), 'utf8').digest('hex');
     assert.equal(authorizationDigest, authorization.reference_sha256, '生成工程必须保留有效授权依据的规范文本摘要，不能改变授权内容');
     assert.deepEqual(authorizationBytes, readFileSync(resolve(workspaceRoot, authorization.reference)), '授权依据必须与源文件逐字节一致，不能改写或重新编码');
-    const screenshots = parse(readFileSync(resolve(target, 'omni-frontend/e2e-docs/screenshot-manifest.yaml'), 'utf8')) as { screenshots: Array<{ module: string; route: string }> };
-    assert.equal(screenshots.screenshots.some((entry) => entry.route.startsWith('/admin/procurement/')), false);
+    const screenshots = parse(readFileSync(resolve(target, 'omni-frontend/e2e-docs/screenshot-manifest.yaml'), 'utf8')) as { screenshots: Array<{ module: string; route?: string }> };
+    assert.equal(screenshots.screenshots.some((entry) => Boolean(entry.route?.startsWith('/admin/procurement/'))), false);
     assert.equal(screenshots.screenshots.some((entry) => entry.module === 'scheduling-workspace'), false, 'XXL-JOB 未交付时不得残留其截图登记');
     const coverage = parse(readFileSync(resolve(target, 'omni-frontend/e2e-docs/screenshot-coverage.yaml'), 'utf8')) as { modules: Array<{ id: string; required_flows: string[]; status: string }> };
     assert.equal(coverage.modules.some((entry) => entry.id === 'scheduling-workspace'), false, 'XXL-JOB 未交付时不得保留调度覆盖要求');
@@ -164,10 +164,12 @@ describe('preset generator', () => {
       readFileSync(resolve(workspaceRoot, 'omni-frontend/src/utils/crm-activity-labels.ts'), 'utf8'),
       '选入 CRM 时必须原样保留其专用工具');
     const coveragePath = 'omni-frontend/e2e-docs/screenshot-coverage.yaml';
+    const expectedCoverage = parse(readFileSync(resolve(workspaceRoot, coveragePath), 'utf8')) as { modules: Array<{ id: string }> };
+    expectedCoverage.modules = expectedCoverage.modules.filter((entry) => entry.id !== 'cargo-tutorial');
     assert.deepEqual(
       parse(readFileSync(resolve(target, coveragePath), 'utf8')),
-      parse(readFileSync(resolve(workspaceRoot, coveragePath), 'utf8')),
-      'erp-full 不得因当前缺少截图/终端证据删除流程、状态或 gaps，也不得提升覆盖状态',
+      expectedCoverage,
+      'erp-full 不得因当前缺少截图/终端证据删除适用流程、状态或 gaps，也不得提升覆盖状态',
     );
   });
 

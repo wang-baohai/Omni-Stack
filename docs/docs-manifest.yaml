@@ -37,7 +37,7 @@ documents:
     module: platform
     owner: architecture
     source: docs/architecture.md
-    source_sha256: 614de22040a9eb0eaaece47b22fd6c49593051a68a063c6d23cd460a3198d4a3
+    source_sha256: 4ec43af37c2646e83310a219cd3ad5bf4706f4b539dc0fbdc9e9c86c7e9b3d78
     dependencies:
       - module-structure
       - ports
@@ -47,50 +47,50 @@ documents:
       en-US:
         path: docs/architecture.en.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 13:25:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 614de22040a9eb0eaaece47b22fd6c49593051a68a063c6d23cd460a3198d4a3
-        translation_sha256: 84e8bd5361ffa924738d0e88e8a5d38f6576adfcf41af205777f931560f25ba1
-        review_evidence: docs/reference/reviews/architecture-2026-12-25.json
-        review_evidence_sha256: 93344449a41a2c027f78936b0c5c971775b127e09a0d2b762bbdeb4abae0cd7c
+        reviewed_source_sha256: 4ec43af37c2646e83310a219cd3ad5bf4706f4b539dc0fbdc9e9c86c7e9b3d78
+        translation_sha256: 1a8eaa121f6031697fa2a2ef0672963c9629ec769ed911dfa3259ba2f05c2715
+        review_evidence: docs/reference/reviews/architecture-2026-12-30.json
+        review_evidence_sha256: 4a39f39d6f83ecf66324829440c3c97896f8c41d6b8abb547e22915de333b0f0
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-24 15:30:00
-          source_sha256: d103b8db23ca0ebc2d9b7818cba6234e4c3b7df078d13d7ae467feddaab150ca
-          translation_sha256: b92f176e775789b2bc0ecd8983231359f1fd8cd5c9a0712c78e849b61610a925
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: 614de22040a9eb0eaaece47b22fd6c49593051a68a063c6d23cd460a3198d4a3
+          translation_sha256: 84e8bd5361ffa924738d0e88e8a5d38f6576adfcf41af205777f931560f25ba1
           review_type: AI_REVIEW
       ja-JP:
         path: docs/architecture.jp.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 13:25:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 614de22040a9eb0eaaece47b22fd6c49593051a68a063c6d23cd460a3198d4a3
-        translation_sha256: c8613f2b65f1c9c78da98240a73344dd75bfef9c9098592c81823f2c3ab10754
-        review_evidence: docs/reference/reviews/architecture-2026-12-25.json
-        review_evidence_sha256: 93344449a41a2c027f78936b0c5c971775b127e09a0d2b762bbdeb4abae0cd7c
+        reviewed_source_sha256: 4ec43af37c2646e83310a219cd3ad5bf4706f4b539dc0fbdc9e9c86c7e9b3d78
+        translation_sha256: c99157f2b4bd09a22d94646f0a860474992ea4e7344ceccf8244fcc39fd39e5e
+        review_evidence: docs/reference/reviews/architecture-2026-12-30.json
+        review_evidence_sha256: 4a39f39d6f83ecf66324829440c3c97896f8c41d6b8abb547e22915de333b0f0
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-24 15:30:00
-          source_sha256: d103b8db23ca0ebc2d9b7818cba6234e4c3b7df078d13d7ae467feddaab150ca
-          translation_sha256: 476884724606a5a550e7aa9c262f816e97ba4c3ef8d35d15cf31a5bf42755741
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: 614de22040a9eb0eaaece47b22fd6c49593051a68a063c6d23cd460a3198d4a3
+          translation_sha256: c8613f2b65f1c9c78da98240a73344dd75bfef9c9098592c81823f2c3ab10754
           review_type: AI_REVIEW
       ko-KR:
         path: docs/architecture.kr.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 13:25:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 614de22040a9eb0eaaece47b22fd6c49593051a68a063c6d23cd460a3198d4a3
-        translation_sha256: 8c83cd7d7d8c03f198228d605383c35e4dfe6f82dd22e01750e441528a75cb2f
-        review_evidence: docs/reference/reviews/architecture-2026-12-25.json
-        review_evidence_sha256: 93344449a41a2c027f78936b0c5c971775b127e09a0d2b762bbdeb4abae0cd7c
+        reviewed_source_sha256: 4ec43af37c2646e83310a219cd3ad5bf4706f4b539dc0fbdc9e9c86c7e9b3d78
+        translation_sha256: 7cec1e1f49d2ae23749af8ac8ab603a9bba6d403867bfd4831d5d754ed72c90d
+        review_evidence: docs/reference/reviews/architecture-2026-12-30.json
+        review_evidence_sha256: 4a39f39d6f83ecf66324829440c3c97896f8c41d6b8abb547e22915de333b0f0
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-24 15:30:00
-          source_sha256: d103b8db23ca0ebc2d9b7818cba6234e4c3b7df078d13d7ae467feddaab150ca
-          translation_sha256: d0dbbd5fe2557fe26b61e93f2152f10008edc2605b8124efbae14ba644e7a29b
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: 614de22040a9eb0eaaece47b22fd6c49593051a68a063c6d23cd460a3198d4a3
+          translation_sha256: 8c83cd7d7d8c03f198228d605383c35e4dfe6f82dd22e01750e441528a75cb2f
           review_type: AI_REVIEW
     wiki_section: WIKI-02
     wiki_order: 20
@@ -845,7 +845,7 @@ documents:
     owner: operations
     wiki_published: true
     source: docs/observability.md
-    source_sha256: 1e74c2ea2ba940dce1c3694f0a07bb8053554bdaa7c3e365b4a2391ddf976be2
+    source_sha256: 349e4fc3b72f71508eae790d418dd0384cd457993e367617c31bda7113af6c71
     dependencies:
       - metrics
       - tracing
@@ -857,50 +857,50 @@ documents:
       en-US:
         path: docs/observability.en.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 10:45:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 1e74c2ea2ba940dce1c3694f0a07bb8053554bdaa7c3e365b4a2391ddf976be2
-        translation_sha256: 569f391a97fbddb85692c2246cfbf5dc3776a2344d834a5b49466392f538ad54
-        review_evidence: docs/reference/reviews/observability-2026-12-25.json
-        review_evidence_sha256: 8b76ec07b61db1b9952dcf55df5cd4c26c867b9be186aa6bc81fb11a9ae68a0e
+        reviewed_source_sha256: 349e4fc3b72f71508eae790d418dd0384cd457993e367617c31bda7113af6c71
+        translation_sha256: 463ac7ce55d44143ef963f9b72a54e586c88241471900cc497aad219e71c54f0
+        review_evidence: docs/reference/reviews/observability-2026-12-30.json
+        review_evidence_sha256: 76e0e9484da96413eefd32a128a017787dc8408148d7615d2e20cc4aff9207fc
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-22 11:00:00
-          source_sha256: 4adf05bec8b588a4ca127b44233a2e7f64b5ba1e069a58492d5c875e5fc62c59
-          translation_sha256: 69c5a376c722a43c5ea2bf42fa4647d3427282684ca526a3425133758cac006f
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: 1e74c2ea2ba940dce1c3694f0a07bb8053554bdaa7c3e365b4a2391ddf976be2
+          translation_sha256: 569f391a97fbddb85692c2246cfbf5dc3776a2344d834a5b49466392f538ad54
           review_type: AI_REVIEW
       ja-JP:
         path: docs/observability.jp.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 10:45:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 1e74c2ea2ba940dce1c3694f0a07bb8053554bdaa7c3e365b4a2391ddf976be2
-        translation_sha256: 54bc9f39f13d9c9bdf8e27d44e12a06a41278874d632e31108aab638e01b5e52
-        review_evidence: docs/reference/reviews/observability-2026-12-25.json
-        review_evidence_sha256: 8b76ec07b61db1b9952dcf55df5cd4c26c867b9be186aa6bc81fb11a9ae68a0e
+        reviewed_source_sha256: 349e4fc3b72f71508eae790d418dd0384cd457993e367617c31bda7113af6c71
+        translation_sha256: 9a2fd43f540928fcf176ff817658f2a777146948e5fa9bc949dd2e21e1210c87
+        review_evidence: docs/reference/reviews/observability-2026-12-30.json
+        review_evidence_sha256: 76e0e9484da96413eefd32a128a017787dc8408148d7615d2e20cc4aff9207fc
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-22 11:00:00
-          source_sha256: 4adf05bec8b588a4ca127b44233a2e7f64b5ba1e069a58492d5c875e5fc62c59
-          translation_sha256: 9c2dcdfd2b12a45b0cbef2683de1223dfacf36d958c6b91ccc11997834e33baa
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: 1e74c2ea2ba940dce1c3694f0a07bb8053554bdaa7c3e365b4a2391ddf976be2
+          translation_sha256: 54bc9f39f13d9c9bdf8e27d44e12a06a41278874d632e31108aab638e01b5e52
           review_type: AI_REVIEW
       ko-KR:
         path: docs/observability.kr.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 10:45:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 1e74c2ea2ba940dce1c3694f0a07bb8053554bdaa7c3e365b4a2391ddf976be2
-        translation_sha256: 9433da62657dc6e08c20ee5364b205acb8325900fd47e847579657ad9f2ac47e
-        review_evidence: docs/reference/reviews/observability-2026-12-25.json
-        review_evidence_sha256: 8b76ec07b61db1b9952dcf55df5cd4c26c867b9be186aa6bc81fb11a9ae68a0e
+        reviewed_source_sha256: 349e4fc3b72f71508eae790d418dd0384cd457993e367617c31bda7113af6c71
+        translation_sha256: b1e7de1f32649769d7a910ce08df36864f94e5831589153720b06cbb54f3c364
+        review_evidence: docs/reference/reviews/observability-2026-12-30.json
+        review_evidence_sha256: 76e0e9484da96413eefd32a128a017787dc8408148d7615d2e20cc4aff9207fc
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-22 11:00:00
-          source_sha256: 4adf05bec8b588a4ca127b44233a2e7f64b5ba1e069a58492d5c875e5fc62c59
-          translation_sha256: d5207a21012bae74d77a734bd2193d78e41f62321f3e124349c32b4b88190bbf
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: 1e74c2ea2ba940dce1c3694f0a07bb8053554bdaa7c3e365b4a2391ddf976be2
+          translation_sha256: 9433da62657dc6e08c20ee5364b205acb8325900fd47e847579657ad9f2ac47e
           review_type: AI_REVIEW
     wiki_section: WIKI-02
     wiki_order: 28
@@ -1320,7 +1320,7 @@ documents:
     wiki_section: WIKI-01
     wiki_order: 5
     source: docs/preset-dependency-matrix.md
-    source_sha256: 81ed2e328014dcc29e322f7494950105fc56f0c33fb25e5f75273066fe45773e
+    source_sha256: 0d2fca3139d666dfb91322c9722e9b0c4401a1aa4dfc76d0ec8f07f564d48eb7
     dependencies:
       - module-catalog
       - presets
@@ -1328,45 +1328,45 @@ documents:
       en-US:
         path: docs/preset-dependency-matrix.en.md
         status: synchronized
-        reviewed_at: 2026-12-24 15:30:00
+        reviewed_at: 2026-12-30 11:40:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 81ed2e328014dcc29e322f7494950105fc56f0c33fb25e5f75273066fe45773e
-        translation_sha256: 2480b3bdeec26efb83024ec2af49a251ffa054ee76751c47addf920955ab38ca
-        review_evidence: docs/reference/reviews/preset-dependency-matrix-2026-12-24.json
-        review_evidence_sha256: 02d2f888f6c760e54806c6da424dd8f5b64e3c25cc4bd7dfc651eac467e9bb6b
+        reviewed_source_sha256: 0d2fca3139d666dfb91322c9722e9b0c4401a1aa4dfc76d0ec8f07f564d48eb7
+        translation_sha256: e612c2ffd4e114fa4fad072210e20e34b6fb9dafc4b2120e41a1cfd3acfa60a9
+        review_evidence: docs/reference/reviews/preset-dependency-matrix-2026-12-30.json
+        review_evidence_sha256: 5975c19b1d50ec8185acd47de39d3d8f6c00809b04ce2dc6ac02362e6b8b7c1e
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-07 17:40:00
-          source_sha256: 5f25cc6a863feb23db1bb879fbec61c504c7cec18861aaac96ce49a18f94b801
-          translation_sha256: fd499de17c989880c83c7e9221fa41df5c1a27265cf06f2fb498cd8325541331
+          reviewed_at: 2026-12-24 15:30:00
+          source_sha256: 81ed2e328014dcc29e322f7494950105fc56f0c33fb25e5f75273066fe45773e
+          translation_sha256: 2480b3bdeec26efb83024ec2af49a251ffa054ee76751c47addf920955ab38ca
           review_type: AI_REVIEW
       ja-JP:
         path: docs/preset-dependency-matrix.jp.md
         status: synchronized
-        reviewed_at: 2026-12-24 15:30:00
+        reviewed_at: 2026-12-30 11:40:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 81ed2e328014dcc29e322f7494950105fc56f0c33fb25e5f75273066fe45773e
-        translation_sha256: 8e501d6d06e9c0cb2d0dc28b55db3c5841e7c71d0f74232cb35fd2058b4e4f20
-        review_evidence: docs/reference/reviews/preset-dependency-matrix-2026-12-24.json
-        review_evidence_sha256: 02d2f888f6c760e54806c6da424dd8f5b64e3c25cc4bd7dfc651eac467e9bb6b
+        reviewed_source_sha256: 0d2fca3139d666dfb91322c9722e9b0c4401a1aa4dfc76d0ec8f07f564d48eb7
+        translation_sha256: 91c5f4931b9860a59e4c5d95d7921efa0d62b5aeeaab27c78ca93701a70a1dc2
+        review_evidence: docs/reference/reviews/preset-dependency-matrix-2026-12-30.json
+        review_evidence_sha256: 5975c19b1d50ec8185acd47de39d3d8f6c00809b04ce2dc6ac02362e6b8b7c1e
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-07 17:40:00
-          source_sha256: 5f25cc6a863feb23db1bb879fbec61c504c7cec18861aaac96ce49a18f94b801
-          translation_sha256: 51fe521c769c4680a8476224b2fa557399d45f35527697584fbada4d7af6dab7
+          reviewed_at: 2026-12-24 15:30:00
+          source_sha256: 81ed2e328014dcc29e322f7494950105fc56f0c33fb25e5f75273066fe45773e
+          translation_sha256: 8e501d6d06e9c0cb2d0dc28b55db3c5841e7c71d0f74232cb35fd2058b4e4f20
           review_type: AI_REVIEW
       ko-KR:
         path: docs/preset-dependency-matrix.kr.md
         status: synchronized
-        reviewed_at: 2026-12-24 15:30:00
+        reviewed_at: 2026-12-30 11:40:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 81ed2e328014dcc29e322f7494950105fc56f0c33fb25e5f75273066fe45773e
-        translation_sha256: 7c430fa65f1ccbb89218797373d141ff81d1ddf875daa26a90a9d65dcf50ca06
-        review_evidence: docs/reference/reviews/preset-dependency-matrix-2026-12-24.json
-        review_evidence_sha256: 02d2f888f6c760e54806c6da424dd8f5b64e3c25cc4bd7dfc651eac467e9bb6b
+        reviewed_source_sha256: 0d2fca3139d666dfb91322c9722e9b0c4401a1aa4dfc76d0ec8f07f564d48eb7
+        translation_sha256: c401682b8a75e96fa6c9d0e2f8ef5f3cddba4f9e8d221645c26aa37e7808ed1c
+        review_evidence: docs/reference/reviews/preset-dependency-matrix-2026-12-30.json
+        review_evidence_sha256: 5975c19b1d50ec8185acd47de39d3d8f6c00809b04ce2dc6ac02362e6b8b7c1e
         previous_review:
           reviewer: Antigravity
           reviewed_at: 2026-12-07 17:40:00
@@ -1681,57 +1681,57 @@ documents:
     module: platform
     owner: documentation
     source: ai/README.md
-    source_sha256: 0a81adb30b2eb4870ae9925da87530a432a99663d77daaf58426f433a3786d82
+    source_sha256: 64dd07b097487fd6a2cfff575829029db8a01a8617e972a90c041546efbf5cda
     dependencies:
       - repository-content
     translations:
       en-US:
         path: ai/README.en.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 11:40:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 0a81adb30b2eb4870ae9925da87530a432a99663d77daaf58426f433a3786d82
-        translation_sha256: 53be4c06b597bd5f67df384e1f41654365e44b3279fa0247bda44104402e7924
-        review_evidence: docs/reference/reviews/shared-ai-assets-2026-12-25.json
-        review_evidence_sha256: 65ee9c8283d5fc6e80bdb703083bc4521033f5d58a177a1e862f3a8a0056e1c1
+        reviewed_source_sha256: 64dd07b097487fd6a2cfff575829029db8a01a8617e972a90c041546efbf5cda
+        translation_sha256: c7f5e1ebb6b86f73fbc55d05854ab4401e386966c5e63c23913cec83377393d7
+        review_evidence: docs/reference/reviews/shared-ai-assets-2026-12-30.json
+        review_evidence_sha256: 0a6f77aafed99920b38694306d38c2de1e859ef597eb16ce3f66ba3b0ce978ae
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-22 11:00:00
-          source_sha256: cfac61950f7045896f2390eb5b22f82184ab5662330cff40ea1f0bffb05b7350
-          translation_sha256: 3f3ec16632a7cf4ee798e422037f14d8167ed0d9dfc4e125d6e2f8c63587e323
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: 0a81adb30b2eb4870ae9925da87530a432a99663d77daaf58426f433a3786d82
+          translation_sha256: 53be4c06b597bd5f67df384e1f41654365e44b3279fa0247bda44104402e7924
           review_type: AI_REVIEW
       ja-JP:
         path: ai/README.jp.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 11:40:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 0a81adb30b2eb4870ae9925da87530a432a99663d77daaf58426f433a3786d82
-        translation_sha256: 38472525a29c9802ad2bf9abd652c8c89ed64f0503c7acf34ea6e7e35b18bafb
-        review_evidence: docs/reference/reviews/shared-ai-assets-2026-12-25.json
-        review_evidence_sha256: 65ee9c8283d5fc6e80bdb703083bc4521033f5d58a177a1e862f3a8a0056e1c1
+        reviewed_source_sha256: 64dd07b097487fd6a2cfff575829029db8a01a8617e972a90c041546efbf5cda
+        translation_sha256: cf3b3ceef6ca5ee78340f21a5c817e5289ce62073a7850ae4ec2410d99679d3d
+        review_evidence: docs/reference/reviews/shared-ai-assets-2026-12-30.json
+        review_evidence_sha256: 0a6f77aafed99920b38694306d38c2de1e859ef597eb16ce3f66ba3b0ce978ae
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-22 11:00:00
-          source_sha256: cfac61950f7045896f2390eb5b22f82184ab5662330cff40ea1f0bffb05b7350
-          translation_sha256: aed85b8b2460ae586688e7644f4bd950c9ceb77ae4f147dc56e495b45ffe750f
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: 0a81adb30b2eb4870ae9925da87530a432a99663d77daaf58426f433a3786d82
+          translation_sha256: 38472525a29c9802ad2bf9abd652c8c89ed64f0503c7acf34ea6e7e35b18bafb
           review_type: AI_REVIEW
       ko-KR:
         path: ai/README.kr.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 11:40:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: 0a81adb30b2eb4870ae9925da87530a432a99663d77daaf58426f433a3786d82
-        translation_sha256: 3dbfa3f275724a8dcf525501880cf0d17c831fc3d38512fb78bc618855d81bbb
-        review_evidence: docs/reference/reviews/shared-ai-assets-2026-12-25.json
-        review_evidence_sha256: 65ee9c8283d5fc6e80bdb703083bc4521033f5d58a177a1e862f3a8a0056e1c1
+        reviewed_source_sha256: 64dd07b097487fd6a2cfff575829029db8a01a8617e972a90c041546efbf5cda
+        translation_sha256: 3b59d92af3be5f486c19cdb41e41afb549dd35b03121e97237b106fcfba7d17c
+        review_evidence: docs/reference/reviews/shared-ai-assets-2026-12-30.json
+        review_evidence_sha256: 0a6f77aafed99920b38694306d38c2de1e859ef597eb16ce3f66ba3b0ce978ae
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-22 11:00:00
-          source_sha256: cfac61950f7045896f2390eb5b22f82184ab5662330cff40ea1f0bffb05b7350
-          translation_sha256: dd6a5d0d9cc57af15c367b02490268ac526d6b2a7f5f910f160c6a2896ac433d
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: 0a81adb30b2eb4870ae9925da87530a432a99663d77daaf58426f433a3786d82
+          translation_sha256: 3dbfa3f275724a8dcf525501880cf0d17c831fc3d38512fb78bc618855d81bbb
           review_type: AI_REVIEW
   - id: project-readme
     type: overview
@@ -1821,7 +1821,7 @@ documents:
     module: platform
     owner: architecture
     source: CHANGELOG.md
-    source_sha256: 7f8e33698c213f2a0eb3a03f81a61f48dfbf41a0c14a62e8d4ec1103f4b928ce
+    source_sha256: aeef174518c65ba6972b5224d05d90af3c2ed0ec7ba18ebe5635b766b4a532f9
     language_scope: zh-CN
     reason: Curated change record preserves original release notes; it is not a Wiki tutorial
     translations: {}
@@ -1830,56 +1830,56 @@ documents:
     module: platform
     source: docs/.vitepress/locales/zh-CN.json
     source_language: zh-CN
-    source_sha256: a6b2438d65a8cc12cb338e1ee7edc8a2c86b5b9c825ba099bfd65364ec9cd2b9
+    source_sha256: f4a0233d9e8cc0801ecb6da4b09024591bb96a52f3f7ebb2d883a8139b677616
     language_scope: full
     translations:
       en-US:
         path: docs/.vitepress/locales/en-US.json
         status: synchronized
-        reviewed_at: 2026-12-29 11:15:00
+        reviewed_at: 2026-12-30 13:45:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: a6b2438d65a8cc12cb338e1ee7edc8a2c86b5b9c825ba099bfd65364ec9cd2b9
-        translation_sha256: 74a60e14a73f44c9d4bdd56e2de19ce344d5e87faaf3d02be1ddfac850249933
-        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-29.json
-        review_evidence_sha256: f8d97bc4238c7e9b404f807e48c760b37dcf500037315eb3a36fa55a91906e51
+        reviewed_source_sha256: f4a0233d9e8cc0801ecb6da4b09024591bb96a52f3f7ebb2d883a8139b677616
+        translation_sha256: a4ca61929188e84927558eb40df7952245c4f9116ca6da471bdb114e3bc66234
+        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-30.json
+        review_evidence_sha256: be884fda1735ed76ac29c3d0c3616d138704adeb410bd090128eb075a7a124b0
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-27 16:00:00
-          source_sha256: fe682370d0180f190e6bb27671b041bc8c06240ac0439c59a41e9694bb7aee7c
-          translation_sha256: 1197cc8a04ab9e2c9a9e5bd0cba80f952d0d4ff617c5c83b81f53aea4ece5bdf
+          reviewed_at: 2026-12-29 11:15:00
+          source_sha256: a6b2438d65a8cc12cb338e1ee7edc8a2c86b5b9c825ba099bfd65364ec9cd2b9
+          translation_sha256: 74a60e14a73f44c9d4bdd56e2de19ce344d5e87faaf3d02be1ddfac850249933
           review_type: AI_REVIEW
       ja-JP:
         path: docs/.vitepress/locales/ja-JP.json
         status: synchronized
-        reviewed_at: 2026-12-29 11:15:00
+        reviewed_at: 2026-12-30 13:45:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: a6b2438d65a8cc12cb338e1ee7edc8a2c86b5b9c825ba099bfd65364ec9cd2b9
-        translation_sha256: c3e66bda105ff12619b9ec470ae2c0bd3a2b8f53130d03fea48b26684a6a565f
-        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-29.json
-        review_evidence_sha256: f8d97bc4238c7e9b404f807e48c760b37dcf500037315eb3a36fa55a91906e51
+        reviewed_source_sha256: f4a0233d9e8cc0801ecb6da4b09024591bb96a52f3f7ebb2d883a8139b677616
+        translation_sha256: 4612a073896e9a4a19ce4473aa1c71149034fd2a1d89bf9d91ff25453dd22355
+        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-30.json
+        review_evidence_sha256: be884fda1735ed76ac29c3d0c3616d138704adeb410bd090128eb075a7a124b0
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-27 16:00:00
-          source_sha256: fe682370d0180f190e6bb27671b041bc8c06240ac0439c59a41e9694bb7aee7c
-          translation_sha256: 17f88508431a73ebd255a8ff9197fd590a7d018a0d2699310964fec103db6e54
+          reviewed_at: 2026-12-29 11:15:00
+          source_sha256: a6b2438d65a8cc12cb338e1ee7edc8a2c86b5b9c825ba099bfd65364ec9cd2b9
+          translation_sha256: c3e66bda105ff12619b9ec470ae2c0bd3a2b8f53130d03fea48b26684a6a565f
           review_type: AI_REVIEW
       ko-KR:
         path: docs/.vitepress/locales/ko-KR.json
         status: synchronized
-        reviewed_at: 2026-12-29 11:15:00
+        reviewed_at: 2026-12-30 13:45:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: a6b2438d65a8cc12cb338e1ee7edc8a2c86b5b9c825ba099bfd65364ec9cd2b9
-        translation_sha256: 706332b466148fdb207f38e78b2aa63db64eb37933886b05cdc73945db621d7b
-        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-29.json
-        review_evidence_sha256: f8d97bc4238c7e9b404f807e48c760b37dcf500037315eb3a36fa55a91906e51
+        reviewed_source_sha256: f4a0233d9e8cc0801ecb6da4b09024591bb96a52f3f7ebb2d883a8139b677616
+        translation_sha256: 447be19b42a8761c3337dbc1056ffd01553d0832b1d5455d9f8dd2e2dc238ca5
+        review_evidence: docs/reference/reviews/wiki-site-interface-copy-2026-12-30.json
+        review_evidence_sha256: be884fda1735ed76ac29c3d0c3616d138704adeb410bd090128eb075a7a124b0
         previous_review:
           reviewer: Antigravity
-          reviewed_at: 2026-12-27 16:00:00
-          source_sha256: fe682370d0180f190e6bb27671b041bc8c06240ac0439c59a41e9694bb7aee7c
-          translation_sha256: aa953d8c38addcae2b28c8999ba4ecd24c282b5dd120682cf789e6f2beb1e0e8
+          reviewed_at: 2026-12-29 11:15:00
+          source_sha256: a6b2438d65a8cc12cb338e1ee7edc8a2c86b5b9c825ba099bfd65364ec9cd2b9
+          translation_sha256: 706332b466148fdb207f38e78b2aa63db64eb37933886b05cdc73945db621d7b
           review_type: AI_REVIEW
   - id: harness-what-and-why
     type: wiki-guide
@@ -2065,58 +2065,99 @@ documents:
     wiki_section: WIKI-02
     wiki_order: 4
     source: docs/wiki/harness-omni-stack-practice.md
-    source_sha256: dcdc3797c3b8565126445e10d3015b54869c863a88b0251f32a18c9e3d9ef67c
+    source_sha256: e5453d614251896bf0f039d56ab25421bca42dea7d73241b79808ce340e682ea
     dependencies:
       - repository-content
     translations:
       en-US:
         path: docs/wiki/harness-omni-stack-practice.en.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 13:45:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: dcdc3797c3b8565126445e10d3015b54869c863a88b0251f32a18c9e3d9ef67c
-        translation_sha256: 628bc726a432bc6bbf962b9d55ade57a41f34f2e7c2313e757d15f4c99b6ae1e
-        review_evidence: docs/reference/reviews/harness-omni-stack-practice-2026-12-25.json
-        review_evidence_sha256: 2cff6449b493f135f32839d59e93c7f110a207c327cd9048aa474f1f593ad99c
+        reviewed_source_sha256: e5453d614251896bf0f039d56ab25421bca42dea7d73241b79808ce340e682ea
+        translation_sha256: 8624fdad1ac80e4220583a331c4ea69323dd960371cc5f07ae88bbe6b4591a66
+        review_evidence: docs/reference/reviews/harness-omni-stack-practice-2026-12-30.json
+        review_evidence_sha256: 5fa3102e6a3f1e5ae994c9951bbee608cb936ae0e561fdcb65add5785dec78d4
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-29 20:25:03
-          source_sha256: 0647bc2a15cfd2c8937959456b91d4beddfdbf6f1605e730b1a12799ead83024
-          translation_sha256: 38c8c83fbbb048cda40b8c4f4df744d1ea170160e37c82053254de678453ebaa
+          reviewer: Antigravity
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: dcdc3797c3b8565126445e10d3015b54869c863a88b0251f32a18c9e3d9ef67c
+          translation_sha256: 628bc726a432bc6bbf962b9d55ade57a41f34f2e7c2313e757d15f4c99b6ae1e
           review_type: AI_REVIEW
       ja-JP:
         path: docs/wiki/harness-omni-stack-practice.jp.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 13:45:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: dcdc3797c3b8565126445e10d3015b54869c863a88b0251f32a18c9e3d9ef67c
-        translation_sha256: 87b406e94c176ed37b86730aa8c071c6e8c7a861a95b875a0f60af7cf427907f
-        review_evidence: docs/reference/reviews/harness-omni-stack-practice-2026-12-25.json
-        review_evidence_sha256: 2cff6449b493f135f32839d59e93c7f110a207c327cd9048aa474f1f593ad99c
+        reviewed_source_sha256: e5453d614251896bf0f039d56ab25421bca42dea7d73241b79808ce340e682ea
+        translation_sha256: 4f8983b2159e0c2eb1cedd854a18eb301284215a671c33cb174a2667e7bddb53
+        review_evidence: docs/reference/reviews/harness-omni-stack-practice-2026-12-30.json
+        review_evidence_sha256: 5fa3102e6a3f1e5ae994c9951bbee608cb936ae0e561fdcb65add5785dec78d4
         previous_review:
-          reviewer: Codex
-          reviewed_at: 2026-10-29 20:25:03
-          source_sha256: 0647bc2a15cfd2c8937959456b91d4beddfdbf6f1605e730b1a12799ead83024
-          translation_sha256: e65382ee96bdafd0d9ae5179a04ad2425491e4170b49f7fcb6c1c42a6e41b02b
+          reviewer: Antigravity
+          reviewed_at: 2026-12-25 14:25:00
+          source_sha256: dcdc3797c3b8565126445e10d3015b54869c863a88b0251f32a18c9e3d9ef67c
+          translation_sha256: 87b406e94c176ed37b86730aa8c071c6e8c7a861a95b875a0f60af7cf427907f
           review_type: AI_REVIEW
       ko-KR:
         path: docs/wiki/harness-omni-stack-practice.kr.md
         status: synchronized
-        reviewed_at: 2026-12-25 14:25:00
+        reviewed_at: 2026-12-30 13:45:00
         reviewer: Antigravity
         review_type: AI_REVIEW
-        reviewed_source_sha256: dcdc3797c3b8565126445e10d3015b54869c863a88b0251f32a18c9e3d9ef67c
-        translation_sha256: 6a10c7ed84938ea4138af63eb8b985f000ce5750db112d43bd1f5c3121a859ba
-        review_evidence: docs/reference/reviews/harness-omni-stack-practice-2026-12-25.json
-        review_evidence_sha256: 2cff6449b493f135f32839d59e93c7f110a207c327cd9048aa474f1f593ad99c
+        reviewed_source_sha256: e5453d614251896bf0f039d56ab25421bca42dea7d73241b79808ce340e682ea
+        translation_sha256: bc515e7c9f175fc52082666d0971009cd53c58a3cebfe5978ca33ee6d8125a67
+        review_evidence: docs/reference/reviews/harness-omni-stack-practice-2026-12-30.json
+        review_evidence_sha256: 5fa3102e6a3f1e5ae994c9951bbee608cb936ae0e561fdcb65add5785dec78d4
         previous_review:
           reviewer: Codex
           reviewed_at: 2026-10-29 20:25:03
           source_sha256: 0647bc2a15cfd2c8937959456b91d4beddfdbf6f1605e730b1a12799ead83024
           translation_sha256: 998f5e46f74c80f99b25cfc8d84766d7f6d3b84bed617d88f2c1d6b638dcad39
           review_type: AI_REVIEW
+  - id: harness-guardrails-and-tooling
+    type: wiki-guide
+    module: platform
+    owner: documentation
+    wiki_section: WIKI-02
+    wiki_order: 5
+    source: docs/wiki/harness-guardrails-and-tooling.md
+    source_sha256: 9a89c81d88f73c5bbe2ff197ce9719bd45aa72b470af8af81fdff7b062130a82
+    dependencies:
+      - repository-content
+    translations:
+      en-US:
+        path: docs/wiki/harness-guardrails-and-tooling.en.md
+        status: synchronized
+        reviewed_at: 2026-12-30 13:45:00
+        reviewer: Antigravity
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 9a89c81d88f73c5bbe2ff197ce9719bd45aa72b470af8af81fdff7b062130a82
+        translation_sha256: ab71dfd23efb753c865fb805600985039f1c9ce2bf36d47a4cb031d3572cb8ed
+        review_evidence: docs/reference/reviews/harness-guardrails-and-tooling-2026-12-30.json
+        review_evidence_sha256: 58921e5986722023f765487c342f2a9edffd2557ea05acc816690baaf86bf205
+      ja-JP:
+        path: docs/wiki/harness-guardrails-and-tooling.jp.md
+        status: synchronized
+        reviewed_at: 2026-12-30 13:45:00
+        reviewer: Antigravity
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 9a89c81d88f73c5bbe2ff197ce9719bd45aa72b470af8af81fdff7b062130a82
+        translation_sha256: edfecc4990ae5e4e8affe73f0fb175b1b910e29a7cb68f9f9cc39c161778284d
+        review_evidence: docs/reference/reviews/harness-guardrails-and-tooling-2026-12-30.json
+        review_evidence_sha256: 58921e5986722023f765487c342f2a9edffd2557ea05acc816690baaf86bf205
+      ko-KR:
+        path: docs/wiki/harness-guardrails-and-tooling.kr.md
+        status: synchronized
+        reviewed_at: 2026-12-30 13:45:00
+        reviewer: Antigravity
+        review_type: AI_REVIEW
+        reviewed_source_sha256: 9a89c81d88f73c5bbe2ff197ce9719bd45aa72b470af8af81fdff7b062130a82
+        translation_sha256: c38dade4763227c2016900653cb28cdca314f587d3e34cf529d3763395fbe75a
+        review_evidence: docs/reference/reviews/harness-guardrails-and-tooling-2026-12-30.json
+        review_evidence_sha256: 58921e5986722023f765487c342f2a9edffd2557ea05acc816690baaf86bf205
   - id: harness-fact-maintenance
     type: wiki-guide
     module: platform

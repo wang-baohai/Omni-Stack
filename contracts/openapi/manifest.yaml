@@ -1,0 +1,91 @@
+version: 1
+openapiVersion: 3.0.3
+digestAlgorithm: SHA-256
+totalServices: 17
+totalEndpoints: 1205
+services:
+  - id: asset
+    artifactId: omni-asset
+    file: contracts/openapi/asset.json
+    endpoints: 39
+    sha256: c81f418453f314d7d7006b45121c49a15fa3c5cb877a43c11a9cdf2d028ba2ad
+  - id: auth
+    artifactId: omni-auth
+    file: contracts/openapi/auth.json
+    endpoints: 79
+    sha256: a0b819e5c826b05298b3d3ce5cdc44b560468bd3f4dbc4f450e6b476b2efa6f4
+  - id: base
+    artifactId: omni-base
+    file: contracts/openapi/base.json
+    endpoints: 40
+    sha256: cf9e83bdc7710a09121dba215c2d90d066053274fdbad1fbe617353b039900ef
+  - id: booking
+    artifactId: omni-booking
+    file: contracts/openapi/booking.json
+    endpoints: 180
+    sha256: d5230a908271b4b34b8a24c480380016afc7d8fb516f8156539b448ebabc28a0
+  - id: crm
+    artifactId: omni-crm
+    file: contracts/openapi/crm.json
+    endpoints: 57
+    sha256: 496170144f749712b93d7a27a04c62cb869ff2a06989bb4350a4ed4a4e493311
+  - id: finance
+    artifactId: omni-finance
+    file: contracts/openapi/finance.json
+    endpoints: 141
+    sha256: bf75dcc6f54b1b102583d334437d435ab353128c4d0bf9f92cc24d080e3aadb5
+  - id: flight
+    artifactId: omni-flight
+    file: contracts/openapi/flight.json
+    endpoints: 126
+    sha256: 898b56a2cb577baf9227b77269dbcdd9d5cafe4e14f51b479758022c55c07760
+  - id: hr
+    artifactId: omni-hr
+    file: contracts/openapi/hr.json
+    endpoints: 19
+    sha256: 70d356966f99c79e0cc07355eba49a40dbb06b857806c66daad5f0b504a1266c
+  - id: inventory
+    artifactId: omni-inventory
+    file: contracts/openapi/inventory.json
+    endpoints: 32
+    sha256: af283ed9f2427055a1ff4f23711372bd7e2dd4f25fac5381e3c1ac6ad53190e1
+  - id: manufacturing
+    artifactId: omni-manufacturing
+    file: contracts/openapi/manufacturing.json
+    endpoints: 28
+    sha256: 162a8334b0180fc1fe1ad7c5d0a11006a759df374c85332a2a36fc3c510b15f9
+  - id: master
+    artifactId: omni-master
+    file: contracts/openapi/master.json
+    endpoints: 80
+    sha256: 05a9ab2421987650d3a69ec6b3314221cd621b7542ff3a5ac9dc41fda795dd67
+  - id: pricing
+    artifactId: omni-pricing
+    file: contracts/openapi/pricing.json
+    endpoints: 160
+    sha256: 38335e684ff2ff609aad46541e535a7939f1e515a2b1a1779bb67d98850b9dd3
+  - id: procurement
+    artifactId: omni-procurement
+    file: contracts/openapi/procurement.json
+    endpoints: 70
+    sha256: 32053c2ae29c6fa9560b41c48779f830fad18c522fe801b0b08597a278b34c2f
+  - id: project
+    artifactId: omni-project
+    file: contracts/openapi/project.json
+    endpoints: 16
+    sha256: 78980b270ef16bcd61ae4d660ce26abfebea279aef554febf504625b6d104f8f
+  - id: sales
+    artifactId: omni-sales
+    file: contracts/openapi/sales.json
+    endpoints: 21
+    sha256: 62650b4a5ed0aed36992007523769e802b2a8937e17014a8c494b71e783c4a33
+  - id: srm
+    artifactId: omni-srm
+    file: contracts/openapi/srm.json
+    endpoints: 73
+    sha256: 610c7615f7014b153a185e77162fa53c1e196dadf50f05749fd5872973ef0ea4
+  - id: workflow
+    artifactId: omni-workflow
+    file: contracts/openapi/workflow.json
+    endpoints: 44
+    sha256: b58042abeed0a32d1c96cde5d01756d66adb05031999cec801a19e2150819bdf

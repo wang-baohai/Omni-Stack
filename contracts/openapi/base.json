@@ -1,0 +1,1229 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack base API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-base",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/base/dict/data": {
+      "post": {
+        "operationId": "DictDataController.create",
+        "tags": [
+          "DictDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreateDictDataRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SysDictData>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysDictData>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:data:create')"
+      }
+    },
+    "/api/base/dict/data/{id}": {
+      "delete": {
+        "operationId": "DictDataController.delete",
+        "tags": [
+          "DictDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:data:delete')"
+      },
+      "put": {
+        "operationId": "DictDataController.update",
+        "tags": [
+          "DictDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "UpdateDictDataRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SysDictData>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysDictData>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:data:update')"
+      }
+    },
+    "/api/base/dict/data/list": {
+      "get": {
+        "operationId": "DictDataController.list",
+        "tags": [
+          "DictDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SysDictData>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SysDictData>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:data:list')"
+      }
+    },
+    "/api/base/dict/data/options": {
+      "get": {
+        "operationId": "DictDataController.options",
+        "tags": [
+          "DictDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<DictOptionVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<DictOptionVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/base/dict/data/refresh-cache": {
+      "post": {
+        "operationId": "DictDataController.refreshCache",
+        "tags": [
+          "DictDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:data:refresh')"
+      }
+    },
+    "/api/base/dict/type": {
+      "post": {
+        "operationId": "DictTypeController.create",
+        "tags": [
+          "DictTypeController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreateDictTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SysDictType>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysDictType>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:type:create')"
+      }
+    },
+    "/api/base/dict/type/{id}": {
+      "delete": {
+        "operationId": "DictTypeController.delete",
+        "tags": [
+          "DictTypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:type:delete')"
+      },
+      "get": {
+        "operationId": "DictTypeController.getById",
+        "tags": [
+          "DictTypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SysDictType>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysDictType>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:type:list')"
+      },
+      "put": {
+        "operationId": "DictTypeController.update",
+        "tags": [
+          "DictTypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "UpdateDictTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SysDictType>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysDictType>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:type:update')"
+      }
+    },
+    "/api/base/dict/type/{id}/status": {
+      "put": {
+        "operationId": "DictTypeController.toggleStatus",
+        "tags": [
+          "DictTypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:type:update')"
+      }
+    },
+    "/api/base/dict/type/list": {
+      "get": {
+        "operationId": "DictTypeController.list",
+        "tags": [
+          "DictTypeController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SysDictType>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SysDictType>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('dict:type:list')"
+      }
+    },
+    "/api/base/mq-message/{msgId}": {
+      "get": {
+        "operationId": "MqMessageController.getByMsgId",
+        "tags": [
+          "MqMessageController"
+        ],
+        "parameters": [
+          {
+            "name": "msgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SysMqMessage>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysMqMessage>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('base:mqmessage:list')"
+      }
+    },
+    "/api/base/mq-message/{msgId}/resend": {
+      "post": {
+        "operationId": "MqMessageController.resend",
+        "tags": [
+          "MqMessageController"
+        ],
+        "parameters": [
+          {
+            "name": "msgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('base:mqmessage:resend')"
+      }
+    },
+    "/api/base/mq-message/{msgId}/skip": {
+      "post": {
+        "operationId": "MqMessageController.skip",
+        "tags": [
+          "MqMessageController"
+        ],
+        "parameters": [
+          {
+            "name": "msgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('base:mqmessage:skip')"
+      }
+    },
+    "/api/base/mq-message/list": {
+      "get": {
+        "operationId": "MqMessageController.list",
+        "tags": [
+          "MqMessageController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SysMqMessage>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SysMqMessage>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('base:mqmessage:list')"
+      }
+    },
+    "/api/base/mq-message/runtime": {
+      "get": {
+        "operationId": "MqMessageController.runtime",
+        "tags": [
+          "MqMessageController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MqRelayRuntimeStatus>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MqRelayRuntimeStatus>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('base:mqmessage:list')"
+      }
+    },
+    "/api/base/my-job": {
+      "post": {
+        "operationId": "MyJobController.create",
+        "tags": [
+          "MyJobController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreateUserJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SysUserJob>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysUserJob>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/base/my-job/{id}": {
+      "delete": {
+        "operationId": "MyJobController.delete",
+        "tags": [
+          "MyJobController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      },
+      "put": {
+        "operationId": "MyJobController.update",
+        "tags": [
+          "MyJobController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "UpdateUserJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SysUserJob>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysUserJob>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/base/my-job/{id}/logs": {
+      "get": {
+        "operationId": "MyJobController.logs",
+        "tags": [
+          "MyJobController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SysUserJobLog>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SysUserJobLog>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/base/my-job/{id}/status": {
+      "put": {
+        "operationId": "MyJobController.toggleStatus",
+        "tags": [
+          "MyJobController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/base/my-job/{id}/trigger": {
+      "post": {
+        "operationId": "MyJobController.trigger",
+        "tags": [
+          "MyJobController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/base/my-job/list": {
+      "get": {
+        "operationId": "MyJobController.list",
+        "tags": [
+          "MyJobController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SysUserJob>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SysUserJob>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/base/my-job/stats": {
+      "get": {
+        "operationId": "MyJobController.stats",
+        "tags": [
+          "MyJobController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MyJobStats>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MyJobStats>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/base/my-job/types": {
+      "get": {
+        "operationId": "MyJobController.types",
+        "tags": [
+          "MyJobController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SysUserJobType>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SysUserJobType>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/base/oper-log/list": {
+      "get": {
+        "operationId": "OperLogController.list",
+        "tags": [
+          "OperLogController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<OperLogVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<OperLogVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('base:operlog:list')"
+      }
+    },
+    "/api/job/system-job/{xxlJobId}": {
+      "delete": {
+        "operationId": "SystemJobController.unregister",
+        "tags": [
+          "SystemJobController"
+        ],
+        "parameters": [
+          {
+            "name": "xxlJobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:system-job:manage')"
+      }
+    },
+    "/api/job/system-job/{xxlJobId}/start": {
+      "post": {
+        "operationId": "SystemJobController.start",
+        "tags": [
+          "SystemJobController"
+        ],
+        "parameters": [
+          {
+            "name": "xxlJobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:system-job:manage')"
+      }
+    },
+    "/api/job/system-job/{xxlJobId}/stop": {
+      "post": {
+        "operationId": "SystemJobController.stop",
+        "tags": [
+          "SystemJobController"
+        ],
+        "parameters": [
+          {
+            "name": "xxlJobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:system-job:manage')"
+      }
+    },
+    "/api/job/system-job/{xxlJobId}/trigger": {
+      "post": {
+        "operationId": "SystemJobController.trigger",
+        "tags": [
+          "SystemJobController"
+        ],
+        "parameters": [
+          {
+            "name": "xxlJobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:system-job:manage')"
+      }
+    },
+    "/api/job/system-job/list": {
+      "get": {
+        "operationId": "SystemJobController.list",
+        "tags": [
+          "SystemJobController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SystemJobVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SystemJobVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:system-job:list')"
+      }
+    },
+    "/api/job/system-job/register": {
+      "post": {
+        "operationId": "SystemJobController.register",
+        "tags": [
+          "SystemJobController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "RegisterSystemJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:system-job:manage')"
+      }
+    },
+    "/api/job/user-job-type": {
+      "post": {
+        "operationId": "UserJobTypeController.create",
+        "tags": [
+          "UserJobTypeController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreateUserJobTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SysUserJobType>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysUserJobType>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:user-job-type:create')"
+      }
+    },
+    "/api/job/user-job-type/{id}": {
+      "delete": {
+        "operationId": "UserJobTypeController.delete",
+        "tags": [
+          "UserJobTypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:user-job-type:delete')"
+      },
+      "get": {
+        "operationId": "UserJobTypeController.getById",
+        "tags": [
+          "UserJobTypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SysUserJobType>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysUserJobType>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:user-job-type:list')"
+      },
+      "put": {
+        "operationId": "UserJobTypeController.update",
+        "tags": [
+          "UserJobTypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "UpdateUserJobTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SysUserJobType>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SysUserJobType>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:user-job-type:update')"
+      }
+    },
+    "/api/job/user-job-type/{id}/status": {
+      "put": {
+        "operationId": "UserJobTypeController.toggleStatus",
+        "tags": [
+          "UserJobTypeController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:user-job-type:update')"
+      }
+    },
+    "/api/job/user-job-type/list": {
+      "get": {
+        "operationId": "UserJobTypeController.list",
+        "tags": [
+          "UserJobTypeController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SysUserJobType>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SysUserJobType>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:user-job-type:list')"
+      }
+    },
+    "/api/job/user-job-type/types": {
+      "get": {
+        "operationId": "UserJobTypeController.listEnabledTypes",
+        "tags": [
+          "UserJobTypeController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SysUserJobType>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SysUserJobType>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('job:user-job-type:list')"
+      }
+    }
+  }
+}

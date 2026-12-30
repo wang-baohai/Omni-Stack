@@ -1,0 +1,4404 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack finance API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-finance",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/finance/accounts": {
+      "get": {
+        "operationId": "AccountController.list",
+        "tags": [
+          "AccountController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<AccountDtos.AccountView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<AccountDtos.AccountView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:account:list')"
+      },
+      "post": {
+        "operationId": "AccountController.create",
+        "tags": [
+          "AccountController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AccountDtos.CreateAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AccountDtos.AccountView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AccountDtos.AccountView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:account:manage')"
+      }
+    },
+    "/api/finance/accounts/{id}/status": {
+      "put": {
+        "operationId": "AccountController.updateStatus",
+        "tags": [
+          "AccountController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "AccountDtos.UpdateStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<AccountDtos.AccountView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<AccountDtos.AccountView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:account:manage')"
+      }
+    },
+    "/api/finance/ap/list": {
+      "get": {
+        "operationId": "SupplierInvoiceController.apBalances",
+        "tags": [
+          "SupplierInvoiceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<InvoiceDtos.ApView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<InvoiceDtos.ApView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:invoice:list')"
+      }
+    },
+    "/api/finance/ar/balances": {
+      "get": {
+        "operationId": "ArController.balances",
+        "tags": [
+          "ArController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ArDtos.BalanceView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ArDtos.BalanceView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:ar:list')"
+      }
+    },
+    "/api/finance/ar/credit": {
+      "post": {
+        "operationId": "ArController.credit",
+        "tags": [
+          "ArController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ArDtos.CreditCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ArDtos.BalanceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ArDtos.BalanceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:create')"
+      }
+    },
+    "/api/finance/ar/invoice": {
+      "post": {
+        "operationId": "ArController.invoice",
+        "tags": [
+          "ArController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ArDtos.CreateInvoiceCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ArDtos.InvoiceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ArDtos.InvoiceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:ar:create')"
+      }
+    },
+    "/api/finance/ar/receipt/{id}/cancel": {
+      "post": {
+        "operationId": "ArController.cancelReceipt",
+        "tags": [
+          "ArController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ArDtos.CancelReceiptCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ArDtos.ReceiptView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ArDtos.ReceiptView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:receipt:cancel')"
+      }
+    },
+    "/api/finance/ar/receipts": {
+      "get": {
+        "operationId": "ArController.receipts",
+        "tags": [
+          "ArController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ArDtos.ReceiptView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ArDtos.ReceiptView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:ar:list')"
+      }
+    },
+    "/api/finance/ar/receive": {
+      "post": {
+        "operationId": "ArController.receive",
+        "tags": [
+          "ArController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ArDtos.ReceiveCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ArDtos.ReceiptView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ArDtos.ReceiptView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:receipt:create')"
+      }
+    },
+    "/api/finance/bank-outflow/list": {
+      "get": {
+        "operationId": "SupplierPaymentController.outflows",
+        "tags": [
+          "SupplierPaymentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PaymentDtos.OutflowView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PaymentDtos.OutflowView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment:list')"
+      }
+    },
+    "/api/finance/bank/account": {
+      "get": {
+        "operationId": "BankController.account",
+        "tags": [
+          "BankController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BankDtos.AccountView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BankDtos.AccountView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:list')"
+      },
+      "post": {
+        "operationId": "BankController.bindAccount",
+        "tags": [
+          "BankController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BankDtos.AccountCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BankDtos.AccountView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BankDtos.AccountView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:configure')"
+      }
+    },
+    "/api/finance/bank/batches": {
+      "get": {
+        "operationId": "BankController.batches",
+        "tags": [
+          "BankController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BankDtos.BatchView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BankDtos.BatchView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:list')"
+      }
+    },
+    "/api/finance/bank/batches/{id}/discard-difference": {
+      "post": {
+        "operationId": "BankController.discardDifference",
+        "tags": [
+          "BankController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BankDtos.ResolveCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BankDtos.BatchView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BankDtos.BatchView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:match')"
+      }
+    },
+    "/api/finance/bank/close-blockers": {
+      "get": {
+        "operationId": "BankController.closeBlockers",
+        "tags": [
+          "BankController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BankDtos.CloseBlockerView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BankDtos.CloseBlockerView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:list')"
+      }
+    },
+    "/api/finance/bank/import": {
+      "post": {
+        "operationId": "BankController.importCsv",
+        "tags": [
+          "BankController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BankDtos.ImportCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BankDtos.BatchView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BankDtos.BatchView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:import')"
+      }
+    },
+    "/api/finance/bank/lines": {
+      "get": {
+        "operationId": "BankController.lines",
+        "tags": [
+          "BankController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BankDtos.LineView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BankDtos.LineView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:list')"
+      }
+    },
+    "/api/finance/bank/lines/{id}/candidates": {
+      "get": {
+        "operationId": "BankController.candidates",
+        "tags": [
+          "BankController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BankDtos.CashCandidate>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BankDtos.CashCandidate>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:match')"
+      }
+    },
+    "/api/finance/bank/lines/{id}/match": {
+      "post": {
+        "operationId": "BankController.match",
+        "tags": [
+          "BankController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BankDtos.MatchCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BankDtos.LineView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BankDtos.LineView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:match')"
+      }
+    },
+    "/api/finance/bank/lines/{id}/unmatch": {
+      "post": {
+        "operationId": "BankController.unmatch",
+        "tags": [
+          "BankController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BankDtos.LineView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BankDtos.LineView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:bank:match')"
+      }
+    },
+    "/api/finance/budgets": {
+      "get": {
+        "operationId": "BudgetController.list",
+        "tags": [
+          "BudgetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<BudgetDtos.BudgetView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<BudgetDtos.BudgetView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      },
+      "post": {
+        "operationId": "BudgetController.save",
+        "tags": [
+          "BudgetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BudgetDtos.BudgetCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BudgetDtos.BudgetView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BudgetDtos.BudgetView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:closing:execute')"
+      }
+    },
+    "/api/finance/closing": {
+      "get": {
+        "operationId": "OpeningClosingController.closingStatus",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.PeriodClosingView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.PeriodClosingView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      },
+      "post": {
+        "operationId": "OpeningClosingController.close",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OpeningClosingDtos.ClosingCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.ClosingView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.ClosingView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:closing:execute')"
+      }
+    },
+    "/api/finance/credit/limit-requests": {
+      "get": {
+        "operationId": "CreditControlController.listLimitRequests",
+        "tags": [
+          "CreditControlController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CreditDtos.LimitRequestView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CreditDtos.LimitRequestView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:list')"
+      },
+      "post": {
+        "operationId": "CreditControlController.submitLimitRequest",
+        "tags": [
+          "CreditControlController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreditDtos.LimitAdjustRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.LimitRequestView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.LimitRequestView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('finance:credit:temp-limit','finance:credit:manage','finance:credit:recharge')"
+      }
+    },
+    "/api/finance/credit/pools": {
+      "get": {
+        "operationId": "CreditControlController.listPools",
+        "tags": [
+          "CreditControlController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CreditDtos.PoolView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CreditDtos.PoolView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:list')"
+      },
+      "post": {
+        "operationId": "CreditControlController.createPool",
+        "tags": [
+          "CreditControlController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreditDtos.PoolCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.PoolView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.PoolView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:manage')"
+      }
+    },
+    "/api/finance/credit/pools/{id}": {
+      "get": {
+        "operationId": "CreditControlController.getPool",
+        "tags": [
+          "CreditControlController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.PoolView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.PoolView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:list')"
+      }
+    },
+    "/api/finance/credit/pools/{id}/freeze-toggle": {
+      "post": {
+        "operationId": "CreditControlController.toggleFrozen",
+        "tags": [
+          "CreditControlController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreditDtos.FreezeToggleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.PoolView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.PoolView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:freeze-toggle')"
+      }
+    },
+    "/api/finance/credit/pools/{id}/ledgers": {
+      "get": {
+        "operationId": "CreditControlController.listLedgers",
+        "tags": [
+          "CreditControlController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CreditDtos.LedgerView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CreditDtos.LedgerView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:list')"
+      }
+    },
+    "/api/finance/credit/pools/{id}/migrate-to/{targetId}": {
+      "post": {
+        "operationId": "CreditControlController.migratePool",
+        "tags": [
+          "CreditControlController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.PoolView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.PoolView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:reset-migrate')"
+      }
+    },
+    "/api/finance/credit/pools/{id}/recharge": {
+      "post": {
+        "operationId": "CreditControlController.recharge",
+        "tags": [
+          "CreditControlController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreditDtos.RechargeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.PoolView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.PoolView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:recharge')"
+      }
+    },
+    "/api/finance/credit/pools/{id}/reset-in-transit": {
+      "post": {
+        "operationId": "CreditControlController.resetInTransit",
+        "tags": [
+          "CreditControlController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.PoolView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.PoolView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:reset-migrate')"
+      }
+    },
+    "/api/finance/credit/reconcile": {
+      "post": {
+        "operationId": "CreditControlController.reconcile",
+        "tags": [
+          "CreditControlController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CreditDtos.ReconciliationLogView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CreditDtos.ReconciliationLogView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:reconcile')"
+      }
+    },
+    "/api/finance/credit/reconcile/logs": {
+      "get": {
+        "operationId": "CreditControlController.listReconcileLogs",
+        "tags": [
+          "CreditControlController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<CreditDtos.ReconciliationLogView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<CreditDtos.ReconciliationLogView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:credit:list')"
+      }
+    },
+    "/api/finance/fixed-assets": {
+      "get": {
+        "operationId": "FixedAssetController.assets",
+        "tags": [
+          "FixedAssetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FixedAssetDtos.AssetView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FixedAssetDtos.AssetView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/fixed-assets/capitalize": {
+      "post": {
+        "operationId": "FixedAssetController.capitalize",
+        "tags": [
+          "FixedAssetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FixedAssetDtos.CapitalizeCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FixedAssetDtos.AssetView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FixedAssetDtos.AssetView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:closing:execute')"
+      }
+    },
+    "/api/finance/fixed-assets/depreciation/plans": {
+      "get": {
+        "operationId": "FixedAssetController.plans",
+        "tags": [
+          "FixedAssetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FixedAssetDtos.PlanView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FixedAssetDtos.PlanView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/fixed-assets/depreciation/post": {
+      "post": {
+        "operationId": "FixedAssetController.depreciate",
+        "tags": [
+          "FixedAssetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FixedAssetDtos.DepreciationCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FixedAssetDtos.DepreciationResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FixedAssetDtos.DepreciationResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:closing:execute')"
+      }
+    },
+    "/api/finance/fixed-assets/disposals": {
+      "post": {
+        "operationId": "FixedAssetController.dispose",
+        "tags": [
+          "FixedAssetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FixedAssetDtos.DisposalCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FixedAssetDtos.DisposalView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FixedAssetDtos.DisposalView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:closing:execute')"
+      }
+    },
+    "/api/finance/fixed-assets/opening": {
+      "get": {
+        "operationId": "FixedAssetController.opening",
+        "tags": [
+          "FixedAssetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FixedAssetOpeningDtos.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FixedAssetOpeningDtos.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:asset')"
+      },
+      "post": {
+        "operationId": "FixedAssetController.importOpening",
+        "tags": [
+          "FixedAssetController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FixedAssetOpeningDtos.ImportCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FixedAssetOpeningDtos.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FixedAssetOpeningDtos.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:asset')"
+      }
+    },
+    "/api/finance/fixed-assets/reconciliation": {
+      "get": {
+        "operationId": "FixedAssetController.reconciliation",
+        "tags": [
+          "FixedAssetController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FixedAssetDtos.AssetReconciliation>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FixedAssetDtos.AssetReconciliation>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/multibook/books": {
+      "get": {
+        "operationId": "MultiLedgerController.books",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MultiLedgerDtos.BookView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MultiLedgerDtos.BookView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/multibook/cash-flow": {
+      "get": {
+        "operationId": "MultiLedgerController.cashFlow",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<MultiLedgerDtos.CashFlowView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MultiLedgerDtos.CashFlowView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/multibook/fx-invoice": {
+      "post": {
+        "operationId": "MultiLedgerController.fxInvoice",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MultiLedgerDtos.FxInvoiceCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MultiLedgerDtos.FxInvoiceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MultiLedgerDtos.FxInvoiceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:ar:create')"
+      }
+    },
+    "/api/finance/multibook/fx-receipt": {
+      "post": {
+        "operationId": "MultiLedgerController.fxReceipt",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MultiLedgerDtos.FxReceiptCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MultiLedgerDtos.FxReceiptView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MultiLedgerDtos.FxReceiptView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:receipt:create')"
+      }
+    },
+    "/api/finance/multibook/intercompany": {
+      "get": {
+        "operationId": "MultiLedgerController.intercompanyList",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MultiLedgerDtos.IntercompanyView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MultiLedgerDtos.IntercompanyView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      },
+      "post": {
+        "operationId": "MultiLedgerController.intercompany",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MultiLedgerDtos.IntercompanyCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MultiLedgerDtos.IntercompanyView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MultiLedgerDtos.IntercompanyView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:closing:execute')"
+      }
+    },
+    "/api/finance/multibook/opening": {
+      "post": {
+        "operationId": "MultiLedgerController.opening",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MultiLedgerDtos.BookOpeningCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MultiLedgerDtos.BookView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MultiLedgerDtos.BookView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:import')"
+      }
+    },
+    "/api/finance/multibook/rates": {
+      "get": {
+        "operationId": "MultiLedgerController.rates",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<MultiLedgerDtos.RateView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<MultiLedgerDtos.RateView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      },
+      "post": {
+        "operationId": "MultiLedgerController.saveRate",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MultiLedgerDtos.RateCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<MultiLedgerDtos.RateView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<MultiLedgerDtos.RateView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:invoice:create')"
+      }
+    },
+    "/api/finance/multibook/trial": {
+      "get": {
+        "operationId": "MultiLedgerController.trial",
+        "tags": [
+          "MultiLedgerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.TrialBalanceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.TrialBalanceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/opening/batches": {
+      "get": {
+        "operationId": "OpeningClosingController.openings",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<OpeningClosingDtos.OpeningBatchView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<OpeningClosingDtos.OpeningBatchView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:list')"
+      }
+    },
+    "/api/finance/opening/cutover": {
+      "post": {
+        "operationId": "OpeningCutoverController.begin",
+        "tags": [
+          "OpeningCutoverController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OpeningCutoverDtos.BeginCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<OpeningCutoverDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningCutoverDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:cutover')"
+      }
+    },
+    "/api/finance/opening/cutover/{cutoverKey}": {
+      "get": {
+        "operationId": "OpeningCutoverController.get",
+        "tags": [
+          "OpeningCutoverController"
+        ],
+        "parameters": [
+          {
+            "name": "cutoverKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OpeningCutoverDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningCutoverDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:cutover')"
+      }
+    },
+    "/api/finance/opening/cutover/{cutoverKey}/activate": {
+      "post": {
+        "operationId": "OpeningCutoverController.activate",
+        "tags": [
+          "OpeningCutoverController"
+        ],
+        "parameters": [
+          {
+            "name": "cutoverKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OpeningCutoverDtos.Manifest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<OpeningCutoverDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningCutoverDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:cutover')"
+      }
+    },
+    "/api/finance/opening/cutover/{cutoverKey}/verify": {
+      "post": {
+        "operationId": "OpeningCutoverController.verify",
+        "tags": [
+          "OpeningCutoverController"
+        ],
+        "parameters": [
+          {
+            "name": "cutoverKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OpeningCutoverDtos.Manifest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<OpeningCutoverDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningCutoverDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:cutover')"
+      }
+    },
+    "/api/finance/opening/import": {
+      "post": {
+        "operationId": "OpeningClosingController.importOpening",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OpeningClosingDtos.OpeningCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.OpeningBatchView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.OpeningBatchView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:import')"
+      }
+    },
+    "/api/finance/opening/inventory": {
+      "get": {
+        "operationId": "OpeningClosingController.inventoryOpening",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.InventoryOpeningView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.InventoryOpeningView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:list')"
+      },
+      "post": {
+        "operationId": "OpeningClosingController.importInventoryOpening",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OpeningClosingDtos.InventoryOpeningCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.InventoryOpeningView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.InventoryOpeningView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:inventory')"
+      }
+    },
+    "/api/finance/opening/subledger": {
+      "get": {
+        "operationId": "OpeningClosingController.openItems",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SubledgerOpeningDtos.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SubledgerOpeningDtos.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:subledger')"
+      },
+      "post": {
+        "operationId": "OpeningClosingController.importOpenItems",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SubledgerOpeningDtos.ImportCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SubledgerOpeningDtos.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SubledgerOpeningDtos.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:opening:subledger')"
+      }
+    },
+    "/api/finance/partner-fx-rates": {
+      "get": {
+        "operationId": "PartnerFxRateController.list",
+        "tags": [
+          "PartnerFxRateController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PartnerFinanceDtos.FxRateVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PartnerFinanceDtos.FxRateVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:partner-fx:list')"
+      },
+      "post": {
+        "operationId": "PartnerFxRateController.create",
+        "tags": [
+          "PartnerFxRateController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PartnerFinanceDtos.FxRateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PartnerFinanceDtos.FxRateVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PartnerFinanceDtos.FxRateVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:partner-fx:manage')"
+      }
+    },
+    "/api/finance/partner-fx-rates/{id}": {
+      "put": {
+        "operationId": "PartnerFxRateController.update",
+        "tags": [
+          "PartnerFxRateController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PartnerFinanceDtos.FxRateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PartnerFinanceDtos.FxRateVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PartnerFinanceDtos.FxRateVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:partner-fx:manage')"
+      }
+    },
+    "/api/finance/partner-fx-rates/import": {
+      "post": {
+        "operationId": "PartnerFxRateController.importRates",
+        "tags": [
+          "PartnerFxRateController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PartnerFinanceDtos.FxRateImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PartnerFinanceDtos.FxRateImportResultVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PartnerFinanceDtos.FxRateImportResultVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:partner-fx:import')"
+      }
+    },
+    "/api/finance/partner-settlement-rules": {
+      "get": {
+        "operationId": "PaymentTermController.listRules",
+        "tags": [
+          "PaymentTermController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PartnerFinanceDtos.SettlementRuleVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PartnerFinanceDtos.SettlementRuleVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment-term:list')"
+      },
+      "post": {
+        "operationId": "PaymentTermController.createRule",
+        "tags": [
+          "PaymentTermController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PartnerFinanceDtos.SettlementRuleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PartnerFinanceDtos.SettlementRuleVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PartnerFinanceDtos.SettlementRuleVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment-term:manage')"
+      }
+    },
+    "/api/finance/partner-settlement-rules/{id}": {
+      "put": {
+        "operationId": "PaymentTermController.updateRule",
+        "tags": [
+          "PaymentTermController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PartnerFinanceDtos.SettlementRuleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PartnerFinanceDtos.SettlementRuleVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PartnerFinanceDtos.SettlementRuleVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment-term:manage')"
+      }
+    },
+    "/api/finance/payment": {
+      "post": {
+        "operationId": "SupplierPaymentController.create",
+        "tags": [
+          "SupplierPaymentController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PaymentDtos.CreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PaymentDtos.PaymentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PaymentDtos.PaymentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment:create')"
+      }
+    },
+    "/api/finance/payment-terms": {
+      "get": {
+        "operationId": "PaymentTermController.listTerms",
+        "tags": [
+          "PaymentTermController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PartnerFinanceDtos.PaymentTermVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PartnerFinanceDtos.PaymentTermVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment-term:list')"
+      },
+      "post": {
+        "operationId": "PaymentTermController.createTerm",
+        "tags": [
+          "PaymentTermController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PartnerFinanceDtos.PaymentTermRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PartnerFinanceDtos.PaymentTermVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PartnerFinanceDtos.PaymentTermVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment-term:manage')"
+      }
+    },
+    "/api/finance/payment-terms/{id}": {
+      "put": {
+        "operationId": "PaymentTermController.updateTerm",
+        "tags": [
+          "PaymentTermController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PartnerFinanceDtos.PaymentTermRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PartnerFinanceDtos.PaymentTermVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PartnerFinanceDtos.PaymentTermVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment-term:manage')"
+      }
+    },
+    "/api/finance/payment/{id}": {
+      "get": {
+        "operationId": "SupplierPaymentController.get",
+        "tags": [
+          "SupplierPaymentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PaymentDtos.PaymentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PaymentDtos.PaymentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment:list')"
+      }
+    },
+    "/api/finance/payment/{id}/confirm": {
+      "post": {
+        "operationId": "SupplierPaymentController.confirm",
+        "tags": [
+          "SupplierPaymentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PaymentDtos.ConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PaymentDtos.PaymentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PaymentDtos.PaymentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment:confirm')"
+      }
+    },
+    "/api/finance/payment/{id}/submit": {
+      "post": {
+        "operationId": "SupplierPaymentController.submit",
+        "tags": [
+          "SupplierPaymentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PaymentDtos.SubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PaymentDtos.PaymentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PaymentDtos.PaymentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment:submit')"
+      }
+    },
+    "/api/finance/payment/list": {
+      "get": {
+        "operationId": "SupplierPaymentController.list",
+        "tags": [
+          "SupplierPaymentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PaymentDtos.PaymentView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PaymentDtos.PaymentView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payment:list')"
+      }
+    },
+    "/api/finance/payroll-payments": {
+      "get": {
+        "operationId": "PayrollPaymentController.list",
+        "tags": [
+          "PayrollPaymentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PayrollPaymentDtos.View>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PayrollPaymentDtos.View>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payroll-payment:list')"
+      }
+    },
+    "/api/finance/payroll-payments/{id}/confirm": {
+      "post": {
+        "operationId": "PayrollPaymentController.confirm",
+        "tags": [
+          "PayrollPaymentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PayrollPaymentDtos.Confirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PayrollPaymentDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PayrollPaymentDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payroll-payment:confirm')"
+      }
+    },
+    "/api/finance/payroll-payments/{id}/submit": {
+      "post": {
+        "operationId": "PayrollPaymentController.submit",
+        "tags": [
+          "PayrollPaymentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PayrollPaymentDtos.Submit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PayrollPaymentDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PayrollPaymentDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:payroll-payment:submit')"
+      }
+    },
+    "/api/finance/posting-exception/{id}/retry": {
+      "post": {
+        "operationId": "LedgerController.retry",
+        "tags": [
+          "LedgerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<LedgerDtos.VoucherView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<LedgerDtos.VoucherView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:exception:retry')"
+      }
+    },
+    "/api/finance/posting-exception/list": {
+      "get": {
+        "operationId": "LedgerController.exceptions",
+        "tags": [
+          "LedgerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<LedgerDtos.ExceptionView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<LedgerDtos.ExceptionView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:exception:list')"
+      }
+    },
+    "/api/finance/project-advances": {
+      "get": {
+        "operationId": "ProjectFinanceController.advances",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ProjectFinanceDtos.AdvanceView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ProjectFinanceDtos.AdvanceView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:read')"
+      },
+      "post": {
+        "operationId": "ProjectFinanceController.createAdvance",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectFinanceDtos.AdvanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectFinanceDtos.AdvanceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectFinanceDtos.AdvanceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:advance:create')"
+      }
+    },
+    "/api/finance/project-advances/{id}/pay": {
+      "post": {
+        "operationId": "ProjectFinanceController.payAdvance",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectFinanceDtos.AdvancePayRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectFinanceDtos.AdvanceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectFinanceDtos.AdvanceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:advance:pay')"
+      }
+    },
+    "/api/finance/project-advances/{id}/payment-approval": {
+      "post": {
+        "operationId": "ProjectFinanceController.submitAdvancePayment",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectFinanceDtos.PaymentSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectFinanceDtos.PaymentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectFinanceDtos.PaymentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:project-payment:submit')"
+      }
+    },
+    "/api/finance/project-expenses": {
+      "get": {
+        "operationId": "ProjectFinanceController.expenses",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ProjectFinanceDtos.ExpenseView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ProjectFinanceDtos.ExpenseView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:read')"
+      },
+      "post": {
+        "operationId": "ProjectFinanceController.createExpense",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectFinanceDtos.ExpenseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectFinanceDtos.ExpenseView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectFinanceDtos.ExpenseView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:expense:create')"
+      }
+    },
+    "/api/finance/project-payments": {
+      "get": {
+        "operationId": "ProjectFinanceController.projectPayments",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ProjectFinanceDtos.PaymentView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ProjectFinanceDtos.PaymentView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:project-payment:list')"
+      }
+    },
+    "/api/finance/project-profit": {
+      "get": {
+        "operationId": "ProjectFinanceController.profit",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ProjectFinanceDtos.ProfitView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectFinanceDtos.ProfitView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:project-profit:read')"
+      }
+    },
+    "/api/finance/project-reimbursements": {
+      "get": {
+        "operationId": "ProjectFinanceController.reimbursements",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ProjectFinanceDtos.ReimbursementView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ProjectFinanceDtos.ReimbursementView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:read')"
+      },
+      "post": {
+        "operationId": "ProjectFinanceController.createReimbursement",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectFinanceDtos.ReimbursementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectFinanceDtos.ReimbursementView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectFinanceDtos.ReimbursementView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:reimbursement:create')"
+      }
+    },
+    "/api/finance/project-reimbursements/{id}/pay": {
+      "post": {
+        "operationId": "ProjectFinanceController.payReimbursement",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectFinanceDtos.AdvancePayRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectFinanceDtos.PaymentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectFinanceDtos.PaymentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:reimbursement:pay')"
+      }
+    },
+    "/api/finance/project-reimbursements/{id}/payment-approval": {
+      "post": {
+        "operationId": "ProjectFinanceController.submitReimbursementPayment",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectFinanceDtos.PaymentSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectFinanceDtos.PaymentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectFinanceDtos.PaymentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:project-payment:submit')"
+      }
+    },
+    "/api/finance/project-revenues": {
+      "post": {
+        "operationId": "ProjectFinanceController.registerRevenue",
+        "tags": [
+          "ProjectFinanceController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectFinanceDtos.RevenueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:project-revenue:create')"
+      }
+    },
+    "/api/finance/report": {
+      "get": {
+        "operationId": "OpeningClosingController.report",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.ReportView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.ReportView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/report/drill": {
+      "get": {
+        "operationId": "OpeningClosingController.drill",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.DrillView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.DrillView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/report/reconciliation": {
+      "get": {
+        "operationId": "OpeningClosingController.reconciliation",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.ReconciliationView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.ReconciliationView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/report/trial-balance": {
+      "get": {
+        "operationId": "OpeningClosingController.trialBalance",
+        "tags": [
+          "OpeningClosingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OpeningClosingDtos.TrialBalanceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OpeningClosingDtos.TrialBalanceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:report:read')"
+      }
+    },
+    "/api/finance/status": {
+      "get": {
+        "operationId": "ModuleInfoController.status",
+        "tags": [
+          "ModuleInfoController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:read')"
+      }
+    },
+    "/api/finance/stocktake-pending/{pendingId}/resolution": {
+      "get": {
+        "operationId": "StocktakeResolutionController.current",
+        "tags": [
+          "StocktakeResolutionController"
+        ],
+        "parameters": [
+          {
+            "name": "pendingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<StocktakeResolutionDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<StocktakeResolutionDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:stocktake:list')"
+      },
+      "post": {
+        "operationId": "StocktakeResolutionController.submit",
+        "tags": [
+          "StocktakeResolutionController"
+        ],
+        "parameters": [
+          {
+            "name": "pendingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "StocktakeResolutionDtos.Submit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<StocktakeResolutionDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<StocktakeResolutionDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:stocktake:resolve')"
+      }
+    },
+    "/api/finance/stocktake-pending/{pendingId}/resolution/{actionId}/retry": {
+      "post": {
+        "operationId": "StocktakeResolutionController.retry",
+        "tags": [
+          "StocktakeResolutionController"
+        ],
+        "parameters": [
+          {
+            "name": "pendingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<StocktakeResolutionDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<StocktakeResolutionDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:stocktake:resolve')"
+      }
+    },
+    "/api/finance/stocktake-pending/{pendingId}/resolution/reasons": {
+      "get": {
+        "operationId": "StocktakeResolutionController.reasons",
+        "tags": [
+          "StocktakeResolutionController"
+        ],
+        "parameters": [
+          {
+            "name": "pendingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<StocktakeResolutionDtos.Reason>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<StocktakeResolutionDtos.Reason>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:stocktake:resolve')"
+      }
+    },
+    "/api/finance/supplier-invoice": {
+      "post": {
+        "operationId": "SupplierInvoiceController.create",
+        "tags": [
+          "SupplierInvoiceController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InvoiceDtos.CreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InvoiceDtos.InvoiceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InvoiceDtos.InvoiceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:invoice:create')"
+      }
+    },
+    "/api/finance/supplier-invoice/{id}": {
+      "get": {
+        "operationId": "SupplierInvoiceController.get",
+        "tags": [
+          "SupplierInvoiceController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InvoiceDtos.InvoiceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InvoiceDtos.InvoiceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:invoice:list')"
+      }
+    },
+    "/api/finance/supplier-invoice/{id}/rematch": {
+      "post": {
+        "operationId": "SupplierInvoiceController.rematch",
+        "tags": [
+          "SupplierInvoiceController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InvoiceDtos.RematchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InvoiceDtos.InvoiceView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InvoiceDtos.InvoiceView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:invoice:rematch')"
+      }
+    },
+    "/api/finance/supplier-invoice/exceptions": {
+      "get": {
+        "operationId": "SupplierInvoiceController.exceptions",
+        "tags": [
+          "SupplierInvoiceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<InvoiceDtos.ExceptionView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<InvoiceDtos.ExceptionView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:invoice:list')"
+      }
+    },
+    "/api/finance/supplier-invoice/list": {
+      "get": {
+        "operationId": "SupplierInvoiceController.list",
+        "tags": [
+          "SupplierInvoiceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<InvoiceDtos.InvoiceView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<InvoiceDtos.InvoiceView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:invoice:list')"
+      }
+    },
+    "/api/finance/tax/configurations": {
+      "get": {
+        "operationId": "TaxConfigurationController.versions",
+        "tags": [
+          "TaxConfigurationController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<TaxConfigurationDtos.View>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<TaxConfigurationDtos.View>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:read')"
+      },
+      "post": {
+        "operationId": "TaxConfigurationController.publish",
+        "tags": [
+          "TaxConfigurationController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "TaxConfigurationDtos.Publish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<TaxConfigurationDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<TaxConfigurationDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:configure')"
+      }
+    },
+    "/api/finance/tax/posting-rules": {
+      "get": {
+        "operationId": "TaxPostingRuleController.list",
+        "tags": [
+          "TaxPostingRuleController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<TaxPostingRuleDtos.View>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<TaxPostingRuleDtos.View>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:read')"
+      },
+      "post": {
+        "operationId": "TaxPostingRuleController.publish",
+        "tags": [
+          "TaxPostingRuleController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "TaxPostingRuleDtos.Publish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<TaxPostingRuleDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<TaxPostingRuleDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:configure')"
+      }
+    },
+    "/api/finance/tax/receipts": {
+      "get": {
+        "operationId": "TaxReceiptController.page",
+        "tags": [
+          "TaxReceiptController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<TaxReceiptDtos.View>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<TaxReceiptDtos.View>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:read')"
+      },
+      "post": {
+        "operationId": "TaxReceiptController.receive",
+        "tags": [
+          "TaxReceiptController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "TaxReceiptDtos.Import"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<TaxReceiptDtos.View>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<TaxReceiptDtos.View>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:import')"
+      }
+    },
+    "/api/finance/tax/receipts/{id}/conflicts": {
+      "get": {
+        "operationId": "TaxReceiptController.conflicts",
+        "tags": [
+          "TaxReceiptController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<TaxReceiptDtos.View>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<TaxReceiptDtos.View>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:read')"
+      }
+    },
+    "/api/finance/tax/receipts/{id}/offset": {
+      "post": {
+        "operationId": "TaxReceiptController.offset",
+        "tags": [
+          "TaxReceiptController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "TaxReceiptDtos.OffsetSettlement"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<TaxReceiptDtos.CreditSettlement>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<TaxReceiptDtos.CreditSettlement>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:recover')"
+      }
+    },
+    "/api/finance/tax/receipts/{id}/post": {
+      "post": {
+        "operationId": "TaxReceiptController.post",
+        "tags": [
+          "TaxReceiptController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "TaxReceiptDtos.Post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<TaxReceiptDtos.Posted>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<TaxReceiptDtos.Posted>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:post')"
+      }
+    },
+    "/api/finance/tax/receipts/{id}/refund": {
+      "post": {
+        "operationId": "TaxReceiptController.refund",
+        "tags": [
+          "TaxReceiptController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "TaxReceiptDtos.RefundSettlement"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<TaxReceiptDtos.CreditSettlement>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<TaxReceiptDtos.CreditSettlement>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:recover') and hasAuthority('finance:bank:match')"
+      }
+    },
+    "/api/finance/tax/receipts/reconciliation/preview": {
+      "post": {
+        "operationId": "TaxReceiptController.reconcile",
+        "tags": [
+          "TaxReceiptController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "TaxReconciliationDtos.Preview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<TaxReconciliationDtos.Report>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<TaxReconciliationDtos.Report>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:tax:read')"
+      }
+    },
+    "/api/finance/voucher/{id}": {
+      "get": {
+        "operationId": "LedgerController.get",
+        "tags": [
+          "LedgerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<LedgerDtos.VoucherView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<LedgerDtos.VoucherView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:voucher:list')"
+      }
+    },
+    "/api/finance/voucher/{id}/reverse": {
+      "post": {
+        "operationId": "LedgerController.reverse",
+        "tags": [
+          "LedgerController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "LedgerDtos.ReverseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<LedgerDtos.VoucherView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<LedgerDtos.VoucherView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:voucher:reverse')"
+      }
+    },
+    "/api/finance/voucher/list": {
+      "get": {
+        "operationId": "LedgerController.list",
+        "tags": [
+          "LedgerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<LedgerDtos.VoucherView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<LedgerDtos.VoucherView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('finance:voucher:list')"
+      }
+    },
+    "/api/internal/finance/ar/open-count-by-partner": {
+      "get": {
+        "operationId": "InternalArController.openCountByPartner",
+        "tags": [
+          "InternalArController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Long>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Long>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/finance/ar/overdue-summary": {
+      "get": {
+        "operationId": "InternalArController.overdueSummary",
+        "tags": [
+          "InternalArController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PartnerFinanceDtos.OverdueSummaryVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PartnerFinanceDtos.OverdueSummaryVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/finance/budgets/commit": {
+      "post": {
+        "operationId": "InternalLedgerController.commitBudget",
+        "tags": [
+          "InternalLedgerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "BudgetDtos.CommitCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<BudgetDtos.CommitmentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BudgetDtos.CommitmentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/finance/budgets/release": {
+      "post": {
+        "operationId": "InternalLedgerController.releaseBudget",
+        "tags": [
+          "InternalLedgerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<BudgetDtos.CommitmentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<BudgetDtos.CommitmentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/finance/credit/freeze": {
+      "post": {
+        "operationId": "InternalCreditControlController.freeze",
+        "tags": [
+          "InternalCreditControlController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreditDtos.FreezeCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.FreezeResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.FreezeResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/finance/credit/precheck": {
+      "post": {
+        "operationId": "InternalCreditControlController.precheck",
+        "tags": [
+          "InternalCreditControlController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreditDtos.PrecheckCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.PrecheckResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.PrecheckResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/finance/credit/precheck-and-freeze": {
+      "post": {
+        "operationId": "InternalCreditControlController.precheckAndFreeze",
+        "tags": [
+          "InternalCreditControlController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreditDtos.FreezeCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.FreezeResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.FreezeResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/finance/credit/unfreeze": {
+      "post": {
+        "operationId": "InternalCreditControlController.unfreeze",
+        "tags": [
+          "InternalCreditControlController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreditDtos.FreezeCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<CreditDtos.FreezeResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<CreditDtos.FreezeResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/finance/fixed-assets/write-off": {
+      "post": {
+        "operationId": "InternalLedgerController.writeOffAsset",
+        "tags": [
+          "InternalLedgerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FixedAssetDtos.WriteOffCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FixedAssetDtos.DisposalView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FixedAssetDtos.DisposalView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/finance/manufacturing/operation-cost": {
+      "post": {
+        "operationId": "InternalLedgerController.postManufacturingOperation",
+        "tags": [
+          "InternalLedgerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "LedgerDtos.ManufacturingOperationCost"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<LedgerDtos.VoucherView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<LedgerDtos.VoucherView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/finance/payroll-batches": {
+      "post": {
+        "operationId": "PayrollInternalController.post",
+        "tags": [
+          "PayrollInternalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PayrollBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Voucher>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Voucher>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/finance/payroll-payments/status": {
+      "get": {
+        "operationId": "PayrollPaymentInternalController.status",
+        "tags": [
+          "PayrollPaymentInternalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PayrollPaymentDtos.HandoffStatus>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PayrollPaymentDtos.HandoffStatus>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/finance/postings": {
+      "post": {
+        "operationId": "InternalLedgerController.post",
+        "tags": [
+          "InternalLedgerController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "LedgerDtos.PostingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<LedgerDtos.VoucherView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<LedgerDtos.VoucherView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/finance/project-profit": {
+      "get": {
+        "operationId": "ProjectProfitInternalController.profit",
+        "tags": [
+          "ProjectProfitInternalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ProjectFinanceDtos.ProfitView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectFinanceDtos.ProfitView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/finance/vouchers/by-source": {
+      "get": {
+        "operationId": "InternalLedgerController.bySource",
+        "tags": [
+          "InternalLedgerController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FinVoucher>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FinVoucher>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    }
+  }
+}

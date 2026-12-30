@@ -52,6 +52,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RedisKeyStoreLoader {
 
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
     /** Redis 中存储加密后 JWK 的 Key */
     private static final String REDIS_KEY = "sys:jwk:keystore";
 
@@ -161,7 +163,7 @@ public class RedisKeyStoreLoader {
      */
     private byte[] encrypt(byte[] plaintext, SecretKey key) throws Exception {
         byte[] iv = new byte[GCM_IV_LENGTH];
-        new SecureRandom().nextBytes(iv);
+        SECURE_RANDOM.nextBytes(iv);
 
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_LENGTH, iv));

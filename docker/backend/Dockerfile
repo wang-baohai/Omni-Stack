@@ -31,6 +31,7 @@ COPY omni-backend/omni-common-job/pom.xml omni-common-job/
 COPY omni-backend/omni-common-mqlog/pom.xml omni-common-mqlog/
 COPY omni-backend/omni-common-workflow/pom.xml omni-common-workflow/
 COPY omni-backend/omni-common-service/pom.xml omni-common-service/
+COPY omni-backend/omni-common-archunit/pom.xml omni-common-archunit/
 COPY omni-backend/omni-db-migrator/pom.xml omni-db-migrator/
 COPY omni-backend/omni-auth/pom.xml omni-auth/
 COPY omni-backend/omni-base/pom.xml omni-base/
@@ -47,6 +48,9 @@ COPY omni-backend/omni-sales/pom.xml omni-sales/
 COPY omni-backend/omni-manufacturing/pom.xml omni-manufacturing/
 COPY omni-backend/omni-project/pom.xml omni-project/
 COPY omni-backend/omni-hr/pom.xml omni-hr/
+COPY omni-backend/omni-flight/pom.xml omni-flight/
+COPY omni-backend/omni-pricing/pom.xml omni-pricing/
+COPY omni-backend/omni-booking/pom.xml omni-booking/
 
 RUN --mount=type=cache,id=omni-maven-repository,target=/root/.m2,sharing=locked \
     sh ./mvnw -s docker-settings.xml dependency:go-offline -B -q -Dmaven.wagon.http.retryHandler.count=5 || true

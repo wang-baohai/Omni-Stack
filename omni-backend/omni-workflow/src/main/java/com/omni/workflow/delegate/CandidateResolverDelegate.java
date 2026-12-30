@@ -113,7 +113,7 @@ public class CandidateResolverDelegate implements JavaDelegate {
     private Long resolveTenantId(DelegateExecution execution) {
         try {
             String tenantId = execution.getTenantId();
-            return tenantId != null ? Long.valueOf(tenantId) : 1L;
+            return tenantId != null ? Long.parseLong(tenantId) : 1L;
         } catch (NumberFormatException e) {
             return 1L;
         }

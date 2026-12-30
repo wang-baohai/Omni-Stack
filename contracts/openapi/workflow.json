@@ -1,0 +1,1325 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack workflow API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-workflow",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/internal/workflow/model-version/{modelVersionId}": {
+      "get": {
+        "operationId": "InternalWorkflowController.getModelVersion",
+        "tags": [
+          "InternalWorkflowController"
+        ],
+        "parameters": [
+          {
+            "name": "modelVersionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InternalModelVersionResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InternalModelVersionResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/workflow/model-version/{modelVersionId}/preview": {
+      "get": {
+        "operationId": "InternalWorkflowController.previewModelVersion",
+        "tags": [
+          "InternalWorkflowController"
+        ],
+        "parameters": [
+          {
+            "name": "modelVersionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InternalApprovalPreviewResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InternalApprovalPreviewResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/workflow/model-version/current": {
+      "get": {
+        "operationId": "InternalWorkflowController.getCurrentPublishedModelVersion",
+        "tags": [
+          "InternalWorkflowController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InternalModelVersionResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InternalModelVersionResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/workflow/model-versions/published": {
+      "get": {
+        "operationId": "InternalWorkflowController.listPublishedModelVersions",
+        "tags": [
+          "InternalWorkflowController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<InternalPublishedModelVersionResponse>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<InternalPublishedModelVersionResponse>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/workflow/model-versions/resolve": {
+      "post": {
+        "operationId": "InternalWorkflowController.resolveModelVersions",
+        "tags": [
+          "InternalWorkflowController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InternalModelVersionResolveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<InternalPublishedModelVersionResponse>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<InternalPublishedModelVersionResponse>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/workflow/process-instance/{processInstanceId}/terminate": {
+      "post": {
+        "operationId": "InternalWorkflowController.terminate",
+        "tags": [
+          "InternalWorkflowController"
+        ],
+        "parameters": [
+          {
+            "name": "processInstanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/workflow/process-instance/start": {
+      "post": {
+        "operationId": "InternalWorkflowController.start",
+        "tags": [
+          "InternalWorkflowController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InternalStartProcessRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InternalStartProcessResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InternalStartProcessResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/workflow/task/assignment/validate": {
+      "post": {
+        "operationId": "InternalWorkflowController.validateAssignment",
+        "tags": [
+          "InternalWorkflowController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InternalTaskAssignmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<InternalTaskAssignmentResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InternalTaskAssignmentResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/workflow/approval/{taskId}/add-signer": {
+      "post": {
+        "operationId": "ApprovalController.addSigner",
+        "tags": [
+          "ApprovalController"
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:approval:add-signer')"
+      }
+    },
+    "/api/workflow/approval/{taskId}/complete": {
+      "post": {
+        "operationId": "ApprovalController.complete",
+        "tags": [
+          "ApprovalController"
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:approval:complete')"
+      }
+    },
+    "/api/workflow/approval/{taskId}/delegate": {
+      "post": {
+        "operationId": "ApprovalController.delegate",
+        "tags": [
+          "ApprovalController"
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:approval:delegate')"
+      }
+    },
+    "/api/workflow/approval/{taskId}/remove-signer": {
+      "post": {
+        "operationId": "ApprovalController.removeSigner",
+        "tags": [
+          "ApprovalController"
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:approval:remove-signer')"
+      }
+    },
+    "/api/workflow/identity/org-tree": {
+      "get": {
+        "operationId": "WorkflowIdentityController.getOrgTree",
+        "tags": [
+          "WorkflowIdentityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<OrgTreeNodeVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<OrgTreeNodeVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:identity:list')"
+      }
+    },
+    "/api/workflow/identity/resolve-preview": {
+      "post": {
+        "operationId": "WorkflowIdentityController.resolvePreview",
+        "tags": [
+          "WorkflowIdentityController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ResolvePreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ResolvePreviewResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ResolvePreviewResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:identity:list')"
+      }
+    },
+    "/api/workflow/identity/roles": {
+      "get": {
+        "operationId": "WorkflowIdentityController.listRoles",
+        "tags": [
+          "WorkflowIdentityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<IdentityRoleVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<IdentityRoleVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:identity:list')"
+      }
+    },
+    "/api/workflow/identity/unit-options": {
+      "get": {
+        "operationId": "WorkflowIdentityController.getUnitOptions",
+        "tags": [
+          "WorkflowIdentityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<OrgTreeNodeVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<OrgTreeNodeVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:identity:list')"
+      }
+    },
+    "/api/workflow/identity/users": {
+      "get": {
+        "operationId": "WorkflowIdentityController.listUsers",
+        "tags": [
+          "WorkflowIdentityController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<IdentityUserVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<IdentityUserVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:identity:list')"
+      }
+    },
+    "/api/workflow/model": {
+      "post": {
+        "operationId": "WorkflowModelController.create",
+        "tags": [
+          "WorkflowModelController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "CreateModelRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<WfProcessModel>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<WfProcessModel>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:model:create')"
+      }
+    },
+    "/api/workflow/model/{id}": {
+      "delete": {
+        "operationId": "WorkflowModelController.deleteModel",
+        "tags": [
+          "WorkflowModelController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:model:delete')"
+      },
+      "get": {
+        "operationId": "WorkflowModelController.getModel",
+        "tags": [
+          "WorkflowModelController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<WfProcessModel>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<WfProcessModel>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:model:list')"
+      }
+    },
+    "/api/workflow/model/{id}/draft": {
+      "put": {
+        "operationId": "WorkflowModelController.saveDraft",
+        "tags": [
+          "WorkflowModelController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SaveDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<WfProcessModelVersion>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<WfProcessModelVersion>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:model:update')"
+      }
+    },
+    "/api/workflow/model/{id}/publish": {
+      "post": {
+        "operationId": "WorkflowModelController.publish",
+        "tags": [
+          "WorkflowModelController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PublishResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PublishResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:model:publish')"
+      }
+    },
+    "/api/workflow/model/{id}/validate": {
+      "post": {
+        "operationId": "WorkflowModelController.validate",
+        "tags": [
+          "WorkflowModelController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ValidateResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ValidateResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:model:validate')"
+      }
+    },
+    "/api/workflow/model/{id}/versions": {
+      "get": {
+        "operationId": "WorkflowModelController.listVersions",
+        "tags": [
+          "WorkflowModelController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ModelVersionVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ModelVersionVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:model:list')"
+      }
+    },
+    "/api/workflow/model/list": {
+      "get": {
+        "operationId": "WorkflowModelController.list",
+        "tags": [
+          "WorkflowModelController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<WfProcessModel>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<WfProcessModel>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:model:list')"
+      }
+    },
+    "/api/workflow/model/version/{versionId}": {
+      "get": {
+        "operationId": "WorkflowModelController.getVersion",
+        "tags": [
+          "WorkflowModelController"
+        ],
+        "parameters": [
+          {
+            "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<WfProcessModelVersion>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<WfProcessModelVersion>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:model:list')"
+      }
+    },
+    "/api/workflow/process-definition/{deploymentId}": {
+      "delete": {
+        "operationId": "ProcessDefinitionController.delete",
+        "tags": [
+          "ProcessDefinitionController"
+        ],
+        "parameters": [
+          {
+            "name": "deploymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:definition:delete')"
+      }
+    },
+    "/api/workflow/process-definition/{processDefinitionId}/activate": {
+      "put": {
+        "operationId": "ProcessDefinitionController.activate",
+        "tags": [
+          "ProcessDefinitionController"
+        ],
+        "parameters": [
+          {
+            "name": "processDefinitionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:definition:update')"
+      }
+    },
+    "/api/workflow/process-definition/{processDefinitionId}/bpmn": {
+      "get": {
+        "operationId": "ProcessDefinitionController.getBpmnXml",
+        "tags": [
+          "ProcessDefinitionController"
+        ],
+        "parameters": [
+          {
+            "name": "processDefinitionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<String>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<String>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:definition:list')"
+      }
+    },
+    "/api/workflow/process-definition/{processDefinitionId}/suspend": {
+      "put": {
+        "operationId": "ProcessDefinitionController.suspend",
+        "tags": [
+          "ProcessDefinitionController"
+        ],
+        "parameters": [
+          {
+            "name": "processDefinitionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:definition:update')"
+      }
+    },
+    "/api/workflow/process-definition/deploy": {
+      "post": {
+        "operationId": "ProcessDefinitionController.deploy",
+        "tags": [
+          "ProcessDefinitionController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "DeployProcessRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<String>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<String>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:definition:deploy')"
+      }
+    },
+    "/api/workflow/process-definition/list": {
+      "get": {
+        "operationId": "ProcessDefinitionController.list",
+        "tags": [
+          "ProcessDefinitionController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<ProcessDefinitionVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<ProcessDefinitionVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:definition:list')"
+      }
+    },
+    "/api/workflow/process-instance/{processInstanceId}/approval-records": {
+      "get": {
+        "operationId": "ProcessInstanceController.getApprovalRecords",
+        "tags": [
+          "ProcessInstanceController"
+        ],
+        "parameters": [
+          {
+            "name": "processInstanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ApprovalRecord>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ApprovalRecord>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/workflow/process-instance/{processInstanceId}/progress": {
+      "get": {
+        "operationId": "ProcessInstanceController.getProgress",
+        "tags": [
+          "ProcessInstanceController"
+        ],
+        "parameters": [
+          {
+            "name": "processInstanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ProcessProgressResponse>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProcessProgressResponse>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/workflow/process-instance/{processInstanceId}/terminate": {
+      "put": {
+        "operationId": "ProcessInstanceController.terminate",
+        "tags": [
+          "ProcessInstanceController"
+        ],
+        "parameters": [
+          {
+            "name": "processInstanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:instance:terminate')"
+      }
+    },
+    "/api/workflow/process-instance/list": {
+      "get": {
+        "operationId": "ProcessInstanceController.list",
+        "tags": [
+          "ProcessInstanceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<WfProcessInstanceExt>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<WfProcessInstanceExt>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:instance:list')"
+      }
+    },
+    "/api/workflow/process-instance/my-completed": {
+      "get": {
+        "operationId": "ProcessInstanceController.myCompleted",
+        "tags": [
+          "ProcessInstanceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<WfProcessInstanceExt>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<WfProcessInstanceExt>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/workflow/process-instance/my-initiated": {
+      "get": {
+        "operationId": "ProcessInstanceController.myInitiated",
+        "tags": [
+          "ProcessInstanceController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<WfProcessInstanceExt>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<WfProcessInstanceExt>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/workflow/process-instance/start": {
+      "post": {
+        "operationId": "ProcessInstanceController.start",
+        "tags": [
+          "ProcessInstanceController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "StartProcessRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<String>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<String>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:instance:start')"
+      }
+    },
+    "/api/workflow/stats/admin": {
+      "get": {
+        "operationId": "WorkflowStatsController.adminStats",
+        "tags": [
+          "WorkflowStatsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, Object>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, Object>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('workflow:stats:admin')"
+      }
+    },
+    "/api/workflow/stats/workspace": {
+      "get": {
+        "operationId": "WorkflowStatsController.workspaceStats",
+        "tags": [
+          "WorkflowStatsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, Object>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, Object>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/workflow/task/{taskId}/form": {
+      "get": {
+        "operationId": "TaskController.getTaskFormData",
+        "tags": [
+          "TaskController"
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, Object>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, Object>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/workflow/task/count": {
+      "get": {
+        "operationId": "TaskController.todoCount",
+        "tags": [
+          "TaskController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Long>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Long>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    },
+    "/api/workflow/task/todo": {
+      "get": {
+        "operationId": "TaskController.todoList",
+        "tags": [
+          "TaskController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<WfTodoTask>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<WfTodoTask>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false
+      }
+    }
+  }
+}

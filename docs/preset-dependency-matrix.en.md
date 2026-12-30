@@ -7,7 +7,7 @@
 
 | Module | Kind | Required dependencies | Optional modules | Conflicts | Backend modules | Compose services | Permission roots |
 |---|---|---|---|---|---|---|---|
-| platform | foundation | None | None | None | omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-redis-reactive, omni-common-operlog, omni-common-job, omni-common-mqlog, omni-common-service, omni-db-migrator | omni-db-migrator, omni-frontend | None |
+| platform | foundation | None | None | None | omni-common-core, omni-common, omni-common-mybatis, omni-common-redis, omni-common-redis-reactive, omni-common-operlog, omni-common-job, omni-common-mqlog, omni-common-service, omni-common-archunit, omni-db-migrator | omni-db-migrator, omni-frontend | None |
 | auth | foundation | platform | rocketmq, xxl-job | None | omni-auth | omni-auth | system |
 | base | foundation | auth | rocketmq, xxl-job, crm | None | omni-base | omni-base | base, dict, job, monitor |
 | workflow | capability | base | rocketmq, xxl-job, master | None | omni-common-workflow, omni-workflow | omni-workflow | workflow |
@@ -29,7 +29,7 @@
 | project | business | platform, auth, base | None | None | omni-project | omni-project | project |
 | hr | business | platform, auth, base, workflow | finance | None | omni-hr | omni-hr | hr |
 | flight | business | platform, auth, base | rocketmq, xxl-job | None | omni-flight | omni-flight | flight |
-| pricing | business | platform, auth, base, master | rocketmq, xxl-job | None | omni-pricing | omni-pricing | pricing |
+| pricing | business | platform, auth, base, workflow, master | rocketmq, xxl-job | None | omni-pricing | omni-pricing | pricing |
 | booking | business | platform, auth, base, workflow, crm, master, flight, pricing | rocketmq, xxl-job | None | omni-booking | omni-booking | booking |
 
 ## Preset

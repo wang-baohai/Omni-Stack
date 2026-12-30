@@ -4,10 +4,11 @@ ai/ is the canonical source. Root [AGENTS](../AGENTS.md) and [engineering facts]
 
 ## Contents
 
-- skills/: existing grill-me and the project change workflow omni-change.
+- skills/: grill-me, omni-change, and 6 vertical engineering skills (omni-add-permission, omni-liquibase-migration, omni-mq-outbox, omni-data-scope, omni-crud-scaffold, omni-docker-debug).
 - prompts/: change review and documentation synchronization templates.
 - knowledge/: project lessons with origin, date, and invalidation conditions; not another contract.
-- adapters/: native discovery entries for Codex/Qoder, with protection against overwriting user edits.
+- mcp/: public read-only-first project MCP template (omni-mcp.template.json) without secrets or personal absolute paths.
+- adapters/: native discovery entries for Codex, Qoder, Claude Code, Cursor, and GitHub Copilot, with protection against overwriting user edits.
 
 No project-maintained plugin source was found. External tools list official sources without copying installed caches. On 2026-10-12, read-only Git checks in Docker confirmed grill-me has the same complete-file SHA-256 as the [pinned upstream commit](https://github.com/mattpocock/skills/blob/694fa30311e02c2639942308513555e61ee84a6f/skills/productivity/grill-me/SKILL.md); its [MIT license](skills/grill-me/LICENSE) is included. The historical import process is not independently proven. Personal global plugins, accounts, and memory are outside this directory.
 
@@ -18,11 +19,9 @@ Build container tools and install CLI dependencies at repository root:
 ```bash
 docker compose -p omni-stack-tools -f compose.tools.yaml build cli
 docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli npm ci
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex --apply
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=qoder --apply
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=codex --check
-docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=qoder --check
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all --apply
+docker compose -p omni-stack-tools -f compose.tools.yaml run --rm cli node ../../ai/adapters/bootstrap.mjs --tool=all --check
 ```
 
 Preview does not write. --apply derives `.agents/skills/<name>/SKILL.md` or `.qoder/skills/<name>/SKILL.md` and protects local edits. Reinstall after canonical changes; do not edit generated entries. Reloading the workspace or a new turn may be required for tool discovery. Directory checks alone do not prove actual tool loading.

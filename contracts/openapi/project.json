@@ -1,0 +1,520 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack project API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-project",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/internal/project/confirmed-timesheets": {
+      "get": {
+        "operationId": "ProjectInternalController.confirmedTimesheets",
+        "tags": [
+          "ProjectInternalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.ConfirmedTimesheetList>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.ConfirmedTimesheetList>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/project/order-access": {
+      "get": {
+        "operationId": "ProjectInternalController.orderAccess",
+        "tags": [
+          "ProjectInternalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.ProjectScope>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.ProjectScope>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/project/payment-access": {
+      "get": {
+        "operationId": "ProjectInternalController.paymentAccess",
+        "tags": [
+          "ProjectInternalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.ProjectScope>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.ProjectScope>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/project/profit-access": {
+      "get": {
+        "operationId": "ProjectInternalController.profitAccess",
+        "tags": [
+          "ProjectInternalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.ProjectScope>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.ProjectScope>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/project/projects": {
+      "get": {
+        "operationId": "ProjectController.projects",
+        "tags": [
+          "ProjectController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ProjectDtos.ProjectView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ProjectDtos.ProjectView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:read')"
+      },
+      "post": {
+        "operationId": "ProjectController.create",
+        "tags": [
+          "ProjectController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectDtos.ProjectCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.ProjectView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.ProjectView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:create')"
+      }
+    },
+    "/api/project/projects/{id}": {
+      "get": {
+        "operationId": "ProjectController.project",
+        "tags": [
+          "ProjectController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.ProjectView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.ProjectView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:read')"
+      }
+    },
+    "/api/project/projects/{id}/budgets": {
+      "post": {
+        "operationId": "ProjectController.saveBudget",
+        "tags": [
+          "ProjectController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectDtos.BudgetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.BudgetView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.BudgetView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:budget:create')"
+      }
+    },
+    "/api/project/projects/{id}/members": {
+      "post": {
+        "operationId": "ProjectController.addMember",
+        "tags": [
+          "ProjectController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectDtos.MemberRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:member:manage')"
+      }
+    },
+    "/api/project/projects/{id}/tasks": {
+      "get": {
+        "operationId": "ProjectController.tasks",
+        "tags": [
+          "ProjectController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ProjectDtos.TaskView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ProjectDtos.TaskView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:read')"
+      },
+      "post": {
+        "operationId": "ProjectController.createTask",
+        "tags": [
+          "ProjectController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectDtos.TaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.TaskView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.TaskView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:task:create')"
+      }
+    },
+    "/api/project/status": {
+      "get": {
+        "operationId": "ModuleInfoController.status",
+        "tags": [
+          "ModuleInfoController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:read')"
+      }
+    },
+    "/api/project/timesheets": {
+      "get": {
+        "operationId": "ProjectController.timesheets",
+        "tags": [
+          "ProjectController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<ProjectDtos.TimesheetView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<ProjectDtos.TimesheetView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:read')"
+      },
+      "post": {
+        "operationId": "ProjectController.createTimesheet",
+        "tags": [
+          "ProjectController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectDtos.TimesheetCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.TimesheetView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.TimesheetView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:timesheet:create')"
+      }
+    },
+    "/api/project/timesheets/{id}/confirm": {
+      "post": {
+        "operationId": "ProjectController.confirmTimesheet",
+        "tags": [
+          "ProjectController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectDtos.TimesheetConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.TimesheetView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.TimesheetView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:timesheet:confirm')"
+      }
+    },
+    "/api/project/timesheets/{id}/return": {
+      "post": {
+        "operationId": "ProjectController.returnTimesheet",
+        "tags": [
+          "ProjectController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "ProjectDtos.TimesheetReturnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<ProjectDtos.TimesheetView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<ProjectDtos.TimesheetView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('project:timesheet:confirm')"
+      }
+    }
+  }
+}

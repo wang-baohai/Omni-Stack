@@ -1,0 +1,2506 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack srm API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-srm",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/internal/quotation/batch": {
+      "get": {
+        "operationId": "InternalQuotationController.batch",
+        "tags": [
+          "InternalQuotationController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<QuotationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<QuotationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/supplier/{supplierId}": {
+      "get": {
+        "operationId": "InternalSupplierController.get",
+        "tags": [
+          "InternalSupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<InternalSupplierSummary>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<InternalSupplierSummary>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/supplier/batch": {
+      "post": {
+        "operationId": "InternalSupplierController.batch",
+        "tags": [
+          "InternalSupplierController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "InternalSupplierBatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<InternalSupplierSummary>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<InternalSupplierSummary>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/supplier/search": {
+      "get": {
+        "operationId": "InternalSupplierController.search",
+        "tags": [
+          "InternalSupplierController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<InternalSupplierSummary>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<InternalSupplierSummary>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/srm/evaluation": {
+      "post": {
+        "operationId": "EvaluationController.create",
+        "tags": [
+          "EvaluationController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.CreateEvaluationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.EvaluationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.EvaluationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:evaluation:create')"
+      }
+    },
+    "/api/srm/evaluation/{id}": {
+      "get": {
+        "operationId": "EvaluationController.get",
+        "tags": [
+          "EvaluationController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.EvaluationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.EvaluationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:evaluation:list')"
+      }
+    },
+    "/api/srm/evaluation/list": {
+      "get": {
+        "operationId": "EvaluationController.list",
+        "tags": [
+          "EvaluationController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SrmViews.EvaluationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SrmViews.EvaluationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:evaluation:list')"
+      }
+    },
+    "/api/srm/evaluation/supplier/{supplierId}": {
+      "get": {
+        "operationId": "EvaluationController.supplierHistory",
+        "tags": [
+          "EvaluationController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.EvaluationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.EvaluationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:evaluation:list')"
+      }
+    },
+    "/api/srm/evaluation/template/default/dimensions": {
+      "get": {
+        "operationId": "EvaluationController.defaultTemplate",
+        "tags": [
+          "EvaluationController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.EvaluationTemplateVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.EvaluationTemplateVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:evaluation:list')"
+      }
+    },
+    "/api/srm/options/owners": {
+      "get": {
+        "operationId": "OptionsController.owners",
+        "tags": [
+          "OptionsController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.OwnerOptionVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.OwnerOptionVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:owner:list')"
+      }
+    },
+    "/api/srm/overview/risk-dashboard": {
+      "get": {
+        "operationId": "OverviewController.riskDashboard",
+        "tags": [
+          "OverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.RiskDashboardVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.RiskDashboardVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:overview:list')"
+      }
+    },
+    "/api/srm/overview/summary": {
+      "get": {
+        "operationId": "OverviewController.summary",
+        "tags": [
+          "OverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.OverviewSummaryVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.OverviewSummaryVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:overview:list')"
+      }
+    },
+    "/api/srm/portal/enroll": {
+      "post": {
+        "operationId": "PortalController.enroll",
+        "tags": [
+          "PortalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.EnrollRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.EnrollmentVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.EnrollmentVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:portal:enroll')"
+      }
+    },
+    "/api/srm/portal/enrollment": {
+      "get": {
+        "operationId": "PortalController.getEnrollment",
+        "tags": [
+          "PortalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.EnrollmentVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.EnrollmentVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('srm:portal:enroll', 'srm:portal:profile')"
+      }
+    },
+    "/api/srm/portal/enrollment/retry": {
+      "post": {
+        "operationId": "PortalController.retryEnrollment",
+        "tags": [
+          "PortalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.EnrollmentVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.EnrollmentVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('srm:portal:enroll', 'srm:portal:profile')"
+      }
+    },
+    "/api/srm/portal/evaluations": {
+      "get": {
+        "operationId": "PortalEvaluationController.list",
+        "tags": [
+          "PortalEvaluationController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SrmViews.EvaluationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SrmViews.EvaluationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasRole('SUPPLIER') and hasAuthority('srm:portal:evaluation')"
+      }
+    },
+    "/api/srm/portal/evaluations/history": {
+      "get": {
+        "operationId": "PortalEvaluationController.history",
+        "tags": [
+          "PortalEvaluationController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.EvaluationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.EvaluationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasRole('SUPPLIER') and hasAuthority('srm:portal:evaluation')"
+      }
+    },
+    "/api/srm/portal/invite": {
+      "get": {
+        "operationId": "PortalInviteController.list",
+        "tags": [
+          "PortalInviteController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.InviteVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.InviteVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('srm:portal:invite', 'srm:invite:list')"
+      },
+      "post": {
+        "operationId": "PortalInviteController.create",
+        "tags": [
+          "PortalInviteController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.CreateInviteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.InviteVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.InviteVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('srm:portal:invite', 'srm:invite:create')"
+      }
+    },
+    "/api/srm/portal/invite/{inviteId}/revoke": {
+      "post": {
+        "operationId": "PortalInviteController.revoke",
+        "tags": [
+          "PortalInviteController"
+        ],
+        "parameters": [
+          {
+            "name": "inviteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAnyAuthority('srm:portal:invite', 'srm:invite:revoke')"
+      }
+    },
+    "/api/srm/portal/profile": {
+      "get": {
+        "operationId": "PortalController.getProfile",
+        "tags": [
+          "PortalController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.PortalProfileVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.PortalProfileVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasRole('SUPPLIER') and hasAuthority('srm:portal:profile')"
+      },
+      "put": {
+        "operationId": "PortalController.updateProfile",
+        "tags": [
+          "PortalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.UpdateProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.PortalProfileVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.PortalProfileVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasRole('SUPPLIER') and hasAuthority('srm:portal:profile')"
+      }
+    },
+    "/api/srm/portal/profile/submit": {
+      "post": {
+        "operationId": "PortalController.resubmitProfile",
+        "tags": [
+          "PortalController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.PortalProfileVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.PortalProfileVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasRole('SUPPLIER') and hasAuthority('srm:portal:profile')"
+      }
+    },
+    "/api/srm/portal/quotation": {
+      "post": {
+        "operationId": "PortalQuotationController.submit",
+        "tags": [
+          "PortalQuotationController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "QuotationSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<QuotationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<QuotationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasRole('SUPPLIER') and hasAuthority('srm:portal:quotation')"
+      }
+    },
+    "/api/srm/portal/quotation/invitations": {
+      "get": {
+        "operationId": "PortalQuotationController.invitations",
+        "tags": [
+          "PortalQuotationController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<QuotationInvitationSummaryVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<QuotationInvitationSummaryVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasRole('SUPPLIER') and hasAuthority('srm:portal:quotation')"
+      }
+    },
+    "/api/srm/portal/quotation/invitations/{rfqId}": {
+      "get": {
+        "operationId": "PortalQuotationController.invitation",
+        "tags": [
+          "PortalQuotationController"
+        ],
+        "parameters": [
+          {
+            "name": "rfqId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<QuotationInvitationDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<QuotationInvitationDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasRole('SUPPLIER') and hasAuthority('srm:portal:quotation')"
+      }
+    },
+    "/api/srm/risk/assessment/{supplierId}": {
+      "post": {
+        "operationId": "RiskController.createAssessment",
+        "tags": [
+          "RiskController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.CreateRiskAssessmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.RiskAssessmentVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.RiskAssessmentVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:assess')"
+      }
+    },
+    "/api/srm/risk/assessment/history/{supplierId}": {
+      "get": {
+        "operationId": "RiskController.assessmentHistory",
+        "tags": [
+          "RiskController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.RiskAssessmentVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.RiskAssessmentVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:list')"
+      }
+    },
+    "/api/srm/risk/config/criteria": {
+      "post": {
+        "operationId": "RiskIndicatorConfigController.createCriterion",
+        "tags": [
+          "RiskIndicatorConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmViews.RiskCriterionVO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.RiskCriterionVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.RiskCriterionVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:config:update')"
+      }
+    },
+    "/api/srm/risk/config/criteria/{id}": {
+      "delete": {
+        "operationId": "RiskIndicatorConfigController.deleteCriterion",
+        "tags": [
+          "RiskIndicatorConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:config:update')"
+      },
+      "put": {
+        "operationId": "RiskIndicatorConfigController.updateCriterion",
+        "tags": [
+          "RiskIndicatorConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmViews.RiskCriterionVO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.RiskCriterionVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.RiskCriterionVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:config:update')"
+      }
+    },
+    "/api/srm/risk/config/thresholds": {
+      "get": {
+        "operationId": "RiskIndicatorConfigController.listThresholds",
+        "tags": [
+          "RiskIndicatorConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.RiskScoreThresholdVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.RiskScoreThresholdVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:config:list')"
+      },
+      "put": {
+        "operationId": "RiskIndicatorConfigController.updateThresholds",
+        "tags": [
+          "RiskIndicatorConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "List<SrmViews.RiskScoreThresholdVO>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.RiskScoreThresholdVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.RiskScoreThresholdVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:config:update')"
+      }
+    },
+    "/api/srm/risk/config/types": {
+      "get": {
+        "operationId": "RiskIndicatorConfigController.listTypes",
+        "tags": [
+          "RiskIndicatorConfigController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.RiskIndicatorTypeVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.RiskIndicatorTypeVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:config:list')"
+      },
+      "post": {
+        "operationId": "RiskIndicatorConfigController.createType",
+        "tags": [
+          "RiskIndicatorConfigController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmViews.RiskIndicatorTypeVO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.RiskIndicatorTypeVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.RiskIndicatorTypeVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:config:update')"
+      }
+    },
+    "/api/srm/risk/config/types/{id}": {
+      "delete": {
+        "operationId": "RiskIndicatorConfigController.deleteType",
+        "tags": [
+          "RiskIndicatorConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:config:update')"
+      },
+      "put": {
+        "operationId": "RiskIndicatorConfigController.updateType",
+        "tags": [
+          "RiskIndicatorConfigController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmViews.RiskIndicatorTypeVO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.RiskIndicatorTypeVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.RiskIndicatorTypeVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:config:update')"
+      }
+    },
+    "/api/srm/risk/indicator/{id}": {
+      "put": {
+        "operationId": "RiskController.updateIndicator",
+        "tags": [
+          "RiskController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.UpdateRiskIndicatorRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.RiskIndicatorVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.RiskIndicatorVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:update')"
+      }
+    },
+    "/api/srm/risk/indicators/{supplierId}": {
+      "get": {
+        "operationId": "RiskController.listIndicators",
+        "tags": [
+          "RiskController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.RiskIndicatorVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.RiskIndicatorVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:list')"
+      }
+    },
+    "/api/srm/risk/list": {
+      "get": {
+        "operationId": "RiskController.list",
+        "tags": [
+          "RiskController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SrmViews.RiskSupplierSummaryVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SrmViews.RiskSupplierSummaryVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:list')"
+      }
+    },
+    "/api/srm/supplier": {
+      "post": {
+        "operationId": "SupplierController.create",
+        "tags": [
+          "SupplierController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.CreateSupplierRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:create')"
+      }
+    },
+    "/api/srm/supplier/{id}": {
+      "delete": {
+        "operationId": "SupplierController.delete",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:delete')"
+      },
+      "get": {
+        "operationId": "SupplierController.get",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:list')"
+      },
+      "put": {
+        "operationId": "SupplierController.update",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.UpdateSupplierRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:update')"
+      }
+    },
+    "/api/srm/supplier/{id}/blacklist": {
+      "post": {
+        "operationId": "SupplierController.blacklist",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:blacklist')"
+      }
+    },
+    "/api/srm/supplier/{id}/cancel": {
+      "post": {
+        "operationId": "SupplierController.cancel",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:cancel')"
+      }
+    },
+    "/api/srm/supplier/{id}/eliminate": {
+      "post": {
+        "operationId": "SupplierController.eliminate",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:eliminate')"
+      }
+    },
+    "/api/srm/supplier/{id}/overview": {
+      "get": {
+        "operationId": "SupplierController.overview",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierOverviewVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierOverviewVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:list')"
+      }
+    },
+    "/api/srm/supplier/{id}/restore-from-blacklist": {
+      "post": {
+        "operationId": "SupplierController.restoreFromBlacklist",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:restore')"
+      }
+    },
+    "/api/srm/supplier/{id}/resume": {
+      "post": {
+        "operationId": "SupplierController.resume",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:resume')"
+      }
+    },
+    "/api/srm/supplier/{id}/submit": {
+      "post": {
+        "operationId": "SupplierController.submit",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:create')"
+      }
+    },
+    "/api/srm/supplier/{id}/suspend": {
+      "post": {
+        "operationId": "SupplierController.suspend",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:suspend')"
+      }
+    },
+    "/api/srm/supplier/{id}/transfer": {
+      "post": {
+        "operationId": "SupplierController.transferOwner",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.TransferOwnerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:transfer')"
+      }
+    },
+    "/api/srm/supplier/{id}/withdraw": {
+      "post": {
+        "operationId": "SupplierController.withdraw",
+        "tags": [
+          "SupplierController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:withdraw')"
+      }
+    },
+    "/api/srm/supplier/{supplierId}/bank-account": {
+      "get": {
+        "operationId": "BankAccountController.list",
+        "tags": [
+          "BankAccountController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.BankAccountVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.BankAccountVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:bank-account:list')"
+      },
+      "post": {
+        "operationId": "BankAccountController.create",
+        "tags": [
+          "BankAccountController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.CreateBankAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.BankAccountVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.BankAccountVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:bank-account:create')"
+      }
+    },
+    "/api/srm/supplier/{supplierId}/bank-account/{id}": {
+      "delete": {
+        "operationId": "BankAccountController.delete",
+        "tags": [
+          "BankAccountController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:bank-account:delete')"
+      },
+      "get": {
+        "operationId": "BankAccountController.get",
+        "tags": [
+          "BankAccountController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.BankAccountVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.BankAccountVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:bank-account:list')"
+      },
+      "put": {
+        "operationId": "BankAccountController.update",
+        "tags": [
+          "BankAccountController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.UpdateBankAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.BankAccountVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.BankAccountVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:bank-account:update')"
+      }
+    },
+    "/api/srm/supplier/{supplierId}/contact": {
+      "get": {
+        "operationId": "ContactController.list",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.ContactVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.ContactVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:contact:list')"
+      },
+      "post": {
+        "operationId": "ContactController.create",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.CreateContactRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.ContactVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.ContactVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:contact:create')"
+      }
+    },
+    "/api/srm/supplier/{supplierId}/contact/{id}": {
+      "delete": {
+        "operationId": "ContactController.delete",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:contact:delete')"
+      },
+      "get": {
+        "operationId": "ContactController.get",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.ContactVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.ContactVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:contact:list')"
+      },
+      "put": {
+        "operationId": "ContactController.update",
+        "tags": [
+          "ContactController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.UpdateContactRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.ContactVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.ContactVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:contact:update')"
+      }
+    },
+    "/api/srm/supplier/{supplierId}/evaluation/history": {
+      "get": {
+        "operationId": "SupplierInsightController.evaluationHistory",
+        "tags": [
+          "SupplierInsightController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.EvaluationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.EvaluationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:evaluation:list')"
+      }
+    },
+    "/api/srm/supplier/{supplierId}/performance": {
+      "get": {
+        "operationId": "SupplierInsightController.performance",
+        "tags": [
+          "SupplierInsightController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.SupplierPerformanceVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.SupplierPerformanceVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:evaluation:list')"
+      }
+    },
+    "/api/srm/supplier/{supplierId}/qualification": {
+      "get": {
+        "operationId": "QualificationController.list",
+        "tags": [
+          "QualificationController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<SrmViews.QualificationVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<SrmViews.QualificationVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:qualification:list')"
+      },
+      "post": {
+        "operationId": "QualificationController.create",
+        "tags": [
+          "QualificationController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.CreateQualificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.QualificationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.QualificationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:qualification:create')"
+      }
+    },
+    "/api/srm/supplier/{supplierId}/qualification/{id}": {
+      "delete": {
+        "operationId": "QualificationController.delete",
+        "tags": [
+          "QualificationController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:qualification:delete')"
+      },
+      "get": {
+        "operationId": "QualificationController.get",
+        "tags": [
+          "QualificationController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.QualificationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.QualificationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:qualification:list')"
+      },
+      "put": {
+        "operationId": "QualificationController.update",
+        "tags": [
+          "QualificationController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SrmRequests.UpdateQualificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.QualificationVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.QualificationVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:qualification:update')"
+      }
+    },
+    "/api/srm/supplier/{supplierId}/risk": {
+      "get": {
+        "operationId": "SupplierInsightController.risk",
+        "tags": [
+          "SupplierInsightController"
+        ],
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SrmViews.RiskProfileVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SrmViews.RiskProfileVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:risk:list')"
+      }
+    },
+    "/api/srm/supplier/list": {
+      "get": {
+        "operationId": "SupplierController.list",
+        "tags": [
+          "SupplierController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SrmViews.SupplierVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SrmViews.SupplierVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('srm:supplier:list')"
+      }
+    }
+  }
+}

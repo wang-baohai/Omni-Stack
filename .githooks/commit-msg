@@ -1,0 +1,21 @@
+#!/bin/sh
+# Omni-Stack 受控 commit-msg 钩子（WP-H03-S02）
+# 校验提交说明非空，并阻断意外粘贴 JWT / Bearer / 私钥标记到提交信息中。
+set -eu
+
+MSG_FILE="${1:-}"
+if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+  echo "[omni commit-msg] ERROR: 缺少提交消息文件。" >&2
+  exit 1
+fi
+
+CLEAN_MSG="$(grep -v '^#' "$MSG_FILE" | tr -d '[:space:]')"
+if [ -z "$CLEAN_MSG" ]; then
+  echo "[omni commit-msg] ERROR: 提交说明不能为空。" >&2
+  exit 1
+fi
+
+if grep -Eq '(eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20,})' "$MSG_FILE"; then
+  echo "[omni commit-msg] ERROR: 提交说明疑似包含敏感令牌或私钥，已阻断提交。" >&2
+  exit 1
+fi

@@ -1,0 +1,13 @@
+{
+  "name": "@omni-stack/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "omni-mcp": "server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/mcp-server.test.mjs"
+  }
+}

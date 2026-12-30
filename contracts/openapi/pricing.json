@@ -1,0 +1,4960 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack pricing API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-pricing",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/internal/pricing/agreement-quotas/check": {
+      "post": {
+        "operationId": "InternalPricingController.checkAgreementQuotas",
+        "tags": [
+          "InternalPricingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.AgreementQuotaCheckQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<PricingDtos.AgreementQuotaVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PricingDtos.AgreementQuotaVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/pricing/awb-stocks/validate": {
+      "post": {
+        "operationId": "InternalPricingController.validateAwb",
+        "tags": [
+          "InternalPricingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.AwbValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingDtos.AwbValidateResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingDtos.AwbValidateResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/pricing/flight-costs/query": {
+      "get": {
+        "operationId": "InternalPricingController.queryFlightCost",
+        "tags": [
+          "InternalPricingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingDtos.FlightCostVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingDtos.FlightCostVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/pricing/products/validate": {
+      "post": {
+        "operationId": "InternalPricingController.validateProduct",
+        "tags": [
+          "InternalPricingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.ProductValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingDtos.ProductValidateResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingDtos.ProductValidateResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/pricing/rates/calc": {
+      "post": {
+        "operationId": "InternalPricingController.calculateRate",
+        "tags": [
+          "InternalPricingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.RateCalcQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingDtos.RateCalcResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingDtos.RateCalcResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/pricing/sales-policies/base": {
+      "get": {
+        "operationId": "InternalPricingController.listBasePolicies",
+        "tags": [
+          "InternalPricingController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, List<PricingDtos.SalesPolicyVO>>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, List<PricingDtos.SalesPolicyVO>>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/pricing/sales-policies/match": {
+      "post": {
+        "operationId": "InternalPricingController.matchSalesPolicies",
+        "tags": [
+          "InternalPricingController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.SalesPolicyMatchQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/pricing/agreement-quotas": {
+      "get": {
+        "operationId": "AgreementQuotaController.page",
+        "tags": [
+          "AgreementQuotaController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcAgreementQuota>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcAgreementQuota>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:list')"
+      },
+      "post": {
+        "operationId": "AgreementQuotaController.create",
+        "tags": [
+          "AgreementQuotaController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.AgreementQuotaSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAgreementQuota>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAgreementQuota>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:write')"
+      }
+    },
+    "/api/pricing/agreement-quotas/{id}": {
+      "delete": {
+        "operationId": "AgreementQuotaController.delete",
+        "tags": [
+          "AgreementQuotaController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:write')"
+      },
+      "put": {
+        "operationId": "AgreementQuotaController.update",
+        "tags": [
+          "AgreementQuotaController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.AgreementQuotaSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAgreementQuota>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAgreementQuota>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:write')"
+      }
+    },
+    "/api/pricing/agreements": {
+      "get": {
+        "operationId": "PricingAgreementController.pageAgreements",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcAgreement>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcAgreement>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:list')"
+      },
+      "post": {
+        "operationId": "PricingAgreementController.createAgreement",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingAgreementDtos.AgreementSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingAgreementDtos.AgreementDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingAgreementDtos.AgreementDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      }
+    },
+    "/api/pricing/agreements/{id}": {
+      "delete": {
+        "operationId": "PricingAgreementController.deleteDraft",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      },
+      "get": {
+        "operationId": "PricingAgreementController.getAgreement",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingAgreementDtos.AgreementDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingAgreementDtos.AgreementDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:list')"
+      },
+      "put": {
+        "operationId": "PricingAgreementController.updateAgreement",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingAgreementDtos.AgreementSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingAgreementDtos.AgreementDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingAgreementDtos.AgreementDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      }
+    },
+    "/api/pricing/agreements/{id}/copy": {
+      "post": {
+        "operationId": "PricingAgreementController.copyAgreement",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingAgreementDtos.AgreementDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingAgreementDtos.AgreementDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      }
+    },
+    "/api/pricing/agreements/{id}/delete-request": {
+      "post": {
+        "operationId": "PricingAgreementController.submitDeleteApproval",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingAgreementDtos.AgreementDeleteSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingAgreementDtos.AgreementDeleteVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingAgreementDtos.AgreementDeleteVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:approve')"
+      }
+    },
+    "/api/pricing/agreements/{id}/overlap-check": {
+      "get": {
+        "operationId": "PricingAgreementController.checkOverlaps",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingAgreementDtos.OverlapCheckResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingAgreementDtos.OverlapCheckResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:list')"
+      }
+    },
+    "/api/pricing/agreements/{id}/published-rows": {
+      "get": {
+        "operationId": "PricingAgreementController.listPublishedRows",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcRatePublished>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcRatePublished>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:list')"
+      }
+    },
+    "/api/pricing/agreements/{id}/submit": {
+      "post": {
+        "operationId": "PricingAgreementController.submitForApproval",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingAgreementDtos.AgreementDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingAgreementDtos.AgreementDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:approve')"
+      }
+    },
+    "/api/pricing/agreements/delete-requests": {
+      "get": {
+        "operationId": "PricingAgreementController.listDeleteRequests",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PricingAgreementDtos.AgreementDeleteVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PricingAgreementDtos.AgreementDeleteVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:list')"
+      }
+    },
+    "/api/pricing/agreements/diff": {
+      "get": {
+        "operationId": "PricingAgreementController.diffAgreements",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingAgreementDtos.AgreementDiffResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingAgreementDtos.AgreementDiffResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:list')"
+      }
+    },
+    "/api/pricing/awb-stocks": {
+      "get": {
+        "operationId": "AwbStockController.page",
+        "tags": [
+          "AwbStockController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcAwbStockRange>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcAwbStockRange>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:awb:list')"
+      },
+      "post": {
+        "operationId": "AwbStockController.create",
+        "tags": [
+          "AwbStockController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.AwbStockRangeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAwbStockRange>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAwbStockRange>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:awb:write')"
+      }
+    },
+    "/api/pricing/awb-stocks/{id}": {
+      "delete": {
+        "operationId": "AwbStockController.delete",
+        "tags": [
+          "AwbStockController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:awb:write')"
+      },
+      "put": {
+        "operationId": "AwbStockController.update",
+        "tags": [
+          "AwbStockController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.AwbStockRangeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAwbStockRange>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAwbStockRange>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:awb:write')"
+      }
+    },
+    "/api/pricing/awb-stocks/validate": {
+      "post": {
+        "operationId": "AwbStockController.validate",
+        "tags": [
+          "AwbStockController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.AwbValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingDtos.AwbValidateResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingDtos.AwbValidateResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:awb:list')"
+      }
+    },
+    "/api/pricing/calc/abnormals": {
+      "get": {
+        "operationId": "PricingCalcMonitorController.pageAbnormals",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcRateAbnormal>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcRateAbnormal>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:abnormal')"
+      }
+    },
+    "/api/pricing/calc/abnormals/{id}/recalc": {
+      "post": {
+        "operationId": "PricingCalcMonitorController.recalcAbnormal",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingCalcV2Dtos.RateCalcV2Result>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingCalcV2Dtos.RateCalcV2Result>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:abnormal')"
+      }
+    },
+    "/api/pricing/calc/abnormals/{id}/resolve": {
+      "post": {
+        "operationId": "PricingCalcMonitorController.resolveAbnormal",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingCalcV2Dtos.AbnormalResolveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRateAbnormal>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRateAbnormal>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:abnormal')"
+      }
+    },
+    "/api/pricing/calc/batch-recalc": {
+      "post": {
+        "operationId": "PricingCalcMonitorController.batchRecalc",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingCalcV2Dtos.BatchRecalcRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingCalcV2Dtos.BatchRecalcResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingCalcV2Dtos.BatchRecalcResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:execute')"
+      }
+    },
+    "/api/pricing/calc/face-charge/disable": {
+      "post": {
+        "operationId": "PricingCalcMonitorController.disableFaceCharge",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingCalcV2Dtos.FaceChargeSwitchVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingCalcV2Dtos.FaceChargeSwitchVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:switch')"
+      }
+    },
+    "/api/pricing/calc/face-charge/enable": {
+      "post": {
+        "operationId": "PricingCalcMonitorController.enableFaceCharge",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingCalcV2Dtos.FaceChargeSwitchVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingCalcV2Dtos.FaceChargeSwitchVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:switch')"
+      }
+    },
+    "/api/pricing/calc/face-charge/status": {
+      "get": {
+        "operationId": "PricingCalcMonitorController.faceChargeStatus",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingCalcV2Dtos.FaceChargeSwitchVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingCalcV2Dtos.FaceChargeSwitchVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:execute')"
+      }
+    },
+    "/api/pricing/calc/face-charge/toggle": {
+      "post": {
+        "operationId": "PricingCalcMonitorController.toggleFaceCharge",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingCalcV2Dtos.FaceChargeSwitchVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingCalcV2Dtos.FaceChargeSwitchVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:switch')"
+      }
+    },
+    "/api/pricing/calc/logs": {
+      "get": {
+        "operationId": "PricingCalcMonitorController.pageLogs",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcFreightCalcLog>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcFreightCalcLog>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:execute')"
+      }
+    },
+    "/api/pricing/calc/logs/{traceId}": {
+      "get": {
+        "operationId": "PricingCalcMonitorController.getLog",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "parameters": [
+          {
+            "name": "traceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PrcFreightCalcLog>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcFreightCalcLog>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:execute')"
+      }
+    },
+    "/api/pricing/calc/simulate-v2": {
+      "post": {
+        "operationId": "PricingCalcMonitorController.simulateV2",
+        "tags": [
+          "PricingCalcMonitorController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingCalcV2Dtos.RateCalcV2Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingCalcV2Dtos.RateCalcV2Result>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingCalcV2Dtos.RateCalcV2Result>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:calc:execute')"
+      }
+    },
+    "/api/pricing/flight-costs": {
+      "get": {
+        "operationId": "FlightCostController.page",
+        "tags": [
+          "FlightCostController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PricingDtos.FlightCostItemVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PricingDtos.FlightCostItemVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:awb:list')"
+      },
+      "post": {
+        "operationId": "FlightCostController.create",
+        "tags": [
+          "FlightCostController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.FlightCostSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcFlightCost>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcFlightCost>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:awb:write')"
+      }
+    },
+    "/api/pricing/flight-costs/{id}": {
+      "delete": {
+        "operationId": "FlightCostController.delete",
+        "tags": [
+          "FlightCostController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:awb:write')"
+      },
+      "put": {
+        "operationId": "FlightCostController.update",
+        "tags": [
+          "FlightCostController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.FlightCostSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcFlightCost>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcFlightCost>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:awb:write')"
+      }
+    },
+    "/api/pricing/import/commit/{previewToken}": {
+      "post": {
+        "operationId": "PricingImportController.commit",
+        "tags": [
+          "PricingImportController"
+        ],
+        "parameters": [
+          {
+            "name": "previewToken",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingImportDtos.ImportCommitResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingImportDtos.ImportCommitResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:import:execute')"
+      }
+    },
+    "/api/pricing/import/error-report/{previewToken}": {
+      "get": {
+        "operationId": "PricingImportController.downloadErrorReport",
+        "tags": [
+          "PricingImportController"
+        ],
+        "parameters": [
+          {
+            "name": "previewToken",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ResponseEntity<byte[]>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "ResponseEntity<byte[]>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:import:execute')"
+      }
+    },
+    "/api/pricing/import/preview": {
+      "post": {
+        "operationId": "PricingImportController.preview",
+        "tags": [
+          "PricingImportController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingImportDtos.ImportPreviewResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingImportDtos.ImportPreviewResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:import:execute')"
+      }
+    },
+    "/api/pricing/import/template": {
+      "get": {
+        "operationId": "PricingImportController.downloadTemplate",
+        "tags": [
+          "PricingImportController"
+        ],
+        "responses": {
+          "200": {
+            "description": "ResponseEntity<byte[]>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "ResponseEntity<byte[]>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:import:execute')"
+      }
+    },
+    "/api/pricing/master-data/agent-min-charges": {
+      "get": {
+        "operationId": "PricingMasterDataController.pageAgentMinCharges",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcAgentMinCharge>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcAgentMinCharge>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      },
+      "post": {
+        "operationId": "PricingMasterDataController.createAgentMinCharge",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.AgentMinChargeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAgentMinCharge>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAgentMinCharge>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/agent-min-charges/{id}": {
+      "delete": {
+        "operationId": "PricingMasterDataController.deleteAgentMinCharge",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      },
+      "put": {
+        "operationId": "PricingMasterDataController.updateAgentMinCharge",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.AgentMinChargeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAgentMinCharge>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAgentMinCharge>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/area-precisions": {
+      "get": {
+        "operationId": "PricingMasterDataController.pageAreaPrecisions",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcAreaPrecision>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcAreaPrecision>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      },
+      "post": {
+        "operationId": "PricingMasterDataController.createAreaPrecision",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.AreaPrecisionSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAreaPrecision>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAreaPrecision>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/area-precisions/{id}": {
+      "delete": {
+        "operationId": "PricingMasterDataController.deleteAreaPrecision",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      },
+      "put": {
+        "operationId": "PricingMasterDataController.updateAreaPrecision",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.AreaPrecisionSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAreaPrecision>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAreaPrecision>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/fx-rates": {
+      "get": {
+        "operationId": "PricingMasterDataController.pageFxRates",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcFxRate>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcFxRate>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      },
+      "post": {
+        "operationId": "PricingMasterDataController.createFxRate",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.FxRateSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcFxRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcFxRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/fx-rates/{id}": {
+      "delete": {
+        "operationId": "PricingMasterDataController.deleteFxRate",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      },
+      "put": {
+        "operationId": "PricingMasterDataController.updateFxRate",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.FxRateSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcFxRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcFxRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/fx-rates/convert": {
+      "get": {
+        "operationId": "PricingMasterDataController.convertFx",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingMasterDataDtos.FxConvertResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingMasterDataDtos.FxConvertResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      }
+    },
+    "/api/pricing/master-data/groups": {
+      "get": {
+        "operationId": "PricingMasterDataController.pageGroups",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PricingMasterDataDtos.GroupDetailVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PricingMasterDataDtos.GroupDetailVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      },
+      "post": {
+        "operationId": "PricingMasterDataController.createGroup",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.GroupSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingMasterDataDtos.GroupDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingMasterDataDtos.GroupDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/groups/{id}": {
+      "delete": {
+        "operationId": "PricingMasterDataController.deleteGroup",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      },
+      "get": {
+        "operationId": "PricingMasterDataController.getGroup",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingMasterDataDtos.GroupDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingMasterDataDtos.GroupDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      },
+      "put": {
+        "operationId": "PricingMasterDataController.updateGroup",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.GroupSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingMasterDataDtos.GroupDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingMasterDataDtos.GroupDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/line-min-weights": {
+      "get": {
+        "operationId": "PricingMasterDataController.pageLineMinWeights",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcLineMinWeight>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcLineMinWeight>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      },
+      "post": {
+        "operationId": "PricingMasterDataController.createLineMinWeight",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.LineMinWeightSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcLineMinWeight>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcLineMinWeight>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/line-min-weights/{id}": {
+      "delete": {
+        "operationId": "PricingMasterDataController.deleteLineMinWeight",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      },
+      "put": {
+        "operationId": "PricingMasterDataController.updateLineMinWeight",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.LineMinWeightSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcLineMinWeight>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcLineMinWeight>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/serial-configs": {
+      "get": {
+        "operationId": "PricingMasterDataController.listSerialConfigs",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcSerialConfig>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcSerialConfig>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      },
+      "post": {
+        "operationId": "PricingMasterDataController.saveSerialConfig",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.SerialConfigSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcSerialConfig>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcSerialConfig>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/serial-configs/{bizType}/next": {
+      "post": {
+        "operationId": "PricingMasterDataController.nextSerial",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "bizType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<String>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<String>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/uld-base-weights": {
+      "get": {
+        "operationId": "PricingMasterDataController.pageUldBaseWeights",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PricingMasterDataDtos.UldBaseWeightVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PricingMasterDataDtos.UldBaseWeightVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      },
+      "post": {
+        "operationId": "PricingMasterDataController.createUldBaseWeight",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.UldBaseWeightSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingMasterDataDtos.UldBaseWeightVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingMasterDataDtos.UldBaseWeightVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/uld-base-weights/{id}": {
+      "delete": {
+        "operationId": "PricingMasterDataController.deleteUldBaseWeight",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      },
+      "put": {
+        "operationId": "PricingMasterDataController.updateUldBaseWeight",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.UldBaseWeightSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingMasterDataDtos.UldBaseWeightVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingMasterDataDtos.UldBaseWeightVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/uld-base-weights/{id}/logs": {
+      "get": {
+        "operationId": "PricingMasterDataController.listUldBaseWeightLogs",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PricingMasterDataDtos.UldBaseWeightLogVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PricingMasterDataDtos.UldBaseWeightLogVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      }
+    },
+    "/api/pricing/master-data/weight-levels": {
+      "get": {
+        "operationId": "PricingMasterDataController.pageWeightLevels",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PricingMasterDataDtos.WeightLevelDetailVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PricingMasterDataDtos.WeightLevelDetailVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:list')"
+      },
+      "post": {
+        "operationId": "PricingMasterDataController.createWeightLevel",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.WeightLevelSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingMasterDataDtos.WeightLevelDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingMasterDataDtos.WeightLevelDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/master-data/weight-levels/{id}": {
+      "delete": {
+        "operationId": "PricingMasterDataController.deleteWeightLevel",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      },
+      "put": {
+        "operationId": "PricingMasterDataController.updateWeightLevel",
+        "tags": [
+          "PricingMasterDataController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingMasterDataDtos.WeightLevelSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingMasterDataDtos.WeightLevelDetailVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingMasterDataDtos.WeightLevelDetailVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:master:write')"
+      }
+    },
+    "/api/pricing/overview": {
+      "get": {
+        "operationId": "PricingOverviewController.overview",
+        "tags": [
+          "PricingOverviewController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingDtos.PricingOverviewVO>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingDtos.PricingOverviewVO>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:overview:view')"
+      }
+    },
+    "/api/pricing/products": {
+      "get": {
+        "operationId": "ProductController.list",
+        "tags": [
+          "ProductController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcProduct>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcProduct>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:list')"
+      },
+      "post": {
+        "operationId": "ProductController.create",
+        "tags": [
+          "ProductController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.ProductSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcProduct>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcProduct>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:write')"
+      }
+    },
+    "/api/pricing/products/{id}": {
+      "delete": {
+        "operationId": "ProductController.delete",
+        "tags": [
+          "ProductController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:write')"
+      },
+      "put": {
+        "operationId": "ProductController.update",
+        "tags": [
+          "ProductController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.ProductSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcProduct>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcProduct>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:write')"
+      }
+    },
+    "/api/pricing/quota-assessment/adjusts": {
+      "get": {
+        "operationId": "QuotaAssessmentController.listAdjusts",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcQuotaAdjust>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcQuotaAdjust>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:list')"
+      },
+      "post": {
+        "operationId": "QuotaAssessmentController.applyAdjust",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingQuotaEnhancedDtos.QuotaAdjustRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcQuotaAdjust>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcQuotaAdjust>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:relief')"
+      }
+    },
+    "/api/pricing/quota-assessment/awb-details": {
+      "get": {
+        "operationId": "QuotaAssessmentController.listAwbDetails",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcQuotaAwbDetail>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcQuotaAwbDetail>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:list')"
+      },
+      "post": {
+        "operationId": "QuotaAssessmentController.recordAwbUsage",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingQuotaEnhancedDtos.QuotaAwbUsageInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcQuotaAwbDetail>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcQuotaAwbDetail>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:write')"
+      }
+    },
+    "/api/pricing/quota-assessment/eq/export": {
+      "get": {
+        "operationId": "QuotaAssessmentController.exportEqCsv",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "ResponseEntity<byte[]>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "ResponseEntity<byte[]>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:penalty')"
+      }
+    },
+    "/api/pricing/quota-assessment/eq/rows": {
+      "get": {
+        "operationId": "QuotaAssessmentController.queryEqRows",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PricingQuotaEnhancedDtos.EqMergedRowVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PricingQuotaEnhancedDtos.EqMergedRowVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:list')"
+      }
+    },
+    "/api/pricing/quota-assessment/penalty-records": {
+      "get": {
+        "operationId": "QuotaAssessmentController.pagePenaltyRecords",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcPenaltyRecord>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcPenaltyRecord>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:list')"
+      }
+    },
+    "/api/pricing/quota-assessment/penalty-records/generate": {
+      "post": {
+        "operationId": "QuotaAssessmentController.generatePenaltyBills",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingQuotaEnhancedDtos.PenaltyGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<PrcPenaltyRecord>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcPenaltyRecord>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:penalty')"
+      }
+    },
+    "/api/pricing/quota-assessment/penalty-rules": {
+      "get": {
+        "operationId": "QuotaAssessmentController.listPenaltyRules",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcPenaltyRule>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcPenaltyRule>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:list')"
+      },
+      "post": {
+        "operationId": "QuotaAssessmentController.createPenaltyRule",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingQuotaEnhancedDtos.PenaltyRuleSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcPenaltyRule>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcPenaltyRule>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:penalty')"
+      }
+    },
+    "/api/pricing/quota-assessment/penalty-rules/{id}": {
+      "delete": {
+        "operationId": "QuotaAssessmentController.deletePenaltyRule",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:penalty')"
+      }
+    },
+    "/api/pricing/quota-assessment/periods": {
+      "get": {
+        "operationId": "QuotaAssessmentController.listPeriods",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcQuotaPeriodItem>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcQuotaPeriodItem>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:list')"
+      },
+      "post": {
+        "operationId": "QuotaAssessmentController.createPeriod",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingQuotaEnhancedDtos.PeriodItemSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcQuotaPeriodItem>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcQuotaPeriodItem>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:write')"
+      }
+    },
+    "/api/pricing/quota-assessment/reliefs": {
+      "get": {
+        "operationId": "QuotaAssessmentController.pageReliefs",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcQuotaRelief>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcQuotaRelief>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:list')"
+      },
+      "post": {
+        "operationId": "QuotaAssessmentController.createRelief",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingQuotaEnhancedDtos.QuotaReliefSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcQuotaRelief>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcQuotaRelief>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:relief')"
+      }
+    },
+    "/api/pricing/quota-assessment/reliefs/batch-action": {
+      "post": {
+        "operationId": "QuotaAssessmentController.batchActionReliefs",
+        "tags": [
+          "QuotaAssessmentController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingQuotaEnhancedDtos.ReliefBatchActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<List<PrcQuotaRelief>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcQuotaRelief>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:quota:relief')"
+      }
+    },
+    "/api/pricing/sales-policies": {
+      "get": {
+        "operationId": "SalesPolicyController.list",
+        "tags": [
+          "SalesPolicyController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcSalesPolicy>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcSalesPolicy>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:list')"
+      },
+      "post": {
+        "operationId": "SalesPolicyController.create",
+        "tags": [
+          "SalesPolicyController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.SalesPolicySaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcSalesPolicy>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcSalesPolicy>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:write')"
+      }
+    },
+    "/api/pricing/sales-policies/{id}": {
+      "delete": {
+        "operationId": "SalesPolicyController.delete",
+        "tags": [
+          "SalesPolicyController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:write')"
+      },
+      "put": {
+        "operationId": "SalesPolicyController.update",
+        "tags": [
+          "SalesPolicyController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.SalesPolicySaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcSalesPolicy>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcSalesPolicy>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:write')"
+      }
+    },
+    "/api/pricing/sales-policies/base-grouped": {
+      "get": {
+        "operationId": "SalesPolicyController.listBaseGrouped",
+        "tags": [
+          "SalesPolicyController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, List<PricingDtos.SalesPolicyVO>>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, List<PricingDtos.SalesPolicyVO>>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:list')"
+      }
+    },
+    "/api/pricing/special/additional-fees": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.pageAdditionalFees",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcAwbAdditionalFee>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcAwbAdditionalFee>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createAdditionalFee",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.AwbAdditionalFeeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAwbAdditionalFee>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAwbAdditionalFee>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:write')"
+      }
+    },
+    "/api/pricing/special/additional-fees/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteAdditionalFee",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:write')"
+      }
+    },
+    "/api/pricing/special/adjust-thresholds": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.listAdjustThresholds",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcAdjustThreshold>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcAdjustThreshold>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createAdjustThreshold",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.AdjustThresholdSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAdjustThreshold>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAdjustThreshold>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:write')"
+      }
+    },
+    "/api/pricing/special/adjust-thresholds/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteAdjustThreshold",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:write')"
+      }
+    },
+    "/api/pricing/special/awb-adjusts": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.pageAwbAdjusts",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcAwbAdjustRate>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcAwbAdjustRate>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createAwbAdjust",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.AwbAdjustSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAwbAdjustRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAwbAdjustRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:write')"
+      }
+    },
+    "/api/pricing/special/awb-adjusts/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteAwbAdjust",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:write')"
+      },
+      "put": {
+        "operationId": "PricingSpecialTariffController.updateAwbAdjust",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.AwbAdjustSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcAwbAdjustRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcAwbAdjustRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:adjust:write')"
+      }
+    },
+    "/api/pricing/special/extra-charges": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.pageExtraCharges",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcExtraChargeRate>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcExtraChargeRate>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:extra:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createExtraCharge",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.ExtraChargeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcExtraChargeRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcExtraChargeRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:extra:write')"
+      }
+    },
+    "/api/pricing/special/extra-charges/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteExtraCharge",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:extra:write')"
+      },
+      "put": {
+        "operationId": "PricingSpecialTariffController.updateExtraCharge",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.ExtraChargeSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcExtraChargeRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcExtraChargeRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:extra:write')"
+      }
+    },
+    "/api/pricing/special/guide-configs": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.listGuideConfigs",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcGuideGenConfig>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcGuideGenConfig>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:guide:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createGuideConfig",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.GuideGenConfigSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcGuideGenConfig>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcGuideGenConfig>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:guide:write')"
+      }
+    },
+    "/api/pricing/special/guide-rates": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.pageGuideRates",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcGuideRate>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcGuideRate>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:guide:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createGuideRate",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.GuideRateSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcGuideRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcGuideRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:guide:write')"
+      }
+    },
+    "/api/pricing/special/guide-rates/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteGuideRate",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:guide:write')"
+      }
+    },
+    "/api/pricing/special/guide-rates/generate": {
+      "post": {
+        "operationId": "PricingSpecialTariffController.triggerGuideGenerate",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PricingSpecialDtos.GuideGenerateSummary>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingSpecialDtos.GuideGenerateSummary>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:guide:write')"
+      }
+    },
+    "/api/pricing/special/rules/bottom-match": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.listBottomMatches",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcRuleBottomMatch>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcRuleBottomMatch>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createBottomMatch",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.RuleBottomMatchSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRuleBottomMatch>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRuleBottomMatch>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:write')"
+      }
+    },
+    "/api/pricing/special/rules/bottom-match/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteBottomMatch",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:write')"
+      }
+    },
+    "/api/pricing/special/rules/linkage": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.listLinkageRules",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcRuleLinkage>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcRuleLinkage>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createLinkageRule",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.RuleLinkageSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRuleLinkage>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRuleLinkage>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:write')"
+      }
+    },
+    "/api/pricing/special/rules/linkage/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteLinkageRule",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:write')"
+      }
+    },
+    "/api/pricing/special/rules/match-priority": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.listMatchPriorities",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcRuleMatchPriority>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcRuleMatchPriority>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createMatchPriority",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.RuleMatchPrioritySaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRuleMatchPriority>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRuleMatchPriority>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:write')"
+      }
+    },
+    "/api/pricing/special/rules/match-priority/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteMatchPriority",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:write')"
+      },
+      "put": {
+        "operationId": "PricingSpecialTariffController.updateMatchPriority",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.RuleMatchPrioritySaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRuleMatchPriority>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRuleMatchPriority>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:write')"
+      }
+    },
+    "/api/pricing/special/rules/tact-extra": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.listTactExtraRules",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PrcRuleTactExtra>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PrcRuleTactExtra>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createTactExtraRule",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.RuleTactExtraSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRuleTactExtra>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRuleTactExtra>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:write')"
+      }
+    },
+    "/api/pricing/special/rules/tact-extra/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteTactExtraRule",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:rule:write')"
+      }
+    },
+    "/api/pricing/special/special-cargos": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.pageSpecialCargos",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcSpecialCargoRate>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcSpecialCargoRate>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tact:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createSpecialCargo",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.SpecialCargoSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcSpecialCargoRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcSpecialCargoRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tact:write')"
+      }
+    },
+    "/api/pricing/special/special-cargos/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteSpecialCargo",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tact:write')"
+      },
+      "put": {
+        "operationId": "PricingSpecialTariffController.updateSpecialCargo",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.SpecialCargoSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcSpecialCargoRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcSpecialCargoRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tact:write')"
+      }
+    },
+    "/api/pricing/special/tact-rates": {
+      "get": {
+        "operationId": "PricingSpecialTariffController.pageTactRates",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcTactRate>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcTactRate>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tact:list')"
+      },
+      "post": {
+        "operationId": "PricingSpecialTariffController.createTactRate",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.TactRateSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcTactRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcTactRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tact:write')"
+      }
+    },
+    "/api/pricing/special/tact-rates/{id}": {
+      "delete": {
+        "operationId": "PricingSpecialTariffController.deleteTactRate",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tact:write')"
+      },
+      "put": {
+        "operationId": "PricingSpecialTariffController.updateTactRate",
+        "tags": [
+          "PricingSpecialTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingSpecialDtos.TactRateSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcTactRate>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcTactRate>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tact:write')"
+      }
+    },
+    "/api/pricing/tariffs": {
+      "get": {
+        "operationId": "RateTariffController.page",
+        "tags": [
+          "RateTariffController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<PrcRateTariff>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<PrcRateTariff>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:list')"
+      },
+      "post": {
+        "operationId": "RateTariffController.create",
+        "tags": [
+          "RateTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.RateTariffSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRateTariff>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRateTariff>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:write')"
+      }
+    },
+    "/api/pricing/tariffs/{id}": {
+      "delete": {
+        "operationId": "RateTariffController.delete",
+        "tags": [
+          "RateTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:write')"
+      },
+      "put": {
+        "operationId": "RateTariffController.update",
+        "tags": [
+          "RateTariffController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.RateTariffSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRateTariff>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRateTariff>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:write')"
+      }
+    },
+    "/api/pricing/tariffs/simulate": {
+      "post": {
+        "operationId": "RateTariffController.simulate",
+        "tags": [
+          "RateTariffController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingDtos.RateCalcQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PricingDtos.RateCalcResult>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PricingDtos.RateCalcResult>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:tariff:list')"
+      }
+    },
+    "/api/pricing/templates/l1": {
+      "post": {
+        "operationId": "PricingAgreementController.createL1",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingAgreementDtos.TemplateL1SaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRateTemplateL1>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRateTemplateL1>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      }
+    },
+    "/api/pricing/templates/l1/{id}": {
+      "delete": {
+        "operationId": "PricingAgreementController.deleteL1",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      },
+      "put": {
+        "operationId": "PricingAgreementController.updateL1",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingAgreementDtos.TemplateL1SaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRateTemplateL1>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRateTemplateL1>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      }
+    },
+    "/api/pricing/templates/l2": {
+      "post": {
+        "operationId": "PricingAgreementController.createL2",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingAgreementDtos.TemplateL2SaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRateTemplateL2>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRateTemplateL2>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      }
+    },
+    "/api/pricing/templates/l2/{id}": {
+      "delete": {
+        "operationId": "PricingAgreementController.deleteL2",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Void>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Void>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      },
+      "put": {
+        "operationId": "PricingAgreementController.updateL2",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "PricingAgreementDtos.TemplateL2SaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<PrcRateTemplateL2>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PrcRateTemplateL2>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:write')"
+      }
+    },
+    "/api/pricing/templates/tree": {
+      "get": {
+        "operationId": "PricingAgreementController.listTemplateTree",
+        "tags": [
+          "PricingAgreementController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<PricingAgreementDtos.TemplateTreeVO>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<PricingAgreementDtos.TemplateTreeVO>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('pricing:agreement:list')"
+      }
+    }
+  }
+}

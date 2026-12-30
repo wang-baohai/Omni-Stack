@@ -130,7 +130,7 @@ describe('service integration renderer', () => {
       services: Record<string, { ports: string[]; environment: Record<string, string> }>;
     };
     assert.deepEqual(compose.services['omni-inventory-sample']?.ports, [
-      '127.0.0.1:${OMNI_INVENTORY_SAMPLE_HOST_PORT:-8115}:8080',
+      '127.0.0.1:${OMNI_INVENTORY_SAMPLE_HOST_PORT:-8118}:8080',
     ]);
     assert.equal(compose.services['omni-inventory-sample']?.environment.XXL_JOB_EXECUTOR_PORT, '9912');
     // HMAC 继承：生成服务的 compose 段必须强制注入 GATEWAY_ASSERTION_SECRET（缺失即 compose 报错，不容忍 fail-open）。

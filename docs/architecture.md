@@ -114,9 +114,9 @@ XXL-JOB 3.3.1 的 Admin 与执行器分离；omni-common-job 是库。执行器 
 | omni-pricing | 8116 | 航空产品、销售政策、阶梯运价算价、协议配额与 112 运单号段；[航空货运订舱事实](cargo-booking.md) |
 | omni-booking | 8117 | 舱位初始化、12 步校验建单、5 面板批复、120% 配舱、改单、CBA FBL/4 与拉货补班；[航空货运订舱事实](cargo-booking.md) |
 
-omni-db-migrator 是另一个可执行模块，负责一次性建库、Liquibase、种子与第三方组件引导；它不是常驻业务微服务。父 reactor 含 29 个子模块，连父项目共 30 个 Maven 项目。
+omni-db-migrator 是另一个可执行模块，负责一次性建库、Liquibase、种子与第三方组件引导；它不是常驻业务微服务。父 reactor 含 30 个子模块（含测试期共享架构护栏模块 `omni-common-archunit`），连父项目共 31 个 Maven 项目。
 
-下图对应父 POM omni-backend/pom.xml 中全部 29 个后端子模块的声明顺序：
+下图对应此前 29 模块基线时父 POM omni-backend/pom.xml 中后端子模块的声明顺序：
 
 ![父 POM 中 29 个后端子模块的完整声明](images/zh-CN/evidence-backend-pom-modules.png)
 
@@ -351,7 +351,7 @@ Auth 普通请求的 DataScopeResolveFilter 调用不带 permissionCode 的解�
 
 Auth 的 MyBatis 链为 DataPermission → OptimisticLock → Pagination，没有通用 TenantLine；租户条件由对应 Mapper/Service 负责，应以具体语句和校验为准。其局部处理器只映射 sys_user/sys_org_unit/sys_role，ALL/TENANT 或无上下文时不追加行条件；用户 SELF 按 id，组织按当前/可见组织，角色 SELF 返回不匹配条件。
 
-当前 common-service 业务链可按启用配置注册 TenantLine → DataPermission → OptimisticLock → Pagination；租户策略分别只拦各域声明的业务表，不拦 sys_mq_message。请求身份与方法数据范围分别建立并在 finally 清理。聚合根/子表、SELF 列、组织映射与写入 AccessGuard 由领域负责，不是通用“所有 SQL 零侵入”。omni-common-service 的直接依赖覆盖 11 个业务服务，不等于每个服务都启用了 DataScope；inventory、sales、manufacturing 在源码配置中为 false，finance 只保护其声明的六张表，其余模块按各自 Handler 与事实文档。
+当前 common-service 业务链可按启用配置注册 TenantLine → DataPermission → OptimisticLock → Pagination；租户策略分别只拦各域声明的业务表，不拦 sys_mq_message。请求身份与方法数据范围分别建立并在 finally 清理。聚合根/子表、SELF 列、组织映射与写入 AccessGuard 由领域负责，不是通用“所有 SQL 零侵入”。omni-common-service 的直接依赖覆盖 14 个业务服务，不等于每个服务都启用了 DataScope；inventory、sales、manufacturing、flight、pricing 在源码配置中为 false，finance 只保护其声明的六张表，其余模块按各自 Handler 与事实文档。
 
 在线用户由 OnlineUserServiceImpl 校验范围，ALL 可跨租户，其他范围先校验租户；这是该接口事实，不能推出领域 SQL 也跨租户。详细请求边界见 [核心流程](core-flows.md)。
 

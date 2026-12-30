@@ -1,0 +1,10 @@
+{
+  "name": "@omni-stack/eval",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "eval:golden": "node run-eval.mjs --mode=golden",
+    "test": "node --test test/eval-runner.test.mjs"
+  }
+}

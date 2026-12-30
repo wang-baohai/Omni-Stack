@@ -1,0 +1,21 @@
+{
+  "$comment": "Omni-Stack 项目级只读优先 MCP 公开配置模板（零密钥、零个人绝对路径）。复制到你的 AI 客户端 MCP 配置后将 ${WORKSPACE_ROOT} 替换为本地仓库根目录，或通过 Docker 工具容器启动。",
+  "mcpServers": {
+    "omni-stack": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "-p",
+        "omni-stack-tools",
+        "-f",
+        "compose.tools.yaml",
+        "run",
+        "--rm",
+        "-T",
+        "cli",
+        "node",
+        "/workspace/tools/omni-mcp/server.mjs"
+      ]
+    }
+  }
+}

@@ -13,7 +13,7 @@ interface DocumentEntry {
   translations: Record<string, Translation>; [key: string]: unknown;
 }
 const digest = (content: string | Buffer): string => createHash('sha256').update(content).digest('hex');
-const domainIds = ['workflow', 'crm', 'srm', 'master', 'procurement', 'asset', 'inventory', 'finance', 'sales', 'manufacturing', 'project', 'hr'];
+const domainIds = ['workflow', 'crm', 'srm', 'master', 'procurement', 'asset', 'inventory', 'finance', 'sales', 'manufacturing', 'project', 'hr', 'flight', 'pricing', 'booking'];
 const sectionDomainIds = ['workflow', 'crm', 'srm', 'procurement', 'asset'];
 const moduleWords: Record<string, RegExp> = {
   workflow: /workflow|工作流|流程模型|会签|ワークフロー|워크플로/i,
@@ -28,6 +28,9 @@ const moduleWords: Record<string, RegExp> = {
   manufacturing: /manufacturing|生产制造|製造|제조/i,
   project: /\bproject\b|项目管理|專案|프로젝트/i,
   hr: /\bHR\b|human resources|人力资源|人力資源|인사 관리|인적 자원/i,
+  flight: /\bflight\b|航班|フライト|항공편|omni-flight/i,
+  pricing: /\bpricing\b|运价|運賃|운임|omni-pricing/i,
+  booking: /\bbooking\b|订舱|予約|부킹|omni-booking|cargo-booking/i,
 };
 const localized = {
   '': { scope: '生成预设', excluded: '当前预设未包含', reviewed: '裁剪后的内容需要按当前摘要复核' },
@@ -233,7 +236,7 @@ function pruneScreenshotMetadata(root: string, selected: Set<string>): void {
   const owners: Record<string, string> = {
     authentication: 'auth', 'system-management': 'base', 'scheduling-workspace': 'xxl-job',
     'platform-tutorial': 'base', 'crm-tutorial': 'crm', 'srm-tutorial': 'srm',
-    'procurement-tutorial': 'procurement', 'asset-tutorial': 'asset',
+    'procurement-tutorial': 'procurement', 'asset-tutorial': 'asset', 'cargo-tutorial': 'booking',
   };
   const keep = (module: string): boolean => {
     const owner = owners[module] ?? (domainIds.includes(module) ? module : undefined);
@@ -246,16 +249,16 @@ function pruneScreenshotMetadata(root: string, selected: Set<string>): void {
     const path = resolve(directory, name);
     if (!existsSync(path)) continue;
     const value = parse(readFileSync(path, 'utf8')) as {
-      screenshots?: Array<{ module: string; id: string; route: string; flow?: string }>;
+      screenshots?: Array<{ module: string; id: string; route?: string; flow?: string }>;
       terminal_evidence?: Array<{ module: string; flow?: string }>;
       modules?: CoverageModule[];
     };
     const portal = (text: string): boolean => /supplier-portal|\/portal-(?:login|register)/.test(text);
-    // 共享权限模块中的业务路由也有明确归属，不能把裁掉领域的取证入口交给生成物。
-    const routeIncluded = (route: string): boolean => !domainIds.some((module) =>
+    // 共享权限模块中的业务路由也有明确归属，不能把裁掉领域的取证入口交给生成物；无 route 的参考证据图由 module/flow 归属判断。
+    const routeIncluded = (route?: string): boolean => !route || !domainIds.some((module) =>
       !selected.has(module) && route.startsWith(`/admin/${module}/`));
     if (value.screenshots) value.screenshots = value.screenshots.filter((entry) =>
-      flowIncluded(entry.module, entry.flow) && routeIncluded(entry.route) && (selected.has('srm') || !portal(entry.id + ' ' + entry.route)));
+      flowIncluded(entry.module, entry.flow) && routeIncluded(entry.route) && (selected.has('srm') || !portal(`${entry.id} ${entry.route ?? ''}`)));
     if (value.terminal_evidence) value.terminal_evidence = value.terminal_evidence.filter((entry) => flowIncluded(entry.module, entry.flow));
     if (value.modules) value.modules = value.modules.filter((entry) => keep(entry.id)).map((entry) => {
       const removed = new Set((entry.required_flows ?? []).filter((flow) =>

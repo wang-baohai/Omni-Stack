@@ -1,0 +1,647 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Omni-Stack sales API",
+    "version": "1.0.0",
+    "x-omni-service": "omni-sales",
+    "x-omni-date-format": "yyyy-MM-dd HH:mm:ss",
+    "x-omni-decimal-transport": "string"
+  },
+  "paths": {
+    "/api/internal/sales/demand": {
+      "get": {
+        "operationId": "InternalSalesDemandController.demand",
+        "tags": [
+          "InternalSalesDemandController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SalesDemandDtos.DemandView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SalesDemandDtos.DemandView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/sales/orders/{id}": {
+      "get": {
+        "operationId": "InternalSalesOrderController.get",
+        "tags": [
+          "InternalSalesOrderController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SalesInternalDtos>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SalesInternalDtos>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true
+      }
+    },
+    "/api/internal/sales/orders/active-count-by-partner": {
+      "get": {
+        "operationId": "InternalSalesOrderController.activeCountByPartner",
+        "tags": [
+          "InternalSalesOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Long>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Long>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/sales/orders/closing-stock-actions": {
+      "get": {
+        "operationId": "InternalSalesOrderController.closingStockActions",
+        "tags": [
+          "InternalSalesOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<StockClosingContracts.Summary>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<StockClosingContracts.Summary>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/sales/orders/open-unbilled-summary": {
+      "get": {
+        "operationId": "InternalSalesOrderController.openUnbilledSummary",
+        "tags": [
+          "InternalSalesOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SalesInternalDtos.OpenUnbilledSummary>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SalesInternalDtos.OpenUnbilledSummary>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/sales/orders/opening-receipts": {
+      "get": {
+        "operationId": "InternalSalesOrderController.openingReceipts",
+        "tags": [
+          "InternalSalesOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<OrderOpeningDtos.CutoverReceipt>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<OrderOpeningDtos.CutoverReceipt>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/internal/sales/orders/project-movements": {
+      "get": {
+        "operationId": "InternalSalesOrderController.projectMovements",
+        "tags": [
+          "InternalSalesOrderController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FulfillmentDtos.FulfillmentView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FulfillmentDtos.FulfillmentView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": true,
+        "x-omni-authority": "hasRole('INTERNAL_SERVICE')"
+      }
+    },
+    "/api/sales/fulfillment/{actionId}/release": {
+      "post": {
+        "operationId": "SalesFulfillmentController.release",
+        "tags": [
+          "SalesFulfillmentController"
+        ],
+        "parameters": [
+          {
+            "name": "actionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<FulfillmentDtos.FulfillmentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FulfillmentDtos.FulfillmentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:fulfillment:create')"
+      }
+    },
+    "/api/sales/order/{id}": {
+      "get": {
+        "operationId": "SalesController.orderGet",
+        "tags": [
+          "SalesController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SalesDtos.OrderView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SalesDtos.OrderView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:order:list')"
+      }
+    },
+    "/api/sales/order/{id}/deliver": {
+      "post": {
+        "operationId": "SalesFulfillmentController.deliver",
+        "tags": [
+          "SalesFulfillmentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FulfillmentDtos.DeliverCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FulfillmentDtos.FulfillmentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FulfillmentDtos.FulfillmentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:fulfillment:create')"
+      }
+    },
+    "/api/sales/order/{id}/fulfillments": {
+      "get": {
+        "operationId": "SalesFulfillmentController.list",
+        "tags": [
+          "SalesFulfillmentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<List<FulfillmentDtos.FulfillmentView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<List<FulfillmentDtos.FulfillmentView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:order:list')"
+      }
+    },
+    "/api/sales/order/{id}/reserve": {
+      "post": {
+        "operationId": "SalesFulfillmentController.reserve",
+        "tags": [
+          "SalesFulfillmentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FulfillmentDtos.ReserveCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FulfillmentDtos.FulfillmentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FulfillmentDtos.FulfillmentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:fulfillment:create')"
+      }
+    },
+    "/api/sales/order/{id}/return": {
+      "post": {
+        "operationId": "SalesFulfillmentController.returnGoods",
+        "tags": [
+          "SalesFulfillmentController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "FulfillmentDtos.ReturnCmd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<FulfillmentDtos.FulfillmentView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<FulfillmentDtos.FulfillmentView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:fulfillment:create')"
+      }
+    },
+    "/api/sales/order/list": {
+      "get": {
+        "operationId": "SalesController.orderList",
+        "tags": [
+          "SalesController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SalesDtos.OrderView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SalesDtos.OrderView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:order:list')"
+      }
+    },
+    "/api/sales/order/opening": {
+      "get": {
+        "operationId": "SalesController.openingReceipt",
+        "tags": [
+          "SalesController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<OrderOpeningDtos.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OrderOpeningDtos.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:order:opening')"
+      },
+      "post": {
+        "operationId": "SalesController.importOpening",
+        "tags": [
+          "SalesController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "OrderOpeningDtos.Batch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<OrderOpeningDtos.Receipt>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<OrderOpeningDtos.Receipt>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:order:opening')"
+      }
+    },
+    "/api/sales/quote": {
+      "post": {
+        "operationId": "SalesController.createQuote",
+        "tags": [
+          "SalesController"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SalesDtos.CreateQuoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SalesDtos.QuoteView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SalesDtos.QuoteView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:quote:create')"
+      }
+    },
+    "/api/sales/quote/{id}": {
+      "get": {
+        "operationId": "SalesController.quoteGet",
+        "tags": [
+          "SalesController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "R<SalesDtos.QuoteView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SalesDtos.QuoteView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:quote:list')"
+      }
+    },
+    "/api/sales/quote/{id}/confirm": {
+      "post": {
+        "operationId": "SalesController.confirm",
+        "tags": [
+          "SalesController"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "SalesDtos.ConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "R<SalesDtos.OrderView>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<SalesDtos.OrderView>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:order:confirm')"
+      }
+    },
+    "/api/sales/quote/list": {
+      "get": {
+        "operationId": "SalesController.quoteList",
+        "tags": [
+          "SalesController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<PageResult<SalesDtos.QuoteView>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<PageResult<SalesDtos.QuoteView>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:quote:list')"
+      }
+    },
+    "/api/sales/status": {
+      "get": {
+        "operationId": "ModuleInfoController.status",
+        "tags": [
+          "ModuleInfoController"
+        ],
+        "responses": {
+          "200": {
+            "description": "R<Map<String, String>>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "R<Map<String, String>>"
+                }
+              }
+            }
+          }
+        },
+        "x-omni-internal": false,
+        "x-omni-authority": "hasAuthority('sales:read')"
+      }
+    }
+  }
+}
